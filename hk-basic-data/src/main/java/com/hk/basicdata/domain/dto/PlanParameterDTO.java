@@ -1,25 +1,18 @@
 package com.hk.basicdata.domain.dto;
 
-import lombok.Getter;
-import lombok.Setter;
-import java.math.BigDecimal;
-import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.basicdata.enums.LotSizeRule;
 import com.hk.basicdata.enums.PlanBucketGranularity;
-import com.hk.common.core.web.domain.BaseDTO;
 import com.hk.common.core.annotation.EnumValue;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.AssertTrue;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 计划参数请求及查询对象。
@@ -143,6 +136,24 @@ public class PlanParameterDTO extends BaseDTO {
     @DecimalMin(value = "0", inclusive = true, message = "最大库存不能为负数")
     @Digits(integer = 20, fraction = 4, message = "最大库存最多20位整数及4位小数")
     private BigDecimal maxInventory;
+    /**
+     * 创建人。
+     */
+    private String createBy;
+    /**
+     * 创建时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+    /**
+     * 更新人。
+     */
+    private String updateBy;
+    /**
+     * 更新时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
 
     /**
      * 获取通用启停状态。
@@ -154,28 +165,6 @@ public class PlanParameterDTO extends BaseDTO {
     public String getStatus() {
         return super.getStatus();
     }
-
-    /**
-     * 创建人。
-     */
-    private String createBy;
-
-    /**
-     * 创建时间。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTime;
-
-    /**
-     * 更新人。
-     */
-    private String updateBy;
-
-    /**
-     * 更新时间。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTime;
 
     /**
      * 校验固定批量必填及批量上下界。

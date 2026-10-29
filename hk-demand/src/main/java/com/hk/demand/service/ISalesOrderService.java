@@ -1,9 +1,11 @@
 package com.hk.demand.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.demand.domain.SalesOrder;
 import com.hk.demand.domain.dto.SalesOrderDTO;
 import com.hk.demand.domain.vo.SalesOrderVO;
+
 import java.util.List;
 
 /**
@@ -23,11 +25,20 @@ public interface ISalesOrderService extends IService<SalesOrder> {
     List<SalesOrderVO> selectSalesOrderList(SalesOrderDTO query);
 
     /**
-     * 校验并保存客户订单行。
+     * 校验并新增客户订单行。
      *
-     * @param dto 请求数据
-     * @param update 是否更新已有数据
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean saveSalesOrder(SalesOrderDTO dto, boolean update);
+    boolean insertSalesOrder(SalesOrderDTO dto);
+
+    /**
+     * 校验并更新客户订单行。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updateSalesOrder(SalesOrderDTO dto);
 }

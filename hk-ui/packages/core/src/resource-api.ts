@@ -27,13 +27,13 @@ export function listResources(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: ResourceRow[]; total: number}>({
+    return request<{ rows: ResourceRow[]; total: number }>({
         path: `/basic-data/resource/list?${params.toString()}`, showError: false
     })
 }
 
 export function getResource(id: number) {
-    return request<{data: ResourceRow | null}>({
+    return request<{ data: ResourceRow | null }>({
         path: `/basic-data/resource/getInfo/${id}`, showError: false
     })
 }

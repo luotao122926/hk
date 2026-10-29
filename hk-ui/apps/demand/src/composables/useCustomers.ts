@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyCustomer, deleteCustomer, getCustomer, listCustomers,
-    saveCustomer, showError, type CustomerRow
+    createEmptyCustomer,
+    type CustomerRow,
+    deleteCustomer,
+    getCustomer,
+    listCustomers,
+    saveCustomer,
+    showError
 } from '@hk/core'
 
 export function useCustomers() {
@@ -11,7 +16,7 @@ export function useCustomers() {
     const dialogError = shallowRef('')
     const rows = ref<CustomerRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyCustomer())
     const formTitle = shallowRef('新增客户信息')

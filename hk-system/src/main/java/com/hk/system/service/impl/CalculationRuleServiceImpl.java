@@ -1,12 +1,11 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.hk.common.calculation.cache.CalculationRuleRedisCache;
 import com.hk.common.calculation.model.CalculationInputDefinition;
 import com.hk.common.calculation.model.CalculationResult;
 import com.hk.common.calculation.model.CalculationRuleDefinition;
 import com.hk.common.calculation.service.CalculationExpressionExecutor;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;

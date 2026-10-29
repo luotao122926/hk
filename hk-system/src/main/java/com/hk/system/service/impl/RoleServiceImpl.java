@@ -1,8 +1,6 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.enums.CommonStatus;
-
-import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;

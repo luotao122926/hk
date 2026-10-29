@@ -3,10 +3,11 @@ package com.hk.workflow.service.impl;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.workflow.convert.WorkflowBusinessDefinitionConvert;
 import jakarta.validation.Validation;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -18,6 +19,8 @@ import static org.mockito.Mockito.mock;
  * @date 2026-10-08 11:01:10
  */
 class WorkflowBusinessDefinitionServiceImplTest {
+
+    private WorkflowBusinessDefinitionServiceImpl service;
 
     /**
      * 验证直接调用状态修改方法时仍执行枚举校验，且拒绝空状态。
@@ -35,8 +38,6 @@ class WorkflowBusinessDefinitionServiceImplTest {
                     () -> service.updateStatus(1L, null, 0)).getMessage());
         }
     }
-
-    private WorkflowBusinessDefinitionServiceImpl service;
 
     /**
      * 创建业务类型枚举校验测试上下文。

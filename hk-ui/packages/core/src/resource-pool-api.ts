@@ -18,7 +18,15 @@ export interface ResourcePoolRow {
 }
 
 export function createEmptyResourcePool(): ResourcePoolRow {
-    return {poolCode: '', poolName: '', poolType: null, planLocationCode: '', criticalResourceFlag: '否', status: '0', remark: ''}
+    return {
+        poolCode: '',
+        poolName: '',
+        poolType: null,
+        planLocationCode: '',
+        criticalResourceFlag: '否',
+        status: '0',
+        remark: ''
+    }
 }
 
 export function listResourcePools(query: Record<string, unknown>) {
@@ -28,13 +36,13 @@ export function listResourcePools(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: ResourcePoolRow[]; total: number}>({
+    return request<{ rows: ResourcePoolRow[]; total: number }>({
         path: `/basic-data/resourcePool/list?${params.toString()}`, showError: false
     })
 }
 
 export function getResourcePool(id: number) {
-    return request<{data: ResourcePoolRow | null}>({
+    return request<{ data: ResourcePoolRow | null }>({
         path: `/basic-data/resourcePool/getInfo/${id}`, showError: false
     })
 }

@@ -9,6 +9,7 @@ import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IInventoryBalanceService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.security.utils.DictUtils;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -71,24 +71,24 @@ class InventoryImportTest {
         row.setOnHandQty(BigDecimal.TEN);
         row.setAllocatedQty(BigDecimal.ONE);
         var data = List.of(row);
-        var attributes = new HashMap<String, Object>();
+        var validationData = new ValidationData<PlanUnit, InventoryBalance, Void, Warehouse>();
         try (var dictionaries = mockStatic(DictUtils.class);
              var factory = Validation.buildDefaultValidatorFactory()) {
             dictionaries.when(() -> DictUtils.getRequiredDictValues("inventory_type")).thenReturn(Set.of("GOOD"));
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            service.prepareValidation(data, true, "admin", attributes);
+            service.prepareValidation(data, true, "admin", validationData);
             assertEquals("物料", row.getItemName());
             assertEquals("仓库", row.getWarehouseName());
             assertEquals("ORG", row.getOrgCode());
-            var context = new ImportValidationContext<>(2, true, "admin", data, attributes);
+            var context = new ImportValidationContext<>(2, true, "admin", data, validationData);
             var errors = new ArrayList<String>();
             service.validateFieldLegal(row, context, errors);
-            service.validateBatchUnique(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
             service.validateForeignKey(row, context, errors);
             service.validateUniqueness(row, context, errors);
             assertTrue(errors.isEmpty(), errors.toString());
             assertEquals(3L, row.getId());
-            service.validateBatchUnique(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
             assertFalse(errors.isEmpty());
             errors.clear();
             row.setWarehouseCode("MISSING");

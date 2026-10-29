@@ -3,6 +3,8 @@ import {createRouter, createWebHistory} from 'vue-router'
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        {path: '/pool-item-matrices', component: () => import('../pages/PoolItemMatricesPage.vue')},
+        {path: '/pool-capacity-buckets', component: () => import('../pages/PoolCapacityBucketsPage.vue')},
         {path: '/resource-pools', component: () => import('../pages/ResourcePoolsPage.vue')},
         {path: '/resources', component: () => import('../pages/ResourcesPage.vue')},
         {path: '/', redirect: '/production-lines'},

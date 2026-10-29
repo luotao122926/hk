@@ -1,4 +1,6 @@
 import ResourcePoolsPage from '../basic-data/src/pages/ResourcePoolsPage.vue'
+import PoolItemMatricesPage from '../basic-data/src/pages/PoolItemMatricesPage.vue'
+import PoolCapacityBucketsPage from '../basic-data/src/pages/PoolCapacityBucketsPage.vue'
 import ResourcesPage from '../basic-data/src/pages/ResourcesPage.vue'
 import {type Component, defineAsyncComponent} from 'vue'
 import type {PermissionPage} from '@hk/core'
@@ -68,6 +70,10 @@ const WorkflowApplicationDetailPage = defineAsyncComponent(() => import('../work
 const WorkflowOutboxAdminPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowOutboxAdminPage.vue'))
 
 const pageComponents: Record<string, Component> = {
+    'pool-item-matrices': PoolItemMatricesPage,
+    'hk-basic-data/pool-item-matrices/index': PoolItemMatricesPage,
+    'pool-capacity-buckets': PoolCapacityBucketsPage,
+    'hk-basic-data/pool-capacity-buckets/index': PoolCapacityBucketsPage,
     'resource-pools': ResourcePoolsPage,
     'hk-basic-data/resource-pools/index': ResourcePoolsPage,
     'resources': ResourcesPage,

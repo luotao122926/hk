@@ -32,8 +32,8 @@ public class BtnController extends BaseController {
         return getDataTable(list, btnConvert.toVoList(list));
     }
 
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         return success(btnConvert.toVoList(btnService.selectBtnAll()));
     }
 

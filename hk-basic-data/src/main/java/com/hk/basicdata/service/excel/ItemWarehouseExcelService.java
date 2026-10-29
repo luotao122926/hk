@@ -17,13 +17,7 @@ import com.hk.common.core.mybatis.mapper.BatchMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 物料仓库关系导入导出服务。
@@ -33,22 +27,7 @@ import java.util.Set;
  */
 @Service
 public class ItemWarehouseExcelService
-        extends AbstractExcelService<ItemWarehouseExcel, ItemWarehouse, IItemWarehouseService> {
-
-    /**
-     * 批次物料来源缓存键。
-     */
-    private static final String ITEMS = "itemWarehouseItems";
-
-    /**
-     * 批次仓库来源缓存键。
-     */
-    private static final String WAREHOUSES = "itemWarehouseWarehouses";
-
-    /**
-     * 数据库已有关系缓存键。
-     */
-    private static final String EXISTING = "itemWarehouseExisting";
+        extends AbstractExcelService<ItemWarehouseExcel, ItemWarehouse, IItemWarehouseService, Item, Long, Void, Warehouse> {
 
     @Resource
     private IItemWarehouseService itemWarehouseService;
@@ -149,14 +128,14 @@ public class ItemWarehouseExcelService
     /**
      * 分批预加载物料、仓库及已有关系，逐行校验阶段不访问数据库。
      *
-     * @param dataList 当前导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人员
-     * @param attributes 批次共享属性
+     * @param dataList       当前导入数据
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人员
+     * @param validationData 本次导入独享的强类型校验数据
      */
     @Override
     protected void prepareValidation(List<ItemWarehouse> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Item, Long, Void, Warehouse> validationData) {
         Set<String> itemCodes = new LinkedHashSet<>();
         Set<String> warehouseCodes = new LinkedHashSet<>();
         for (ItemWarehouse row : dataList) {
@@ -169,8 +148,8 @@ public class ItemWarehouseExcelService
                 }
             }
         }
-        Map<String, Item> items = new HashMap<>();
-        Map<String, Long> existing = new HashMap<>();
+        Map<Object, Item> items = validationData.getSources();
+        Map<Object, Long> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(itemCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -182,7 +161,7 @@ public class ItemWarehouseExcelService
                 existing.put(normalize(row.getItemCode()) + ":" + row.getWarehouseId(), row.getId());
             }
         }
-        Map<String, List<Warehouse>> warehouses = new HashMap<>();
+        Map<Object, List<Warehouse>> warehouses = validationData.getSourceGroups();
         codes = new ArrayList<>(warehouseCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -191,20 +170,18 @@ public class ItemWarehouseExcelService
                 warehouses.computeIfAbsent(normalize(row.getWarehouseCode()), key -> new ArrayList<>()).add(row);
             }
         }
-        attributes.put(ITEMS, items);
-        attributes.put(WAREHOUSES, warehouses);
-        attributes.put(EXISTING, existing);
+
     }
 
     /**
      * 校验必填、长度和状态取值。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
+    protected void validateFieldLegal(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -213,35 +190,46 @@ public class ItemWarehouseExcelService
     }
 
     /**
-     * 先校验当前批次的物料、仓库和组织组合是否重复。
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
      *
-     * @param item 导入实体
-     * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected void validateBatchUnique(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
-                                       List<String> errors) {
-        List<Warehouse> warehouses = matchingWarehouses(item, context);
-        if (warehouses.size() == 1) {
-            validateBatchUnique("itemWarehouse", normalize(item.getItemCode()) + ":" + warehouses.get(0).getId(),
-                    "物料和仓库关系", context, errors);
+    protected Object getBatchUniqueValue(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context) {
+        if (item == null) {
+            return null;
         }
+        List<Warehouse> warehouses = matchingWarehouses(item, context);
+        if (warehouses.size() != 1) {
+            return null;
+        }
+        return normalize(item.getItemCode()) + ":" + warehouses.get(0).getId();
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "物料和仓库关系";
     }
 
     /**
      * 从批次缓存校验关联并填充来源信息，同编码仓库通过组织编码区分。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateForeignKey(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
+    protected void validateForeignKey(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context,
                                       List<String> errors) {
-        Map<?, ?> items = (Map<?, ?>) context.getAttribute(ITEMS);
-        Object source = items.get(normalize(item.getItemCode()));
-        if (source instanceof Item material) {
+        Item material = context.validationData().getSources().get(normalize(item.getItemCode()));
+        if (material != null) {
             item.setItemId(material.getId());
             item.setItemCode(material.getItemCode());
             item.setItemName(material.getItemName());
@@ -265,17 +253,16 @@ public class ItemWarehouseExcelService
     /**
      * 独立校验数据库唯一性，支持更新时回填原关系主键。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
+    protected void validateUniqueness(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context,
                                       List<String> errors) {
-        Map<?, ?> existing = (Map<?, ?>) context.getAttribute(EXISTING);
-        Object id = existing.get(normalize(item.getItemCode()) + ":" + item.getWarehouseId());
-        if (id instanceof Long existingId) {
-            if (context.isUpdateSupport()) {
+        Long existingId = context.validationData().getExisting().get(normalize(item.getItemCode()) + ":" + item.getWarehouseId());
+        if (existingId != null) {
+            if (context.updateSupport()) {
                 item.setId(existingId);
             } else {
                 errors.add("物料和仓库关系已存在");
@@ -286,20 +273,16 @@ public class ItemWarehouseExcelService
     /**
      * 从批次缓存定位具体仓库，不访问数据库。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
      * @return 匹配仓库
      */
-    private List<Warehouse> matchingWarehouses(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context) {
-        Map<?, ?> warehouses = (Map<?, ?>) context.getAttribute(WAREHOUSES);
-        Object candidates = warehouses.get(normalize(item.getWarehouseCode()));
+    private List<Warehouse> matchingWarehouses(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context) {
         List<Warehouse> matches = new ArrayList<>();
-        if (candidates instanceof List<?> values) {
-            for (Object value : values) {
-                if (value instanceof Warehouse warehouse && (normalize(item.getOrgCode()).isEmpty()
-                        || normalize(item.getOrgCode()).equals(normalize(warehouse.getOrgCode())))) {
-                    matches.add(warehouse);
-                }
+        for (Warehouse warehouse : context.validationData().getSourceGroups().getOrDefault(normalize(item.getWarehouseCode()), List.of())) {
+            if (normalize(item.getOrgCode()).isEmpty()
+                    || normalize(item.getOrgCode()).equals(normalize(warehouse.getOrgCode()))) {
+                matches.add(warehouse);
             }
         }
         return matches;

@@ -20,7 +20,8 @@
     </resultMap>
 
     <sql id="demandColumns">
-        id, demand_row_id, plan_unit_id, demand_version, demand_start_date, demand_end_date, demand_qty, customer_ref, priority, status, create_by, create_time, update_by, update_time, remark
+        id
+        , demand_row_id, plan_unit_id, demand_version, demand_start_date, demand_end_date, demand_qty, customer_ref, priority, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="DemandVOResult" type="com.hk.demand.domain.vo.DemandVO" extends="DemandResult"/>
@@ -30,7 +31,22 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.demandRowId}, #{item.planUnitId}, #{item.demandVersion}, #{item.demandStartDate}, #{item.demandEndDate}, #{item.demandQty}, #{item.customerRef}, #{item.priority}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.demandRowId},
+        #{item.planUnitId},
+        #{item.demandVersion},
+        #{item.demandStartDate},
+        #{item.demandEndDate},
+        #{item.demandQty},
+        #{item.customerRef},
+        #{item.priority},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -97,7 +113,8 @@
     </sql>
 
     <select id="selectDemandList" resultMap="DemandVOResult">
-        select <include refid="demandColumns"/>
+        select
+        <include refid="demandColumns"/>
         from `demand`
         <where>
             <if test="id != null">
@@ -180,7 +197,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update `demand` set <include refid="batchUpdateColumns"/>
+        update `demand` set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

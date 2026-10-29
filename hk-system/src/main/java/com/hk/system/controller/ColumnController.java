@@ -32,8 +32,8 @@ public class ColumnController extends BaseController {
         return getDataTable(list, columnConvert.toVoList(list));
     }
 
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         return success(columnConvert.toVoList(columnService.selectColumnAll()));
     }
 

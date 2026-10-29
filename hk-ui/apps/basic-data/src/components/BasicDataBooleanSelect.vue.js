@@ -1,17 +1,18 @@
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue';
-const { defineProps, withDefaults, defineModel, } = {};
-const model = defineModel({ required: true });
+
+const {defineProps, withDefaults, defineModel,} = {};
+const model = defineModel({required: true});
 const props = withDefaults(defineProps(), {
     allLabel: '全部',
     trueLabel: '是',
     falseLabel: '否'
 });
 const options = [
-    { value: '', label: props.allLabel },
-    { value: '1', label: props.trueLabel },
-    { value: '0', label: props.falseLabel }
+    {value: '', label: props.allLabel},
+    {value: '1', label: props.trueLabel},
+    {value: '0', label: props.falseLabel}
 ];
 let __VLS_modelEmit;
 const __VLS_defaults = {

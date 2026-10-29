@@ -1,9 +1,8 @@
 package com.hk.system.domain.vo;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Dept;
 import com.hk.system.domain.Menu;

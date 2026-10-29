@@ -45,7 +45,8 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.orgCode}, #{item.orgName}, #{item.parentOrgCode}, #{item.orgLevel}, #{item.status}, #{item.createBy}, current_timestamp,
+            (#{item.orgCode}, #{item.orgName}, #{item.parentOrgCode}, #{item.orgLevel}, #{item.status},
+            #{item.createBy}, current_timestamp,
             #{item.remark}, #{item.parentOrgId}, #{item.parentOrgName})
         </foreach>
     </sql>

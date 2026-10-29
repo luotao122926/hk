@@ -1,13 +1,12 @@
 package com.hk.basicdata.service.excel;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.constant.ItemConstants;
 import com.hk.basicdata.convert.ItemConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.excel.ItemExcel;
 import com.hk.basicdata.service.IItemService;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
@@ -29,7 +28,7 @@ import java.util.*;
  */
 @Service
 @UseExcelProcessor(ExcelProcessorType.EASY_EXCEL)
-public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IItemService> {
+public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IItemService, Void, Long, Void, Void> {
 
     @Resource
     private IItemService itemService;
@@ -123,14 +122,14 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
     /**
      * 批量加载物料代码校验数据，并从共享缓存读取一次计量单位字典。
      *
-     * @param dataList      导入数据集合
-     * @param updateSupport 是否支持更新
-     * @param operName      操作人
-     * @param attributes    批次共享属性
+     * @param dataList       导入数据集合
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人
+     * @param validationData 本次导入独享的强类型校验数据
      */
     @Override
     protected void prepareValidation(List<Item> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Void, Long, Void, Void> validationData) {
         Set<String> materialCodes = new HashSet<>();
         for (Item item : dataList) {
             if (item == null) {
@@ -141,7 +140,7 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
             }
         }
 
-        Map<String, Long> existingMaterialIds = new HashMap<>();
+        Map<Object, Long> existingMaterialIds = validationData.getExisting();
         List<String> codes = new ArrayList<>(materialCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -149,23 +148,33 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
                             .select(Item::getId, Item::getItemCode).in(Item::getItemCode, batch))
                     .forEach(item -> existingMaterialIds.put(normalizeCode(item.getItemCode()), item.getId()));
         }
-        attributes.put("itemExistingMaterialIds", existingMaterialIds);
-        attributes.put("itemUomValues", DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE));
+
+        validationData.setDictionaryValues(DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE));
     }
 
     /**
-     * 校验当前导入批次内的物料代码是否重复。
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
      *
-     * @param item    待校验的物料数据
-     * @param context 导入校验上下文
-     * @param errors  当前行错误集合
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected void validateBatchUnique(Item item, ImportValidationContext<Item> context, List<String> errors) {
-        if (item == null || StringUtils.isBlank(item.getItemCode())) {
-            return;
+    protected Object getBatchUniqueValue(Item item, ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
-        validateBatchUnique("itemCode", normalizeCode(item.getItemCode()), "物料代码", context, errors);
+        return normalizeCode(item.getItemCode());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "物料代码";
     }
 
     /**
@@ -176,17 +185,15 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      * @param errors  当前行错误集合
      */
     @Override
-    protected void validateUniqueness(Item item, ImportValidationContext<Item> context, List<String> errors) {
+    protected void validateUniqueness(Item item, ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
         if (item == null || StringUtils.isBlank(item.getItemCode())) {
             return;
         }
-        Map<String, Long> existingMaterialIds =
-                (Map<String, Long>) context.getAttribute("itemExistingMaterialIds");
-        Long existingId = existingMaterialIds == null ? null : existingMaterialIds.get(normalizeCode(item.getItemCode()));
+        Long existingId = context.validationData().getExisting().get(normalizeCode(item.getItemCode()));
         if (existingId == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(existingId);
             return;
         }
@@ -201,12 +208,12 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      * @param errors  当前行错误集合
      */
     @Override
-    protected void validateFieldLegal(Item item, ImportValidationContext<Item> context, List<String> errors) {
+    protected void validateFieldLegal(Item item, ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
         validator.validate(itemConvert.toDto(item)).forEach(violation -> errors.add(violation.getMessage()));
-        Set<String> uomValues = (Set<String>) context.getAttribute("itemUomValues");
+        Set<String> uomValues = context.validationData().getDictionaryValues();
         if (uomValues == null || !uomValues.contains(item.getUom())) {
             errors.add("计量单位不在启用的数据字典中");
         }

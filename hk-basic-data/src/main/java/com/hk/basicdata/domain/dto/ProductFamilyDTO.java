@@ -1,8 +1,7 @@
 package com.hk.basicdata.domain.dto;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
@@ -44,6 +43,7 @@ public class ProductFamilyDTO extends BaseDTO {
     @Min(value = 1, message = "聚合层级不能小于1")
     @Max(value = 99, message = "聚合层级不能大于99")
     private Integer aggLevel;
+
     /**
      * 获取通用启停状态，空值由业务默认值或必填约束处理。
      *

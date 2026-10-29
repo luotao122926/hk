@@ -1,16 +1,15 @@
 package com.hk.basicdata.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
-
-import com.hk.common.core.enums.CommonStatus;
-
-import com.hk.common.core.web.domain.BaseEntity;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.hk.common.core.annotation.EnumValue;
 
 /**
  * 计划参数数据库实体。

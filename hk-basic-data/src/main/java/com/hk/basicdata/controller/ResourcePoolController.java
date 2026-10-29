@@ -2,7 +2,6 @@ package com.hk.basicdata.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.domain.ResourcePool;
-import com.hk.basicdata.domain.Resource;
 import com.hk.basicdata.domain.dto.ResourcePoolDTO;
 import com.hk.basicdata.domain.vo.ResourcePoolVO;
 import com.hk.basicdata.service.IResourcePoolService;
@@ -69,7 +68,7 @@ public class ResourcePoolController extends BaseController {
     @PostMapping("/add")
     @Log(title = "资源池", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@RequestBody ResourcePoolDTO dto) {
-        return toAjax(resourcePoolService.saveResourcePool(dto, false));
+        return toAjax(resourcePoolService.insertResourcePool(dto));
     }
 
     /**
@@ -81,7 +80,7 @@ public class ResourcePoolController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "资源池", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@RequestBody ResourcePoolDTO dto) {
-        return toAjax(resourcePoolService.saveResourcePool(dto, true));
+        return toAjax(resourcePoolService.updateResourcePool(dto));
     }
 
     /**

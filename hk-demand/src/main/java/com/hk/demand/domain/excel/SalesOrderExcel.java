@@ -5,10 +5,11 @@ import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.enums.BooleanFlag;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import java.math.BigDecimal;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 客户订单行导入导出模型。

@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptySalesOrder, deleteSalesOrder, getSalesOrder, listSalesOrders,
-    saveSalesOrder, showError, type SalesOrderRow
+    createEmptySalesOrder,
+    deleteSalesOrder,
+    getSalesOrder,
+    listSalesOrders,
+    type SalesOrderRow,
+    saveSalesOrder,
+    showError
 } from '@hk/core'
 
 export function useSalesOrders() {
@@ -11,7 +16,7 @@ export function useSalesOrders() {
     const dialogError = shallowRef('')
     const rows = ref<SalesOrderRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptySalesOrder())
     const formTitle = shallowRef('新增客户订单行')

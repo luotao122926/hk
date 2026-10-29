@@ -105,8 +105,8 @@ public class DictTypeController extends BaseController {
     /**
      * 获取字典选择框列表
      */
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         List<DictType> dictTypes = dictTypeService.selectDictTypeAll();
         return success(dictTypeConvert.toVoList(dictTypes));
     }

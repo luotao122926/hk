@@ -1,5 +1,6 @@
 package com.hk.demand.service;
 
+import com.hk.common.core.exception.ServiceException;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.demand.domain.Demand;
 import com.hk.demand.domain.dto.DemandDTO;
@@ -23,11 +24,20 @@ public interface IDemandService extends IService<Demand> {
     List<DemandVO> selectDemandList(DemandDTO query);
 
     /**
-     * 校验并保存其他需求。
+     * 校验并新增其他需求。
      *
-     * @param dto 请求数据
-     * @param update 是否更新已有数据
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean saveDemand(DemandDTO dto, boolean update);
+    boolean insertDemand(DemandDTO dto);
+
+    /**
+     * 校验并更新其他需求。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updateDemand(DemandDTO dto);
 }

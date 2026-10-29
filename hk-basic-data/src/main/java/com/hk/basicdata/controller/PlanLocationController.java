@@ -73,7 +73,7 @@ public class PlanLocationController extends BaseController {
     @PostMapping("/add")
     @Log(title = "计划地点", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@Validated @RequestBody PlanLocationDTO dto) {
-        return toAjax(planLocationService.savePlanLocation(dto, false));
+        return toAjax(planLocationService.insertPlanLocation(dto));
     }
 
     /**
@@ -85,7 +85,7 @@ public class PlanLocationController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "计划地点", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@Validated @RequestBody PlanLocationDTO dto) {
-        return toAjax(planLocationService.savePlanLocation(dto, true));
+        return toAjax(planLocationService.updatePlanLocation(dto));
     }
 
     /**

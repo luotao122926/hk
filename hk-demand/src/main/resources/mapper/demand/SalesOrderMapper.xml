@@ -25,7 +25,8 @@
     </resultMap>
 
     <sql id="salesOrderColumns">
-        id, order_line_id, customer_id, customer_code, customer_name, plan_unit_id, order_qty, delivery_date, priority, accept_early_flag, early_tolerance_days, late_tolerance_days, delay_cost_rate, customer_order_no, status, create_by, create_time, update_by, update_time, remark
+        id
+        , order_line_id, customer_id, customer_code, customer_name, plan_unit_id, order_qty, delivery_date, priority, accept_early_flag, early_tolerance_days, late_tolerance_days, delay_cost_rate, customer_order_no, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="SalesOrderVOResult" type="com.hk.demand.domain.vo.SalesOrderVO" extends="SalesOrderResult"/>
@@ -35,7 +36,27 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.orderLineId}, #{item.customerId}, #{item.customerCode}, #{item.customerName}, #{item.planUnitId}, #{item.orderQty}, #{item.deliveryDate}, #{item.priority}, #{item.acceptEarlyFlag}, #{item.earlyToleranceDays}, #{item.lateToleranceDays}, #{item.delayCostRate}, #{item.customerOrderNo}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.orderLineId},
+        #{item.customerId},
+        #{item.customerCode},
+        #{item.customerName},
+        #{item.planUnitId},
+        #{item.orderQty},
+        #{item.deliveryDate},
+        #{item.priority},
+        #{item.acceptEarlyFlag},
+        #{item.earlyToleranceDays},
+        #{item.lateToleranceDays},
+        #{item.delayCostRate},
+        #{item.customerOrderNo},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -127,7 +148,8 @@
     </sql>
 
     <select id="selectSalesOrderList" resultMap="SalesOrderVOResult">
-        select <include refid="salesOrderColumns"/>
+        select
+        <include refid="salesOrderColumns"/>
         from `Sales_order`
         <where>
             <if test="id != null">
@@ -219,7 +241,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update `Sales_order` set <include refid="batchUpdateColumns"/>
+        update `Sales_order` set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

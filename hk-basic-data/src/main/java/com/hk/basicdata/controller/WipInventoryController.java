@@ -65,7 +65,7 @@ public class WipInventoryController extends BaseController {
     @PostMapping("/add")
     @Log(title = "在制库存", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@RequestBody WipInventoryDTO dto) {
-        return toAjax(wipInventoryService.saveWipInventory(dto, false));
+        return toAjax(wipInventoryService.insertWipInventory(dto));
     }
 
     /**
@@ -77,7 +77,7 @@ public class WipInventoryController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "在制库存", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@RequestBody WipInventoryDTO dto) {
-        return toAjax(wipInventoryService.saveWipInventory(dto, true));
+        return toAjax(wipInventoryService.updateWipInventory(dto));
     }
 
     /**

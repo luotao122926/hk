@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime, showNotice} from '@hk/core'
@@ -9,7 +9,7 @@ import SystemExcelActions from '../../../system/src/components/SystemExcelAction
 import CustomerFormDialog from '../components/CustomerFormDialog.vue'
 import {useCustomers} from '../composables/useCustomers'
 
-const props = withDefaults(defineProps<{embedded?: boolean}>(), {embedded: false})
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 const {
   loading, saving, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
   fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery
@@ -30,10 +30,10 @@ onMounted(fetchRows)
 </script>
 
 <template>
-  <main class="basic-data-page system-standard-page" :class="{'is-embedded': props.embedded}">
+  <main :class="{'is-embedded': props.embedded}" class="basic-data-page system-standard-page">
     <section class="hk-panel basic-data-toolbar system-standard-filter-panel">
-      <SystemDynamicQueryBar :query="query" :loading="loading" :enum-service-prefix="runtimeEnv.prefixes.demand"
-                             @search="search" @reset="resetQuery">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.demand" :loading="loading" :query="query"
+                             @reset="resetQuery" @search="search">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreate">新增</SystemButton>
         </template>
@@ -90,8 +90,8 @@ onMounted(fetchRows)
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchRows"/>
     </section>
-    <CustomerFormDialog :open="formOpen" :loading="saving || detailLoading" :title="formTitle"
-                             :error-message="dialogError" :model-value="formModel"
-                             @close="formOpen = false" @submit="submitForm"/>
+    <CustomerFormDialog :error-message="dialogError" :loading="saving || detailLoading" :model-value="formModel"
+                        :open="formOpen" :title="formTitle"
+                        @close="formOpen = false" @submit="submitForm"/>
   </main>
 </template>

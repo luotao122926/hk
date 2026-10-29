@@ -14,7 +14,6 @@ import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +24,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ProductionLineExcelService extends AbstractExcelService<ProductionLineExcel, ProductionLine, IProductionLineService> {
+public class ProductionLineExcelService extends AbstractExcelService<ProductionLineExcel, ProductionLine, IProductionLineService, Organization, Long, Void, Void> {
 
     @Resource
     private IProductionLineService productionLineService;
@@ -79,34 +78,32 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
 
     @Override
     protected void prepareValidation(List<ProductionLine> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Organization, Long, Void, Void> validationData) {
         List<String> orgCodes = dataList.stream().map(ProductionLine::getOrgCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
-        Map<String, Organization> organizations = new HashMap<>();
+        Map<Object, Organization> organizations = validationData.getSources();
         if (!orgCodes.isEmpty()) {
             organizationService.list(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, orgCodes))
                     .forEach(org -> organizations.put(org.getOrgCode(), org));
         }
         List<String> lineCodes = dataList.stream().map(ProductionLine::getLineCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
-        Map<String, Long> existing = new HashMap<>();
+        Map<Object, Long> existing = validationData.getExisting();
         if (!lineCodes.isEmpty() && !orgCodes.isEmpty()) {
             productionLineService.list(Wrappers.<ProductionLine>lambdaQuery().in(ProductionLine::getLineCode, lineCodes)
                             .in(ProductionLine::getOrgCode, orgCodes))
                     .forEach(row -> existing.put(key(row.getLineCode(), row.getOrgCode()), row.getId()));
         }
-        attributes.put("organizations", organizations);
-        attributes.put("existingProductionLines", existing);
+
     }
 
     @Override
-    protected void validateForeignKey(ProductionLine item, ImportValidationContext<ProductionLine> context,
+    protected void validateForeignKey(ProductionLine item, ImportValidationContext<ProductionLine, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Organization> organizations = (Map<String, Organization>) context.getAttribute("organizations");
-        Organization org = organizations == null ? null : organizations.get(item.getOrgCode());
+        Organization org = context.validationData().getSources().get(item.getOrgCode());
         if (org == null) {
             errors.add("组织编码不存在");
         } else {
@@ -115,27 +112,42 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
         }
     }
 
+    /**
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
+     */
     @Override
-    protected void validateBatchUnique(ProductionLine item, ImportValidationContext<ProductionLine> context,
-                                       List<String> errors) {
-        if (item != null) {
-            validateBatchUnique("lineKey", key(item.getLineCode(), item.getOrgCode()),
-                    "产线编码和组织编码", context, errors);
+    protected Object getBatchUniqueValue(ProductionLine item, ImportValidationContext<ProductionLine, ValidationData<Organization, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
+        return key(item.getLineCode(), item.getOrgCode());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "产线编码和组织编码";
     }
 
     @Override
-    protected void validateUniqueness(ProductionLine item, ImportValidationContext<ProductionLine> context,
+    protected void validateUniqueness(ProductionLine item, ImportValidationContext<ProductionLine, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingProductionLines");
-        Long id = existing == null ? null : existing.get(key(item.getLineCode(), item.getOrgCode()));
+        Long id = context.validationData().getExisting().get(key(item.getLineCode(), item.getOrgCode()));
         if (id == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(id);
         } else {
             errors.add("产线编码和组织编码已存在");

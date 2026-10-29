@@ -3,10 +3,9 @@ package com.hk.basicdata.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.PlanUnit;
-import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.domain.dto.PlanUnitDTO;
 import com.hk.basicdata.domain.vo.PlanUnitVO;
-
+import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.service.IPlanUnitService;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.model.LabelValuePage;
@@ -73,7 +72,7 @@ public class PlanUnitController extends BaseController {
     @PostMapping("/add")
     @Log(title = "计划单元", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@RequestBody PlanUnitDTO dto) {
-        return toAjax(planUnitService.savePlanUnit(dto, false));
+        return toAjax(planUnitService.insertPlanUnit(dto));
     }
 
     /**
@@ -85,7 +84,7 @@ public class PlanUnitController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "计划单元", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@RequestBody PlanUnitDTO dto) {
-        return toAjax(planUnitService.savePlanUnit(dto, true));
+        return toAjax(planUnitService.updatePlanUnit(dto));
     }
 
     /**

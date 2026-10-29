@@ -1,8 +1,8 @@
 package com.hk.demand.domain.vo;
 
+import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
-import com.hk.common.core.web.domain.BaseVO;
 
 /**
  * 客户信息视图对象。

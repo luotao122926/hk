@@ -1,7 +1,8 @@
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-const { defineProps, defineEmits, withDefaults, } = {};
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue';
+
+const {defineProps, defineEmits, withDefaults,} = {};
 const props = withDefaults(defineProps(), {
     modelValue: undefined,
     options: () => [],
@@ -24,7 +25,7 @@ const panelStyle = ref({});
 let positionFrame = null;
 const normalizedOptions = computed(() => props.options.map((option) => {
     if (typeof option !== 'object' || option === null) {
-        return { value: option, label: String(option ?? ''), disabled: false };
+        return {value: option, label: String(option ?? ''), disabled: false};
     }
     const rawValue = option;
     const rawLabel = option;
@@ -36,6 +37,7 @@ const normalizedOptions = computed(() => props.options.map((option) => {
         disabled: Boolean(option.disabled)
     };
 }));
+
 function selectedValues() {
     const value = props.modelValue;
     if (value == null || value === '') {
@@ -43,9 +45,11 @@ function selectedValues() {
     }
     return Array.isArray(value) ? value : [value];
 }
+
 function findLabel(value) {
     return normalizedOptions.value.find((option) => option.value === value)?.label || String(value);
 }
+
 const displayText = computed(() => {
     const values = selectedValues();
     if (values.length === 0) {
@@ -57,6 +61,7 @@ const displayText = computed(() => {
     return findLabel(values[0] ?? '');
 });
 const isSelected = (value) => selectedValues().includes(value);
+
 async function adjustPosition(hideUntilPositioned = false) {
     await nextTick();
     const trigger = triggerRef.value;
@@ -83,12 +88,12 @@ async function adjustPosition(hideUntilPositioned = false) {
     const margin = 6;
     if (rect.bottom + panelHeight + margin <= window.innerHeight) {
         style.top = `${rect.bottom + margin}px`;
-    }
-    else {
+    } else {
         style.bottom = `${window.innerHeight - rect.top + margin}px`;
     }
     panelStyle.value = style;
 }
+
 function schedulePosition() {
     if (positionFrame !== null) {
         cancelAnimationFrame(positionFrame);
@@ -100,6 +105,7 @@ function schedulePosition() {
         }
     });
 }
+
 function toggleOpen() {
     if (props.disabled) {
         return;
@@ -115,11 +121,11 @@ function toggleOpen() {
         };
         open.value = true;
         void adjustPosition(true).then(schedulePosition);
-    }
-    else {
+    } else {
         close();
     }
 }
+
 function close() {
     open.value = false;
     if (positionFrame !== null) {
@@ -127,6 +133,7 @@ function close() {
         positionFrame = null;
     }
 }
+
 function selectOption(option) {
     if (option.disabled) {
         return;
@@ -144,6 +151,7 @@ function selectOption(option) {
     emit('change', option.value);
     open.value = false;
 }
+
 function clearValue(event) {
     event.stopPropagation();
     if (props.disabled) {
@@ -154,12 +162,14 @@ function clearValue(event) {
     emit('change', empty);
     close();
 }
+
 function handleTriggerKeydown(event) {
     if (event.key === 'Escape' && open.value) {
         close();
         triggerRef.value?.focus();
     }
 }
+
 function handleDocumentClick(event) {
     const root = rootRef.value;
     const panel = panelRef.value;
@@ -167,11 +177,13 @@ function handleDocumentClick(event) {
         close();
     }
 }
+
 function handleViewportChange() {
     if (open.value) {
         schedulePosition();
     }
 }
+
 function handlePanelKeydown(event) {
     if (event.key === 'Escape') {
         close();
@@ -192,6 +204,7 @@ function handlePanelKeydown(event) {
         : (currentIndex - 1 + items.length) % items.length;
     items[nextIndex]?.focus();
 }
+
 function handlePanelScroll(event) {
     if (!props.hasMore || props.loadingMore) {
         return;
@@ -201,6 +214,7 @@ function handlePanelScroll(event) {
         emit('load-more');
     }
 }
+
 watch(normalizedOptions, () => {
     if (open.value) {
         schedulePosition();
@@ -248,67 +262,95 @@ __VLS_withDotValue(displayText, {});
 // @ts-ignore
 __VLS_withDotValue(open, {});
 void {};
-/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__value']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__clear']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select']} */ ;
-/** @type {__VLS_StyleScopedClasses['is-open']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__caret']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__panel']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__panel']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__panel']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__option']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__option']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__option']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__option']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select--small']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select--small']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__option']} */ ;
+/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__value']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__clear']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select']} */
+;
+/** @type {__VLS_StyleScopedClasses['is-open']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__caret']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__panel']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__panel']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__panel']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__option']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__option']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__option']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__option']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select--small']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select--small']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__option']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ref: "rootRef",
-    ...{ class: ([`system-select--${__VLS_ctx.size}`, { 'is-open': open.value, 'is-disabled': __VLS_ctx.disabled }]) },
-    ...{ class: "system-select" },
+    ...{class: ([`system-select--${__VLS_ctx.size}`, {'is-open': open.value, 'is-disabled': __VLS_ctx.disabled}])},
+    ...{class: "system-select"},
 });
-/** @type {__VLS_StyleScopedClasses['is-open']} */ ;
-/** @type {__VLS_StyleScopedClasses['is-disabled']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select']} */ ;
+/** @type {__VLS_StyleScopedClasses['is-open']} */
+;
+/** @type {__VLS_StyleScopedClasses['is-disabled']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
-    ...{ onClick: (toggleOpen) },
-    ...{ onKeydown: (handleTriggerKeydown) },
+    ...{onClick: (toggleOpen)},
+    ...{onKeydown: (handleTriggerKeydown)},
     ref: "triggerRef",
     'aria-expanded': (open.value),
     disabled: (__VLS_ctx.disabled),
     'aria-haspopup': "listbox",
-    ...{ class: "system-select__trigger" },
+    ...{class: "system-select__trigger"},
     type: "button",
 });
-/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */ ;
+/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
-    ...{ class: ({ 'is-placeholder': !displayText.value }) },
+    ...{class: ({'is-placeholder': !displayText.value})},
     title: (displayText.value || __VLS_ctx.placeholder),
-    ...{ class: "system-select__value" },
+    ...{class: "system-select__value"},
 });
-/** @type {__VLS_StyleScopedClasses['is-placeholder']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-select__value']} */ ;
+/** @type {__VLS_StyleScopedClasses['is-placeholder']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__value']} */
+;
 (displayText.value || __VLS_ctx.placeholder);
 if (__VLS_ctx.clearable && selectedValues().length > 0) {
     __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
-        ...{ onClick: (clearValue) },
+        ...{onClick: (clearValue)},
         'aria-label': "清除",
-        ...{ class: "system-select__clear" },
+        ...{class: "system-select__clear"},
         role: "button",
     });
-    /** @type {__VLS_StyleScopedClasses['system-select__clear']} */ ;
+    /** @type {__VLS_StyleScopedClasses['system-select__clear']} */
+    ;
 }
 __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
     'aria-hidden': "true",
-    ...{ class: "system-select__caret" },
+    ...{class: "system-select__caret"},
 });
-/** @type {__VLS_StyleScopedClasses['system-select__caret']} */ ;
+/** @type {__VLS_StyleScopedClasses['system-select__caret']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.svg, __VLS_intrinsics.svg)({
     fill: "none",
     height: "16",
@@ -333,52 +375,60 @@ const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
 const __VLS_2 = __VLS_1({
     to: "body",
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const { default: __VLS_5 } = __VLS_nonNull(__VLS_3.slots);
+const {default: __VLS_5} = __VLS_nonNull(__VLS_3.slots);
 if (open.value) {
     __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-        ...{ onKeydown: (handlePanelKeydown) },
-        ...{ onScroll: (handlePanelScroll) },
+        ...{onKeydown: (handlePanelKeydown)},
+        ...{onScroll: (handlePanelScroll)},
         ref: "panelRef",
-        ...{ style: (__VLS_unwrap(panelStyle, {})) },
-        ...{ class: "system-select__panel" },
+        ...{style: (__VLS_unwrap(panelStyle, {}))},
+        ...{class: "system-select__panel"},
         role: "listbox",
     });
-    /** @type {__VLS_StyleScopedClasses['system-select__panel']} */ ;
+    /** @type {__VLS_StyleScopedClasses['system-select__panel']} */
+    ;
     const __VLS_6 = __VLS_tryAsConstant((__VLS_unwrap(normalizedOptions, {})));
     for (const [option] of __VLS_vFor(__VLS_nonNull(__VLS_6))) {
         __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-            ...{ onClick: // @ts-ignore
-                (...[$event]) => {
-                    void $event;
-                    if (!(open.value))
-                        throw 0;
-                    return (selectOption(option));
-                    // @ts-ignore
-                    [size, open, open, open, disabled, disabled, displayText, displayText, displayText, placeholder, placeholder, clearable, panelStyle, normalizedOptions,];
-                } },
+            ...{
+                onClick: // @ts-ignore
+                    (...[$event]) => {
+                        void $event;
+                        if (!(open.value))
+                            throw 0;
+                        return (selectOption(option));
+                        // @ts-ignore
+                        [size, open, open, open, disabled, disabled, displayText, displayText, displayText, placeholder, placeholder, clearable, panelStyle, normalizedOptions,];
+                    }
+            },
             key: (String(option.value)),
             'aria-disabled': (option.disabled || undefined),
             'aria-selected': (__VLS_unwrap(isSelected, {})(option.value)),
-            ...{ class: ({ 'is-selected': __VLS_unwrap(isSelected, {})(option.value), 'is-disabled': option.disabled }) },
-            ...{ class: "system-select__option" },
+            ...{class: ({'is-selected': __VLS_unwrap(isSelected, {})(option.value), 'is-disabled': option.disabled})},
+            ...{class: "system-select__option"},
             role: "option",
             tabindex: "0",
         });
-        /** @type {__VLS_StyleScopedClasses['is-selected']} */ ;
-        /** @type {__VLS_StyleScopedClasses['is-disabled']} */ ;
-        /** @type {__VLS_StyleScopedClasses['system-select__option']} */ ;
+        /** @type {__VLS_StyleScopedClasses['is-selected']} */
+        ;
+        /** @type {__VLS_StyleScopedClasses['is-disabled']} */
+        ;
+        /** @type {__VLS_StyleScopedClasses['system-select__option']} */
+        ;
         __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
             title: (option.label),
-            ...{ class: "system-select__option-label" },
+            ...{class: "system-select__option-label"},
         });
-        /** @type {__VLS_StyleScopedClasses['system-select__option-label']} */ ;
+        /** @type {__VLS_StyleScopedClasses['system-select__option-label']} */
+        ;
         (option.label);
         if (__VLS_unwrap(isSelected, {})(option.value)) {
             __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
                 'aria-hidden': "true",
-                ...{ class: "system-select__check" },
+                ...{class: "system-select__check"},
             });
-            /** @type {__VLS_StyleScopedClasses['system-select__check']} */ ;
+            /** @type {__VLS_StyleScopedClasses['system-select__check']} */
+            ;
             __VLS_asFunctionalElement1(__VLS_intrinsics.svg, __VLS_intrinsics.svg)({
                 fill: "none",
                 height: "16",
@@ -398,9 +448,10 @@ if (open.value) {
     }
     if (__VLS_ctx.loadingMore) {
         __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-            ...{ class: "system-select__loading" },
+            ...{class: "system-select__loading"},
         });
-        /** @type {__VLS_StyleScopedClasses['system-select__loading']} */ ;
+        /** @type {__VLS_StyleScopedClasses['system-select__loading']} */
+        ;
     }
 }
 // @ts-ignore

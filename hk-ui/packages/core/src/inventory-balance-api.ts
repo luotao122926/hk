@@ -30,7 +30,23 @@ export interface InventoryBalanceRow {
 }
 
 export function createEmptyInventoryBalance(): InventoryBalanceRow {
-    return {planUnitId: null, itemCode: "", itemName: "", planLocationCode: "", planLocationName: "", warehouseCode: "", warehouseName: "", orgCode: "", orgName: "", lotNo: "", inventoryType: "", status: "0", createBy: "", updateBy: "", remark: ""}
+    return {
+        planUnitId: null,
+        itemCode: "",
+        itemName: "",
+        planLocationCode: "",
+        planLocationName: "",
+        warehouseCode: "",
+        warehouseName: "",
+        orgCode: "",
+        orgName: "",
+        lotNo: "",
+        inventoryType: "",
+        status: "0",
+        createBy: "",
+        updateBy: "",
+        remark: ""
+    }
 }
 
 export function listInventoryBalances(query: Record<string, unknown>) {
@@ -40,13 +56,13 @@ export function listInventoryBalances(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: InventoryBalanceRow[]; total: number}>({
+    return request<{ rows: InventoryBalanceRow[]; total: number }>({
         path: `/basic-data/inventoryBalance/list?${params.toString()}`, showError: false
     })
 }
 
 export function getInventoryBalance(id: number) {
-    return request<{data: InventoryBalanceRow | null}>({
+    return request<{ data: InventoryBalanceRow | null }>({
         path: `/basic-data/inventoryBalance/getInfo/${id}`, showError: false
     })
 }

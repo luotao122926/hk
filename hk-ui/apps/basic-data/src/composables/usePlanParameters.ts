@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyPlanParameter, deletePlanParameter, getPlanParameter, listPlanParameters,
-    savePlanParameter, showError, type PlanParameterRow
+    createEmptyPlanParameter,
+    deletePlanParameter,
+    getPlanParameter,
+    listPlanParameters,
+    type PlanParameterRow,
+    savePlanParameter,
+    showError
 } from '@hk/core'
 
 export function usePlanParameters() {
@@ -11,7 +16,7 @@ export function usePlanParameters() {
     const dialogError = shallowRef('')
     const rows = ref<PlanParameterRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyPlanParameter())
     const formTitle = shallowRef('新增计划参数')
@@ -70,7 +75,7 @@ export function usePlanParameters() {
                 throw new Error('固定批量必须填写批量基数')
             }
             if (payload.lotSizeMax != null && payload.lotSizeBase != null
-                    && Number(payload.lotSizeMax) < Number(payload.lotSizeBase)) {
+                && Number(payload.lotSizeMax) < Number(payload.lotSizeBase)) {
                 throw new Error('最大批量不能小于批量基数')
             }
             if (Number(payload.safetyStockLevel) > 0 && Number(payload.safetyCoverageDays) > 0) {

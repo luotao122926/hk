@@ -2,8 +2,8 @@ package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.PlanLocationConvert;
-import com.hk.basicdata.domain.PlanLocation;
 import com.hk.basicdata.domain.Organization;
+import com.hk.basicdata.domain.PlanLocation;
 import com.hk.basicdata.domain.excel.PlanLocationExcel;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IPlanLocationService;
@@ -15,13 +15,7 @@ import com.hk.common.core.mybatis.mapper.BatchMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 计划地点导入导出服务。
@@ -30,17 +24,7 @@ import java.util.Set;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class PlanLocationExcelService extends AbstractExcelService<PlanLocationExcel, PlanLocation, IPlanLocationService> {
-
-    /**
-     * 已有地点编码缓存键。
-     */
-    private static final String EXISTING = "existingPlanLocationCodes";
-
-    /**
-     * 组织来源缓存键。
-     */
-    private static final String ORGANIZATIONS = "planLocationOrganizations";
+public class PlanLocationExcelService extends AbstractExcelService<PlanLocationExcel, PlanLocation, IPlanLocationService, Organization, Long, Void, Void> {
 
     @Resource
     private IPlanLocationService planLocationService;
@@ -138,14 +122,14 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     /**
      * 分批预加载已有地点及组织，逐行校验不访问数据库。
      *
-     * @param dataList 导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人员
-     * @param attributes 批次共享属性
+     * @param dataList       导入数据
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人员
+     * @param validationData 本次导入独享的强类型校验数据
      */
     @Override
     protected void prepareValidation(List<PlanLocation> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Organization, Long, Void, Void> validationData) {
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> orgCodes = new LinkedHashSet<>();
         for (PlanLocation row : dataList) {
@@ -158,7 +142,7 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
                 }
             }
         }
-        Map<String, Long> existing = new HashMap<>();
+        Map<Object, Long> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(locationCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -167,7 +151,7 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
                 existing.put(normalize(row.getPlanLocationCode()), row.getId());
             }
         }
-        Map<String, Organization> organizations = new HashMap<>();
+        Map<Object, Organization> organizations = validationData.getSources();
         codes = new ArrayList<>(orgCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -176,19 +160,18 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
                 organizations.put(normalize(row.getOrgCode()), row);
             }
         }
-        attributes.put(EXISTING, existing);
-        attributes.put(ORGANIZATIONS, organizations);
+
     }
 
     /**
      * 校验必填、长度和枚举值，填充默认启用状态。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(PlanLocation item, ImportValidationContext<PlanLocation> context,
+    protected void validateFieldLegal(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -197,27 +180,39 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     }
 
     /**
-     * 先独立校验当前导入批次的地点编码。
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
      *
-     * @param item 导入实体
-     * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected void validateBatchUnique(PlanLocation item, ImportValidationContext<PlanLocation> context,
-                                       List<String> errors) {
-        validateBatchUnique("planLocationCode", normalize(item.getPlanLocationCode()), "计划地点代码", context, errors);
+    protected Object getBatchUniqueValue(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
+        }
+        return normalize(item.getPlanLocationCode());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "计划地点代码";
     }
 
     /**
      * 校验可选组织并填充来源快照，空编码清空关联。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateForeignKey(PlanLocation item, ImportValidationContext<PlanLocation> context,
+    protected void validateForeignKey(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
         item.setOrgId(null);
         item.setOrgName(null);
@@ -225,9 +220,8 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
             item.setOrgCode(null);
             return;
         }
-        Map<?, ?> organizations = (Map<?, ?>) context.getAttribute(ORGANIZATIONS);
-        Object source = organizations.get(normalize(item.getOrgCode()));
-        if (source instanceof Organization organization) {
+        Organization organization = context.validationData().getSources().get(normalize(item.getOrgCode()));
+        if (organization != null) {
             item.setOrgId(organization.getId());
             item.setOrgCode(organization.getOrgCode());
             item.setOrgName(organization.getOrgName());
@@ -239,17 +233,16 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     /**
      * 独立校验数据库唯一性，允许更新时回填已有主键。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(PlanLocation item, ImportValidationContext<PlanLocation> context,
+    protected void validateUniqueness(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
-        Map<?, ?> existing = (Map<?, ?>) context.getAttribute(EXISTING);
-        Object id = existing.get(normalize(item.getPlanLocationCode()));
-        if (id instanceof Long existingId) {
-            if (context.isUpdateSupport()) {
+        Long existingId = context.validationData().getExisting().get(normalize(item.getPlanLocationCode()));
+        if (existingId != null) {
+            if (context.updateSupport()) {
                 item.setId(existingId);
             } else {
                 errors.add("计划地点代码已存在");
@@ -267,4 +260,3 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 }
-

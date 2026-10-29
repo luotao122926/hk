@@ -65,7 +65,7 @@ public class PlanParameterController extends BaseController {
     @PostMapping("/add")
     @Log(title = "计划参数", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@RequestBody PlanParameterDTO dto) {
-        return toAjax(planParameterService.savePlanParameter(dto, false));
+        return toAjax(planParameterService.insertPlanParameter(dto));
     }
 
     /**
@@ -77,7 +77,7 @@ public class PlanParameterController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "计划参数", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@RequestBody PlanParameterDTO dto) {
-        return toAjax(planParameterService.savePlanParameter(dto, true));
+        return toAjax(planParameterService.updatePlanParameter(dto));
     }
 
     /**

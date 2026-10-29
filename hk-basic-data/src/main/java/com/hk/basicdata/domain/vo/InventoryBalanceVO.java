@@ -1,11 +1,12 @@
 package com.hk.basicdata.domain.vo;
 
-import lombok.Getter;
-import lombok.Setter;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseVO;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 库存余额视图对象。

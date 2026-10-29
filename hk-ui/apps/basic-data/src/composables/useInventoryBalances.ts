@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyInventoryBalance, deleteInventoryBalance, getInventoryBalance, listInventoryBalances,
-    saveInventoryBalance, showError, type InventoryBalanceRow
+    createEmptyInventoryBalance,
+    deleteInventoryBalance,
+    getInventoryBalance,
+    type InventoryBalanceRow,
+    listInventoryBalances,
+    saveInventoryBalance,
+    showError
 } from '@hk/core'
 
 export function useInventoryBalances() {
@@ -11,7 +16,7 @@ export function useInventoryBalances() {
     const dialogError = shallowRef('')
     const rows = ref<InventoryBalanceRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyInventoryBalance())
     const formTitle = shallowRef('新增库存余额')

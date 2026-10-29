@@ -1,11 +1,12 @@
 package com.hk.demand.domain.vo;
 
-import lombok.Getter;
-import lombok.Setter;
-import java.util.Date;
-import java.math.BigDecimal;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseVO;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 客户订单行视图对象。

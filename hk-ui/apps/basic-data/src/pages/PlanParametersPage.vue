@@ -1,7 +1,7 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime, showNotice, getCommonEnumOptions, type LabelValue} from '@hk/core'
+import {formatDisplayTime, getCommonEnumOptions, type LabelValue, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -9,7 +9,7 @@ import SystemExcelActions from '../../../system/src/components/SystemExcelAction
 import PlanParameterFormDialog from '../components/PlanParameterFormDialog.vue'
 import {usePlanParameters} from '../composables/usePlanParameters'
 
-const props = withDefaults(defineProps<{embedded?: boolean}>(), {embedded: false})
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 const {
   loading, saving, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
   fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery
@@ -27,13 +27,15 @@ async function remove(id?: number) {
 }
 
 const enums = ref<Record<string, LabelValue<string>[]>>({})
+
 function enumLabel(type: string, code: string) {
   return enums.value[type]?.find(option => option.value === code)?.label || code || '-'
 }
+
 onMounted(async () => {
   await Promise.all([
     fetchRows(),
-    ...["LotSizeRule","PlanBucketGranularity"].map(async type => {
+    ...["LotSizeRule", "PlanBucketGranularity"].map(async type => {
       try {
         enums.value[type] = await getCommonEnumOptions(type, runtimeEnv.prefixes.basicData, false)
       } catch {
@@ -45,10 +47,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="basic-data-page system-standard-page" :class="{'is-embedded': props.embedded}">
+  <main :class="{'is-embedded': props.embedded}" class="basic-data-page system-standard-page">
     <section class="hk-panel basic-data-toolbar system-standard-filter-panel">
-      <SystemDynamicQueryBar :query="query" :loading="loading" :enum-service-prefix="runtimeEnv.prefixes.basicData"
-                             @search="search" @reset="resetQuery">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.basicData" :loading="loading" :query="query"
+                             @reset="resetQuery" @search="search">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreate">新增</SystemButton>
         </template>
@@ -117,8 +119,8 @@ onMounted(async () => {
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchRows"/>
     </section>
-    <PlanParameterFormDialog :open="formOpen" :loading="saving || detailLoading" :title="formTitle"
-                             :error-message="dialogError" :model-value="formModel"
+    <PlanParameterFormDialog :error-message="dialogError" :loading="saving || detailLoading" :model-value="formModel"
+                             :open="formOpen" :title="formTitle"
                              @close="formOpen = false" @submit="submitForm"/>
   </main>
 </template>

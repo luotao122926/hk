@@ -1,14 +1,16 @@
 package com.hk.demand.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-
+import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseDTO;
-import jakarta.validation.constraints.*;
-import com.hk.common.core.annotation.EnumValue;
 
 /**
  * 客户信息请求及查询对象。
@@ -103,6 +105,7 @@ public class CustomerDTO extends BaseDTO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTimeEnd;
+
     /**
      * 获取通用启停状态，空值由业务默认值或必填约束处理。
      *

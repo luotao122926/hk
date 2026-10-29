@@ -2,20 +2,26 @@ package com.hk.basicdata.mapper;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
-import com.hk.basicdata.domain.*;
-import com.hk.basicdata.domain.dto.*;
+import com.hk.basicdata.domain.InTransitInventory;
+import com.hk.basicdata.domain.InventoryBalance;
+import com.hk.basicdata.domain.WipInventory;
+import com.hk.basicdata.domain.dto.InTransitInventoryDTO;
+import com.hk.basicdata.domain.dto.InventoryBalanceDTO;
+import com.hk.basicdata.domain.dto.WipInventoryDTO;
+import jakarta.validation.Validation;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.api.Test;
-import jakarta.validation.Validation;
+
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**

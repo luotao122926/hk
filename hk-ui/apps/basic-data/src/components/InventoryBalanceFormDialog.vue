@@ -1,8 +1,7 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {createEmptyInventoryBalance, getCommonApiOptions, type InventoryBalanceRow, type LabelValue} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
-import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
@@ -10,7 +9,7 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: InventoryBalanceRow
 }>()
-const emit = defineEmits<{close: []; submit: [payload: InventoryBalanceRow]}>()
+const emit = defineEmits<{ close: []; submit: [payload: InventoryBalanceRow] }>()
 const model = reactive<InventoryBalanceRow>(createEmptyInventoryBalance())
 const optionError = shallowRef('')
 const planUnitIdRows = ref<LabelValue[]>([])
@@ -42,7 +41,10 @@ const warehouseIdPage = shallowRef(0)
 const warehouseIdHasMore = shallowRef(true)
 const warehouseIdLoading = shallowRef(false)
 const warehouseIdOptions = computed(() => model.warehouseId && !warehouseIdRows.value.some(option => option.value === model.warehouseId)
-    ? [{value: model.warehouseId, label: model.warehouseName || '当前仓库'}, ...warehouseIdRows.value] : warehouseIdRows.value)
+    ? [{
+      value: model.warehouseId,
+      label: model.warehouseName || '当前仓库'
+    }, ...warehouseIdRows.value] : warehouseIdRows.value)
 
 async function loadwarehouseId() {
   if (warehouseIdLoading.value || !warehouseIdHasMore.value) {
@@ -66,7 +68,10 @@ const inventoryTypePage = shallowRef(0)
 const inventoryTypeHasMore = shallowRef(true)
 const inventoryTypeLoading = shallowRef(false)
 const inventoryTypeOptions = computed(() => model.inventoryType && !inventoryTypeRows.value.some(option => option.value === model.inventoryType)
-    ? [{value: model.inventoryType, label: model.inventoryType as string}, ...inventoryTypeRows.value] : inventoryTypeRows.value)
+    ? [{
+      value: model.inventoryType,
+      label: model.inventoryType as string
+    }, ...inventoryTypeRows.value] : inventoryTypeRows.value)
 
 async function loadinventoryType() {
   if (inventoryTypeLoading.value || !inventoryTypeHasMore.value) {
@@ -108,36 +113,45 @@ watch(() => props.open, async open => {
 </script>
 
 <template>
-  <BasicDataFormDialog :open="open" :title="title" :loading="loading"
-                       :error-message="errorMessage || optionError" eyebrow="库存余额"
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open"
+                       :title="title" eyebrow="库存余额"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="planUnitId">
-        <span>计划单元</span><SystemPagedSelectField v-model="model.planUnitId" :options="planUnitIdOptions" :has-more="planUnitIdHasMore" :loading-more="planUnitIdLoading" @load-more="loadplanUnitId"/>
+        <span>计划单元</span>
+        <SystemPagedSelectField v-model="model.planUnitId" :has-more="planUnitIdHasMore" :loading-more="planUnitIdLoading"
+                                :options="planUnitIdOptions" @load-more="loadplanUnitId"/>
       </label>
       <label class="system-dialog-field" data-column-code="warehouseCode">
-        <span>仓库</span><SystemPagedSelectField v-model="model.warehouseId" :options="warehouseIdOptions" :has-more="warehouseIdHasMore" :loading-more="warehouseIdLoading" @load-more="loadwarehouseId"/>
+        <span>仓库</span>
+        <SystemPagedSelectField v-model="model.warehouseId" :has-more="warehouseIdHasMore" :loading-more="warehouseIdLoading"
+                                :options="warehouseIdOptions" @load-more="loadwarehouseId"/>
       </label>
       <label class="system-dialog-field" data-column-code="lotNo">
-        <span>批次号</span><input v-model="model.lotNo" maxlength="20" />
+        <span>批次号</span><input v-model="model.lotNo" maxlength="20"/>
       </label>
       <label class="system-dialog-field" data-column-code="shelfLifeUntil">
-        <span>保质期至</span><SystemDatePicker v-model="model.shelfLifeUntil" type="date"/>
+        <span>保质期至</span>
+        <SystemDatePicker v-model="model.shelfLifeUntil" type="date"/>
       </label>
       <label class="system-dialog-field" data-column-code="onHandQty">
-        <span>库存数量</span><input v-model="model.onHandQty" type="number" min="0" step="0.0001" required/>
+        <span>库存数量</span><input v-model="model.onHandQty" min="0" required step="0.0001" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="allocatedQty">
-        <span>已分配量</span><input v-model="model.allocatedQty" type="number" min="0" step="0.0001" required/>
+        <span>已分配量</span><input v-model="model.allocatedQty" min="0" required step="0.0001" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="inventoryType">
-        <span>库存类型</span><SystemPagedSelectField v-model="model.inventoryType" :options="inventoryTypeOptions" :has-more="inventoryTypeHasMore" :loading-more="inventoryTypeLoading" @load-more="loadinventoryType"/>
+        <span>库存类型</span>
+        <SystemPagedSelectField v-model="model.inventoryType" :has-more="inventoryTypeHasMore"
+                                :loading-more="inventoryTypeLoading" :options="inventoryTypeOptions"
+                                @load-more="loadinventoryType"/>
       </label>
       <label class="system-dialog-field" data-column-code="inventoryUpperLimit">
-        <span>库存上限</span><input v-model="model.inventoryUpperLimit" type="number" min="0" step="0.0001" />
+        <span>库存上限</span><input v-model="model.inventoryUpperLimit" min="0" step="0.0001" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
-        <span>启停状态</span><BasicDataStatusSwitch v-model="model.status"/>
+        <span>启停状态</span>
+        <BasicDataStatusSwitch v-model="model.status"/>
       </label>
       <label class="system-dialog-field" data-column-code="remark">
         <span>备注</span><textarea v-model="model.remark" maxlength="500" rows="3"/>

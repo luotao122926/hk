@@ -1,7 +1,5 @@
 package com.hk.basicdata.service.excel;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ItemSubstituteConvert;
 import com.hk.basicdata.domain.Item;
@@ -9,6 +7,7 @@ import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.excel.ItemSubstituteExcel;
 import com.hk.basicdata.service.IItemService;
 import com.hk.basicdata.service.IItemSubstituteService;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
@@ -27,7 +26,7 @@ import java.util.*;
  */
 @Service
 public class ItemSubstituteExcelService
-        extends AbstractExcelService<ItemSubstituteExcel, ItemSubstitute, IItemSubstituteService> {
+        extends AbstractExcelService<ItemSubstituteExcel, ItemSubstitute, IItemSubstituteService, Item, Long, Void, Void> {
 
     @Resource
     private IItemSubstituteService itemSubstituteService;
@@ -49,7 +48,7 @@ public class ItemSubstituteExcelService
      * @param errors  错误集合
      */
     @Override
-    protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
+    protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -101,7 +100,7 @@ public class ItemSubstituteExcelService
 
     @Override
     protected void prepareValidation(List<ItemSubstitute> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Item, Long, Void, Void> validationData) {
         List<String> sourceCodes = new ArrayList<>();
         List<String> targetCodes = new ArrayList<>();
         Set<String> codes = new LinkedHashSet<>();
@@ -117,31 +116,29 @@ public class ItemSubstituteExcelService
                 codes.add(targetCode);
             }
         }
-        Map<String, Item> items = new HashMap<>();
+        Map<Object, Item> items = validationData.getSources();
         if (!codes.isEmpty()) {
             itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, codes))
                     .forEach(item -> items.put(item.getItemCode(), item));
         }
-        Map<String, Long> existing = new HashMap<>();
+        Map<Object, Long> existing = validationData.getExisting();
         if (!sourceCodes.isEmpty() && !targetCodes.isEmpty()) {
             itemSubstituteService.list(Wrappers.<ItemSubstitute>lambdaQuery()
                             .in(ItemSubstitute::getPrimaryItemCode, sourceCodes)
                             .in(ItemSubstitute::getSubstituteItemCode, targetCodes))
                     .forEach(row -> existing.put(key(row.getPrimaryItemCode(), row.getSubstituteItemCode()), row.getId()));
         }
-        attributes.put("items", items);
-        attributes.put("existingRelations", existing);
+
     }
 
     @Override
-    protected void validateForeignKey(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
+    protected void validateForeignKey(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Item> items = (Map<String, Item>) context.getAttribute("items");
-        Item source = items == null ? null : items.get(item.getPrimaryItemCode());
-        Item target = items == null ? null : items.get(item.getSubstituteItemCode());
+        Item source = context.validationData().getSources().get(item.getPrimaryItemCode());
+        Item target = context.validationData().getSources().get(item.getSubstituteItemCode());
         if (source == null) {
             errors.add("物料代码不存在");
         }
@@ -150,27 +147,42 @@ public class ItemSubstituteExcelService
         }
     }
 
+    /**
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
+     */
     @Override
-    protected void validateBatchUnique(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
-                                       List<String> errors) {
-        if (item != null) {
-            validateBatchUnique("relation", key(item.getPrimaryItemCode(), item.getSubstituteItemCode()),
-                    "物料编码和替代料编码", context, errors);
+    protected Object getBatchUniqueValue(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
+        return key(item.getPrimaryItemCode(), item.getSubstituteItemCode());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "物料编码和替代料编码";
     }
 
     @Override
-    protected void validateUniqueness(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
+    protected void validateUniqueness(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingRelations");
-        Long id = existing == null ? null : existing.get(key(item.getPrimaryItemCode(), item.getSubstituteItemCode()));
+        Long id = context.validationData().getExisting().get(key(item.getPrimaryItemCode(), item.getSubstituteItemCode()));
         if (id == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(id);
         } else {
             errors.add("物料编码和替代料编码已存在");

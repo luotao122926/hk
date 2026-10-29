@@ -18,6 +18,7 @@ import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.core.excel.processor.EasyExcelProcessor;
 import com.hk.common.core.excel.processor.EasyExcelWriteHandlerRegistry;
 import com.hk.common.core.excel.processor.ExcelFieldDefinition;
@@ -253,29 +254,29 @@ class ItemValidationTest {
         Item duplicate = convert.toEntity(validDto());
         duplicate.setItemCode("code");
         List<Item> rows = List.of(first, duplicate);
-        Map<String, Object> attributes = new HashMap<>();
+        var validationData = new ValidationData<Void, Long, Void, Void>();
         try (var dictionary = mockStatic(DictUtils.class)) {
             dictionary.when(() -> DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE))
                     .thenReturn(Set.of("PCS"));
-            excel.prepareValidation(rows, true, "admin", attributes);
+            excel.prepareValidation(rows, true, "admin", validationData);
             dictionary.verify(() -> DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE), times(1));
         }
-        assertEquals(Set.of("PCS"), attributes.get("itemUomValues"));
+        assertEquals(Set.of("PCS"), validationData.getDictionaryValues());
         List<String> errors = new ArrayList<>();
-        ImportValidationContext<Item> firstContext = new ImportValidationContext<>(1, true, "admin", rows, attributes);
-        excel.validateBatchUnique(first, firstContext, errors);
+        ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> firstContext = new ImportValidationContext<>(1, true, "admin", rows, validationData);
+        ReflectionTestUtils.invokeMethod(excel, "validateBatchUnique", first, firstContext, errors);
         excel.validateUniqueness(first, firstContext, errors);
         assertTrue(errors.isEmpty());
         assertEquals(88L, first.getId());
-        ImportValidationContext<Item> secondContext = new ImportValidationContext<>(2, true, "admin", rows, attributes);
-        excel.validateBatchUnique(duplicate, secondContext, errors);
+        ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> secondContext = new ImportValidationContext<>(2, true, "admin", rows, validationData);
+        ReflectionTestUtils.invokeMethod(excel, "validateBatchUnique", duplicate, secondContext, errors);
         assertFalse(errors.isEmpty());
         errors.clear();
         excel.validateUniqueness(duplicate, secondContext, errors);
         assertTrue(errors.isEmpty(), "数据库唯一性校验不重复执行批次唯一性校验");
-        excel.validateUniqueness(duplicate, new ImportValidationContext<>(2, false, "admin", rows, attributes), errors);
+        excel.validateUniqueness(duplicate, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
         duplicate.setId(null);
-        excel.validateUniqueness(duplicate, new ImportValidationContext<>(2, false, "admin", rows, attributes), errors);
+        excel.validateUniqueness(duplicate, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
         assertTrue(errors.stream().anyMatch(error -> error.contains("已存在")));
         verify(service, times(1)).list(ArgumentMatchers.<Wrapper<Item>>any());
         verifyNoMoreInteractions(service);

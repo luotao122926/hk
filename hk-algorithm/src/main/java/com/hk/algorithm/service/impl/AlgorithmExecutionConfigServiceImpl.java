@@ -1,7 +1,5 @@
 package com.hk.algorithm.service.impl;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
@@ -10,6 +8,7 @@ import com.hk.algorithm.domain.enums.AlgorithmInputType;
 import com.hk.algorithm.domain.enums.AlgorithmMessagePromptType;
 import com.hk.algorithm.mapper.AlgorithmExecutionConfigMapper;
 import com.hk.algorithm.service.IAlgorithmExecutionConfigService;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.message.core.enums.MessageChannelType;

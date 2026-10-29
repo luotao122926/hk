@@ -9,9 +9,10 @@ import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.log.enums.BusinessStatus;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * 系统访问记录表 sys_logininfor

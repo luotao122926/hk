@@ -95,7 +95,8 @@ function selectProductFamily(value: string | number | Array<string | number> | n
       <label class="system-dialog-field" data-column-code="productFamilyId">
         <span>产品组标识</span>
         <SystemPagedSelectField :has-more="hasMore" :loading-more="loadingOptions"
-                                :model-value="localModel.productFamilyId" :options="productFamilyOptions" placeholder="请选择产品组"
+                                :model-value="localModel.productFamilyId" :options="productFamilyOptions"
+                                placeholder="请选择产品组"
                                 @update:model-value="selectProductFamily" @load-more="loadMoreGroups"/>
       </label>
       <label class="system-dialog-field" data-column-code="itemCategory">

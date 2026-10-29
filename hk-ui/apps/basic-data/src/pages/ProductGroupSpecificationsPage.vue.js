@@ -1,42 +1,66 @@
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
-import { runtimeEnv } from '@hk/config/runtime';
-import { onMounted, ref } from 'vue';
-import { formatDisplayTime, listProductFamilyOptions, showNotice } from '@hk/core';
-import { SystemButton, SystemRowActions } from '@hk/ui';
+import {runtimeEnv} from '@hk/config/runtime';
+import {onMounted, ref} from 'vue';
+import {formatDisplayTime, listProductFamilyOptions, showNotice} from '@hk/core';
+import {SystemButton, SystemRowActions} from '@hk/ui';
 import ProductGroupSpecificationFormDialog from '../components/ProductGroupSpecificationFormDialog.vue';
 import SystemPagination from '../../../system/src/components/SystemPagination.vue';
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue';
 import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue';
-import { useProductGroupSpecifications } from '../composables/useProductGroupSpecifications';
-const { defineProps, withDefaults, } = {};
+import {useProductGroupSpecifications} from '../composables/useProductGroupSpecifications';
+
+const {defineProps, withDefaults,} = {};
 const productFamilyOptions = ref([]);
-const { loading, saving, listError, dialogError, rows, total, formOpen, formTitle, formModel, query, hasRows, fetchRows, openCreateForm, openEditForm, submitForm, removeRow, closeForm, resetFilters } = useProductGroupSpecifications();
-const props = withDefaults(defineProps(), { embedded: false });
+const {
+    loading,
+    saving,
+    listError,
+    dialogError,
+    rows,
+    total,
+    formOpen,
+    formTitle,
+    formModel,
+    query,
+    hasRows,
+    fetchRows,
+    openCreateForm,
+    openEditForm,
+    submitForm,
+    removeRow,
+    closeForm,
+    resetFilters
+} = useProductGroupSpecifications();
+const props = withDefaults(defineProps(), {embedded: false});
+
 async function fetchProductFamilyOptions() {
     try {
         const response = await listProductFamilyOptions();
         productFamilyOptions.value = response.data || [];
-    }
-    catch {
+    } catch {
         productFamilyOptions.value = [];
     }
 }
+
 async function handleSearch() {
     query.pageNum = 1;
     await fetchRows();
 }
+
 async function handleReset() {
     resetFilters();
     await fetchRows();
 }
+
 async function handleDelete(id, productGroupName, specification) {
     if (await showNotice(`确认删除“${productGroupName} / ${specification}”产品组规格吗？`)) {
         await removeRow(id);
     }
 }
+
 onMounted(() => Promise.all([fetchRows(), fetchProductFamilyOptions()]));
-const __VLS_defaults = { embedded: false };
+const __VLS_defaults = {embedded: false};
 void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
@@ -56,35 +80,56 @@ __VLS_withDotValue(hasRows, {});
 // @ts-ignore
 __VLS_withDotValue(query, {});
 void {};
-/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-results']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-status']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-status']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-page']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band__actions']} */ ;
+/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-results']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-status']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-status']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-page']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band__actions']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.main, __VLS_intrinsics.main)({
-    ...{ class: ({ 'is-embedded': props.embedded }) },
-    ...{ class: "group-specification-page basic-data-page system-standard-page" },
+    ...{class: ({'is-embedded': props.embedded})},
+    ...{class: "group-specification-page basic-data-page system-standard-page"},
 });
-/** @type {__VLS_StyleScopedClasses['is-embedded']} */ ;
-/** @type {__VLS_StyleScopedClasses['group-specification-page']} */ ;
-/** @type {__VLS_StyleScopedClasses['basic-data-page']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-standard-page']} */ ;
+/** @type {__VLS_StyleScopedClasses['is-embedded']} */
+;
+/** @type {__VLS_StyleScopedClasses['group-specification-page']} */
+;
+/** @type {__VLS_StyleScopedClasses['basic-data-page']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-standard-page']} */
+;
 if (!props.embedded) {
     __VLS_asFunctionalElement1(__VLS_intrinsics.header, __VLS_intrinsics.header)({
-        ...{ class: "group-specification-page__header" },
+        ...{class: "group-specification-page__header"},
     });
-    /** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */ ;
+    /** @type {__VLS_StyleScopedClasses['group-specification-page__header']} */
+    ;
     __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({});
     __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
     __VLS_asFunctionalElement1(__VLS_intrinsics.h1, __VLS_intrinsics.h1)({});
@@ -95,10 +140,10 @@ if (!props.embedded) {
     // @ts-ignore
     const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
         // @ts-ignore
-        ...{ 'onClick': {} }, variant: "primary",
+        ...{'onClick': {}}, variant: "primary",
     }));
     const __VLS_2 = __VLS_1({
-        ...{ 'onClick': {} },
+        ...{'onClick': {}},
         variant: "primary",
     }, ...__VLS_functionalComponentArgsRest(__VLS_1));
     let __VLS_5;
@@ -107,28 +152,35 @@ if (!props.embedded) {
         onClick: (__VLS_unwrap(openCreateForm, {})),
     };
     void __VLS_6;
-    const { default: __VLS_7 } = __VLS_nonNull(__VLS_3.slots);
+    const {default: __VLS_7} = __VLS_nonNull(__VLS_3.slots);
     // @ts-ignore
     [openCreateForm,];
     var __VLS_3;
     var __VLS_4;
 }
 __VLS_asFunctionalElement1(__VLS_intrinsics.section, __VLS_intrinsics.section)({
-    ...{ class: "group-specification-filter-band hk-panel basic-data-toolbar system-standard-filter-panel" },
+    ...{class: "group-specification-filter-band hk-panel basic-data-toolbar system-standard-filter-panel"},
 });
-/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */ ;
-/** @type {__VLS_StyleScopedClasses['hk-panel']} */ ;
-/** @type {__VLS_StyleScopedClasses['basic-data-toolbar']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-standard-filter-panel']} */ ;
+/** @type {__VLS_StyleScopedClasses['group-specification-filter-band']} */
+;
+/** @type {__VLS_StyleScopedClasses['hk-panel']} */
+;
+/** @type {__VLS_StyleScopedClasses['basic-data-toolbar']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-standard-filter-panel']} */
+;
 const __VLS_8 = SystemDynamicQueryBar || SystemDynamicQueryBar;
 // @ts-ignore
 const __VLS_9 = __VLS_asFunctionalComponent1(__VLS_8, new __VLS_8({
     // @ts-ignore
-    ...{ 'onReset': {} }, ...{ 'onSearch': {} }, enumServicePrefix: (runtimeEnv.value.prefixes.basicData), loading: (loading.value), query: (query.value),
+    ...{'onReset': {}}, ...{'onSearch': {}},
+    enumServicePrefix: (runtimeEnv.value.prefixes.basicData),
+    loading: (loading.value),
+    query: (query.value),
 }));
 const __VLS_10 = __VLS_9({
-    ...{ 'onReset': {} },
-    ...{ 'onSearch': {} },
+    ...{'onReset': {}},
+    ...{'onSearch': {}},
     enumServicePrefix: (runtimeEnv.value.prefixes.basicData),
     loading: (loading.value),
     query: (query.value),
@@ -144,19 +196,19 @@ const __VLS_15 = {
     onSearch: (handleSearch),
 };
 void __VLS_15;
-const { default: __VLS_16 } = __VLS_nonNull(__VLS_11.slots);
+const {default: __VLS_16} = __VLS_nonNull(__VLS_11.slots);
 {
-    const { actions: __VLS_17 } = __VLS_nonNull(__VLS_11.slots);
+    const {actions: __VLS_17} = __VLS_nonNull(__VLS_11.slots);
     let __VLS_18;
     /** @ts-ignore @type { | typeof __VLS_components.SystemButton | typeof __VLS_components.SystemButton} */
     SystemButton;
     // @ts-ignore
     const __VLS_19 = __VLS_asFunctionalComponent1(__VLS_18, new __VLS_18({
         // @ts-ignore
-        ...{ 'onClick': {} }, dataButtonName: "新增", variant: "primary",
+        ...{'onClick': {}}, dataButtonName: "新增", variant: "primary",
     }));
     const __VLS_20 = __VLS_19({
-        ...{ 'onClick': {} },
+        ...{'onClick': {}},
         dataButtonName: "新增",
         variant: "primary",
     }, ...__VLS_functionalComponentArgsRest(__VLS_19));
@@ -166,7 +218,7 @@ const { default: __VLS_16 } = __VLS_nonNull(__VLS_11.slots);
         onClick: (__VLS_unwrap(openCreateForm, {})),
     };
     void __VLS_24;
-    const { default: __VLS_25 } = __VLS_nonNull(__VLS_21.slots);
+    const {default: __VLS_25} = __VLS_nonNull(__VLS_21.slots);
     // @ts-ignore
     [openCreateForm, runtimeEnv, loading, query,];
     var __VLS_21;
@@ -175,15 +227,22 @@ const { default: __VLS_16 } = __VLS_nonNull(__VLS_11.slots);
     [];
 }
 {
-    const { moreActions: __VLS_26 } = __VLS_nonNull(__VLS_11.slots);
+    const {moreActions: __VLS_26} = __VLS_nonNull(__VLS_11.slots);
     const __VLS_27 = SystemExcelActions;
     // @ts-ignore
     const __VLS_28 = __VLS_asFunctionalComponent1(__VLS_27, new __VLS_27({
         // @ts-ignore
-        ...{ 'onImported': {} }, hasRows: (hasRows.value), query: (query.value), businessType: "productGroupSpecification", embedded: true, filename: "产品组规格.xlsx", serviceName: "basic-data", updateSupport: true,
+        ...{'onImported': {}},
+        hasRows: (hasRows.value),
+        query: (query.value),
+        businessType: "productGroupSpecification",
+        embedded: true,
+        filename: "产品组规格.xlsx",
+        serviceName: "basic-data",
+        updateSupport: true,
     }));
     const __VLS_29 = __VLS_28({
-        ...{ 'onImported': {} },
+        ...{'onImported': {}},
         hasRows: (hasRows.value),
         query: (query.value),
         businessType: "productGroupSpecification",
@@ -208,22 +267,30 @@ const { default: __VLS_16 } = __VLS_nonNull(__VLS_11.slots);
 var __VLS_11;
 var __VLS_12;
 __VLS_asFunctionalElement1(__VLS_intrinsics.section, __VLS_intrinsics.section)({
-    ...{ class: "group-specification-results hk-panel basic-data-results system-standard-results-panel" },
+    ...{class: "group-specification-results hk-panel basic-data-results system-standard-results-panel"},
 });
-/** @type {__VLS_StyleScopedClasses['group-specification-results']} */ ;
-/** @type {__VLS_StyleScopedClasses['hk-panel']} */ ;
-/** @type {__VLS_StyleScopedClasses['basic-data-results']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-standard-results-panel']} */ ;
+/** @type {__VLS_StyleScopedClasses['group-specification-results']} */
+;
+/** @type {__VLS_StyleScopedClasses['hk-panel']} */
+;
+/** @type {__VLS_StyleScopedClasses['basic-data-results']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-standard-results-panel']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-    ...{ class: "group-specification-table-wrap basic-data-table-wrap system-table-layout-wrap" },
+    ...{class: "group-specification-table-wrap basic-data-table-wrap system-table-layout-wrap"},
 });
-/** @type {__VLS_StyleScopedClasses['group-specification-table-wrap']} */ ;
-/** @type {__VLS_StyleScopedClasses['basic-data-table-wrap']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-table-layout-wrap']} */ ;
+/** @type {__VLS_StyleScopedClasses['group-specification-table-wrap']} */
+;
+/** @type {__VLS_StyleScopedClasses['basic-data-table-wrap']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-table-layout-wrap']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.table, __VLS_intrinsics.table)({
-    ...{ class: "group-specification-table" },
+    ...{class: "group-specification-table"},
 });
-/** @type {__VLS_StyleScopedClasses['group-specification-table']} */ ;
+/** @type {__VLS_StyleScopedClasses['group-specification-table']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.thead, __VLS_intrinsics.thead)({});
 __VLS_asFunctionalElement1(__VLS_intrinsics.tr, __VLS_intrinsics.tr)({});
 __VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
@@ -245,10 +312,12 @@ __VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
     'data-column-code': "createTime",
 });
 __VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
-    ...{ class: "group-specification-table__operation system-table-operation-column" },
+    ...{class: "group-specification-table__operation system-table-operation-column"},
 });
-/** @type {__VLS_StyleScopedClasses['group-specification-table__operation']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-table-operation-column']} */ ;
+/** @type {__VLS_StyleScopedClasses['group-specification-table__operation']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-table-operation-column']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.tbody, __VLS_intrinsics.tbody)({});
 const __VLS_34 = __VLS_tryAsConstant((__VLS_unwrap(rows, {})));
 for (const [row] of __VLS_vFor(__VLS_nonNull(__VLS_34))) {
@@ -265,36 +334,38 @@ for (const [row] of __VLS_vFor(__VLS_nonNull(__VLS_34))) {
     (row.specificationData || '-');
     __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({});
     __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
-        ...{ class: (row.status === '0' ? 'is-enabled' : 'is-disabled') },
-        ...{ class: "group-specification-status" },
+        ...{class: (row.status === '0' ? 'is-enabled' : 'is-disabled')},
+        ...{class: "group-specification-status"},
     });
-    /** @type {__VLS_StyleScopedClasses['group-specification-status']} */ ;
+    /** @type {__VLS_StyleScopedClasses['group-specification-status']} */
+    ;
     (row.status === '0' ? '启用' : '停用');
     __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({});
     (__VLS_unwrap(formatDisplayTime, {})(row.createTime) || '-');
     __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({
-        ...{ class: "system-table-operation-cell" },
+        ...{class: "system-table-operation-cell"},
     });
-    /** @type {__VLS_StyleScopedClasses['system-table-operation-cell']} */ ;
+    /** @type {__VLS_StyleScopedClasses['system-table-operation-cell']} */
+    ;
     let __VLS_35;
     /** @ts-ignore @type { | typeof __VLS_components.SystemRowActions | typeof __VLS_components.SystemRowActions} */
     SystemRowActions;
     // @ts-ignore
     const __VLS_36 = __VLS_asFunctionalComponent1(__VLS_35, new __VLS_35({
-    // @ts-ignore
+        // @ts-ignore
     }));
     const __VLS_37 = __VLS_36({}, ...__VLS_functionalComponentArgsRest(__VLS_36));
-    const { default: __VLS_40 } = __VLS_nonNull(__VLS_38.slots);
+    const {default: __VLS_40} = __VLS_nonNull(__VLS_38.slots);
     let __VLS_41;
     /** @ts-ignore @type { | typeof __VLS_components.SystemButton | typeof __VLS_components.SystemButton} */
     SystemButton;
     // @ts-ignore
     const __VLS_42 = __VLS_asFunctionalComponent1(__VLS_41, new __VLS_41({
         // @ts-ignore
-        ...{ 'onClick': {} }, dataButtonName: "编辑", variant: "ghost",
+        ...{'onClick': {}}, dataButtonName: "编辑", variant: "ghost",
     }));
     const __VLS_43 = __VLS_42({
-        ...{ 'onClick': {} },
+        ...{'onClick': {}},
         dataButtonName: "编辑",
         variant: "ghost",
     }, ...__VLS_functionalComponentArgsRest(__VLS_42));
@@ -302,15 +373,15 @@ for (const [row] of __VLS_vFor(__VLS_nonNull(__VLS_34))) {
     const __VLS_47 = {
         /** @type {typeof __VLS_46.click} */
         onClick: // @ts-ignore
-        (...[$event]) => {
-            void $event;
-            return (__VLS_unwrap(openEditForm, {})(row.id || ''));
-            // @ts-ignore
-            [rows, formatDisplayTime, openEditForm,];
-        },
+            (...[$event]) => {
+                void $event;
+                return (__VLS_unwrap(openEditForm, {})(row.id || ''));
+                // @ts-ignore
+                [rows, formatDisplayTime, openEditForm,];
+            },
     };
     void __VLS_47;
-    const { default: __VLS_48 } = __VLS_nonNull(__VLS_44.slots);
+    const {default: __VLS_48} = __VLS_nonNull(__VLS_44.slots);
     // @ts-ignore
     [];
     var __VLS_44;
@@ -321,10 +392,10 @@ for (const [row] of __VLS_vFor(__VLS_nonNull(__VLS_34))) {
     // @ts-ignore
     const __VLS_50 = __VLS_asFunctionalComponent1(__VLS_49, new __VLS_49({
         // @ts-ignore
-        ...{ 'onClick': {} }, dataButtonName: "删除", variant: "danger",
+        ...{'onClick': {}}, dataButtonName: "删除", variant: "danger",
     }));
     const __VLS_51 = __VLS_50({
-        ...{ 'onClick': {} },
+        ...{'onClick': {}},
         dataButtonName: "删除",
         variant: "danger",
     }, ...__VLS_functionalComponentArgsRest(__VLS_50));
@@ -332,15 +403,15 @@ for (const [row] of __VLS_vFor(__VLS_nonNull(__VLS_34))) {
     const __VLS_55 = {
         /** @type {typeof __VLS_54.click} */
         onClick: // @ts-ignore
-        (...[$event]) => {
-            void $event;
-            return (handleDelete(row.id || 0, row.productGroupName, row.specification));
-            // @ts-ignore
-            [];
-        },
+            (...[$event]) => {
+                void $event;
+                return (handleDelete(row.id || 0, row.productGroupName, row.specification));
+                // @ts-ignore
+                [];
+            },
     };
     void __VLS_55;
-    const { default: __VLS_56 } = __VLS_nonNull(__VLS_52.slots);
+    const {default: __VLS_56} = __VLS_nonNull(__VLS_52.slots);
     // @ts-ignore
     [];
     var __VLS_52;
@@ -353,24 +424,28 @@ for (const [row] of __VLS_vFor(__VLS_nonNull(__VLS_34))) {
 }
 if (loading.value) {
     __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-        ...{ class: "group-specification-empty" },
+        ...{class: "group-specification-empty"},
     });
-    /** @type {__VLS_StyleScopedClasses['group-specification-empty']} */ ;
-}
-else if (!hasRows.value) {
+    /** @type {__VLS_StyleScopedClasses['group-specification-empty']} */
+    ;
+} else if (!hasRows.value) {
     __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-        ...{ class: "group-specification-empty" },
+        ...{class: "group-specification-empty"},
     });
-    /** @type {__VLS_StyleScopedClasses['group-specification-empty']} */ ;
+    /** @type {__VLS_StyleScopedClasses['group-specification-empty']} */
+    ;
 }
 const __VLS_57 = SystemPagination;
 // @ts-ignore
 const __VLS_58 = __VLS_asFunctionalComponent1(__VLS_57, new __VLS_57({
     // @ts-ignore
-    ...{ 'onChange': {} }, pageNum: (query.value.pageNum), pageSize: (query.value.pageSize), total: (__VLS_unwrap(total, {})),
+    ...{'onChange': {}},
+    pageNum: (query.value.pageNum),
+    pageSize: (query.value.pageSize),
+    total: (__VLS_unwrap(total, {})),
 }));
 const __VLS_59 = __VLS_58({
-    ...{ 'onChange': {} },
+    ...{'onChange': {}},
     pageNum: (query.value.pageNum),
     pageSize: (query.value.pageSize),
     total: (__VLS_unwrap(total, {})),
@@ -387,11 +462,17 @@ const __VLS_64 = ProductGroupSpecificationFormDialog;
 // @ts-ignore
 const __VLS_65 = __VLS_asFunctionalComponent1(__VLS_64, new __VLS_64({
     // @ts-ignore
-    ...{ 'onClose': {} }, ...{ 'onSubmit': {} }, errorMessage: (__VLS_unwrap(dialogError, {})), loading: (__VLS_unwrap(saving, {})), modelValue: (__VLS_unwrap(formModel, {})), open: (__VLS_unwrap(formOpen, {})), productFamilies: (__VLS_unwrap(productFamilyOptions, {})), title: (__VLS_unwrap(formTitle, {})),
+    ...{'onClose': {}}, ...{'onSubmit': {}},
+    errorMessage: (__VLS_unwrap(dialogError, {})),
+    loading: (__VLS_unwrap(saving, {})),
+    modelValue: (__VLS_unwrap(formModel, {})),
+    open: (__VLS_unwrap(formOpen, {})),
+    productFamilies: (__VLS_unwrap(productFamilyOptions, {})),
+    title: (__VLS_unwrap(formTitle, {})),
 }));
 const __VLS_66 = __VLS_65({
-    ...{ 'onClose': {} },
-    ...{ 'onSubmit': {} },
+    ...{'onClose': {}},
+    ...{'onSubmit': {}},
     errorMessage: (__VLS_unwrap(dialogError, {})),
     loading: (__VLS_unwrap(saving, {})),
     modelValue: (__VLS_unwrap(formModel, {})),

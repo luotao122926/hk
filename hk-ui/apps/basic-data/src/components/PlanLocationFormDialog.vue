@@ -1,7 +1,13 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {createEmptyPlanLocation, getCommonApiOptions, getCommonEnumOptions, type PlanLocationRow, type LabelValue} from '@hk/core'
+import {
+  createEmptyPlanLocation,
+  getCommonApiOptions,
+  getCommonEnumOptions,
+  type LabelValue,
+  type PlanLocationRow
+} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
@@ -10,7 +16,7 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: PlanLocationRow
 }>()
-const emit = defineEmits<{close: []; submit: [payload: PlanLocationRow]}>()
+const emit = defineEmits<{ close: []; submit: [payload: PlanLocationRow] }>()
 const model = reactive<PlanLocationRow>(createEmptyPlanLocation())
 const types = ref<LabelValue<string>[]>([])
 const organizations = ref<LabelValue[]>([])
@@ -60,8 +66,8 @@ watch(() => props.open, async open => {
 </script>
 
 <template>
-  <BasicDataFormDialog :open="open" :title="title" :loading="loading"
-                       :error-message="errorMessage || optionError" eyebrow="计划地点"
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open"
+                       :title="title" eyebrow="计划地点"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="planLocationCode">
@@ -71,15 +77,17 @@ watch(() => props.open, async open => {
         <span>地点名称</span><input v-model.trim="model.locationName" maxlength="50" required/>
       </label>
       <label class="system-dialog-field" data-column-code="locationType">
-        <span>地点类型</span><SystemSelectField v-model="model.locationType" :options="types" placeholder="请选择地点类型"/>
+        <span>地点类型</span>
+        <SystemSelectField v-model="model.locationType" :options="types" placeholder="请选择地点类型"/>
       </label>
       <label class="system-dialog-field" data-column-code="orgCode">
         <span>所属组织</span>
-        <SystemPagedSelectField v-model="model.orgCode" :options="orgOptions" :has-more="hasMore"
-                                :loading-more="loadingOptions" placeholder="可留空" @load-more="loadOrganizations"/>
+        <SystemPagedSelectField v-model="model.orgCode" :has-more="hasMore" :loading-more="loadingOptions"
+                                :options="orgOptions" placeholder="可留空" @load-more="loadOrganizations"/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
-        <span>数据状态</span><BasicDataStatusSwitch v-model="model.status"/>
+        <span>数据状态</span>
+        <BasicDataStatusSwitch v-model="model.status"/>
       </label>
       <label class="system-dialog-field" data-column-code="remark">
         <span>备注</span><textarea v-model="model.remark" maxlength="500" rows="3"/>

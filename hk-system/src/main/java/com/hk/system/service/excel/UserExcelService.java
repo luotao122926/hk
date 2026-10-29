@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-08-26 15:54:35
  */
 @Service
-public class UserExcelService extends AbstractExcelService<UserExcel, User, IUserService> {
+public class UserExcelService extends AbstractExcelService<UserExcel, User, IUserService, Void, Void, Void, Void> {
 
     @Resource
     private IUserService userService;
@@ -68,5 +68,4 @@ public class UserExcelService extends AbstractExcelService<UserExcel, User, IUse
     protected Class<User> getPersistenceClass() {
         return User.class;
     }
-
 }

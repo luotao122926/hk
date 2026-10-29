@@ -1,16 +1,16 @@
 package com.hk.basicdata.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.basicdata.enums.PlanUnitGrowthRule;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.basicdata.enums.PlanUnitGrowthRule;
-import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.common.core.annotation.EnumValue;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * 计划单元请求及查询对象。
@@ -91,6 +91,24 @@ public class PlanUnitDTO extends BaseDTO {
     @NotBlank(message = "建行规则不能为空")
     @EnumValue(value = PlanUnitGrowthRule.class, useCode = true, message = "建行规则无效")
     private String growthRule;
+    /**
+     * 创建人。
+     */
+    private String createBy;
+    /**
+     * 创建时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+    /**
+     * 更新人。
+     */
+    private String updateBy;
+    /**
+     * 更新时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
 
     /**
      * 获取通用启停状态。
@@ -102,27 +120,5 @@ public class PlanUnitDTO extends BaseDTO {
     public String getStatus() {
         return super.getStatus();
     }
-
-    /**
-     * 创建人。
-     */
-    private String createBy;
-
-    /**
-     * 创建时间。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTime;
-
-    /**
-     * 更新人。
-     */
-    private String updateBy;
-
-    /**
-     * 更新时间。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTime;
 }
 

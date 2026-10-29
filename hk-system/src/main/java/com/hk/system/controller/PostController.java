@@ -102,8 +102,8 @@ public class PostController extends BaseController {
     /**
      * 获取岗位选择框列表
      */
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         List<Post> posts = postService.selectPostAll();
         return success(postConvert.toVoList(posts));
     }

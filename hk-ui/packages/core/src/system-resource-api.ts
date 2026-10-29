@@ -138,7 +138,7 @@ export async function listPageOptions(query: Record<string, unknown> = {}, pageN
  */
 export async function listAllPageOptions(query: Record<string, unknown> = {}) {
     const response = await request<{ data?: PageOption[] }>({
-        path: `/system/page/optionselect${queryString(query)}`,
+        path: `/system/page/optionSelect${queryString(query)}`,
         method: 'GET'
     })
     return {

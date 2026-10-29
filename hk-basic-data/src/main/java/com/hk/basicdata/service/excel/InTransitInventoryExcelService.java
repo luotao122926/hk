@@ -3,31 +3,20 @@ package com.hk.basicdata.service.excel;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.InTransitInventoryConvert;
 import com.hk.basicdata.domain.InTransitInventory;
-
 import com.hk.basicdata.domain.PlanUnit;
-
-import com.hk.basicdata.mapper.PlanUnitMapper;
-
 import com.hk.basicdata.domain.excel.InTransitInventoryExcel;
-
+import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.service.IInTransitInventoryService;
 import com.hk.common.core.enums.CommonStatus;
-
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import com.hk.common.core.exception.ServiceException;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 在途库存导入导出服务。
@@ -36,12 +25,7 @@ import java.util.Set;
  * @date 2026-10-28 12:51:00
  */
 @Service
-public class InTransitInventoryExcelService extends AbstractExcelService<InTransitInventoryExcel, InTransitInventory, IInTransitInventoryService> {
-
-    /**
-     * 批次来源数据缓存键。
-     */
-    private static final String SOURCES = "sources";
+public class InTransitInventoryExcelService extends AbstractExcelService<InTransitInventoryExcel, InTransitInventory, IInTransitInventoryService, PlanUnit, Void, Void, Void> {
 
     @Resource
     private IInTransitInventoryService inTransitInventoryService;
@@ -139,21 +123,21 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
     /**
      * 分批预加载已有记录和关联数据，逐行校验不访问数据库。
      *
-     * @param dataList 导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人员
-     * @param attributes 批次缓存
+     * @param dataList       导入数据
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人员
+     * @param validationData 本次导入独享的强类型校验数据
      */
     @Override
     protected void prepareValidation(List<InTransitInventory> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<PlanUnit, Void, Void, Void> validationData) {
         Set<Long> unitIds = new LinkedHashSet<>();
         for (InTransitInventory row : dataList) {
             if (row.getPlanUnitId() != null) {
                 unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<Long, PlanUnit> units = new HashMap<>();
+        Map<Object, PlanUnit> units = validationData.getSources();
         List<Long> codes = new ArrayList<>(unitIds);
         if (updateSupport) {
             throw new ServiceException("该业务没有唯一业务行编号，仅支持新增导入，请通过编辑修改已有记录");
@@ -164,7 +148,7 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
                 units.put(row.getId(), row);
             }
         }
-        attributes.put(SOURCES, units);
+
         for (InTransitInventory row : dataList) {
             PlanUnit unit = units.get(row.getPlanUnitId());
             if (unit != null) {
@@ -182,12 +166,12 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
     /**
      * 校验字段长度、枚举、数量和跨字段规则。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(InTransitInventory item, ImportValidationContext<InTransitInventory> context, List<String> errors) {
+    protected void validateFieldLegal(InTransitInventory item, ImportValidationContext<InTransitInventory, ValidationData<PlanUnit, Void, Void, Void>> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -197,15 +181,14 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
     /**
      * 校验外键并按来源填充关联快照。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateForeignKey(InTransitInventory item, ImportValidationContext<InTransitInventory> context, List<String> errors) {
-        Map<?, ?> sources = (Map<?, ?>) context.getAttribute(SOURCES);
-        Object source = sources.get(item.getPlanUnitId());
-        if (!(source instanceof PlanUnit)) {
+    protected void validateForeignKey(InTransitInventory item, ImportValidationContext<InTransitInventory, ValidationData<PlanUnit, Void, Void, Void>> context, List<String> errors) {
+        PlanUnit source = context.validationData().getSources().get(item.getPlanUnitId());
+        if (source == null) {
             errors.add("计划单元标识不存在");
         }
     }
@@ -220,5 +203,3 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 }
-
-

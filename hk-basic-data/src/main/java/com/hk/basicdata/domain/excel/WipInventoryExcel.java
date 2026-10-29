@@ -1,15 +1,16 @@
 package com.hk.basicdata.domain.excel;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.basicdata.enums.WipStatus;
+import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.basicdata.enums.WipStatus;
-import com.hk.common.core.enums.CommonStatus;
 
 /**
  * 在制库存独立导入导出模型。

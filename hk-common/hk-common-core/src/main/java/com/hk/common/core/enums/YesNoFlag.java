@@ -31,7 +31,7 @@ public enum YesNoFlag implements BaseCodeEnum {
     /**
      * 创建枚举映射。
      *
-     * @param code 存储编码
+     * @param code  存储编码
      * @param value 展示名称
      */
     YesNoFlag(String code, String value) {

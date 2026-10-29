@@ -5,26 +5,24 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisParameterHandler;
-import com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils;
-import com.hk.common.core.web.domain.BaseEntity;
-import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils;
 import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.web.domain.BaseEntity;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.reflection.MetaObject;
 import org.apache.ibatis.reflection.SystemMetaObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.io.StringReader;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.io.StringReader;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * MyBatis-Plus 审计字段自动填充处理器测试。
@@ -33,6 +31,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @date 2026-08-19 19:00:00
  */
 class AuditMetaObjectHandlerTest {
+
+    /**
+     * 初始化测试实体的 MyBatis-Plus 表元数据。
+     */
+    @BeforeAll
+    static void initializeTableMetadata() {
+        MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "audit-test");
+        TableInfoHelper.initTableInfo(assistant, AuditEntity.class);
+    }
 
     /**
      * 验证手写XML的实体集合参数在参数绑定阶段触发批量新增和修改审计填充。
@@ -91,34 +98,6 @@ class AuditMetaObjectHandlerTest {
     }
 
     /**
-     * 继承公共审计字段的XML测试实体。
-     *
-     * @author hk
-     * @date 2026-10-28 14:30:00
-     */
-    @TableName("audit_entity")
-    private static class XmlAuditEntity extends BaseEntity {
-
-        /**
-         * 获取测试记录标识。
-         *
-         * @return 测试标识
-         */
-        public Long getId() {
-            return 1L;
-        }
-    }
-
-    /**
-     * 初始化测试实体的 MyBatis-Plus 表元数据。
-     */
-    @BeforeAll
-    static void initializeTableMetadata() {
-        MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "audit-test");
-        TableInfoHelper.initTableInfo(assistant, AuditEntity.class);
-    }
-
-    /**
      * 每个测试结束后清理安全上下文。
      */
     @AfterEach
@@ -156,6 +135,25 @@ class AuditMetaObjectHandlerTest {
 
         assertEquals("current-user", entity.getUpdateBy());
         assertTrue(entity.getUpdateTime().getTime() > 0);
+    }
+
+    /**
+     * 继承公共审计字段的XML测试实体。
+     *
+     * @author hk
+     * @date 2026-10-28 14:30:00
+     */
+    @TableName("audit_entity")
+    private static class XmlAuditEntity extends BaseEntity {
+
+        /**
+         * 获取测试记录标识。
+         *
+         * @return 测试标识
+         */
+        public Long getId() {
+            return 1L;
+        }
     }
 
     /**

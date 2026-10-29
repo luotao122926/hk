@@ -1,13 +1,13 @@
 package com.hk.demand.controller;
 
-import com.hk.demand.domain.dto.SalesOrderDTO;
-import com.hk.demand.domain.vo.SalesOrderVO;
-import com.hk.demand.service.ISalesOrderService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
+import com.hk.demand.domain.dto.SalesOrderDTO;
+import com.hk.demand.domain.vo.SalesOrderVO;
+import com.hk.demand.service.ISalesOrderService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -64,7 +64,7 @@ public class SalesOrderController extends BaseController {
     @PostMapping("/add")
     @Log(title = "客户订单行", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@Validated @RequestBody SalesOrderDTO dto) {
-        return toAjax(salesOrderService.saveSalesOrder(dto, false));
+        return toAjax(salesOrderService.insertSalesOrder(dto));
     }
 
     /**
@@ -76,7 +76,7 @@ public class SalesOrderController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "客户订单行", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@Validated @RequestBody SalesOrderDTO dto) {
-        return toAjax(salesOrderService.saveSalesOrder(dto, true));
+        return toAjax(salesOrderService.updateSalesOrder(dto));
     }
 
     /**

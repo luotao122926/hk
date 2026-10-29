@@ -4,6 +4,7 @@ import com.hk.basicdata.domain.InTransitInventory;
 import com.hk.basicdata.domain.dto.InTransitInventoryDTO;
 import com.hk.basicdata.domain.vo.InTransitInventoryVO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
+
 import java.util.List;
 
 /**

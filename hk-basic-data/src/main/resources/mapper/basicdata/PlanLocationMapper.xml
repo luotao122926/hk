@@ -18,7 +18,8 @@
     </resultMap>
 
     <sql id="planLocationColumns">
-        id, plan_location_code, location_name, location_type, org_id, org_code, org_name, status, create_by, create_time, update_by, update_time, remark
+        id
+        , plan_location_code, location_name, location_type, org_id, org_code, org_name, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="PlanLocationVOResult" type="com.hk.basicdata.domain.vo.PlanLocationVO" extends="PlanLocationResult"/>
@@ -28,7 +29,20 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.planLocationCode}, #{item.locationName}, #{item.locationType}, #{item.orgId}, #{item.orgCode}, #{item.orgName}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.planLocationCode},
+        #{item.locationName},
+        #{item.locationType},
+        #{item.orgId},
+        #{item.orgCode},
+        #{item.orgName},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -85,7 +99,8 @@
     </sql>
 
     <select id="selectPlanLocationList" resultMap="PlanLocationVOResult">
-        select <include refid="planLocationColumns"/>
+        select
+        <include refid="planLocationColumns"/>
         from plan_location
         <where>
             <if test="id != null">
@@ -150,7 +165,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update plan_location set <include refid="batchUpdateColumns"/>
+        update plan_location set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

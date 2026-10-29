@@ -1,8 +1,8 @@
 package com.hk.basicdata.domain.vo;
 
+import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
-import com.hk.common.core.web.domain.BaseVO;
 
 /**
  * 资源视图对象。

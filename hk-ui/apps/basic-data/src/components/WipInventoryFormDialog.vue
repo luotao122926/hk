@@ -1,7 +1,13 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {createEmptyWipInventory, getCommonApiOptions, getCommonEnumOptions, type WipInventoryRow, type LabelValue} from '@hk/core'
+import {
+  createEmptyWipInventory,
+  getCommonApiOptions,
+  getCommonEnumOptions,
+  type LabelValue,
+  type WipInventoryRow
+} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
@@ -11,7 +17,7 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: WipInventoryRow
 }>()
-const emit = defineEmits<{close: []; submit: [payload: WipInventoryRow]}>()
+const emit = defineEmits<{ close: []; submit: [payload: WipInventoryRow] }>()
 const model = reactive<WipInventoryRow>(createEmptyWipInventory())
 const optionError = shallowRef('')
 const enumOptions = ref<Record<string, LabelValue<string>[]>>({})
@@ -63,27 +69,32 @@ watch(() => props.open, async open => {
 </script>
 
 <template>
-  <BasicDataFormDialog :open="open" :title="title" :loading="loading"
-                       :error-message="errorMessage || optionError" eyebrow="在制库存"
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open"
+                       :title="title" eyebrow="在制库存"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="planUnitId">
-        <span>计划单元</span><SystemPagedSelectField v-model="model.planUnitId" :options="planUnitIdOptions" :has-more="planUnitIdHasMore" :loading-more="planUnitIdLoading" @load-more="loadplanUnitId"/>
+        <span>计划单元</span>
+        <SystemPagedSelectField v-model="model.planUnitId" :has-more="planUnitIdHasMore" :loading-more="planUnitIdLoading"
+                                :options="planUnitIdOptions" @load-more="loadplanUnitId"/>
       </label>
       <label class="system-dialog-field" data-column-code="wipQty">
-        <span>在制数量</span><input v-model="model.wipQty" type="number" min="0.0001" step="0.0001" required/>
+        <span>在制数量</span><input v-model="model.wipQty" min="0.0001" required step="0.0001" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="expectedCompletionDate">
-        <span>预计完工日期</span><SystemDatePicker v-model="model.expectedCompletionDate" type="date"/>
+        <span>预计完工日期</span>
+        <SystemDatePicker v-model="model.expectedCompletionDate" type="date"/>
       </label>
       <label class="system-dialog-field" data-column-code="wipStatus">
-        <span>在制状态</span><SystemSelectField v-model="model.wipStatus" :options="enumOptions.WipStatus || []"/>
+        <span>在制状态</span>
+        <SystemSelectField v-model="model.wipStatus" :options="enumOptions.WipStatus || []"/>
       </label>
       <label class="system-dialog-field" data-column-code="sourceProdOrderNo">
-        <span>来源生产订单号</span><input v-model="model.sourceProdOrderNo" maxlength="30" />
+        <span>来源生产订单号</span><input v-model="model.sourceProdOrderNo" maxlength="30"/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
-        <span>启停状态</span><BasicDataStatusSwitch v-model="model.status"/>
+        <span>启停状态</span>
+        <BasicDataStatusSwitch v-model="model.status"/>
       </label>
       <label class="system-dialog-field" data-column-code="remark">
         <span>备注</span><textarea v-model="model.remark" maxlength="500" rows="3"/>

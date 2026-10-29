@@ -24,17 +24,38 @@
     </resultMap>
 
     <sql id="planParameterColumns">
-        id, plan_unit_id, lot_size_rule, lot_size_base, lot_size_max, safety_stock_level, safety_coverage_days, frozen_days, slushy_days, plan_bucket_granularity, inventory_target, holding_cost_rate, max_inventory, status, create_by, create_time, update_by, update_time, remark
+        id
+        , plan_unit_id, lot_size_rule, lot_size_base, lot_size_max, safety_stock_level, safety_coverage_days, frozen_days, slushy_days, plan_bucket_granularity, inventory_target, holding_cost_rate, max_inventory, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
-    <resultMap id="PlanParameterVOResult" type="com.hk.basicdata.domain.vo.PlanParameterVO" extends="PlanParameterResult"/>
+    <resultMap id="PlanParameterVOResult" type="com.hk.basicdata.domain.vo.PlanParameterVO"
+               extends="PlanParameterResult"/>
 
     <sql id="batchInsertColumns">
         <include refid="planParameterColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.planUnitId}, #{item.lotSizeRule}, #{item.lotSizeBase}, #{item.lotSizeMax}, #{item.safetyStockLevel}, #{item.safetyCoverageDays}, #{item.frozenDays}, #{item.slushyDays}, #{item.planBucketGranularity}, #{item.inventoryTarget}, #{item.holdingCostRate}, #{item.maxInventory}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.planUnitId},
+        #{item.lotSizeRule},
+        #{item.lotSizeBase},
+        #{item.lotSizeMax},
+        #{item.safetyStockLevel},
+        #{item.safetyCoverageDays},
+        #{item.frozenDays},
+        #{item.slushyDays},
+        #{item.planBucketGranularity},
+        #{item.inventoryTarget},
+        #{item.holdingCostRate},
+        #{item.maxInventory},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -121,7 +142,9 @@
     </sql>
 
     <select id="selectPlanParameterList" resultMap="PlanParameterVOResult">
-        select <include refid="planParameterColumns"/> from plan_parameter
+        select
+        <include refid="planParameterColumns"/>
+        from plan_parameter
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -203,7 +226,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update plan_parameter set <include refid="batchUpdateColumns"/>
+        update plan_parameter set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

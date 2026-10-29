@@ -11,8 +11,8 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ItemWarehouseMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IItemWarehouseService;
-import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
@@ -57,28 +57,56 @@ public class ItemWarehouseServiceImpl extends BaseServiceImpl<ItemWarehouseMappe
     }
 
     /**
-     * 校验真实关联来源后新增或修改物料仓库关系。
+     * 校验并新增物料仓库关系。
      *
-     * @param dto 关系数据
-     * @param update 是否修改现有关系
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveRelation(ItemWarehouseDTO dto, boolean update) {
-        ItemWarehouse original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
+    public boolean insertItemWarehouse(ItemWarehouseDTO dto) {
+        ItemWarehouse relation = itemWarehouseConvert.toEntity(dto);
+        relation.setId(null);
+        validateAndFill(relation, null);
+        relation.setCreateBy(SecurityUtils.getUsername());
+        return save(relation);
+    }
+
+    /**
+     * 校验并更新物料仓库关系。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateItemWarehouse(ItemWarehouseDTO dto) {
+        ItemWarehouse original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
             throw new ServiceException("待修改的物料仓库关系不存在");
         }
+        ItemWarehouse relation = itemWarehouseConvert.toEntity(dto);
+        validateAndFill(relation, original);
+        relation.setUpdateBy(SecurityUtils.getUsername());
+        return updateById(relation);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param relation 待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(ItemWarehouse relation, ItemWarehouse original) {
         List<Item> items = itemMapper.selectList(Wrappers.<Item>lambdaQuery()
-                .eq(Item::getItemCode, dto.getItemCode()));
+                .eq(Item::getItemCode, relation.getItemCode()));
         if (items.size() != 1) {
             throw new ServiceException("物料编码不存在或不唯一");
         }
         List<Warehouse> warehouses = warehouseMapper.selectList(Wrappers.<Warehouse>lambdaQuery()
-                .eq(Warehouse::getWarehouseCode, dto.getWarehouseCode())
-                .eq(dto.getWarehouseId() != null, Warehouse::getId, dto.getWarehouseId())
-                .eq(dto.getOrgCode() != null && !dto.getOrgCode().isBlank(), Warehouse::getOrgCode, dto.getOrgCode()));
+                .eq(Warehouse::getWarehouseCode, relation.getWarehouseCode())
+                .eq(relation.getWarehouseId() != null, Warehouse::getId, relation.getWarehouseId())
+                .eq(relation.getOrgCode() != null && !relation.getOrgCode().isBlank(), Warehouse::getOrgCode, relation.getOrgCode()));
         if (warehouses.size() != 1) {
             throw new ServiceException(warehouses.isEmpty() ? "仓库编码不存在" : "仓库编码对应多个组织，请选择具体仓库");
         }
@@ -86,10 +114,9 @@ public class ItemWarehouseServiceImpl extends BaseServiceImpl<ItemWarehouseMappe
         if (getBaseMapper().selectCount(Wrappers.<ItemWarehouse>lambdaQuery()
                 .eq(ItemWarehouse::getItemId, items.get(0).getId())
                 .eq(ItemWarehouse::getWarehouseId, warehouse.getId())
-                .ne(update, ItemWarehouse::getId, update ? original.getId() : null)) > 0) {
+                .ne(original != null, ItemWarehouse::getId, relation.getId())) > 0) {
             throw new ServiceException("该物料与仓库的关系已存在");
         }
-        ItemWarehouse relation = itemWarehouseConvert.toEntity(dto);
         relation.setItemId(items.get(0).getId());
         relation.setItemCode(items.get(0).getItemCode());
         relation.setItemName(items.get(0).getItemName());
@@ -100,17 +127,11 @@ public class ItemWarehouseServiceImpl extends BaseServiceImpl<ItemWarehouseMappe
         relation.setOrgCode(warehouse.getOrgCode());
         relation.setOrgName(warehouse.getOrgName());
         if (relation.getStatus() == null || relation.getStatus().isBlank()) {
-            relation.setStatus(update ? original.getStatus() : CommonStatus.ENABLED.getCode());
+            relation.setStatus(original != null ? original.getStatus() : CommonStatus.ENABLED.getCode());
         }
         var statusViolations = validator.validateProperty(relation, "status");
         if (!statusViolations.isEmpty()) {
             throw new ServiceException(statusViolations.iterator().next().getMessage());
         }
-        if (update) {
-            relation.setUpdateBy(SecurityUtils.getUsername());
-            return updateById(relation);
-        }
-        relation.setCreateBy(SecurityUtils.getUsername());
-        return save(relation);
     }
 }

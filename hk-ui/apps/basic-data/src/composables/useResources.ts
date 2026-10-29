@@ -1,10 +1,15 @@
 import {runtimeEnv} from '@hk/config/runtime'
-import {getCommonEnumOptions} from '@hk/core'
-import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyResource, deleteResource, getResource, listResources,
-    saveResource, showError, type ResourceRow
+    createEmptyResource,
+    deleteResource,
+    getCommonEnumOptions,
+    getResource,
+    listResources,
+    type ResourceRow,
+    saveResource,
+    showError
 } from '@hk/core'
+import {computed, reactive, ref, shallowRef} from 'vue'
 
 export function useResources() {
     const loading = shallowRef(false)
@@ -13,7 +18,7 @@ export function useResources() {
     const dialogError = shallowRef('')
     const rows = ref<ResourceRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyResource())
     const formTitle = shallowRef('新增资源')

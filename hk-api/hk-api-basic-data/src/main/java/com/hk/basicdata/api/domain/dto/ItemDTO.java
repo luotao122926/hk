@@ -1,12 +1,11 @@
 package com.hk.basicdata.api.domain.dto;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
 import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
@@ -196,6 +195,7 @@ public class ItemDTO extends BaseDTO {
     public boolean isMaintenancePeriodValid() {
         return maintainValidFrom == null || maintainValidTo == null || !maintainValidTo.isBefore(maintainValidFrom);
     }
+
     /**
      * 获取通用启停状态，空值由业务默认值或必填约束处理。
      *

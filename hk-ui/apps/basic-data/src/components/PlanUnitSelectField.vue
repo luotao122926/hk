@@ -1,10 +1,10 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, ref, shallowRef, watch} from 'vue'
 import {getCommonApiOptions, type LabelValue} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 
-const props = defineProps<{modelValue: number | null}>()
-const emit = defineEmits<{'update:modelValue': [value: number | null]}>()
+const props = defineProps<{ modelValue: number | null }>()
+const emit = defineEmits<{ 'update:modelValue': [value: number | null] }>()
 const rows = ref<LabelValue[]>([])
 const page = shallowRef(0)
 const hasMore = shallowRef(true)
@@ -39,7 +39,7 @@ watch(() => props.modelValue, () => {
 </script>
 
 <template>
-  <SystemPagedSelectField :model-value="modelValue" :options="options" :has-more="hasMore" :loading-more="loading"
+  <SystemPagedSelectField :has-more="hasMore" :loading-more="loading" :model-value="modelValue" :options="options"
                           placeholder="请选择计划单元" @load-more="loadMore"
                           @update:model-value="emit('update:modelValue', $event == null ? null : Number($event))"/>
   <span v-if="errorMessage" role="alert">{{ errorMessage }}</span>

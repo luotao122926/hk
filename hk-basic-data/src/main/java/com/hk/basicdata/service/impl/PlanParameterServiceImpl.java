@@ -55,27 +55,52 @@ public class PlanParameterServiceImpl extends BaseServiceImpl<PlanParameterMappe
     }
 
     /**
-     * 校验计划单元及参数唯一性后保存。
+     * 校验并新增计划参数。
      *
-     * @param dto 计划参数数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean savePlanParameter(PlanParameterDTO dto, boolean update) {
-        PlanParameter original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
+    public boolean insertPlanParameter(PlanParameterDTO dto) {
+        PlanParameter entity = planParameterConvert.toEntity(dto);
+        entity.setId(null);
+        validateAndFill(entity, null);
+        return save(entity);
+    }
+
+    /**
+     * 校验并更新计划参数。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updatePlanParameter(PlanParameterDTO dto) {
+        PlanParameter original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
             throw new ServiceException("待修改的计划参数不存在");
         }
         PlanParameter entity = planParameterConvert.toEntity(dto);
+        validateAndFill(entity, original);
+        return updateById(entity);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param entity 待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(PlanParameter entity, PlanParameter original) {
         PlanUnit unit = planUnitMapper.selectOne(Wrappers.<PlanUnit>lambdaQuery()
-                .eq(PlanUnit::getId, dto.getPlanUnitId()));
+                .eq(PlanUnit::getId, entity.getPlanUnitId()));
         if (unit == null) {
             throw new ServiceException("计划单元标识不存在");
         }
         if (count(Wrappers.<PlanParameter>lambdaQuery().eq(PlanParameter::getPlanUnitId, unit.getId())
-                .ne(update, PlanParameter::getId, update ? original.getId() : null)) > 0) {
+                .ne(original != null, PlanParameter::getId, entity.getId())) > 0) {
             throw new ServiceException("该计划单元已配置计划参数");
         }
         entity.setPlanUnitId(unit.getId());
@@ -83,11 +108,6 @@ public class PlanParameterServiceImpl extends BaseServiceImpl<PlanParameterMappe
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        if (update) {
-            return updateById(entity);
-        }
-        entity.setId(null);
-        return save(entity);
     }
 }
 

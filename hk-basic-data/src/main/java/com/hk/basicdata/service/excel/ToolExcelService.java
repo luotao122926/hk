@@ -11,7 +11,6 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +21,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToolService> {
+public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToolService, Void, Long, Void, Void> {
 
     @Resource
     private IToolService toolService;
@@ -72,35 +71,52 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
 
     @Override
     protected void prepareValidation(List<Tool> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
-        Map<String, Long> existing = new HashMap<>();
+                                     ValidationData<Void, Long, Void, Void> validationData) {
+        Map<Object, Long> existing = validationData.getExisting();
         List<String> codes = dataList.stream().map(Tool::getToolCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             toolService.list(Wrappers.<Tool>lambdaQuery().in(Tool::getToolCode, codes))
                     .forEach(row -> existing.put(row.getToolCode(), row.getId()));
         }
-        attributes.put("existingToolCodes", existing);
+
     }
 
+    /**
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
+     */
     @Override
-    protected void validateBatchUnique(Tool item, ImportValidationContext<Tool> context, List<String> errors) {
-        if (item != null) {
-            validateBatchUnique("toolCode", item.getToolCode(), "工具编码", context, errors);
+    protected Object getBatchUniqueValue(Tool item, ImportValidationContext<Tool, ValidationData<Void, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
+        return item.getToolCode();
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "工具编码";
     }
 
     @Override
-    protected void validateUniqueness(Tool item, ImportValidationContext<Tool> context, List<String> errors) {
+    protected void validateUniqueness(Tool item, ImportValidationContext<Tool, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingToolCodes");
-        Long id = existing == null ? null : existing.get(item.getToolCode());
+        Long id = context.validationData().getExisting().get(item.getToolCode());
         if (id == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(id);
         } else {
             errors.add("工具编码已存在");

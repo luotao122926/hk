@@ -5,8 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.annotation.Excel.Type;
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.annotation.Excel.Type;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
@@ -18,11 +18,12 @@ import com.hk.system.api.enums.UserSex;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.Date;
 
 /**
  * 用户对象 sys_user

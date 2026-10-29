@@ -1,10 +1,10 @@
 package com.hk.basicdata.domain.vo;
 
+import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
-import java.math.BigDecimal;
 
-import com.hk.common.core.web.domain.BaseVO;
+import java.math.BigDecimal;
 
 /**
  * 计划参数视图对象。

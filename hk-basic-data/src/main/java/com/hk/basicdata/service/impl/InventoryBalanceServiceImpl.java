@@ -2,16 +2,14 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.InventoryBalanceConvert;
-
-import com.hk.basicdata.domain.PlanUnit;
-
-import com.hk.basicdata.mapper.PlanUnitMapper;
-
 import com.hk.basicdata.domain.InventoryBalance;
+import com.hk.basicdata.domain.PlanUnit;
+import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.dto.InventoryBalanceDTO;
 import com.hk.basicdata.domain.vo.InventoryBalanceVO;
-
 import com.hk.basicdata.mapper.InventoryBalanceMapper;
+import com.hk.basicdata.mapper.PlanUnitMapper;
+import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IInventoryBalanceService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
@@ -22,8 +20,6 @@ import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.hk.basicdata.domain.Warehouse;
-import com.hk.basicdata.mapper.WarehouseMapper;
 import java.util.List;
 
 /**
@@ -61,22 +57,47 @@ public class InventoryBalanceServiceImpl extends BaseServiceImpl<InventoryBalanc
     }
 
     /**
-     * 校验关联来源、填充快照及校验字段后保存。
+     * 校验并新增库存余额。
      *
-     * @param dto 库存余额数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveInventoryBalance(InventoryBalanceDTO dto, boolean update) {
-        InventoryBalance original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
+    public boolean insertInventoryBalance(InventoryBalanceDTO dto) {
+        InventoryBalance entity = inventoryBalanceConvert.toEntity(dto);
+        entity.setId(null);
+        validateAndFill(entity, null);
+        return save(entity);
+    }
+
+    /**
+     * 校验并更新库存余额。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateInventoryBalance(InventoryBalanceDTO dto) {
+        InventoryBalance original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
             throw new ServiceException("待修改的库存余额不存在");
         }
         InventoryBalance entity = inventoryBalanceConvert.toEntity(dto);
+        validateAndFill(entity, original);
+        return updateById(entity);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param entity   待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(InventoryBalance entity, InventoryBalance original) {
         PlanUnit unit = planUnitMapper.selectOne(Wrappers.<PlanUnit>lambdaQuery()
-                .eq(PlanUnit::getId, dto.getPlanUnitId()));
+                .eq(PlanUnit::getId, entity.getPlanUnitId()));
         if (unit == null) {
             throw new ServiceException("计划单元标识不存在");
         }
@@ -91,10 +112,10 @@ public class InventoryBalanceServiceImpl extends BaseServiceImpl<InventoryBalanc
             entity.setStatus(original == null ? CommonStatus.ENABLED.getCode() : original.getStatus());
         }
         List<Warehouse> warehouses = warehouseMapper.selectList(Wrappers.<Warehouse>lambdaQuery()
-                .eq(dto.getWarehouseId() != null, Warehouse::getId, dto.getWarehouseId())
-                .eq(dto.getWarehouseId() == null, Warehouse::getWarehouseCode, dto.getWarehouseCode())
-                .eq(dto.getWarehouseId() == null && dto.getOrgCode() != null && !dto.getOrgCode().isBlank(),
-                        Warehouse::getOrgCode, dto.getOrgCode()));
+                .eq(entity.getWarehouseId() != null, Warehouse::getId, entity.getWarehouseId())
+                .eq(entity.getWarehouseId() == null, Warehouse::getWarehouseCode, entity.getWarehouseCode())
+                .eq(entity.getWarehouseId() == null && entity.getOrgCode() != null && !entity.getOrgCode().isBlank(),
+                        Warehouse::getOrgCode, entity.getOrgCode()));
         if (warehouses.size() != 1) {
             throw new ServiceException("仓库不存在或编码重复，请选择仓库或填写所属组织编码");
         }
@@ -110,7 +131,7 @@ public class InventoryBalanceServiceImpl extends BaseServiceImpl<InventoryBalanc
                 .eq(InventoryBalance::getPlanUnitId, entity.getPlanUnitId())
                 .eq(InventoryBalance::getWarehouseId, entity.getWarehouseId())
                 .eq(InventoryBalance::getLotNo, entity.getLotNo())
-                .ne(update, InventoryBalance::getId, update ? original.getId() : null)) > 0) {
+                .ne(original != null, InventoryBalance::getId, entity.getId())) > 0) {
             throw new ServiceException("同计划单元、仓库和批次的库存余额已存在");
         }
         if (!DictUtils.getRequiredDictValues(InventoryBalance.INVENTORY_TYPE_DICT).contains(entity.getInventoryType())) {
@@ -120,11 +141,6 @@ public class InventoryBalanceServiceImpl extends BaseServiceImpl<InventoryBalanc
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        if (update) {
-            return updateById(entity);
-        }
-        entity.setId(null);
-        return save(entity);
     }
 }
 

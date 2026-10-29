@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyWipInventory, deleteWipInventory, getWipInventory, listWipInventories,
-    saveWipInventory, showError, type WipInventoryRow
+    createEmptyWipInventory,
+    deleteWipInventory,
+    getWipInventory,
+    listWipInventories,
+    saveWipInventory,
+    showError,
+    type WipInventoryRow
 } from '@hk/core'
 
 export function useWipInventories() {
@@ -11,7 +16,7 @@ export function useWipInventories() {
     const dialogError = shallowRef('')
     const rows = ref<WipInventoryRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyWipInventory())
     const formTitle = shallowRef('新增在制库存')

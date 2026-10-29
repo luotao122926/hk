@@ -1,17 +1,18 @@
 package com.hk.basicdata.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.basicdata.enums.InTransitInventoryDocType;
+import com.hk.basicdata.enums.InTransitInventoryReceiptStatus;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.common.core.annotation.EnumValue;
-import jakarta.validation.constraints.*;
-import com.hk.basicdata.enums.InTransitInventoryDocType;
-import com.hk.basicdata.enums.InTransitInventoryReceiptStatus;
-import com.hk.common.core.enums.CommonStatus;
 
 /**
  * 在途库存请求及查询对象。

@@ -198,8 +198,8 @@ public class RoleController extends BaseController {
         return toAjax(roleService.deleteRoleByIds(roleIds));
     }
 
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         return success(roleConvert.toVoList(roleService.selectRoleAll()));
     }
 

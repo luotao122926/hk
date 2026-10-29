@@ -1,12 +1,11 @@
 package com.hk.basicdata.service.excel;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ProductFamilyConvert;
 import com.hk.basicdata.domain.ProductFamily;
 import com.hk.basicdata.domain.excel.ProductFamilyExcel;
 import com.hk.basicdata.service.IProductFamilyService;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
@@ -14,7 +13,6 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +23,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ProductFamilyExcelService extends AbstractExcelService<ProductFamilyExcel, ProductFamily, IProductFamilyService> {
+public class ProductFamilyExcelService extends AbstractExcelService<ProductFamilyExcel, ProductFamily, IProductFamilyService, Void, Long, Void, Void> {
 
     @Resource
     private IProductFamilyService productFamilyService;
@@ -44,7 +42,7 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
      * @param errors  校验错误集合
      */
     @Override
-    protected void validateFieldLegal(ProductFamily item, ImportValidationContext<ProductFamily> context,
+    protected void validateFieldLegal(ProductFamily item, ImportValidationContext<ProductFamily, ValidationData<Void, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -96,35 +94,52 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
 
     @Override
     protected void prepareValidation(List<ProductFamily> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
-        Map<String, Long> existing = new HashMap<>();
+                                     ValidationData<Void, Long, Void, Void> validationData) {
+        Map<Object, Long> existing = validationData.getExisting();
         List<String> codes = dataList.stream().map(ProductFamily::getProductFamilyCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             productFamilyService.list(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getProductFamilyCode, codes))
                     .forEach(row -> existing.put(row.getProductFamilyCode(), row.getId()));
         }
-        attributes.put("existingProductFamilyCodes", existing);
+
     }
 
+    /**
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
+     */
     @Override
-    protected void validateBatchUnique(ProductFamily item, ImportValidationContext<ProductFamily> context, List<String> errors) {
-        if (item != null) {
-            validateBatchUnique("productFamilyCode", item.getProductFamilyCode(), "产品组编码", context, errors);
+    protected Object getBatchUniqueValue(ProductFamily item, ImportValidationContext<ProductFamily, ValidationData<Void, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
+        return item.getProductFamilyCode();
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "产品组编码";
     }
 
     @Override
-    protected void validateUniqueness(ProductFamily item, ImportValidationContext<ProductFamily> context, List<String> errors) {
+    protected void validateUniqueness(ProductFamily item, ImportValidationContext<ProductFamily, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingProductFamilyCodes");
-        Long id = existing == null ? null : existing.get(item.getProductFamilyCode());
+        Long id = context.validationData().getExisting().get(item.getProductFamilyCode());
         if (id == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(id);
         } else {
             errors.add("产品组编码已存在");

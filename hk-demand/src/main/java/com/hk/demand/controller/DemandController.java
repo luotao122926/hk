@@ -1,13 +1,13 @@
 package com.hk.demand.controller;
 
-import com.hk.demand.domain.dto.DemandDTO;
-import com.hk.demand.domain.vo.DemandVO;
-import com.hk.demand.service.IDemandService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
+import com.hk.demand.domain.dto.DemandDTO;
+import com.hk.demand.domain.vo.DemandVO;
+import com.hk.demand.service.IDemandService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -64,7 +64,7 @@ public class DemandController extends BaseController {
     @PostMapping("/add")
     @Log(title = "其他需求", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@Validated @RequestBody DemandDTO dto) {
-        return toAjax(demandService.saveDemand(dto, false));
+        return toAjax(demandService.insertDemand(dto));
     }
 
     /**
@@ -76,7 +76,7 @@ public class DemandController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "其他需求", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@Validated @RequestBody DemandDTO dto) {
-        return toAjax(demandService.saveDemand(dto, true));
+        return toAjax(demandService.updateDemand(dto));
     }
 
     /**

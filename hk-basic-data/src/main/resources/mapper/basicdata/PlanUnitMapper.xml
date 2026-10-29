@@ -19,7 +19,8 @@
     </resultMap>
 
     <sql id="planUnitColumns">
-        id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, growth_rule, status, create_by, create_time, update_by, update_time, remark
+        id
+        , item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, growth_rule, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="PlanUnitVOResult" type="com.hk.basicdata.domain.vo.PlanUnitVO" extends="PlanUnitResult"/>
@@ -29,7 +30,21 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.growthRule}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.itemId},
+        #{item.itemCode},
+        #{item.itemName},
+        #{item.planLocationId},
+        #{item.planLocationCode},
+        #{item.planLocationName},
+        #{item.growthRule},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -91,7 +106,9 @@
     </sql>
 
     <select id="selectPlanUnitList" resultMap="PlanUnitVOResult">
-        select <include refid="planUnitColumns"/> from plan_unit
+        select
+        <include refid="planUnitColumns"/>
+        from plan_unit
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -158,7 +175,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update plan_unit set <include refid="batchUpdateColumns"/>
+        update plan_unit set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

@@ -1,8 +1,7 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.annotation.EnumValue;
-
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -69,6 +68,7 @@ public class CalculationRuleDTO extends BaseDTO {
     @Min(value = 0, message = "小数位数不能小于0")
     @Max(value = 10, message = "小数位数不能大于10")
     private Integer decimalScale;
+
     /**
      * 获取通用启停状态，空值由业务默认值或必填约束处理。
      *

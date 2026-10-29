@@ -1,14 +1,15 @@
 package com.hk.basicdata.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.basicdata.enums.ResourceType;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-
+import com.hk.common.core.web.domain.BaseDTO;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
-import com.hk.common.core.web.domain.BaseDTO;
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.basicdata.enums.ResourceType;
-import jakarta.validation.constraints.*;
-import com.fasterxml.jackson.annotation.JsonFormat;
+
 import java.util.Date;
 
 /**

@@ -2,21 +2,22 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ResourcePoolConvert;
-import com.hk.basicdata.domain.ResourcePool;
 import com.hk.basicdata.domain.PlanLocation;
+import com.hk.basicdata.domain.ResourcePool;
 import com.hk.basicdata.domain.dto.ResourcePoolDTO;
 import com.hk.basicdata.domain.vo.ResourcePoolVO;
-import com.hk.basicdata.mapper.ResourcePoolMapper;
 import com.hk.basicdata.mapper.PlanLocationMapper;
+import com.hk.basicdata.mapper.ResourcePoolMapper;
 import com.hk.basicdata.service.IResourcePoolService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.validation.Validator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -52,22 +53,47 @@ public class ResourcePoolServiceImpl extends BaseServiceImpl<ResourcePoolMapper,
     }
 
     /**
-     * 先校验关联并填充数据，再执行字段约束及唯一性校验。
+     * 校验并新增资源池。
      *
-     * @param dto 保存数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveResourcePool(ResourcePoolDTO dto, boolean update) {
-        ResourcePool original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
+    public boolean insertResourcePool(ResourcePoolDTO dto) {
+        ResourcePool entity = converter.toEntity(dto);
+        entity.setId(null);
+        validateAndFill(entity, null);
+        return save(entity);
+    }
+
+    /**
+     * 校验并更新资源池。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateResourcePool(ResourcePoolDTO dto) {
+        ResourcePool original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
             throw new ServiceException("待修改的资源池不存在");
         }
         ResourcePool entity = converter.toEntity(dto);
+        validateAndFill(entity, original);
+        return updateById(entity);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param entity   待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(ResourcePool entity, ResourcePool original) {
         PlanLocation source = referenceMapper.selectOne(Wrappers.<PlanLocation>lambdaQuery()
-                .eq(PlanLocation::getPlanLocationCode, dto.getPlanLocationCode()));
+                .eq(PlanLocation::getPlanLocationCode, entity.getPlanLocationCode()));
         if (source == null) {
             throw new ServiceException("计划地点编码不存在");
         }
@@ -78,21 +104,16 @@ public class ResourcePoolServiceImpl extends BaseServiceImpl<ResourcePoolMapper,
             entity.setCriticalResourceFlag(YesOrNo.NO.getValue());
         }
         if (entity.getStatus() == null || entity.getStatus().isBlank()) {
-            entity.setStatus(update ? original.getStatus() : CommonStatus.ENABLED.getCode());
+            entity.setStatus(original != null ? original.getStatus() : CommonStatus.ENABLED.getCode());
         }
         var violations = validator.validate(converter.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        if ((!update || !Objects.equals(entity.getPoolCode(), original.getPoolCode()))
+        if ((original == null || !Objects.equals(entity.getPoolCode(), original.getPoolCode()))
                 && count(Wrappers.<ResourcePool>lambdaQuery().eq(ResourcePool::getPoolCode, entity.getPoolCode())
-                .ne(update, ResourcePool::getId, update ? original.getId() : null)) > 0) {
+                .ne(original != null, ResourcePool::getId, entity.getId())) > 0) {
             throw new ServiceException("资源池编码已存在");
         }
-        if (update) {
-            return updateById(entity);
-        }
-        entity.setId(null);
-        return save(entity);
     }
 }

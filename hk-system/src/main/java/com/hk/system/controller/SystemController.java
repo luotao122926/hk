@@ -86,8 +86,8 @@ public class SystemController extends BaseController {
         return toAjax(systemService.deleteSystemByIds(systemIds));
     }
 
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         return success(systemConvert.toVoList(systemService.selectSystemAll()));
     }
 

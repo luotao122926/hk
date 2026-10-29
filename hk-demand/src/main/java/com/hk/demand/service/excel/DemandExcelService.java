@@ -1,26 +1,19 @@
 package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.demand.convert.DemandConvert;
-import com.hk.demand.domain.Demand;
-import com.hk.demand.domain.excel.DemandExcel;
-import com.hk.demand.service.IDemandService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.demand.convert.DemandConvert;
+import com.hk.demand.domain.Demand;
+import com.hk.demand.domain.excel.DemandExcel;
+import com.hk.demand.service.IDemandService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 其他需求导入导出服务。
@@ -29,12 +22,7 @@ import java.util.Set;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand, IDemandService> {
-
-    /**
-     * 已有业务编号缓存键。
-     */
-    private static final String EXISTING = "existingDemandCodes";
+public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand, IDemandService, Void, Demand, Void, Void> {
 
     @Resource
     private IDemandService demandService;
@@ -129,14 +117,14 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
     /**
      * 分批预加载唯一编号，行校验不查询数据库。
      *
-     * @param dataList 导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人员
-     * @param attributes 批次共享属性
+     * @param dataList       导入数据
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人员
+     * @param validationData 本次导入独享的强类型校验数据
      */
     @Override
     protected void prepareValidation(List<Demand> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Void, Demand, Void, Void> validationData) {
         Set<String> codeSet = new LinkedHashSet<>();
         for (Demand row : dataList) {
             if (row != null) {
@@ -148,7 +136,7 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
                 }
             }
         }
-        Map<String, Demand> existing = new HashMap<>();
+        Map<Object, Demand> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(codeSet);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -156,18 +144,18 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
                 existing.put(normalize(row.getDemandRowId()), row);
             }
         }
-        attributes.put(EXISTING, existing);
+
     }
 
     /**
      * 校验必填、长度、数值精度和日期区间。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(Demand item, ImportValidationContext<Demand> context, List<String> errors) {
+    protected void validateFieldLegal(Demand item, ImportValidationContext<Demand, ValidationData<Void, Demand, Void, Void>> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -175,30 +163,42 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
     }
 
     /**
-     * 独立校验导入批次内的业务编号重复。
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
      *
-     * @param item 导入实体
-     * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected void validateBatchUnique(Demand item, ImportValidationContext<Demand> context, List<String> errors) {
-        validateBatchUnique("demandRowId", normalize(item.getDemandRowId()), "需求行编号", context, errors);
+    protected Object getBatchUniqueValue(Demand item, ImportValidationContext<Demand, ValidationData<Void, Demand, Void, Void>> context) {
+        if (item == null) {
+            return null;
+        }
+        return normalize(item.getDemandRowId());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "需求行编号";
     }
 
     /**
      * 独立校验数据库唯一性，支持更新时回填主键。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(Demand item, ImportValidationContext<Demand> context, List<String> errors) {
-        Map<?, ?> existing = (Map<?, ?>) context.getAttribute(EXISTING);
-        Object source = existing.get(normalize(item.getDemandRowId()));
-        if (source instanceof Demand original) {
-            if (context.isUpdateSupport()) {
+    protected void validateUniqueness(Demand item, ImportValidationContext<Demand, ValidationData<Void, Demand, Void, Void>> context, List<String> errors) {
+        Demand original = context.validationData().getExisting().get(normalize(item.getDemandRowId()));
+        if (original != null) {
+            if (context.updateSupport()) {
                 item.setId(original.getId());
             } else {
                 errors.add("需求行编号已存在");

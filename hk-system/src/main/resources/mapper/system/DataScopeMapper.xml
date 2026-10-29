@@ -80,7 +80,9 @@
         #{item.createTime},
         #{item.updateBy},
         #{item.updateTime}
-    , #{item.roleKey}, #{item.roleName}
+        ,
+        #{item.roleKey},
+        #{item.roleName}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -141,8 +143,12 @@
 
     <update id="executeBatchUpdate">
         update sys_data_scope
-        set role_key=case id <foreach collection="list" item="item">when #{item.id} then #{item.roleKey}</foreach> else role_key end,
-        role_name=case id <foreach collection="list" item="item">when #{item.id} then #{item.roleName}</foreach> else role_name end,
+        set role_key=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.roleKey}
+    </foreach> else role_key end,
+        role_name=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.roleName}
+    </foreach> else role_name end,
         <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">

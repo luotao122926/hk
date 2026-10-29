@@ -1,81 +1,104 @@
 package com.hk.common.core.excel.importer.model;
 
-import java.util.HashMap;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
+
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
- * 导入校验上下文
+ * 逐行导入校验上下文，直接持有本批次强类型数据，不进行属性字典二次存储。
  *
- * @param <T> 数据类型
+ * @param <T>            导入实体类型
+ * @param <D>            业务定义的批次校验数据类型
+ * @param rowNum         当前导入行号。
+ * @param updateSupport  是否支持更新已有数据。
+ * @param operName       操作人员账号。
+ * @param dataList       当前批次导入数据。
+ * @param validationData 本批次独享的强类型关联数据和已有记录。
+ * @author hk
+ * @date 2026-10-29 12:00:00
  */
-public class ImportValidationContext<T> {
+public record ImportValidationContext<T, D extends ValidationData<?, ?, ?, ?>>(int rowNum, boolean updateSupport,
+                                                                               String operName, List<T> dataList,
+                                                                               D validationData) {
 
     /**
-     * 当前导入行号。
+     * 创建行级上下文，同一批次的各行直接引用同一个批次数据对象。
+     *
+     * @param rowNum         当前行号
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人
+     * @param dataList       本批次导入实体
+     * @param validationData 本批次独享的校验数据
      */
-    private final int rowNum;
-
-    /**
-     * 是否支持更新已有数据。
-     */
-    private final boolean updateSupport;
-
-    /**
-     * 操作人员账号。
-     */
-    private final String operName;
-
-    /**
-     * 当前批次导入数据。
-     */
-    private final List<T> dataList;
-
-    /**
-     * 导入校验共享属性。
-     */
-    private final Map<String, Object> attributes;
-
     public ImportValidationContext(int rowNum, boolean updateSupport, String operName, List<T> dataList,
-                                   Map<String, Object> attributes) {
+                                   D validationData) {
         this.rowNum = rowNum;
         this.updateSupport = updateSupport;
         this.operName = operName;
         this.dataList = dataList;
-        this.attributes = attributes == null ? new HashMap<>() : attributes;
+        this.validationData = Objects.requireNonNull(validationData, "导入校验数据不能为空");
     }
 
-    public int getRowNum() {
+    /**
+     * 获取当前行号。
+     *
+     * @return 当前行号
+     */
+    @Override
+    public int rowNum() {
         return rowNum;
     }
 
-    public boolean isUpdateSupport() {
+    /**
+     * 获取更新开关。
+     *
+     * @return 是否支持更新
+     */
+    @Override
+    public boolean updateSupport() {
         return updateSupport;
     }
 
-    public String getOperName() {
+    /**
+     * 获取操作人。
+     *
+     * @return 操作人账号
+     */
+    @Override
+    public String operName() {
         return operName;
     }
 
-    public List<T> getDataList() {
+    /**
+     * 获取本批次导入实体。
+     *
+     * @return 导入实体集合
+     */
+    @Override
+    public List<T> dataList() {
         return dataList;
     }
 
-    public Object getAttribute(String key) {
-        return attributes.get(key);
+    /**
+     * 直接获取业务定义的批次校验数据。
+     *
+     * @return 强类型批次校验数据
+     */
+    @Override
+    public D validationData() {
+        return validationData;
     }
 
-    public void setAttribute(String key, Object value) {
-        attributes.put(key, value);
-    }
-
+    /**
+     * 获取本批次指定业务键的重复行索引，不跨导入共享状态。
+     *
+     * @param key 唯一性规则标识
+     * @return 校验值与首次出现行号的索引
+     */
     public Map<Object, Integer> getUniqueCache(String key) {
-        Object value = attributes.get(key);
-        if (value instanceof Map<?, ?> cache) {
-            return (Map<Object, Integer>) cache;
-        }
-        Map<Object, Integer> cache = new HashMap<>();
-        attributes.put(key, cache);
-        return cache;
+        return validationData.getUniqueCache(key);
     }
+
 }

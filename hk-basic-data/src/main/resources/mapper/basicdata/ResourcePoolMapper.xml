@@ -19,7 +19,8 @@
     </resultMap>
 
     <sql id="resourcePoolColumns">
-        id, pool_code, pool_name, pool_type, plan_location_id, plan_location_code, plan_location_name, critical_resource_flag, status, create_by, create_time, update_by, update_time, remark
+        id
+        , pool_code, pool_name, pool_type, plan_location_id, plan_location_code, plan_location_name, critical_resource_flag, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="ResourcePoolVOResult" type="com.hk.basicdata.domain.vo.ResourcePoolVO" extends="ResourcePoolResult"/>
@@ -29,7 +30,21 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.poolCode}, #{item.poolName}, #{item.poolType}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.criticalResourceFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.poolCode},
+        #{item.poolName},
+        #{item.poolType},
+        #{item.planLocationId},
+        #{item.planLocationCode},
+        #{item.planLocationName},
+        #{item.criticalResourceFlag},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -91,7 +106,8 @@
     </sql>
 
     <select id="selectResourcePoolList" resultMap="ResourcePoolVOResult">
-        select <include refid="resourcePoolColumns"/>
+        select
+        <include refid="resourcePoolColumns"/>
         from resource_pool
         <where>
             <if test="id != null">
@@ -159,7 +175,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update resource_pool set <include refid="batchUpdateColumns"/>
+        update resource_pool set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

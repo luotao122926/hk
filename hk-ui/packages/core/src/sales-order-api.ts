@@ -24,7 +24,27 @@ export interface SalesOrderRow {
 }
 
 export function createEmptySalesOrder(): SalesOrderRow {
-    return {orderLineId: "", customerId: null, customerCode: "", customerName: "", planUnitId: null, orderQty: null, deliveryDate: null, priority: null, acceptEarlyFlag: false, earlyToleranceDays: null, lateToleranceDays: null, delayCostRate: null, customerOrderNo: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
+    return {
+        orderLineId: "",
+        customerId: null,
+        customerCode: "",
+        customerName: "",
+        planUnitId: null,
+        orderQty: null,
+        deliveryDate: null,
+        priority: null,
+        acceptEarlyFlag: false,
+        earlyToleranceDays: null,
+        lateToleranceDays: null,
+        delayCostRate: null,
+        customerOrderNo: "",
+        status: "0",
+        createBy: "",
+        createTime: null,
+        updateBy: "",
+        updateTime: null,
+        remark: ""
+    }
 }
 
 export function listSalesOrders(query: Record<string, unknown>) {
@@ -34,18 +54,20 @@ export function listSalesOrders(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: SalesOrderRow[]; total: number}>({
+    return request<{ rows: SalesOrderRow[]; total: number }>({
         path: `/demand/salesOrder/list?${params.toString()}`, showError: false
     })
 }
 
 export function getSalesOrder(id: number) {
-    return request<{data: SalesOrderRow | null}>({path: `/demand/salesOrder/getInfo/${id}`, showError: false})
+    return request<{ data: SalesOrderRow | null }>({path: `/demand/salesOrder/getInfo/${id}`, showError: false})
 }
 
 export function saveSalesOrder(row: SalesOrderRow) {
-    return request({path: `/demand/salesOrder/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
-        body: JSON.stringify(row), showError: false})
+    return request({
+        path: `/demand/salesOrder/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        body: JSON.stringify(row), showError: false
+    })
 }
 
 export function deleteSalesOrder(id: number) {

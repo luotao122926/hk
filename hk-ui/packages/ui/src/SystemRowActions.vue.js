@@ -11,12 +11,15 @@ let __VLS_intrinsics;
 let __VLS_directives;
 void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
 void {};
-/** @type {__VLS_StyleScopedClasses['system-row-actions']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-row-actions']} */ ;
+/** @type {__VLS_StyleScopedClasses['system-row-actions']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-row-actions']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-    ...{ class: "system-row-actions" },
+    ...{class: "system-row-actions"},
 });
-/** @type {__VLS_StyleScopedClasses['system-row-actions']} */ ;
+/** @type {__VLS_StyleScopedClasses['system-row-actions']} */
+;
 var __VLS_0 = {};
 var __VLS_1 = __VLS_0;
 const __VLS_base = (await import('vue')).defineComponent({});

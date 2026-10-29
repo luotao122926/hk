@@ -1,8 +1,5 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
-import {
-    createEmptyDemand, deleteDemand, getDemand, listDemands,
-    saveDemand, showError, type DemandRow
-} from '@hk/core'
+import {createEmptyDemand, deleteDemand, type DemandRow, getDemand, listDemands, saveDemand, showError} from '@hk/core'
 
 export function useDemands() {
     const loading = shallowRef(false)
@@ -11,7 +8,7 @@ export function useDemands() {
     const dialogError = shallowRef('')
     const rows = ref<DemandRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyDemand())
     const formTitle = shallowRef('新增其他需求')

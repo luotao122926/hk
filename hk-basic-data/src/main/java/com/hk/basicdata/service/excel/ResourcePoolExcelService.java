@@ -2,8 +2,8 @@ package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ResourcePoolConvert;
-import com.hk.basicdata.domain.ResourcePool;
 import com.hk.basicdata.domain.PlanLocation;
+import com.hk.basicdata.domain.ResourcePool;
 import com.hk.basicdata.domain.excel.ResourcePoolExcel;
 import com.hk.basicdata.mapper.PlanLocationMapper;
 import com.hk.basicdata.service.IResourcePoolService;
@@ -16,13 +16,7 @@ import com.hk.common.core.mybatis.mapper.BatchMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 资源池导入导出服务。
@@ -31,17 +25,7 @@ import java.util.Set;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolExcel, ResourcePool, IResourcePoolService> {
-
-    /**
-     * 已有资源池编码缓存键。
-     */
-    private static final String EXISTING = "existingPoolCodes";
-
-    /**
-     * 计划地点来源缓存键。
-     */
-    private static final String REFERENCES = "resourcePoolPlanLocations";
+public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolExcel, ResourcePool, IResourcePoolService, PlanLocation, Long, Void, Void> {
 
     @Resource
     private IResourcePoolService resourcePoolService;
@@ -139,14 +123,14 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
     /**
      * 分批预加载已有资源池及计划地点，逐行校验不访问数据库。
      *
-     * @param dataList 导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人员
-     * @param attributes 批次共享属性
+     * @param dataList       导入数据
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人员
+     * @param validationData 本次导入独享的强类型校验数据
      */
     @Override
     protected void prepareValidation(List<ResourcePool> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<PlanLocation, Long, Void, Void> validationData) {
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> planLocationCodes = new LinkedHashSet<>();
         for (ResourcePool row : dataList) {
@@ -159,7 +143,7 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
                 }
             }
         }
-        Map<String, Long> existing = new HashMap<>();
+        Map<Object, Long> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(locationCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -168,7 +152,7 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
                 existing.put(normalize(row.getPoolCode()), row.getId());
             }
         }
-        Map<String, PlanLocation> planLocations = new HashMap<>();
+        Map<Object, PlanLocation> planLocations = validationData.getSources();
         codes = new ArrayList<>(planLocationCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -177,28 +161,26 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
                 planLocations.put(normalize(row.getPlanLocationCode()), row);
             }
         }
-        attributes.put(EXISTING, existing);
-        attributes.put(REFERENCES, planLocations);
+
     }
 
     /**
      * 校验必填、长度和枚举值，填充默认启用状态。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(ResourcePool item, ImportValidationContext<ResourcePool> context,
+    protected void validateFieldLegal(ResourcePool item, ImportValidationContext<ResourcePool, ValidationData<PlanLocation, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item.getCriticalResourceFlag() == null || item.getCriticalResourceFlag().isBlank()) {
             item.setCriticalResourceFlag(YesOrNo.NO.getValue());
         }
         item.setPlanLocationId(null);
         item.setPlanLocationName(null);
-        Map<?, ?> planLocations = (Map<?, ?>) context.getAttribute(REFERENCES);
-        Object source = planLocations.get(normalize(item.getPlanLocationCode()));
-        if (source instanceof PlanLocation planLocation) {
+        PlanLocation planLocation = context.validationData().getSources().get(normalize(item.getPlanLocationCode()));
+        if (planLocation != null) {
             item.setPlanLocationId(planLocation.getId());
             item.setPlanLocationCode(planLocation.getPlanLocationCode());
             item.setPlanLocationName(planLocation.getLocationName());
@@ -212,32 +194,43 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
     }
 
     /**
-     * 先独立校验当前导入批次的资源池编码。
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
      *
-     * @param item 导入实体
-     * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected void validateBatchUnique(ResourcePool item, ImportValidationContext<ResourcePool> context,
-                                       List<String> errors) {
-        validateBatchUnique("poolCode", normalize(item.getPoolCode()), "资源池编码", context, errors);
+    protected Object getBatchUniqueValue(ResourcePool item, ImportValidationContext<ResourcePool, ValidationData<PlanLocation, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
+        }
+        return normalize(item.getPoolCode());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "资源池编码";
     }
 
     /**
      * 独立校验数据库唯一性，允许更新时回填已有主键。
      *
-     * @param item 导入实体
+     * @param item    导入实体
      * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(ResourcePool item, ImportValidationContext<ResourcePool> context,
+    protected void validateUniqueness(ResourcePool item, ImportValidationContext<ResourcePool, ValidationData<PlanLocation, Long, Void, Void>> context,
                                       List<String> errors) {
-        Map<?, ?> existing = (Map<?, ?>) context.getAttribute(EXISTING);
-        Object id = existing.get(normalize(item.getPoolCode()));
-        if (id instanceof Long existingId) {
-            if (context.isUpdateSupport()) {
+        Long existingId = context.validationData().getExisting().get(normalize(item.getPoolCode()));
+        if (existingId != null) {
+            if (context.updateSupport()) {
                 item.setId(existingId);
             } else {
                 errors.add("资源池编码已存在");

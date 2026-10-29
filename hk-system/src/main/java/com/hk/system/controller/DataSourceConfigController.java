@@ -59,8 +59,8 @@ public class DataSourceConfigController extends BaseController {
      *
      * @return 可选数据源配置列表
      */
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         return success(dataSourceConfigConvert.toVoList(dataSourceConfigService.selectOptionList()));
     }
 

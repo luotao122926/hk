@@ -1,9 +1,15 @@
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
-import { SystemButton as SharedSystemButton } from '@hk/ui';
-const { defineProps, withDefaults, } = {};
-const __VLS_props = withDefaults(defineProps(), { variant: 'secondary', size: 'compact', type: 'button', disabled: false });
-const __VLS_defaults = { variant: 'secondary', size: 'compact', type: 'button', disabled: false };
+import {SystemButton as SharedSystemButton} from '@hk/ui';
+
+const {defineProps, withDefaults,} = {};
+const __VLS_props = withDefaults(defineProps(), {
+    variant: 'secondary',
+    size: 'compact',
+    type: 'button',
+    disabled: false
+});
+const __VLS_defaults = {variant: 'secondary', size: 'compact', type: 'button', disabled: false};
 void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
@@ -28,7 +34,7 @@ const __VLS_2 = __VLS_1({
     type: (__VLS_ctx.type),
     variant: (__VLS_ctx.variant),
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const { default: __VLS_5 } = __VLS_nonNull(__VLS_3.slots);
+const {default: __VLS_5} = __VLS_nonNull(__VLS_3.slots);
 var __VLS_6 = {};
 // @ts-ignore
 [disabled, size, type, variant,];

@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyPlanUnit, deletePlanUnit, getPlanUnit, listPlanUnits,
-    savePlanUnit, showError, type PlanUnitRow
+    createEmptyPlanUnit,
+    deletePlanUnit,
+    getPlanUnit,
+    listPlanUnits,
+    type PlanUnitRow,
+    savePlanUnit,
+    showError
 } from '@hk/core'
 
 export function usePlanUnits() {
@@ -11,7 +16,7 @@ export function usePlanUnits() {
     const dialogError = shallowRef('')
     const rows = ref<PlanUnitRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyPlanUnit())
     const formTitle = shallowRef('新增计划单元')

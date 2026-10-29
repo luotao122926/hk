@@ -23,7 +23,20 @@ export interface InTransitInventoryRow {
 }
 
 export function createEmptyInTransitInventory(): InTransitInventoryRow {
-    return {planUnitId: null, itemCode: "", itemName: "", planLocationCode: "", planLocationName: "", docType: "PURCHASE", docNo: "", receiptStatus: "", status: "0", createBy: "", updateBy: "", remark: ""}
+    return {
+        planUnitId: null,
+        itemCode: "",
+        itemName: "",
+        planLocationCode: "",
+        planLocationName: "",
+        docType: "PURCHASE",
+        docNo: "",
+        receiptStatus: "",
+        status: "0",
+        createBy: "",
+        updateBy: "",
+        remark: ""
+    }
 }
 
 export function listInTransitInventories(query: Record<string, unknown>) {
@@ -33,13 +46,13 @@ export function listInTransitInventories(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: InTransitInventoryRow[]; total: number}>({
+    return request<{ rows: InTransitInventoryRow[]; total: number }>({
         path: `/basic-data/inTransitInventory/list?${params.toString()}`, showError: false
     })
 }
 
 export function getInTransitInventory(id: number) {
-    return request<{data: InTransitInventoryRow | null}>({
+    return request<{ data: InTransitInventoryRow | null }>({
         path: `/basic-data/inTransitInventory/getInfo/${id}`, showError: false
     })
 }

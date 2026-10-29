@@ -1,10 +1,7 @@
 package com.hk.demand.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.demand.domain.Customer;
-import com.hk.demand.domain.dto.CustomerDTO;
-import com.hk.demand.domain.vo.CustomerVO;
-import com.hk.demand.service.ICustomerService;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.web.controller.BaseController;
@@ -12,11 +9,14 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
+import com.hk.demand.domain.Customer;
+import com.hk.demand.domain.dto.CustomerDTO;
+import com.hk.demand.domain.vo.CustomerVO;
+import com.hk.demand.service.ICustomerService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import com.hk.common.core.enums.CommonStatus;
 import java.util.Arrays;
 import java.util.List;
 
@@ -69,7 +69,7 @@ public class CustomerController extends BaseController {
     @PostMapping("/add")
     @Log(title = "客户信息", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@Validated @RequestBody CustomerDTO dto) {
-        return toAjax(customerService.saveCustomer(dto, false));
+        return toAjax(customerService.insertCustomer(dto));
     }
 
     /**
@@ -81,7 +81,7 @@ public class CustomerController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "客户信息", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@Validated @RequestBody CustomerDTO dto) {
-        return toAjax(customerService.saveCustomer(dto, true));
+        return toAjax(customerService.updateCustomer(dto));
     }
 
     /**
@@ -95,7 +95,6 @@ public class CustomerController extends BaseController {
     public AjaxResult<Integer> remove(@PathVariable Long[] ids) {
         return toAjax(customerService.removeBatchByIds(Arrays.asList(ids)));
     }
-
 
 
     /**

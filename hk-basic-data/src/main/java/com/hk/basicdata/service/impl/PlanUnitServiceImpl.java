@@ -4,15 +4,14 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.PlanUnitConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.PlanLocation;
-import com.hk.basicdata.domain.PlanUnit;
-import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.domain.PlanParameter;
-import com.hk.basicdata.mapper.PlanParameterMapper;
-import com.hk.basicdata.mapper.PlanLocationMapper;
-import com.hk.basicdata.mapper.PlanUnitMapper;
+import com.hk.basicdata.domain.PlanUnit;
 import com.hk.basicdata.domain.dto.PlanUnitDTO;
 import com.hk.basicdata.domain.vo.PlanUnitVO;
-
+import com.hk.basicdata.mapper.ItemMapper;
+import com.hk.basicdata.mapper.PlanLocationMapper;
+import com.hk.basicdata.mapper.PlanParameterMapper;
+import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.service.IPlanUnitService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
@@ -81,32 +80,57 @@ public class PlanUnitServiceImpl extends BaseServiceImpl<PlanUnitMapper, PlanUni
     }
 
     /**
-     * 校验物料与计划地点唯一性并保存来源快照。
+     * 校验并新增计划单元。
      *
-     * @param dto 计划单元数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean savePlanUnit(PlanUnitDTO dto, boolean update) {
-        PlanUnit original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
+    public boolean insertPlanUnit(PlanUnitDTO dto) {
+        PlanUnit entity = planUnitConvert.toEntity(dto);
+        entity.setId(null);
+        validateAndFill(entity, null);
+        return save(entity);
+    }
+
+    /**
+     * 校验并更新计划单元。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updatePlanUnit(PlanUnitDTO dto) {
+        PlanUnit original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
             throw new ServiceException("待修改的计划单元不存在");
         }
         PlanUnit entity = planUnitConvert.toEntity(dto);
+        validateAndFill(entity, original);
+        return updateById(entity);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param entity   待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(PlanUnit entity, PlanUnit original) {
         if (count(Wrappers.<PlanUnit>lambdaQuery()
-                .eq(PlanUnit::getItemCode, dto.getItemCode())
-                .eq(PlanUnit::getPlanLocationCode, dto.getPlanLocationCode())
-                .ne(update, PlanUnit::getId, update ? original.getId() : null)) > 0) {
+                .eq(PlanUnit::getItemCode, entity.getItemCode())
+                .eq(PlanUnit::getPlanLocationCode, entity.getPlanLocationCode())
+                .ne(original != null, PlanUnit::getId, entity.getId())) > 0) {
             throw new ServiceException("物料与计划地点组合已存在");
         }
-        Item item = itemMapper.selectOne(Wrappers.<Item>lambdaQuery().eq(Item::getItemCode, dto.getItemCode()));
+        Item item = itemMapper.selectOne(Wrappers.<Item>lambdaQuery().eq(Item::getItemCode, entity.getItemCode()));
         if (item == null) {
             throw new ServiceException("物料编码不存在");
         }
         PlanLocation location = planLocationMapper.selectOne(Wrappers.<PlanLocation>lambdaQuery()
-                .eq(PlanLocation::getPlanLocationCode, dto.getPlanLocationCode()));
+                .eq(PlanLocation::getPlanLocationCode, entity.getPlanLocationCode()));
         if (location == null) {
             throw new ServiceException("计划地点代码不存在");
         }
@@ -117,17 +141,12 @@ public class PlanUnitServiceImpl extends BaseServiceImpl<PlanUnitMapper, PlanUni
         entity.setPlanLocationCode(location.getPlanLocationCode());
         entity.setPlanLocationName(location.getLocationName());
         if (entity.getStatus() == null || entity.getStatus().isBlank()) {
-            entity.setStatus(update ? original.getStatus() : CommonStatus.ENABLED.getCode());
+            entity.setStatus(original != null ? original.getStatus() : CommonStatus.ENABLED.getCode());
         }
         var violations = validator.validate(planUnitConvert.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        if (update) {
-            return updateById(entity);
-        }
-        entity.setId(null);
-        return save(entity);
     }
 }
 

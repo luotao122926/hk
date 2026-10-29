@@ -1,6 +1,12 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
-import {createEmptyItemWarehouse, getCommonApiOptions, getWarehouse, type ItemWarehouseRow, type LabelValue} from '@hk/core'
+import {
+  createEmptyItemWarehouse,
+  getCommonApiOptions,
+  getWarehouse,
+  type ItemWarehouseRow,
+  type LabelValue
+} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
@@ -8,7 +14,7 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: ItemWarehouseRow
 }>()
-const emit = defineEmits<{close: []; submit: [payload: ItemWarehouseRow]}>()
+const emit = defineEmits<{ close: []; submit: [payload: ItemWarehouseRow] }>()
 const model = reactive<ItemWarehouseRow>(createEmptyItemWarehouse())
 const items = ref<LabelValue[]>([])
 const warehouses = ref<LabelValue[]>([])
@@ -93,20 +99,20 @@ async function selectWarehouse(value: string | number | Array<string | number> |
 </script>
 
 <template>
-  <BasicDataFormDialog :open="open" :title="title" :loading="loading || warehouseLoading"
-                       :error-message="errorMessage || optionError" eyebrow="物料仓库关系"
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading || warehouseLoading" :open="open"
+                       :title="title" eyebrow="物料仓库关系"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="itemCode">
         <span>物料代码</span>
-        <SystemPagedSelectField v-model="model.itemCode" :options="itemOptions" :has-more="itemHasMore"
-                                :loading-more="itemLoading" placeholder="请选择物料"
+        <SystemPagedSelectField v-model="model.itemCode" :has-more="itemHasMore" :loading-more="itemLoading"
+                                :options="itemOptions" placeholder="请选择物料"
                                 @load-more="loadOptions('item')"/>
       </label>
       <label class="system-dialog-field" data-column-code="warehouseCode">
         <span>仓库</span>
-        <SystemPagedSelectField :model-value="model.warehouseId" :options="warehouseOptions"
-                                :has-more="warehouseHasMore" :loading-more="warehouseLoading"
+        <SystemPagedSelectField :has-more="warehouseHasMore" :loading-more="warehouseLoading"
+                                :model-value="model.warehouseId" :options="warehouseOptions"
                                 placeholder="请选择仓库" @update:model-value="selectWarehouse"
                                 @load-more="loadOptions('warehouse')"/>
       </label>
@@ -117,7 +123,8 @@ async function selectWarehouse(value: string | number | Array<string | number> |
         <span>组织名称</span><input :value="model.orgName" disabled/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
-        <span>状态</span><BasicDataStatusSwitch v-model="model.status"/>
+        <span>状态</span>
+        <BasicDataStatusSwitch v-model="model.status"/>
       </label>
       <label class="system-dialog-field" data-column-code="remark">
         <span>备注</span><textarea v-model="model.remark" maxlength="500" rows="3"/>

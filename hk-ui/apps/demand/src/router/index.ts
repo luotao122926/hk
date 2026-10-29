@@ -5,7 +5,11 @@ export const router = createRouter({
     routes: [
         {path: '/', redirect: '/sales-orders'},
         {path: '/customers', component: () => import('../pages/CustomersPage.vue')},
-        {path: '/sales-orders', alias: '/ibp/order-information', component: () => import('../pages/SalesOrdersPage.vue')},
+        {
+            path: '/sales-orders',
+            alias: '/ibp/order-information',
+            component: () => import('../pages/SalesOrdersPage.vue')
+        },
         {path: '/demands', component: () => import('../pages/DemandsPage.vue')}
     ]
 })

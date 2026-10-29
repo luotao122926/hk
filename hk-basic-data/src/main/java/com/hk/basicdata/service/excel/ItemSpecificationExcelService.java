@@ -13,7 +13,6 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +24,7 @@ import java.util.Map;
  */
 @Service
 public class ItemSpecificationExcelService
-        extends AbstractExcelService<ItemSpecificationExcel, ItemSpecification, IItemSpecificationService> {
+        extends AbstractExcelService<ItemSpecificationExcel, ItemSpecification, IItemSpecificationService, Long, Void, Void, Void> {
 
     @Resource
     private IItemSpecificationService itemSpecificationService;
@@ -79,8 +78,8 @@ public class ItemSpecificationExcelService
 
     @Override
     protected void prepareValidation(List<ItemSpecification> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
-        Map<String, Long> itemIds = new HashMap<>();
+                                     ValidationData<Long, Void, Void, Void> validationData) {
+        Map<Object, Long> itemIds = validationData.getSources();
         List<String> codes = dataList.stream().map(ItemSpecification::getItemCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
@@ -88,22 +87,20 @@ public class ItemSpecificationExcelService
                 itemIds.put(item.getItemCode(), item.getId());
             }
         }
-        attributes.put("itemIds", itemIds);
+
     }
 
     @Override
-    protected void validateForeignKey(ItemSpecification item, ImportValidationContext<ItemSpecification> context,
+    protected void validateForeignKey(ItemSpecification item, ImportValidationContext<ItemSpecification, ValidationData<Long, Void, Void, Void>> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> itemIds = (Map<String, Long>) context.getAttribute("itemIds");
-        Long itemId = itemIds == null ? null : itemIds.get(item.getItemCode());
+        Long itemId = context.validationData().getSources().get(item.getItemCode());
         if (itemId == null) {
             errors.add("物料代码不存在");
         } else {
             item.setItemId(itemId);
         }
     }
-
 }

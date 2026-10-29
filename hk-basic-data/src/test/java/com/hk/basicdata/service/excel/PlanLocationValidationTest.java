@@ -10,15 +10,14 @@ import com.hk.basicdata.service.IPlanLocationService;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -53,11 +52,11 @@ class PlanLocationValidationTest {
         PlanLocation row = location("pl");
         row.setOrgCode("org");
         List<PlanLocation> rows = List.of(row);
-        Map<String, Object> attributes = new HashMap<>();
-        service.prepareValidation(rows, true, "admin", attributes);
-        var context = new ImportValidationContext<>(2, true, "admin", rows, attributes);
+        var validationData = new ValidationData<Organization, Long, Void, Void>();
+        service.prepareValidation(rows, true, "admin", validationData);
+        var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
-        service.validateBatchUnique(row, context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
         service.validateForeignKey(row, context, errors);
         service.validateUniqueness(row, context, errors);
         assertTrue(errors.isEmpty());
@@ -65,7 +64,7 @@ class PlanLocationValidationTest {
         assertEquals(8L, row.getOrgId());
         assertEquals("ORG", row.getOrgCode());
         assertEquals("生产组织", row.getOrgName());
-        service.validateBatchUnique(location("PL"), context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", location("PL"), context, errors);
         assertTrue(errors.stream().anyMatch(error -> error.contains("重复")));
         errors.clear();
         row.setOrgCode("");
@@ -78,7 +77,7 @@ class PlanLocationValidationTest {
         service.validateForeignKey(row, context, errors);
         assertTrue(errors.contains("所属组织编码不存在"));
         errors.clear();
-        service.validateUniqueness(row, new ImportValidationContext<>(2, false, "admin", rows, attributes), errors);
+        service.validateUniqueness(row, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
         assertTrue(errors.contains("计划地点代码已存在"));
         verify(organizations, times(1)).selectList(any());
         verify(persistence, times(1)).list(any(Wrapper.class));
@@ -98,7 +97,7 @@ class PlanLocationValidationTest {
             row.setLocationName("X".repeat(51));
             row.setLocationType("未知类型");
             row.setStatus("Y");
-            var context = new ImportValidationContext<>(2, false, "admin", List.of(row), new HashMap<>());
+            var context = new ImportValidationContext<>(2, false, "admin", List.of(row), new ValidationData<Organization, Long, Void, Void>());
             List<String> errors = new ArrayList<>();
             service.validateFieldLegal(row, context, errors);
             assertTrue(errors.contains("计划地点代码不能为空"));

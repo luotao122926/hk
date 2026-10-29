@@ -33,7 +33,7 @@ public enum NoticeType implements BaseCodeEnum {
     /**
      * 创建枚举映射。
      *
-     * @param code 存储编码
+     * @param code  存储编码
      * @param value 展示名称
      */
     NoticeType(String code, String value) {

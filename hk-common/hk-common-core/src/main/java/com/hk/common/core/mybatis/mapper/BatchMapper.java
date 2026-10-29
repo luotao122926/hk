@@ -1,15 +1,15 @@
 package com.hk.common.core.mybatis.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import org.apache.ibatis.reflection.MetaObject;
-import org.apache.ibatis.reflection.SystemMetaObject;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.web.domain.BaseEntity;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.reflection.MetaObject;
+import org.apache.ibatis.reflection.SystemMetaObject;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -98,7 +98,7 @@ public interface BatchMapper<T extends BaseEntity> extends BaseMapper<T> {
      *
      * @param entities  待处理实体集合
      * @param batchSize 分批大小
-     * @param insert 是否新增，用于选择审计字段填充规则
+     * @param insert    是否新增，用于选择审计字段填充规则
      * @param executor  单批执行器
      * @return 累计影响记录数
      */

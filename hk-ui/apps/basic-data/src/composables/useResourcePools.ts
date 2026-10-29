@@ -1,10 +1,15 @@
 import {runtimeEnv} from '@hk/config/runtime'
-import {getCommonEnumOptions} from '@hk/core'
-import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyResourcePool, deleteResourcePool, getResourcePool, listResourcePools,
-    saveResourcePool, showError, type ResourcePoolRow
+    createEmptyResourcePool,
+    deleteResourcePool,
+    getCommonEnumOptions,
+    getResourcePool,
+    listResourcePools,
+    type ResourcePoolRow,
+    saveResourcePool,
+    showError
 } from '@hk/core'
+import {computed, reactive, ref, shallowRef} from 'vue'
 
 export function useResourcePools() {
     const loading = shallowRef(false)
@@ -13,7 +18,7 @@ export function useResourcePools() {
     const dialogError = shallowRef('')
     const rows = ref<ResourcePoolRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyResourcePool())
     const formTitle = shallowRef('新增资源池')

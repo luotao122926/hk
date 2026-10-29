@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyItemWarehouse, deleteItemWarehouse, getItemWarehouse, listItemWarehouses,
-    saveItemWarehouse, showError, type ItemWarehouseRow
+    createEmptyItemWarehouse,
+    deleteItemWarehouse,
+    getItemWarehouse,
+    type ItemWarehouseRow,
+    listItemWarehouses,
+    saveItemWarehouse,
+    showError
 } from '@hk/core'
 
 export function useItemWarehouses() {
@@ -11,7 +16,7 @@ export function useItemWarehouses() {
     const dialogError = shallowRef('')
     const rows = ref<ItemWarehouseRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyItemWarehouse())
     const formTitle = shallowRef('新增物料仓库关系')

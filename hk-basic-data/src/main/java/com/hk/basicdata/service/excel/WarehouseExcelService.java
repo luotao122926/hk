@@ -13,7 +13,6 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +23,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, Warehouse, IWarehouseService> {
+public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, Warehouse, IWarehouseService, Organization, Long, Void, Void> {
 
     @Resource
     private IWarehouseService warehouseService;
@@ -78,34 +77,32 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
 
     @Override
     protected void prepareValidation(List<Warehouse> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Organization, Long, Void, Void> validationData) {
         List<String> orgCodes = dataList.stream().map(Warehouse::getOrgCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        Map<String, Organization> organizations = new HashMap<>();
+        Map<Object, Organization> organizations = validationData.getSources();
         if (!orgCodes.isEmpty()) {
             organizationService.list(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, orgCodes))
                     .forEach(org -> organizations.put(org.getOrgCode(), org));
         }
         List<String> warehouseCodes = dataList.stream().map(Warehouse::getWarehouseCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        Map<String, Long> existing = new HashMap<>();
+        Map<Object, Long> existing = validationData.getExisting();
         if (!warehouseCodes.isEmpty() && !orgCodes.isEmpty()) {
             warehouseService.list(Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, warehouseCodes)
                             .in(Warehouse::getOrgCode, orgCodes))
                     .forEach(row -> existing.put(key(row.getWarehouseCode(), row.getOrgCode()), row.getId()));
         }
-        attributes.put("organizations", organizations);
-        attributes.put("existingWarehouses", existing);
+
     }
 
     @Override
-    protected void validateForeignKey(Warehouse item, ImportValidationContext<Warehouse> context,
+    protected void validateForeignKey(Warehouse item, ImportValidationContext<Warehouse, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Organization> organizations = (Map<String, Organization>) context.getAttribute("organizations");
-        Organization org = organizations == null ? null : organizations.get(item.getOrgCode());
+        Organization org = context.validationData().getSources().get(item.getOrgCode());
         if (org == null) {
             errors.add("组织编码不存在");
         } else {
@@ -114,27 +111,42 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
         }
     }
 
+    /**
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
+     */
     @Override
-    protected void validateBatchUnique(Warehouse item, ImportValidationContext<Warehouse> context,
-                                       List<String> errors) {
-        if (item != null) {
-            validateBatchUnique("warehouseKey", key(item.getWarehouseCode(), item.getOrgCode()),
-                    "仓库编码和组织编码", context, errors);
+    protected Object getBatchUniqueValue(Warehouse item, ImportValidationContext<Warehouse, ValidationData<Organization, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
+        return key(item.getWarehouseCode(), item.getOrgCode());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "仓库编码和组织编码";
     }
 
     @Override
-    protected void validateUniqueness(Warehouse item, ImportValidationContext<Warehouse> context,
+    protected void validateUniqueness(Warehouse item, ImportValidationContext<Warehouse, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingWarehouses");
-        Long id = existing == null ? null : existing.get(key(item.getWarehouseCode(), item.getOrgCode()));
+        Long id = context.validationData().getExisting().get(key(item.getWarehouseCode(), item.getOrgCode()));
         if (id == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(id);
         } else {
             errors.add("仓库编码和组织编码已存在");

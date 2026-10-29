@@ -1,9 +1,11 @@
 package com.hk.basicdata.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.PlanParameter;
 import com.hk.basicdata.domain.dto.PlanParameterDTO;
 import com.hk.basicdata.domain.vo.PlanParameterVO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
+
 import java.util.List;
 
 /**
@@ -23,12 +25,21 @@ public interface IPlanParameterService extends IService<PlanParameter> {
     List<PlanParameterVO> selectPlanParameterList(PlanParameterDTO query);
 
     /**
-     * 校验关联及唯一性后保存计划参数。
+     * 校验并新增计划参数。
      *
-     * @param dto 待保存数据
-     * @param update 是否修改
-     * @return 保存结果
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean savePlanParameter(PlanParameterDTO dto, boolean update);
+    boolean insertPlanParameter(PlanParameterDTO dto);
+
+    /**
+     * 校验并更新计划参数。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updatePlanParameter(PlanParameterDTO dto);
 }
 

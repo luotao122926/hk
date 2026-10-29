@@ -25,7 +25,8 @@
     <resultMap id="WipInventoryVOResult" type="com.hk.basicdata.domain.vo.WipInventoryVO" extends="WipInventoryResult"/>
 
     <sql id="wipInventoryColumns">
-        id, plan_unit_id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, wip_qty, expected_completion_date, wip_status, source_prod_order_no, status, create_by, create_time, update_by, update_time, remark
+        id
+        , plan_unit_id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, wip_qty, expected_completion_date, wip_status, source_prod_order_no, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertColumns">
@@ -33,7 +34,25 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.planUnitId}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.wipQty}, #{item.expectedCompletionDate}, #{item.wipStatus}, #{item.sourceProdOrderNo}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.planUnitId},
+        #{item.itemId},
+        #{item.itemCode},
+        #{item.itemName},
+        #{item.planLocationId},
+        #{item.planLocationCode},
+        #{item.planLocationName},
+        #{item.wipQty},
+        #{item.expectedCompletionDate},
+        #{item.wipStatus},
+        #{item.sourceProdOrderNo},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -115,7 +134,9 @@
     </sql>
 
     <select id="selectWipInventoryList" resultMap="WipInventoryVOResult">
-        select <include refid="wipInventoryColumns"/> from wip_inventory
+        select
+        <include refid="wipInventoryColumns"/>
+        from wip_inventory
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -200,7 +221,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update wip_inventory set <include refid="batchUpdateColumns"/>
+        update wip_inventory set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

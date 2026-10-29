@@ -1,9 +1,11 @@
 package com.hk.basicdata.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.WipInventory;
 import com.hk.basicdata.domain.dto.WipInventoryDTO;
 import com.hk.basicdata.domain.vo.WipInventoryVO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
+
 import java.util.List;
 
 /**
@@ -23,13 +25,22 @@ public interface IWipInventoryService extends IService<WipInventory> {
     List<WipInventoryVO> selectWipInventoryList(WipInventoryDTO query);
 
     /**
-     * 校验关联及唯一性后保存在制库存。
+     * 校验并新增在制库存。
      *
-     * @param dto 待保存数据
-     * @param update 是否修改
-     * @return 保存结果
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean saveWipInventory(WipInventoryDTO dto, boolean update);
+    boolean insertWipInventory(WipInventoryDTO dto);
+
+    /**
+     * 校验并更新在制库存。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updateWipInventory(WipInventoryDTO dto);
 }
 
 

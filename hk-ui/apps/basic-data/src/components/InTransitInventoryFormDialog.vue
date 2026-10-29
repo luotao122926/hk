@@ -1,7 +1,13 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {createEmptyInTransitInventory, getCommonApiOptions, getCommonEnumOptions, type InTransitInventoryRow, type LabelValue} from '@hk/core'
+import {
+  createEmptyInTransitInventory,
+  getCommonApiOptions,
+  getCommonEnumOptions,
+  type InTransitInventoryRow,
+  type LabelValue
+} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
@@ -11,7 +17,7 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: InTransitInventoryRow
 }>()
-const emit = defineEmits<{close: []; submit: [payload: InTransitInventoryRow]}>()
+const emit = defineEmits<{ close: []; submit: [payload: InTransitInventoryRow] }>()
 const model = reactive<InTransitInventoryRow>(createEmptyInTransitInventory())
 const optionError = shallowRef('')
 const enumOptions = ref<Record<string, LabelValue<string>[]>>({})
@@ -63,30 +69,36 @@ watch(() => props.open, async open => {
 </script>
 
 <template>
-  <BasicDataFormDialog :open="open" :title="title" :loading="loading"
-                       :error-message="errorMessage || optionError" eyebrow="在途库存"
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open"
+                       :title="title" eyebrow="在途库存"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="planUnitId">
-        <span>计划单元</span><SystemPagedSelectField v-model="model.planUnitId" :options="planUnitIdOptions" :has-more="planUnitIdHasMore" :loading-more="planUnitIdLoading" @load-more="loadplanUnitId"/>
+        <span>计划单元</span>
+        <SystemPagedSelectField v-model="model.planUnitId" :has-more="planUnitIdHasMore" :loading-more="planUnitIdLoading"
+                                :options="planUnitIdOptions" @load-more="loadplanUnitId"/>
       </label>
       <label class="system-dialog-field" data-column-code="docType">
-        <span>单据类型</span><SystemSelectField v-model="model.docType" :options="enumOptions.InTransitInventoryDocType || []"/>
+        <span>单据类型</span>
+        <SystemSelectField v-model="model.docType" :options="enumOptions.InTransitInventoryDocType || []"/>
       </label>
       <label class="system-dialog-field" data-column-code="docNo">
         <span>单据号</span><input v-model="model.docNo" maxlength="30" required/>
       </label>
       <label class="system-dialog-field" data-column-code="receiptQty">
-        <span>供应数量</span><input v-model="model.receiptQty" type="number" min="0.0001" step="0.0001" required/>
+        <span>供应数量</span><input v-model="model.receiptQty" min="0.0001" required step="0.0001" type="number"/>
       </label>
       <label class="system-dialog-field" data-column-code="expectedDate">
-        <span>预计到期日</span><SystemDatePicker v-model="model.expectedDate" type="date"/>
+        <span>预计到期日</span>
+        <SystemDatePicker v-model="model.expectedDate" type="date"/>
       </label>
       <label class="system-dialog-field" data-column-code="receiptStatus">
-        <span>供应状态</span><SystemSelectField v-model="model.receiptStatus" :options="enumOptions.InTransitInventoryReceiptStatus || []"/>
+        <span>供应状态</span>
+        <SystemSelectField v-model="model.receiptStatus" :options="enumOptions.InTransitInventoryReceiptStatus || []"/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
-        <span>启停状态</span><BasicDataStatusSwitch v-model="model.status"/>
+        <span>启停状态</span>
+        <BasicDataStatusSwitch v-model="model.status"/>
       </label>
       <label class="system-dialog-field" data-column-code="remark">
         <span>备注</span><textarea v-model="model.remark" maxlength="500" rows="3"/>

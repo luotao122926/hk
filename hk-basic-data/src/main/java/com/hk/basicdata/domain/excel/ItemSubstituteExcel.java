@@ -2,12 +2,11 @@ package com.hk.basicdata.domain.excel;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.ExcelEnumValue;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 替代料导入导出模型。

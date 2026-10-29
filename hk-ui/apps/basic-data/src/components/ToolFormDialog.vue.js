@@ -1,21 +1,24 @@
-import { reactive, watch } from 'vue';
+import {reactive, watch} from 'vue';
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue';
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue';
 import BasicDataFormDialog from './BasicDataFormDialog.vue';
-const { defineProps, defineEmits, } = {};
+
+const {defineProps, defineEmits,} = {};
 const props = defineProps();
 const emit = defineEmits();
-const localModel = reactive({ toolCode: '', toolName: '', arrivalTime: '', status: '0', remark: '' });
+const localModel = reactive({toolCode: '', toolName: '', arrivalTime: '', status: '0', remark: ''});
 watch(() => props.modelValue, value => Object.assign(localModel, {
     id: undefined, toolCode: '', toolName: '', status: '0', remark: '',
     ...value, arrivalTime: toInputTime(value.arrivalTime)
-}), { immediate: true, deep: true });
+}), {immediate: true, deep: true});
+
 function toInputTime(value) {
     if (!value) {
         return '';
     }
     return value.replace(' ', 'T').slice(0, 16);
 }
+
 function toApiTime(value) {
     if (!value) {
         return '';
@@ -23,9 +26,11 @@ function toApiTime(value) {
     const normalized = value.replace('T', ' ');
     return normalized.length === 16 ? `${normalized}:00` : normalized;
 }
+
 function handleSubmit() {
-    emit('submit', { ...localModel, arrivalTime: toApiTime(localModel.arrivalTime) });
+    emit('submit', {...localModel, arrivalTime: toApiTime(localModel.arrivalTime)});
 }
+
 const __VLS_ctx = {
     ...{},
     ...{},
@@ -39,29 +44,48 @@ void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
 // @ts-ignore
 __VLS_withDotValue(localModel, {});
 void {};
-/** @type {__VLS_StyleScopedClasses['tool-dialog__header']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__header']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__header']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__footer']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-btn']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['tool-dialog__full']} */ ;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__header']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__header']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__header']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__footer']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-btn']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__full']} */
+;
 const __VLS_0 = BasicDataFormDialog || BasicDataFormDialog;
 // @ts-ignore
 const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
     // @ts-ignore
-    ...{ 'onClose': {} }, ...{ 'onSubmit': {} }, errorMessage: (__VLS_ctx.errorMessage), loading: (__VLS_ctx.loading), open: (__VLS_ctx.open), title: (__VLS_ctx.title), eyebrow: "工具资料",
+    ...{'onClose': {}}, ...{'onSubmit': {}},
+    errorMessage: (__VLS_ctx.errorMessage),
+    loading: (__VLS_ctx.loading),
+    open: (__VLS_ctx.open),
+    title: (__VLS_ctx.title),
+    eyebrow: "工具资料",
 }));
 const __VLS_2 = __VLS_1({
-    ...{ 'onClose': {} },
-    ...{ 'onSubmit': {} },
+    ...{'onClose': {}},
+    ...{'onSubmit': {}},
     errorMessage: (__VLS_ctx.errorMessage),
     loading: (__VLS_ctx.loading),
     open: (__VLS_ctx.open),
@@ -72,12 +96,12 @@ let __VLS_5;
 const __VLS_6 = {
     /** @type {typeof __VLS_5.close} */
     onClose: // @ts-ignore
-    (...[$event]) => {
-        void $event;
-        return (__VLS_unwrap(emit, {})('close'));
-        // @ts-ignore
-        [errorMessage, loading, open, title, emit,];
-    },
+        (...[$event]) => {
+            void $event;
+            return (__VLS_unwrap(emit, {})('close'));
+            // @ts-ignore
+            [errorMessage, loading, open, title, emit,];
+        },
 };
 void __VLS_6;
 const __VLS_7 = {
@@ -85,12 +109,14 @@ const __VLS_7 = {
     onSubmit: (handleSubmit),
 };
 void __VLS_7;
-const { default: __VLS_8 } = __VLS_nonNull(__VLS_3.slots);
+const {default: __VLS_8} = __VLS_nonNull(__VLS_3.slots);
 __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-    ...{ class: "tool-dialog__grid system-dialog-grid" },
+    ...{class: "tool-dialog__grid system-dialog-grid"},
 });
-/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-dialog-grid']} */ ;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-dialog-grid']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
 __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
 __VLS_asFunctionalElement1(__VLS_intrinsics.input)({
@@ -129,9 +155,10 @@ const __VLS_16 = __VLS_15({
     modelValue: (localModel.value.status),
 }, ...__VLS_functionalComponentArgsRest(__VLS_15));
 __VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({
-    ...{ class: "tool-dialog__full" },
+    ...{class: "tool-dialog__full"},
 });
-/** @type {__VLS_StyleScopedClasses['tool-dialog__full']} */ ;
+/** @type {__VLS_StyleScopedClasses['tool-dialog__full']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
 __VLS_asFunctionalElement1(__VLS_intrinsics.textarea)({
     value: (localModel.value.remark),

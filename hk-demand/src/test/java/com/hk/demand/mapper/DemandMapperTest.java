@@ -3,21 +3,27 @@ package com.hk.demand.mapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInterceptor;
 import com.github.pagehelper.PageInfo;
-import com.hk.demand.domain.*;
-import com.hk.demand.domain.dto.*;
+import com.github.pagehelper.PageInterceptor;
+import com.hk.demand.domain.Customer;
+import com.hk.demand.domain.Demand;
+import com.hk.demand.domain.SalesOrder;
+import com.hk.demand.domain.dto.CustomerDTO;
+import com.hk.demand.domain.dto.DemandDTO;
+import com.hk.demand.domain.dto.SalesOrderDTO;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.api.Test;
+
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**

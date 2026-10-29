@@ -154,54 +154,281 @@ CREATE TABLE IF NOT EXISTS `equipment`
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='设备信息表';
 
 -- hk.item：物料主数据表
-CREATE TABLE IF NOT EXISTS `item` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物料标识',
-  `item_code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料代码',
-  `item_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
-  `product_family_id` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组标识',
-  `item_category` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料类别（成品/半成品/原材料）',
-  `uom` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '计量单位字典编码',
-  `make_or_buy` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '自制' COMMENT '获取方式（采购/自制）',
-  `mfg_lead_time_days` decimal(9,0) NOT NULL DEFAULT '0' COMMENT '制造周期（整数天）',
-  `pur_lead_time_days` decimal(9,0) NOT NULL DEFAULT '0' COMMENT '采购周期（整数天）',
-  `maintain_valid_from` date DEFAULT NULL COMMENT '维护有效期起',
-  `maintain_valid_to` date DEFAULT NULL COMMENT '维护有效期止',
-  `substitute_flag` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '否' COMMENT '替代标识（是/否）',
-  `shelf_life` varchar(2) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '保质期（最多两字符）',
-  `phantom_flag` tinyint(1) NOT NULL DEFAULT '0' COMMENT '虚拟件',
-  `packaging_flag` tinyint(1) NOT NULL DEFAULT '0' COMMENT '包装类型标识',
-  `critical_item_flag` tinyint(1) NOT NULL DEFAULT '0' COMMENT '关键物料',
-  `expiry_cost_rate` decimal(5,4) DEFAULT NULL COMMENT '过期成本率（元/件·天）',
-  `unit_cost` decimal(20,4) DEFAULT NULL COMMENT '单位生产成本（元/件）',
-  `status` char(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-  `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  `product_family_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组编码快照',
-  `product_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组名称快照',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_item_code` (`item_code`),
-  KEY `idx_item_family_id` (`product_family_id`),
-  KEY `idx_item_category` (`item_category`),
-  KEY `idx_item_status` (`status`),
-  CONSTRAINT `chk_item_category` CHECK ((`item_category` in (_utf8mb4'成品',_utf8mb4'半成品',_utf8mb4'原材料'))),
-  CONSTRAINT `chk_item_code` CHECK ((char_length(trim(`item_code`)) > 0)),
-  CONSTRAINT `chk_item_critical` CHECK ((`critical_item_flag` in (0,1))),
-  CONSTRAINT `chk_item_expiry_cost` CHECK (((`expiry_cost_rate` is null) or (`expiry_cost_rate` >= 0))),
-  CONSTRAINT `chk_item_family` CHECK ((char_length(trim(`product_family_id`)) > 0)),
-  CONSTRAINT `chk_item_make_buy` CHECK ((`make_or_buy` in (_utf8mb4'采购',_utf8mb4'自制'))),
-  CONSTRAINT `chk_item_mfg_days` CHECK ((`mfg_lead_time_days` >= 0)),
-  CONSTRAINT `chk_item_name` CHECK ((char_length(trim(`item_name`)) > 0)),
-  CONSTRAINT `chk_item_packaging` CHECK ((`packaging_flag` in (0,1))),
-  CONSTRAINT `chk_item_period` CHECK (((`maintain_valid_to` is null) or (`maintain_valid_from` is null) or (`maintain_valid_to` >= `maintain_valid_from`))),
-  CONSTRAINT `chk_item_phantom` CHECK ((`phantom_flag` in (0,1))),
-  CONSTRAINT `chk_item_pur_days` CHECK ((`pur_lead_time_days` >= 0)),
-  CONSTRAINT `chk_item_substitute` CHECK ((`substitute_flag` in (_utf8mb4'是',_utf8mb4'否'))),
-  CONSTRAINT `chk_item_unit_cost` CHECK (((`unit_cost` is null) or (`unit_cost` >= 0))),
-  CONSTRAINT `chk_item_uom` CHECK ((char_length(trim(`uom`)) > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='物料主数据表';
+CREATE TABLE IF NOT EXISTS `item`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '物料标识',
+    `item_code`
+    varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料代码',
+    `item_name` varchar
+(
+    50
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
+    `product_family_id` varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组标识',
+    `item_category` varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料类别（成品/半成品/原材料）',
+    `uom` varchar
+(
+    20
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '计量单位字典编码',
+    `make_or_buy` varchar
+(
+    2
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '自制' COMMENT '获取方式（采购/自制）',
+    `mfg_lead_time_days` decimal
+(
+    9,
+    0
+) NOT NULL DEFAULT '0' COMMENT '制造周期（整数天）',
+    `pur_lead_time_days` decimal
+(
+    9,
+    0
+) NOT NULL DEFAULT '0' COMMENT '采购周期（整数天）',
+    `maintain_valid_from` date DEFAULT NULL COMMENT '维护有效期起',
+    `maintain_valid_to` date DEFAULT NULL COMMENT '维护有效期止',
+    `substitute_flag` varchar
+(
+    2
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '否' COMMENT '替代标识（是/否）',
+    `shelf_life` varchar
+(
+    2
+) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '保质期（最多两字符）',
+    `phantom_flag` tinyint
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '虚拟件',
+    `packaging_flag` tinyint
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '包装类型标识',
+    `critical_item_flag` tinyint
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '关键物料',
+    `expiry_cost_rate` decimal
+(
+    5,
+    4
+) DEFAULT NULL COMMENT '过期成本率（元/件·天）',
+    `unit_cost` decimal
+(
+    20,
+    4
+) DEFAULT NULL COMMENT '单位生产成本（元/件）',
+    `status` char
+(
+    1
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
+    `create_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `product_family_code` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组编码快照',
+    `product_family_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组名称快照',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_item_code`
+(
+    `item_code`
+),
+    KEY `idx_item_family_id`
+(
+    `product_family_id`
+),
+    KEY `idx_item_category`
+(
+    `item_category`
+),
+    KEY `idx_item_status`
+(
+    `status`
+),
+    CONSTRAINT `chk_item_category` CHECK
+(
+    (
+    `item_category`
+    in
+(
+    _utf8mb4
+    '成品',
+    _utf8mb4
+    '半成品',
+    _utf8mb4
+    '原材料'
+))),
+    CONSTRAINT `chk_item_code` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `item_code`
+)) > 0)),
+    CONSTRAINT `chk_item_critical` CHECK
+(
+    (
+    `critical_item_flag`
+    in
+(
+    0,
+    1
+))),
+    CONSTRAINT `chk_item_expiry_cost` CHECK
+(
+    (
+(
+    `expiry_cost_rate`
+    is
+    null
+) or
+(
+    `expiry_cost_rate`
+    >=
+    0
+))),
+    CONSTRAINT `chk_item_family` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `product_family_id`
+)) > 0)),
+    CONSTRAINT `chk_item_make_buy` CHECK
+(
+    (
+    `make_or_buy`
+    in
+(
+    _utf8mb4
+    '采购',
+    _utf8mb4
+    '自制'
+))),
+    CONSTRAINT `chk_item_mfg_days` CHECK
+(
+(
+    `mfg_lead_time_days`
+    >=
+    0
+)),
+    CONSTRAINT `chk_item_name` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `item_name`
+)) > 0)),
+    CONSTRAINT `chk_item_packaging` CHECK
+(
+    (
+    `packaging_flag`
+    in
+(
+    0,
+    1
+))),
+    CONSTRAINT `chk_item_period` CHECK
+(
+    (
+(
+    `maintain_valid_to`
+    is
+    null
+) or
+(
+    `maintain_valid_from`
+    is
+    null
+) or
+(
+    `maintain_valid_to`
+    >=
+    `maintain_valid_from`
+))),
+    CONSTRAINT `chk_item_phantom` CHECK
+(
+    (
+    `phantom_flag`
+    in
+(
+    0,
+    1
+))),
+    CONSTRAINT `chk_item_pur_days` CHECK
+(
+(
+    `pur_lead_time_days`
+    >=
+    0
+)),
+    CONSTRAINT `chk_item_substitute` CHECK
+(
+    (
+    `substitute_flag`
+    in
+(
+    _utf8mb4
+    '是',
+    _utf8mb4
+    '否'
+))),
+    CONSTRAINT `chk_item_unit_cost` CHECK
+(
+    (
+(
+    `unit_cost`
+    is
+    null
+) or
+(
+    `unit_cost`
+    >=
+    0
+))),
+    CONSTRAINT `chk_item_uom` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `uom`
+)) > 0))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='物料主数据表';
 
 -- hk.item_specification：物料规格表
 CREATE TABLE IF NOT EXISTS `item_specification`
@@ -279,79 +506,308 @@ CREATE TABLE IF NOT EXISTS `item_specification`
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='物料规格表';
 
 -- hk.item_substitute：替代料数据
-CREATE TABLE IF NOT EXISTS `item_substitute` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '替代关系标识',
-  `primary_item_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主物料代码',
-  `substitute_item_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '替代物料代码',
-  `effective_from` date DEFAULT NULL COMMENT '生效日期',
-  `status` char(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-  `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  `alt_priority` decimal(2,0) NOT NULL DEFAULT '1' COMMENT '优先序，数值越小越优先',
-  `draw_qty` decimal(9,4) NOT NULL DEFAULT '1.0000' COMMENT '用量比例，大于0',
-  `dmd_usage_rule` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '需求用法编码',
-  `effective_to` date DEFAULT NULL COMMENT '失效日期',
-  `sub_extra_cost` decimal(20,4) DEFAULT NULL COMMENT '替代附加成本（元/件）',
-  `primary_item_id` bigint DEFAULT NULL COMMENT '主物料标识快照',
-  `primary_item_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '主物料名称快照',
-  `substitute_item_id` bigint DEFAULT NULL COMMENT '替代物料标识快照',
-  `substitute_item_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '替代物料名称快照',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_item_substitute_relation` (`primary_item_code`,`substitute_item_code`),
-  KEY `idx_item_substitute_status` (`status`),
-  KEY `idx_item_substitute_target` (`substitute_item_code`),
-  KEY `idx_item_substitute_effective` (`effective_from`,`effective_to`),
-  CONSTRAINT `chk_substitute_dates` CHECK (((`effective_to` is null) or (`effective_from` is null) or (`effective_to` >= `effective_from`))),
-  CONSTRAINT `chk_substitute_different` CHECK ((`primary_item_code` <> `substitute_item_code`)),
-  CONSTRAINT `chk_substitute_draw_qty` CHECK ((`draw_qty` > 0)),
-  CONSTRAINT `chk_substitute_priority` CHECK ((`alt_priority` between 0 and 99))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='物料替代料关系表';
+CREATE TABLE IF NOT EXISTS `item_substitute`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '替代关系标识',
+    `primary_item_code`
+    varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主物料代码',
+    `substitute_item_code` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '替代物料代码',
+    `effective_from` date DEFAULT NULL COMMENT '生效日期',
+    `status` char
+(
+    1
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
+    `create_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `alt_priority` decimal
+(
+    2,
+    0
+) NOT NULL DEFAULT '1' COMMENT '优先序，数值越小越优先',
+    `draw_qty` decimal
+(
+    9,
+    4
+) NOT NULL DEFAULT '1.0000' COMMENT '用量比例，大于0',
+    `dmd_usage_rule` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '需求用法编码',
+    `effective_to` date DEFAULT NULL COMMENT '失效日期',
+    `sub_extra_cost` decimal
+(
+    20,
+    4
+) DEFAULT NULL COMMENT '替代附加成本（元/件）',
+    `primary_item_id` bigint DEFAULT NULL COMMENT '主物料标识快照',
+    `primary_item_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '主物料名称快照',
+    `substitute_item_id` bigint DEFAULT NULL COMMENT '替代物料标识快照',
+    `substitute_item_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '替代物料名称快照',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_item_substitute_relation`
+(
+    `primary_item_code`,
+    `substitute_item_code`
+),
+    KEY `idx_item_substitute_status`
+(
+    `status`
+),
+    KEY `idx_item_substitute_target`
+(
+    `substitute_item_code`
+),
+    KEY `idx_item_substitute_effective`
+(
+    `effective_from`,
+    `effective_to`
+),
+    CONSTRAINT `chk_substitute_dates` CHECK
+(
+    (
+(
+    `effective_to`
+    is
+    null
+) or
+(
+    `effective_from`
+    is
+    null
+) or
+(
+    `effective_to`
+    >=
+    `effective_from`
+))),
+    CONSTRAINT `chk_substitute_different` CHECK
+(
+(
+    `primary_item_code`
+    <>
+    `substitute_item_code`
+)),
+    CONSTRAINT `chk_substitute_draw_qty` CHECK
+(
+(
+    `draw_qty` >
+    0
+)),
+    CONSTRAINT `chk_substitute_priority` CHECK
+(
+(
+    `alt_priority`
+    between
+    0
+    and
+    99
+))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='物料替代料关系表';
 
 -- hk.production_org：生产组织
-CREATE TABLE IF NOT EXISTS `production_org` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '组织标识',
-  `org_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织代码',
-  `org_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织名称',
-  `status` char(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-  `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  `parent_org_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织编码',
-  `org_level` decimal(2,0) NOT NULL DEFAULT '1' COMMENT '组织层级',
-  `parent_org_id` bigint DEFAULT NULL COMMENT '上级组织标识快照',
-  `parent_org_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织名称快照',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_organization_org_code` (`org_code`),
-  KEY `idx_organization_status` (`status`),
-  KEY `idx_production_org_parent_code` (`parent_org_code`),
-  CONSTRAINT `chk_production_org_level` CHECK ((`org_level` between 1 and 99)),
-  CONSTRAINT `chk_production_org_parent` CHECK (((`parent_org_code` is null) or (`parent_org_code` <> `org_code`)))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='生产组织';
+CREATE TABLE IF NOT EXISTS `production_org`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '组织标识',
+    `org_code`
+    varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织代码',
+    `org_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织名称',
+    `status` char
+(
+    1
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
+    `create_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    `parent_org_code` varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织编码',
+    `org_level` decimal
+(
+    2,
+    0
+) NOT NULL DEFAULT '1' COMMENT '组织层级',
+    `parent_org_id` bigint DEFAULT NULL COMMENT '上级组织标识快照',
+    `parent_org_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织名称快照',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_organization_org_code`
+(
+    `org_code`
+),
+    KEY `idx_organization_status`
+(
+    `status`
+),
+    KEY `idx_production_org_parent_code`
+(
+    `parent_org_code`
+),
+    CONSTRAINT `chk_production_org_level` CHECK
+(
+(
+    `org_level`
+    between
+    1
+    and
+    99
+)),
+    CONSTRAINT `chk_production_org_parent` CHECK
+(
+    (
+(
+    `parent_org_code`
+    is
+    null
+) or
+(
+    `parent_org_code`
+    <>
+    `org_code`
+)))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='生产组织';
 
 -- hk.product_family：产品组（大类）
-CREATE TABLE IF NOT EXISTS `product_family` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '产品组标识',
-  `product_family_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组编码',
-  `product_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
-  `agg_level` decimal(2,0) NOT NULL DEFAULT '1' COMMENT '聚合层级，1至99',
-  `status` char(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-  `create_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_by` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `remark` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_product_family_code` (`product_family_code`),
-  KEY `idx_product_family_status` (`status`),
-  CONSTRAINT `chk_product_family_code` CHECK ((char_length(trim(`product_family_code`)) > 0)),
-  CONSTRAINT `chk_product_family_level` CHECK ((`agg_level` between 1 and 99)),
-  CONSTRAINT `chk_product_family_name` CHECK ((char_length(trim(`product_family_name`)) > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='产品组（大类）';
+CREATE TABLE IF NOT EXISTS `product_family`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '产品组标识',
+    `product_family_code`
+    varchar
+(
+    20
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组编码',
+    `product_family_name` varchar
+(
+    50
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
+    `agg_level` decimal
+(
+    2,
+    0
+) NOT NULL DEFAULT '1' COMMENT '聚合层级，1至99',
+    `status` char
+(
+    1
+) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
+    `create_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_product_family_code`
+(
+    `product_family_code`
+),
+    KEY `idx_product_family_status`
+(
+    `status`
+),
+    CONSTRAINT `chk_product_family_code` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `product_family_code`
+)) > 0)),
+    CONSTRAINT `chk_product_family_level` CHECK
+(
+(
+    `agg_level`
+    between
+    1
+    and
+    99
+)),
+    CONSTRAINT `chk_product_family_name` CHECK
+(
+    (
+    char_length (
+    trim
+(
+    `product_family_name`
+)) > 0))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci COMMENT='产品组（大类）';
 
 -- hk.product_group_specification：产品组规格表
 CREATE TABLE IF NOT EXISTS `product_group_specification`
@@ -612,238 +1068,1153 @@ SET
 FOREIGN_KEY_CHECKS = @HK_SCHEMA_OLD_FK_CHECKS;
 
 -- 2026-10-28 新增物料仓库关系。
-CREATE TABLE IF NOT EXISTS `item_warehouse` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '关系记录标识',
-  `item_id` bigint NOT NULL COMMENT '物料标识',
-  `item_code` varchar(20) NOT NULL COMMENT '物料编码',
-  `item_name` varchar(50) DEFAULT NULL COMMENT '物料名称',
-  `warehouse_id` bigint NOT NULL COMMENT '仓库标识',
-  `warehouse_code` varchar(20) NOT NULL COMMENT '仓库编码',
-  `warehouse_name` varchar(100) DEFAULT NULL COMMENT '仓库名称',
-  `org_id` bigint DEFAULT NULL COMMENT '生产组织标识',
-  `org_code` varchar(20) DEFAULT NULL COMMENT '生产组织编码',
-  `org_name` varchar(100) DEFAULT NULL COMMENT '生产组织名称',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '状态，0启用、1停用',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_item_warehouse` (`item_id`,`warehouse_id`),
-  KEY `idx_item_warehouse_code` (`item_code`),
-  KEY `idx_item_warehouse_warehouse` (`warehouse_id`),
-  KEY `idx_item_warehouse_org` (`org_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='物料仓库关系';
+CREATE TABLE IF NOT EXISTS `item_warehouse`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '关系记录标识',
+    `item_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '物料标识',
+    `item_code`
+    varchar
+(
+    20
+) NOT NULL COMMENT '物料编码',
+    `item_name` varchar
+(
+    50
+) DEFAULT NULL COMMENT '物料名称',
+    `warehouse_id` bigint NOT NULL COMMENT '仓库标识',
+    `warehouse_code` varchar
+(
+    20
+) NOT NULL COMMENT '仓库编码',
+    `warehouse_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '仓库名称',
+    `org_id` bigint DEFAULT NULL COMMENT '生产组织标识',
+    `org_code` varchar
+(
+    20
+) DEFAULT NULL COMMENT '生产组织编码',
+    `org_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '生产组织名称',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_item_warehouse`
+(
+    `item_id`,
+    `warehouse_id`
+),
+    KEY `idx_item_warehouse_code`
+(
+    `item_code`
+),
+    KEY `idx_item_warehouse_warehouse`
+(
+    `warehouse_id`
+),
+    KEY `idx_item_warehouse_org`
+(
+    `org_id`
+)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='物料仓库关系';
 
 -- 2026-10-28：计划地点。
-USE `hk`;
-CREATE TABLE IF NOT EXISTS `plan_location` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划地点标识',
-  `plan_location_code` varchar(20) NOT NULL COMMENT '计划地点代码',
-  `location_name` varchar(50) NOT NULL COMMENT '地点名称',
-  `location_type` varchar(20) DEFAULT NULL COMMENT '地点类型，工厂、仓或DC',
-  `org_id` bigint DEFAULT NULL COMMENT '所属组织标识',
-  `org_code` varchar(20) DEFAULT NULL COMMENT '所属组织编码，空值表示多组织挂点',
-  `org_name` varchar(50) DEFAULT NULL COMMENT '所属组织名称',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态，0启用、1停用',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_plan_location_code` (`plan_location_code`),
-  KEY `idx_plan_location_org` (`org_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='计划地点';
+USE
+`hk`;
+CREATE TABLE IF NOT EXISTS `plan_location`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '计划地点标识',
+    `plan_location_code`
+    varchar
+(
+    20
+) NOT NULL COMMENT '计划地点代码',
+    `location_name` varchar
+(
+    50
+) NOT NULL COMMENT '地点名称',
+    `location_type` varchar
+(
+    20
+) DEFAULT NULL COMMENT '地点类型，工厂、仓或DC',
+    `org_id` bigint DEFAULT NULL COMMENT '所属组织标识',
+    `org_code` varchar
+(
+    20
+) DEFAULT NULL COMMENT '所属组织编码，空值表示多组织挂点',
+    `org_name` varchar
+(
+    50
+) DEFAULT NULL COMMENT '所属组织名称',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '数据状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_plan_location_code`
+(
+    `plan_location_code`
+),
+    KEY `idx_plan_location_org`
+(
+    `org_id`
+)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='计划地点';
 
-CREATE TABLE IF NOT EXISTS `plan_unit` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划单元标识',
-  `item_id` bigint NOT NULL COMMENT '物料标识',
-  `item_code` varchar(20) NOT NULL COMMENT '物料编码',
-  `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
-  `plan_location_id` bigint NOT NULL COMMENT '计划地点标识',
-  `plan_location_code` varchar(20) NOT NULL COMMENT '计划地点代码',
-  `plan_location_name` varchar(100) DEFAULT NULL COMMENT '计划地点名称',
-  `growth_rule` varchar(20) NOT NULL COMMENT '建行规则',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_plan_unit_item_location` (`item_code`, `plan_location_code`),
-  KEY `idx_plan_unit_item` (`item_id`),
-  KEY `idx_plan_unit_location` (`plan_location_id`),
-  CONSTRAINT `chk_plan_unit_growth` CHECK (`growth_rule` IN ('DEMAND', 'SUPPLY', 'INVENTORY'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='计划单元';
+CREATE TABLE IF NOT EXISTS `plan_unit`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '计划单元标识',
+    `item_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '物料标识',
+    `item_code`
+    varchar
+(
+    20
+) NOT NULL COMMENT '物料编码',
+    `item_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '物料名称',
+    `plan_location_id` bigint NOT NULL COMMENT '计划地点标识',
+    `plan_location_code` varchar
+(
+    20
+) NOT NULL COMMENT '计划地点代码',
+    `plan_location_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '计划地点名称',
+    `growth_rule` varchar
+(
+    20
+) NOT NULL COMMENT '建行规则',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_plan_unit_item_location`
+(
+    `item_code`,
+    `plan_location_code`
+),
+    KEY `idx_plan_unit_item`
+(
+    `item_id`
+),
+    KEY `idx_plan_unit_location`
+(
+    `plan_location_id`
+),
+    CONSTRAINT `chk_plan_unit_growth` CHECK
+(
+    `growth_rule`
+    IN
+(
+    'DEMAND',
+    'SUPPLY',
+    'INVENTORY'
+))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='计划单元';
 
-CREATE TABLE IF NOT EXISTS `plan_parameter` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划参数标识',
-  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
-  `lot_size_rule` varchar(10) NOT NULL COMMENT '批量规则',
-  `lot_size_base` decimal(24,4) DEFAULT NULL COMMENT '批量基数',
-  `lot_size_max` decimal(24,4) DEFAULT NULL COMMENT '最大批量',
-  `safety_stock_level` decimal(24,4) DEFAULT NULL COMMENT '安全库存水位',
-  `safety_coverage_days` int DEFAULT NULL COMMENT '安全覆盖天数',
-  `frozen_days` int DEFAULT NULL COMMENT '冻结天数',
-  `slushy_days` int DEFAULT NULL COMMENT '协商期天数',
-  `plan_bucket_granularity` varchar(10) NOT NULL COMMENT '计划时间粒度',
-  `inventory_target` decimal(14,4) DEFAULT NULL COMMENT '目标库存',
-  `holding_cost_rate` decimal(9,4) DEFAULT NULL COMMENT '持有成本费率',
-  `max_inventory` decimal(24,4) DEFAULT NULL COMMENT '最大库存',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_plan_parameter_unit` (`plan_unit_id`),
-  CONSTRAINT `chk_plan_parameter_lot_rule` CHECK (`lot_size_rule` IN ('LFL','FOQ','POQ')),
-  CONSTRAINT `chk_plan_parameter_bucket` CHECK (`plan_bucket_granularity` IN ('DAY','WEEK')),
-  CONSTRAINT `chk_plan_parameter_foq` CHECK (`lot_size_rule` <> 'FOQ' OR `lot_size_base` IS NOT NULL),
-  CONSTRAINT `chk_pp_lot_size_base` CHECK (`lot_size_base` > 0),
-  CONSTRAINT `chk_pp_lot_size_max` CHECK (`lot_size_max` > 0),
-  CONSTRAINT `chk_pp_safety_stock_level` CHECK (`safety_stock_level` >= 0),
-  CONSTRAINT `chk_pp_safety_coverage_days` CHECK (`safety_coverage_days` >= 0 AND `safety_coverage_days` <= 99999),
-  CONSTRAINT `chk_pp_frozen_days` CHECK (`frozen_days` >= 0 AND `frozen_days` <= 999),
-  CONSTRAINT `chk_pp_slushy_days` CHECK (`slushy_days` >= 0 AND `slushy_days` <= 999),
-  CONSTRAINT `chk_pp_inventory_target` CHECK (`inventory_target` >= 0),
-  CONSTRAINT `chk_pp_holding_cost_rate` CHECK (`holding_cost_rate` >= 0),
-  CONSTRAINT `chk_pp_max_inventory` CHECK (`max_inventory` >= 0),
-  CONSTRAINT `chk_plan_parameter_lot_range` CHECK (`lot_size_max` >= `lot_size_base`),
-  CONSTRAINT `chk_plan_parameter_safety` CHECK (COALESCE(`safety_stock_level`,0) = 0 OR COALESCE(`safety_coverage_days`,0) = 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='计划参数';
+CREATE TABLE IF NOT EXISTS `plan_parameter`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '计划参数标识',
+    `plan_unit_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '计划单元标识',
+    `lot_size_rule`
+    varchar
+(
+    10
+) NOT NULL COMMENT '批量规则',
+    `lot_size_base` decimal
+(
+    24,
+    4
+) DEFAULT NULL COMMENT '批量基数',
+    `lot_size_max` decimal
+(
+    24,
+    4
+) DEFAULT NULL COMMENT '最大批量',
+    `safety_stock_level` decimal
+(
+    24,
+    4
+) DEFAULT NULL COMMENT '安全库存水位',
+    `safety_coverage_days` int DEFAULT NULL COMMENT '安全覆盖天数',
+    `frozen_days` int DEFAULT NULL COMMENT '冻结天数',
+    `slushy_days` int DEFAULT NULL COMMENT '协商期天数',
+    `plan_bucket_granularity` varchar
+(
+    10
+) NOT NULL COMMENT '计划时间粒度',
+    `inventory_target` decimal
+(
+    14,
+    4
+) DEFAULT NULL COMMENT '目标库存',
+    `holding_cost_rate` decimal
+(
+    9,
+    4
+) DEFAULT NULL COMMENT '持有成本费率',
+    `max_inventory` decimal
+(
+    24,
+    4
+) DEFAULT NULL COMMENT '最大库存',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_plan_parameter_unit`
+(
+    `plan_unit_id`
+),
+    CONSTRAINT `chk_plan_parameter_lot_rule` CHECK
+(
+    `lot_size_rule`
+    IN
+(
+    'LFL',
+    'FOQ',
+    'POQ'
+)),
+    CONSTRAINT `chk_plan_parameter_bucket` CHECK
+(
+    `plan_bucket_granularity`
+    IN
+(
+    'DAY',
+    'WEEK'
+)),
+    CONSTRAINT `chk_plan_parameter_foq` CHECK
+(
+    `lot_size_rule`
+    <>
+    'FOQ'
+    OR
+    `lot_size_base`
+    IS
+    NOT
+    NULL
+),
+    CONSTRAINT `chk_pp_lot_size_base` CHECK
+(
+    `lot_size_base` >
+    0
+),
+    CONSTRAINT `chk_pp_lot_size_max` CHECK
+(
+    `lot_size_max` >
+    0
+),
+    CONSTRAINT `chk_pp_safety_stock_level` CHECK
+(
+    `safety_stock_level`
+    >=
+    0
+),
+    CONSTRAINT `chk_pp_safety_coverage_days` CHECK
+(
+    `safety_coverage_days`
+    >=
+    0
+    AND
+    `safety_coverage_days`
+    <=
+    99999
+),
+    CONSTRAINT `chk_pp_frozen_days` CHECK
+(
+    `frozen_days`
+    >=
+    0
+    AND
+    `frozen_days`
+    <=
+    999
+),
+    CONSTRAINT `chk_pp_slushy_days` CHECK
+(
+    `slushy_days`
+    >=
+    0
+    AND
+    `slushy_days`
+    <=
+    999
+),
+    CONSTRAINT `chk_pp_inventory_target` CHECK
+(
+    `inventory_target`
+    >=
+    0
+),
+    CONSTRAINT `chk_pp_holding_cost_rate` CHECK
+(
+    `holding_cost_rate`
+    >=
+    0
+),
+    CONSTRAINT `chk_pp_max_inventory` CHECK
+(
+    `max_inventory`
+    >=
+    0
+),
+    CONSTRAINT `chk_plan_parameter_lot_range` CHECK
+(
+    `lot_size_max`
+    >=
+    `lot_size_base`
+),
+    CONSTRAINT `chk_plan_parameter_safety` CHECK
+(
+    COALESCE
+(
+    `safety_stock_level`,
+    0
+) = 0 OR COALESCE
+(
+    `safety_coverage_days`,
+    0
+) = 0)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='计划参数';
 
-CREATE TABLE IF NOT EXISTS `inventory_balance` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '技术主键',
-  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
-  `item_id` bigint DEFAULT NULL COMMENT '物料标识',
-  `item_code` varchar(20) DEFAULT NULL COMMENT '物料编码',
-  `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
-  `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
-  `plan_location_code` varchar(20) DEFAULT NULL COMMENT '计划地点代码',
-  `plan_location_name` varchar(100) DEFAULT NULL COMMENT '计划地点名称',
-  `warehouse_id` bigint NOT NULL COMMENT '仓库标识',
-  `warehouse_code` varchar(20) NOT NULL COMMENT '仓库代码',
-  `warehouse_name` varchar(100) DEFAULT NULL COMMENT '仓库名称',
-  `org_id` bigint DEFAULT NULL COMMENT '所属组织标识',
-  `org_code` varchar(20) DEFAULT NULL COMMENT '所属组织编码',
-  `org_name` varchar(100) DEFAULT NULL COMMENT '所属组织名称',
-  `lot_no` varchar(20) NOT NULL DEFAULT '' COMMENT '批次号',
-  `shelf_life_until` date DEFAULT NULL COMMENT '保质期至',
-  `on_hand_qty` decimal(24,4) NOT NULL COMMENT '库存数量',
-  `allocated_qty` decimal(24,4) NOT NULL COMMENT '已分配量',
-  `inventory_type` varchar(20) NOT NULL COMMENT '库存类型',
-  `inventory_upper_limit` decimal(24,4) DEFAULT NULL COMMENT '库存上限',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  KEY `idx_inventory_balance_unit` (`plan_unit_id`),
-  UNIQUE KEY `uk_inventory_balance_unit_warehouse_lot` (`plan_unit_id`, `warehouse_id`, `lot_no`),
-  CONSTRAINT `chk_inventory_allocated` CHECK (`allocated_qty` <= `on_hand_qty`),
-  CONSTRAINT `chk_inventory_lot_shelf` CHECK (`lot_no` = '' OR `shelf_life_until` IS NOT NULL),
-  CONSTRAINT `chk_inventory_balance_on_hand_qty` CHECK (`on_hand_qty` >= 0),
-  CONSTRAINT `chk_inventory_balance_allocated_qty` CHECK (`allocated_qty` >= 0),
-  CONSTRAINT `chk_inventory_balance_inventory_upper_limit` CHECK (`inventory_upper_limit` >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='库存余额';
+CREATE TABLE IF NOT EXISTS `inventory_balance`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '技术主键',
+    `plan_unit_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '计划单元标识',
+    `item_id`
+    bigint
+    DEFAULT
+    NULL
+    COMMENT
+    '物料标识',
+    `item_code`
+    varchar
+(
+    20
+) DEFAULT NULL COMMENT '物料编码',
+    `item_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '物料名称',
+    `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
+    `plan_location_code` varchar
+(
+    20
+) DEFAULT NULL COMMENT '计划地点代码',
+    `plan_location_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '计划地点名称',
+    `warehouse_id` bigint NOT NULL COMMENT '仓库标识',
+    `warehouse_code` varchar
+(
+    20
+) NOT NULL COMMENT '仓库代码',
+    `warehouse_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '仓库名称',
+    `org_id` bigint DEFAULT NULL COMMENT '所属组织标识',
+    `org_code` varchar
+(
+    20
+) DEFAULT NULL COMMENT '所属组织编码',
+    `org_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '所属组织名称',
+    `lot_no` varchar
+(
+    20
+) NOT NULL DEFAULT '' COMMENT '批次号',
+    `shelf_life_until` date DEFAULT NULL COMMENT '保质期至',
+    `on_hand_qty` decimal
+(
+    24,
+    4
+) NOT NULL COMMENT '库存数量',
+    `allocated_qty` decimal
+(
+    24,
+    4
+) NOT NULL COMMENT '已分配量',
+    `inventory_type` varchar
+(
+    20
+) NOT NULL COMMENT '库存类型',
+    `inventory_upper_limit` decimal
+(
+    24,
+    4
+) DEFAULT NULL COMMENT '库存上限',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    KEY `idx_inventory_balance_unit`
+(
+    `plan_unit_id`
+),
+    UNIQUE KEY `uk_inventory_balance_unit_warehouse_lot`
+(
+    `plan_unit_id`,
+    `warehouse_id`,
+    `lot_no`
+),
+    CONSTRAINT `chk_inventory_allocated` CHECK
+(
+    `allocated_qty`
+    <=
+    `on_hand_qty`
+),
+    CONSTRAINT `chk_inventory_lot_shelf` CHECK
+(
+    `lot_no` =
+    ''
+    OR
+    `shelf_life_until`
+    IS
+    NOT
+    NULL
+),
+    CONSTRAINT `chk_inventory_balance_on_hand_qty` CHECK
+(
+    `on_hand_qty`
+    >=
+    0
+),
+    CONSTRAINT `chk_inventory_balance_allocated_qty` CHECK
+(
+    `allocated_qty`
+    >=
+    0
+),
+    CONSTRAINT `chk_inventory_balance_inventory_upper_limit` CHECK
+(
+    `inventory_upper_limit`
+    >=
+    0
+)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='库存余额';
 
-CREATE TABLE IF NOT EXISTS `in_transit_inventory` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '技术主键',
-  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
-  `item_id` bigint DEFAULT NULL COMMENT '物料标识',
-  `item_code` varchar(20) DEFAULT NULL COMMENT '物料编码',
-  `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
-  `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
-  `plan_location_code` varchar(20) DEFAULT NULL COMMENT '计划地点代码',
-  `plan_location_name` varchar(100) DEFAULT NULL COMMENT '计划地点名称',
-  `doc_type` varchar(20) NOT NULL COMMENT '单据类型',
-  `doc_no` varchar(30) NOT NULL COMMENT '单据号',
-  `receipt_qty` decimal(24,4) NOT NULL COMMENT '供应数量',
-  `expected_date` date NOT NULL COMMENT '预计到期日',
-  `receipt_status` varchar(10) NOT NULL COMMENT '供应状态',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  KEY `idx_in_transit_inventory_unit` (`plan_unit_id`),
-  CONSTRAINT `chk_in_transit_inventory_receipt_qty` CHECK (`receipt_qty` > 0),
-  CONSTRAINT `chk_in_transit_inventory_doc_type` CHECK (`doc_type` IN ('PURCHASE','PRODUCTION','TRANSFER'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='在途库存';
+CREATE TABLE IF NOT EXISTS `in_transit_inventory`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '技术主键',
+    `plan_unit_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '计划单元标识',
+    `item_id`
+    bigint
+    DEFAULT
+    NULL
+    COMMENT
+    '物料标识',
+    `item_code`
+    varchar
+(
+    20
+) DEFAULT NULL COMMENT '物料编码',
+    `item_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '物料名称',
+    `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
+    `plan_location_code` varchar
+(
+    20
+) DEFAULT NULL COMMENT '计划地点代码',
+    `plan_location_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '计划地点名称',
+    `doc_type` varchar
+(
+    20
+) NOT NULL COMMENT '单据类型',
+    `doc_no` varchar
+(
+    30
+) NOT NULL COMMENT '单据号',
+    `receipt_qty` decimal
+(
+    24,
+    4
+) NOT NULL COMMENT '供应数量',
+    `expected_date` date NOT NULL COMMENT '预计到期日',
+    `receipt_status` varchar
+(
+    10
+) NOT NULL COMMENT '供应状态',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    KEY `idx_in_transit_inventory_unit`
+(
+    `plan_unit_id`
+),
+    CONSTRAINT `chk_in_transit_inventory_receipt_qty` CHECK
+(
+    `receipt_qty` >
+    0
+),
+    CONSTRAINT `chk_in_transit_inventory_doc_type` CHECK
+(
+    `doc_type`
+    IN
+(
+    'PURCHASE',
+    'PRODUCTION',
+    'TRANSFER'
+))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='在途库存';
 
-CREATE TABLE IF NOT EXISTS `wip_inventory` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '技术主键',
-  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
-  `item_id` bigint DEFAULT NULL COMMENT '物料标识',
-  `item_code` varchar(20) DEFAULT NULL COMMENT '物料编码',
-  `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
-  `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
-  `plan_location_code` varchar(20) DEFAULT NULL COMMENT '计划地点代码',
-  `plan_location_name` varchar(100) DEFAULT NULL COMMENT '计划地点名称',
-  `wip_qty` decimal(24,4) NOT NULL COMMENT '在制数量',
-  `expected_completion_date` date NOT NULL COMMENT '预计完工日期',
-  `wip_status` varchar(20) NOT NULL COMMENT '在制状态',
-  `source_prod_order_no` varchar(30) DEFAULT NULL COMMENT '来源生产订单号',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  KEY `idx_wip_inventory_unit` (`plan_unit_id`),
-  CONSTRAINT `chk_wip_inventory_wip_qty` CHECK (`wip_qty` > 0),
-  CONSTRAINT `chk_wip_inventory_wip_status` CHECK (`wip_status` IN ('RELEASED','PROCESSING','COMPLETED'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='在制库存';
+CREATE TABLE IF NOT EXISTS `wip_inventory`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '技术主键',
+    `plan_unit_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '计划单元标识',
+    `item_id`
+    bigint
+    DEFAULT
+    NULL
+    COMMENT
+    '物料标识',
+    `item_code`
+    varchar
+(
+    20
+) DEFAULT NULL COMMENT '物料编码',
+    `item_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '物料名称',
+    `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
+    `plan_location_code` varchar
+(
+    20
+) DEFAULT NULL COMMENT '计划地点代码',
+    `plan_location_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '计划地点名称',
+    `wip_qty` decimal
+(
+    24,
+    4
+) NOT NULL COMMENT '在制数量',
+    `expected_completion_date` date NOT NULL COMMENT '预计完工日期',
+    `wip_status` varchar
+(
+    20
+) NOT NULL COMMENT '在制状态',
+    `source_prod_order_no` varchar
+(
+    30
+) DEFAULT NULL COMMENT '来源生产订单号',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    KEY `idx_wip_inventory_unit`
+(
+    `plan_unit_id`
+),
+    CONSTRAINT `chk_wip_inventory_wip_qty` CHECK
+(
+    `wip_qty` >
+    0
+),
+    CONSTRAINT `chk_wip_inventory_wip_status` CHECK
+(
+    `wip_status`
+    IN
+(
+    'RELEASED',
+    'PROCESSING',
+    'COMPLETED'
+))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='在制库存';
 
 -- 资源池及资源
-CREATE TABLE IF NOT EXISTS `resource_pool` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '技术主键',
-  `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
-  `pool_name` varchar(50) NOT NULL COMMENT '资源池名称',
-  `pool_type` varchar(20) NOT NULL COMMENT '资源池类型',
-  `plan_location_id` bigint NOT NULL COMMENT '计划地点标识',
-  `plan_location_code` varchar(20) NOT NULL COMMENT '计划地点编码',
-  `plan_location_name` varchar(50) NOT NULL COMMENT '计划地点名称',
-  `critical_resource_flag` varchar(2) NOT NULL DEFAULT '否' COMMENT '是否关键资源',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_resource_pool_code` (`pool_code`),
-  KEY `idx_resource_pool_reference` (`plan_location_code`),
-  CONSTRAINT `chk_resource_pool_critical` CHECK ((`critical_resource_flag` in (_utf8mb4'是',_utf8mb4'否'))),
-  CONSTRAINT `chk_resource_pool_type` CHECK ((`pool_type` in (_utf8mb4'EQUIPMENT_GROUP',_utf8mb4'PRODUCTION_LINE',_utf8mb4'OUTSOURCE')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='资源池';
+CREATE TABLE IF NOT EXISTS `resource_pool`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '技术主键',
+    `pool_code`
+    varchar
+(
+    20
+) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar
+(
+    50
+) NOT NULL COMMENT '资源池名称',
+    `pool_type` varchar
+(
+    20
+) NOT NULL COMMENT '资源池类型',
+    `plan_location_id` bigint NOT NULL COMMENT '计划地点标识',
+    `plan_location_code` varchar
+(
+    20
+) NOT NULL COMMENT '计划地点编码',
+    `plan_location_name` varchar
+(
+    50
+) NOT NULL COMMENT '计划地点名称',
+    `critical_resource_flag` varchar
+(
+    2
+) NOT NULL DEFAULT '否' COMMENT '是否关键资源',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_resource_pool_code`
+(
+    `pool_code`
+),
+    KEY `idx_resource_pool_reference`
+(
+    `plan_location_code`
+),
+    CONSTRAINT `chk_resource_pool_critical` CHECK
+(
+    (
+    `critical_resource_flag`
+    in
+(
+    _utf8mb4
+    '是',
+    _utf8mb4
+    '否'
+))),
+    CONSTRAINT `chk_resource_pool_type` CHECK
+(
+    (
+    `pool_type`
+    in
+(
+    _utf8mb4
+    'EQUIPMENT_GROUP',
+    _utf8mb4
+    'PRODUCTION_LINE',
+    _utf8mb4
+    'OUTSOURCE'
+)))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='资源池';
 
-CREATE TABLE IF NOT EXISTS `resource` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '技术主键',
-  `resource_code` varchar(20) NOT NULL COMMENT '资源编码',
-  `resource_name` varchar(50) NOT NULL COMMENT '资源名称',
-  `resource_type` varchar(20) NOT NULL COMMENT '资源类型',
-  `pool_id` bigint NOT NULL COMMENT '资源池标识',
-  `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
-  `pool_name` varchar(50) NOT NULL COMMENT '资源池名称',
-  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
-  `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-  `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_resource_code` (`resource_code`),
-  KEY `idx_resource_reference` (`pool_code`),
-  CONSTRAINT `chk_resource_type` CHECK ((`resource_type` in (_utf8mb4'PERSON',_utf8mb4'EQUIPMENT',_utf8mb4'TOOL',_utf8mb4'PRODUCTION_LINE')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='资源';
+CREATE TABLE IF NOT EXISTS `resource`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '技术主键',
+    `resource_code`
+    varchar
+(
+    20
+) NOT NULL COMMENT '资源编码',
+    `resource_name` varchar
+(
+    50
+) NOT NULL COMMENT '资源名称',
+    `resource_type` varchar
+(
+    20
+) NOT NULL COMMENT '资源类型',
+    `pool_id` bigint NOT NULL COMMENT '资源池标识',
+    `pool_code` varchar
+(
+    20
+) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar
+(
+    50
+) NOT NULL COMMENT '资源池名称',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_resource_code`
+(
+    `resource_code`
+),
+    KEY `idx_resource_reference`
+(
+    `pool_code`
+),
+    CONSTRAINT `chk_resource_type` CHECK
+(
+    (
+    `resource_type`
+    in
+(
+    _utf8mb4
+    'PERSON',
+    _utf8mb4
+    'EQUIPMENT',
+    _utf8mb4
+    'TOOL',
+    _utf8mb4
+    'PRODUCTION_LINE'
+)))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='资源';
+
+-- 2026-10-29：消耗矩阵与池产能桶。
+CREATE TABLE IF NOT EXISTS `pool_item_matrix`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '记录标识',
+    `pool_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '资源池标识',
+    `pool_code`
+    varchar
+(
+    20
+) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '资源池名称',
+    `item_id` bigint NOT NULL COMMENT '物料标识',
+    `item_code` varchar
+(
+    20
+) NOT NULL COMMENT '物料编码',
+    `item_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '物料名称',
+    `std_hours_per_unit` decimal
+(
+    13,
+    4
+) NOT NULL COMMENT '单件标准工时',
+    `setup_time` decimal
+(
+    13,
+    4
+) DEFAULT NULL COMMENT '准备时间',
+    `yield_rate` decimal
+(
+    9,
+    4
+) DEFAULT NULL COMMENT '良率',
+    `changeover_cost` decimal
+(
+    16,
+    4
+) DEFAULT NULL COMMENT '换型成本',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_pool_item_matrix`
+(
+    `pool_id`,
+    `item_id`
+),
+    KEY `idx_pool_item_matrix_item`
+(
+    `item_id`
+),
+    CONSTRAINT `chk_pim_std_hours` CHECK
+(
+    `std_hours_per_unit` >
+    0
+),
+    CONSTRAINT `chk_pim_setup` CHECK
+(
+    `setup_time`
+    >=
+    0
+),
+    CONSTRAINT `chk_pim_yield` CHECK
+(
+    `yield_rate`
+    >=
+    0
+    AND
+    `yield_rate`
+    <=
+    1
+),
+    CONSTRAINT `chk_pim_cost` CHECK
+(
+    `changeover_cost`
+    >=
+    0
+),
+    CONSTRAINT `chk_pool_item_matrix_status` CHECK
+(
+    `status`
+    IN
+(
+    '0',
+    '1'
+))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='消耗矩阵';
+
+CREATE TABLE IF NOT EXISTS `pool_capacity_bucket`
+(
+    `id`
+    bigint
+    NOT
+    NULL
+    AUTO_INCREMENT
+    COMMENT
+    '记录标识',
+    `pool_id`
+    bigint
+    NOT
+    NULL
+    COMMENT
+    '资源池标识',
+    `pool_code`
+    varchar
+(
+    20
+) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar
+(
+    100
+) DEFAULT NULL COMMENT '资源池名称',
+    `bucket_start_date` date NOT NULL COMMENT '时桶起始日期',
+    `bucket_granularity` varchar
+(
+    10
+) NOT NULL COMMENT '时桶粒度',
+    `available_hours` decimal
+(
+    16,
+    4
+) NOT NULL COMMENT '可用量（小时）',
+    `source_type` varchar
+(
+    20
+) DEFAULT NULL COMMENT '来源',
+    `status` char
+(
+    1
+) NOT NULL DEFAULT '0' COMMENT '启停状态，0启用、1停用',
+    `create_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar
+(
+    64
+) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar
+(
+    500
+) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY
+(
+    `id`
+),
+    UNIQUE KEY `uk_pool_capacity_bucket`
+(
+    `pool_id`,
+    `bucket_start_date`,
+    `bucket_granularity`
+),
+    CONSTRAINT `chk_pcb_granularity` CHECK
+(
+    `bucket_granularity`
+    IN
+(
+    'DAY',
+    'WEEK'
+)),
+    CONSTRAINT `chk_pcb_hours` CHECK
+(
+    `available_hours`
+    >=
+    0
+),
+    CONSTRAINT `chk_pool_capacity_bucket_status` CHECK
+(
+    `status`
+    IN
+(
+    '0',
+    '1'
+))
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='池产能桶';

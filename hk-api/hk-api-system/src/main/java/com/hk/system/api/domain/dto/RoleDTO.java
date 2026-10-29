@@ -1,9 +1,8 @@
 package com.hk.system.api.domain.dto;
 
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.annotation.EnumValue;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
@@ -127,6 +126,7 @@ public class RoleDTO extends BaseDTO {
      * 部门标识集合。
      */
     private Long[] deptIds;
+
     /**
      * 获取通用启停状态，空值由业务默认值或必填约束处理。
      *

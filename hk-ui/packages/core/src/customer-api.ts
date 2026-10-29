@@ -16,7 +16,19 @@ export interface CustomerRow {
 }
 
 export function createEmptyCustomer(): CustomerRow {
-    return {customerCode: "", customerName: "", customerGrade: "", contactPhone: "", address: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
+    return {
+        customerCode: "",
+        customerName: "",
+        customerGrade: "",
+        contactPhone: "",
+        address: "",
+        status: "0",
+        createBy: "",
+        createTime: null,
+        updateBy: "",
+        updateTime: null,
+        remark: ""
+    }
 }
 
 export function listCustomers(query: Record<string, unknown>) {
@@ -26,18 +38,20 @@ export function listCustomers(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: CustomerRow[]; total: number}>({
+    return request<{ rows: CustomerRow[]; total: number }>({
         path: `/demand/customer/list?${params.toString()}`, showError: false
     })
 }
 
 export function getCustomer(id: number) {
-    return request<{data: CustomerRow | null}>({path: `/demand/customer/getInfo/${id}`, showError: false})
+    return request<{ data: CustomerRow | null }>({path: `/demand/customer/getInfo/${id}`, showError: false})
 }
 
 export function saveCustomer(row: CustomerRow) {
-    return request({path: `/demand/customer/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
-        body: JSON.stringify(row), showError: false})
+    return request({
+        path: `/demand/customer/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        body: JSON.stringify(row), showError: false
+    })
 }
 
 export function deleteCustomer(id: number) {

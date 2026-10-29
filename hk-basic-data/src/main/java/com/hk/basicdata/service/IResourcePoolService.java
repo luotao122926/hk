@@ -1,9 +1,11 @@
 package com.hk.basicdata.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.ResourcePool;
 import com.hk.basicdata.domain.dto.ResourcePoolDTO;
 import com.hk.basicdata.domain.vo.ResourcePoolVO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
+
 import java.util.List;
 
 /**
@@ -23,11 +25,20 @@ public interface IResourcePoolService extends IService<ResourcePool> {
     List<ResourcePoolVO> selectResourcePoolList(ResourcePoolDTO query);
 
     /**
-     * 校验编码和计划地点关联后保存资源池。
+     * 校验并新增资源池。
      *
-     * @param dto 资源池数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean saveResourcePool(ResourcePoolDTO dto, boolean update);
+    boolean insertResourcePool(ResourcePoolDTO dto);
+
+    /**
+     * 校验并更新资源池。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updateResourcePool(ResourcePoolDTO dto);
 }

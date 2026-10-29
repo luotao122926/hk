@@ -27,13 +27,13 @@ export function listPlanLocations(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: PlanLocationRow[]; total: number}>({
+    return request<{ rows: PlanLocationRow[]; total: number }>({
         path: `/basic-data/planLocation/list?${params.toString()}`, showError: false
     })
 }
 
 export function getPlanLocation(id: number) {
-    return request<{data: PlanLocationRow | null}>({
+    return request<{ data: PlanLocationRow | null }>({
         path: `/basic-data/planLocation/getInfo/${id}`, showError: false
     })
 }

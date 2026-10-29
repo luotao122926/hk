@@ -15,9 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证统一枚举映射及非枚举扩展参数的兼容行为。
@@ -79,7 +77,7 @@ class EnumExcelConverterTest {
     /**
      * 根据测试字段声明执行导入转换。
      *
-     * @param name 字段名
+     * @param name  字段名
      * @param value 单元格值
      * @return 转换结果
      * @throws Exception 反射字段不存在时抛出

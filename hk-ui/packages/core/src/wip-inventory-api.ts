@@ -22,7 +22,19 @@ export interface WipInventoryRow {
 }
 
 export function createEmptyWipInventory(): WipInventoryRow {
-    return {planUnitId: null, itemCode: "", itemName: "", planLocationCode: "", planLocationName: "", wipStatus: "RELEASED", sourceProdOrderNo: "", status: "0", createBy: "", updateBy: "", remark: ""}
+    return {
+        planUnitId: null,
+        itemCode: "",
+        itemName: "",
+        planLocationCode: "",
+        planLocationName: "",
+        wipStatus: "RELEASED",
+        sourceProdOrderNo: "",
+        status: "0",
+        createBy: "",
+        updateBy: "",
+        remark: ""
+    }
 }
 
 export function listWipInventories(query: Record<string, unknown>) {
@@ -32,13 +44,13 @@ export function listWipInventories(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: WipInventoryRow[]; total: number}>({
+    return request<{ rows: WipInventoryRow[]; total: number }>({
         path: `/basic-data/wipInventory/list?${params.toString()}`, showError: false
     })
 }
 
 export function getWipInventory(id: number) {
-    return request<{data: WipInventoryRow | null}>({
+    return request<{ data: WipInventoryRow | null }>({
         path: `/basic-data/wipInventory/getInfo/${id}`, showError: false
     })
 }

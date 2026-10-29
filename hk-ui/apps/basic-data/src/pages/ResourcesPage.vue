@@ -1,7 +1,7 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime, showNotice, showError, getCommonEnumOptions, type LabelValue} from '@hk/core'
+import {formatDisplayTime, getCommonEnumOptions, type LabelValue, showError, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -9,7 +9,7 @@ import SystemExcelActions from '../../../system/src/components/SystemExcelAction
 import ResourceFormDialog from '../components/ResourceFormDialog.vue'
 import {useResources} from '../composables/useResources'
 
-const props = withDefaults(defineProps<{embedded?: boolean}>(), {embedded: false})
+const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 const {
   loading, saving, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
   fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery
@@ -38,10 +38,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="basic-data-page system-standard-page" :class="{'is-embedded': props.embedded}">
+  <main :class="{'is-embedded': props.embedded}" class="basic-data-page system-standard-page">
     <section class="hk-panel basic-data-toolbar system-standard-filter-panel">
-      <SystemDynamicQueryBar :query="query" :loading="loading" :enum-service-prefix="runtimeEnv.prefixes.basicData"
-                             @search="search" @reset="resetQuery">
+      <SystemDynamicQueryBar :enum-service-prefix="runtimeEnv.prefixes.basicData" :loading="loading" :query="query"
+                             @reset="resetQuery" @search="search">
         <template #actions>
           <SystemButton data-button-name="新增" variant="primary" @click="openCreate">新增</SystemButton>
         </template>
@@ -74,7 +74,10 @@ onMounted(async () => {
           <tr v-for="row in rows" :key="row.id">
             <td>{{ row.resourceCode || '-' }}</td>
             <td>{{ row.resourceName || '-' }}</td>
-            <td>{{ typeOptions.find(option => option.value === row.resourceType)?.label || row.resourceType || '-' }}</td>
+            <td>{{
+                typeOptions.find(option => option.value === row.resourceType)?.label || row.resourceType || '-'
+              }}
+            </td>
             <td>{{ row.poolCode || '-' }}</td>
             <td>{{ row.poolName || '-' }}</td>
             <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
@@ -98,8 +101,8 @@ onMounted(async () => {
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchRows"/>
     </section>
-    <ResourceFormDialog :open="formOpen" :loading="saving || detailLoading" :title="formTitle"
-                             :error-message="dialogError" :model-value="formModel"
-                             @close="formOpen = false" @submit="submitForm"/>
+    <ResourceFormDialog :error-message="dialogError" :loading="saving || detailLoading" :model-value="formModel"
+                        :open="formOpen" :title="formTitle"
+                        @close="formOpen = false" @submit="submitForm"/>
   </main>
 </template>

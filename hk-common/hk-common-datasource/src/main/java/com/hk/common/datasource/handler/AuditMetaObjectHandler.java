@@ -3,6 +3,7 @@ package com.hk.common.datasource.handler;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.hk.common.core.context.SecurityContextHolder;
 import org.apache.ibatis.reflection.MetaObject;
+
 import java.util.Date;
 
 
@@ -53,8 +54,8 @@ public class AuditMetaObjectHandler implements MetaObjectHandler {
      * 为新增实体补齐未提供的审计字段。
      *
      * @param metaObject 实体元对象
-     * @param field 字段名称
-     * @param value 待填充值
+     * @param field      字段名称
+     * @param value      待填充值
      */
     private void fillWhenEmpty(MetaObject metaObject, String field, Object value) {
         if (!metaObject.hasSetter(field)) {

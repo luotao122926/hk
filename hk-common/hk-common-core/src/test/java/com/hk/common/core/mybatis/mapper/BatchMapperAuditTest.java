@@ -1,11 +1,11 @@
 package com.hk.common.core.mybatis.mapper;
 
-import com.hk.common.core.context.SecurityContextHolder;
-import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.web.domain.BaseEntity;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -48,48 +48,6 @@ class BatchMapperAuditTest {
         doReturn(1).when(mapper).executeBatchUpdate(anyList());
         mapper.batchUpdate(List.of(first));
         assertEquals(generated, first.getRecordId());
-    }
-
-    /**
-     * 使用雪花主键的测试实体。
-     *
-     * @author hk
-     * @date 2026-10-28 14:50:00
-     */
-    private static class AssignedEntity extends BaseEntity {
-
-        /**
-         * 测试记录主键。
-         */
-        @TableId(type = IdType.ASSIGN_ID)
-        private Long recordId;
-
-        /**
-         * 获取记录主键。
-         *
-         * @return 记录主键
-         */
-        public Long getRecordId() {
-            return recordId;
-        }
-
-        /**
-         * 设置记录主键。
-         *
-         * @param recordId 记录主键
-         */
-        public void setRecordId(Long recordId) {
-            this.recordId = recordId;
-        }
-    }
-
-    /**
-     * 雪花主键实体的测试映射接口。
-     *
-     * @author hk
-     * @date 2026-10-28 14:50:00
-     */
-    private interface AssignedMapper extends BatchMapper<AssignedEntity> {
     }
 
     /**
@@ -153,11 +111,53 @@ class BatchMapperAuditTest {
     }
 
     /**
+     * 雪花主键实体的测试映射接口。
+     *
+     * @author hk
+     * @date 2026-10-28 14:50:00
+     */
+    private interface AssignedMapper extends BatchMapper<AssignedEntity> {
+    }
+
+    /**
      * 公共审计实体测试映射接口。
      *
      * @author hk
      * @date 2026-10-28 14:45:00
      */
     private interface AuditMapper extends BatchMapper<BaseEntity> {
+    }
+
+    /**
+     * 使用雪花主键的测试实体。
+     *
+     * @author hk
+     * @date 2026-10-28 14:50:00
+     */
+    private static class AssignedEntity extends BaseEntity {
+
+        /**
+         * 测试记录主键。
+         */
+        @TableId(type = IdType.ASSIGN_ID)
+        private Long recordId;
+
+        /**
+         * 获取记录主键。
+         *
+         * @return 记录主键
+         */
+        public Long getRecordId() {
+            return recordId;
+        }
+
+        /**
+         * 设置记录主键。
+         *
+         * @param recordId 记录主键
+         */
+        public void setRecordId(Long recordId) {
+            this.recordId = recordId;
+        }
     }
 }

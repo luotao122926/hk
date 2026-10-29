@@ -23,10 +23,12 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <resultMap id="InTransitInventoryVOResult" type="com.hk.basicdata.domain.vo.InTransitInventoryVO" extends="InTransitInventoryResult"/>
+    <resultMap id="InTransitInventoryVOResult" type="com.hk.basicdata.domain.vo.InTransitInventoryVO"
+               extends="InTransitInventoryResult"/>
 
     <sql id="inTransitInventoryColumns">
-        id, plan_unit_id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, doc_type, doc_no, receipt_qty, expected_date, receipt_status, status, create_by, create_time, update_by, update_time, remark
+        id
+        , plan_unit_id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, doc_type, doc_no, receipt_qty, expected_date, receipt_status, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertColumns">
@@ -34,7 +36,26 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.planUnitId}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.docType}, #{item.docNo}, #{item.receiptQty}, #{item.expectedDate}, #{item.receiptStatus}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.planUnitId},
+        #{item.itemId},
+        #{item.itemCode},
+        #{item.itemName},
+        #{item.planLocationId},
+        #{item.planLocationCode},
+        #{item.planLocationName},
+        #{item.docType},
+        #{item.docNo},
+        #{item.receiptQty},
+        #{item.expectedDate},
+        #{item.receiptStatus},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -121,7 +142,9 @@
     </sql>
 
     <select id="selectInTransitInventoryList" resultMap="InTransitInventoryVOResult">
-        select <include refid="inTransitInventoryColumns"/> from in_transit_inventory
+        select
+        <include refid="inTransitInventoryColumns"/>
+        from in_transit_inventory
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -209,7 +232,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update in_transit_inventory set <include refid="batchUpdateColumns"/>
+        update in_transit_inventory set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

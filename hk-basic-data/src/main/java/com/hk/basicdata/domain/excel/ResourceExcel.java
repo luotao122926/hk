@@ -4,10 +4,10 @@ import com.hk.basicdata.enums.ResourceType;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.ExcelEnumValue;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * 资源导入导出模型。

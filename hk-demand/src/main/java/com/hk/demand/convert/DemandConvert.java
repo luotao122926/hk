@@ -1,10 +1,10 @@
 package com.hk.demand.convert;
 
+import com.hk.common.core.mapstruct.BaseConvert;
+import com.hk.common.core.mapstruct.BaseMapperStruct;
 import com.hk.demand.domain.Demand;
 import com.hk.demand.domain.dto.DemandDTO;
 import com.hk.demand.domain.vo.DemandVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

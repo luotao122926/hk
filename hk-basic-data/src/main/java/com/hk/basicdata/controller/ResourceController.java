@@ -68,7 +68,7 @@ public class ResourceController extends BaseController {
     @PostMapping("/add")
     @Log(title = "资源", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@RequestBody ResourceDTO dto) {
-        return toAjax(resourceService.saveResource(dto, false));
+        return toAjax(resourceService.insertResource(dto));
     }
 
     /**
@@ -80,7 +80,7 @@ public class ResourceController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "资源", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@RequestBody ResourceDTO dto) {
-        return toAjax(resourceService.saveResource(dto, true));
+        return toAjax(resourceService.updateResource(dto));
     }
 
     /**

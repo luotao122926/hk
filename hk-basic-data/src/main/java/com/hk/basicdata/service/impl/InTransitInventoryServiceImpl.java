@@ -2,16 +2,12 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.InTransitInventoryConvert;
-
-import com.hk.basicdata.domain.PlanUnit;
-
-import com.hk.basicdata.mapper.PlanUnitMapper;
-
 import com.hk.basicdata.domain.InTransitInventory;
+import com.hk.basicdata.domain.PlanUnit;
 import com.hk.basicdata.domain.dto.InTransitInventoryDTO;
 import com.hk.basicdata.domain.vo.InTransitInventoryVO;
-
 import com.hk.basicdata.mapper.InTransitInventoryMapper;
+import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.service.IInTransitInventoryService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
@@ -55,22 +51,47 @@ public class InTransitInventoryServiceImpl extends BaseServiceImpl<InTransitInve
     }
 
     /**
-     * 校验关联来源、填充快照及校验字段后保存。
+     * 校验并新增在途库存。
      *
-     * @param dto 在途库存数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveInTransitInventory(InTransitInventoryDTO dto, boolean update) {
-        InTransitInventory original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
+    public boolean insertInTransitInventory(InTransitInventoryDTO dto) {
+        InTransitInventory entity = inTransitInventoryConvert.toEntity(dto);
+        entity.setId(null);
+        validateAndFill(entity, null);
+        return save(entity);
+    }
+
+    /**
+     * 校验并更新在途库存。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateInTransitInventory(InTransitInventoryDTO dto) {
+        InTransitInventory original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
             throw new ServiceException("待修改的在途库存不存在");
         }
         InTransitInventory entity = inTransitInventoryConvert.toEntity(dto);
+        validateAndFill(entity, original);
+        return updateById(entity);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param entity   待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(InTransitInventory entity, InTransitInventory original) {
         PlanUnit unit = planUnitMapper.selectOne(Wrappers.<PlanUnit>lambdaQuery()
-                .eq(PlanUnit::getId, dto.getPlanUnitId()));
+                .eq(PlanUnit::getId, entity.getPlanUnitId()));
         if (unit == null) {
             throw new ServiceException("计划单元标识不存在");
         }
@@ -88,11 +109,6 @@ public class InTransitInventoryServiceImpl extends BaseServiceImpl<InTransitInve
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        if (update) {
-            return updateById(entity);
-        }
-        entity.setId(null);
-        return save(entity);
     }
 }
 

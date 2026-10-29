@@ -6,9 +6,10 @@ import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.SensitiveExcelConverter;
 import com.hk.system.api.enums.UserSex;
 import com.hk.system.api.enums.UserType;
-import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Date;
 
 /**
  * 用户导入导出模型。

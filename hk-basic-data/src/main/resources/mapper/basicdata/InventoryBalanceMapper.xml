@@ -30,10 +30,12 @@
         <result property="remark" column="remark"/>
     </resultMap>
 
-    <resultMap id="InventoryBalanceVOResult" type="com.hk.basicdata.domain.vo.InventoryBalanceVO" extends="InventoryBalanceResult"/>
+    <resultMap id="InventoryBalanceVOResult" type="com.hk.basicdata.domain.vo.InventoryBalanceVO"
+               extends="InventoryBalanceResult"/>
 
     <sql id="inventoryBalanceColumns">
-        id, plan_unit_id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, warehouse_id, warehouse_code, warehouse_name, org_id, org_code, org_name, lot_no, shelf_life_until, on_hand_qty, allocated_qty, inventory_type, inventory_upper_limit, status, create_by, create_time, update_by, update_time, remark
+        id
+        , plan_unit_id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, warehouse_id, warehouse_code, warehouse_name, org_id, org_code, org_name, lot_no, shelf_life_until, on_hand_qty, allocated_qty, inventory_type, inventory_upper_limit, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertColumns">
@@ -41,7 +43,33 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.planUnitId}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.warehouseId}, #{item.warehouseCode}, #{item.warehouseName}, #{item.orgId}, #{item.orgCode}, #{item.orgName}, #{item.lotNo}, #{item.shelfLifeUntil}, #{item.onHandQty}, #{item.allocatedQty}, #{item.inventoryType}, #{item.inventoryUpperLimit}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.planUnitId},
+        #{item.itemId},
+        #{item.itemCode},
+        #{item.itemName},
+        #{item.planLocationId},
+        #{item.planLocationCode},
+        #{item.planLocationName},
+        #{item.warehouseId},
+        #{item.warehouseCode},
+        #{item.warehouseName},
+        #{item.orgId},
+        #{item.orgCode},
+        #{item.orgName},
+        #{item.lotNo},
+        #{item.shelfLifeUntil},
+        #{item.onHandQty},
+        #{item.allocatedQty},
+        #{item.inventoryType},
+        #{item.inventoryUpperLimit},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -163,7 +191,9 @@
     </sql>
 
     <select id="selectInventoryBalanceList" resultMap="InventoryBalanceVOResult">
-        select <include refid="inventoryBalanceColumns"/> from inventory_balance
+        select
+        <include refid="inventoryBalanceColumns"/>
+        from inventory_balance
         <where>
             <if test="id != null">
                 and id = #{id}
@@ -272,7 +302,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update inventory_balance set <include refid="batchUpdateColumns"/>
+        update inventory_balance set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

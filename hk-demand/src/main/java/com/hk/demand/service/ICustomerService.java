@@ -1,9 +1,11 @@
 package com.hk.demand.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.dto.CustomerDTO;
 import com.hk.demand.domain.vo.CustomerVO;
+
 import java.util.List;
 
 /**
@@ -23,11 +25,20 @@ public interface ICustomerService extends IService<Customer> {
     List<CustomerVO> selectCustomerList(CustomerDTO query);
 
     /**
-     * 校验并保存客户信息。
+     * 校验并新增客户信息。
      *
-     * @param dto 请求数据
-     * @param update 是否更新已有数据
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean saveCustomer(CustomerDTO dto, boolean update);
+    boolean insertCustomer(CustomerDTO dto);
+
+    /**
+     * 校验并更新客户信息。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updateCustomer(CustomerDTO dto);
 }

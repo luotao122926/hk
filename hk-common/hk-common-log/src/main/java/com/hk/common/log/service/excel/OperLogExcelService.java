@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-09-02 00:00:00
  */
 @Service
-public class OperLogExcelService extends AbstractExcelService<OperLogExcel, OperLog, IOperLogService> {
+public class OperLogExcelService extends AbstractExcelService<OperLogExcel, OperLog, IOperLogService, Void, Void, Void, Void> {
 
     @Resource
     private IOperLogService operLogService;
@@ -91,5 +91,4 @@ public class OperLogExcelService extends AbstractExcelService<OperLogExcel, Oper
     protected Class<OperLog> getPersistenceClass() {
         return OperLog.class;
     }
-
 }

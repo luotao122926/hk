@@ -53,36 +53,70 @@ public class PlanLocationServiceImpl extends BaseServiceImpl<PlanLocationMapper,
     }
 
     /**
-     * 校验唯一编码及可选组织，保存来源信息快照。
+     * 校验并新增计划地点。
      *
-     * @param dto 计划地点数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean savePlanLocation(PlanLocationDTO dto, boolean update) {
-        var violations = validator.validate(dto);
+    public boolean insertPlanLocation(PlanLocationDTO dto) {
+        PlanLocation entity = planLocationConvert.toEntity(dto);
+        entity.setId(null);
+        validateAndFill(entity, null);
+        entity.setCreateBy(SecurityUtils.getUsername());
+        entity.setCreateTime(new Date());
+        entity.setUpdateBy(SecurityUtils.getUsername());
+        entity.setUpdateTime(new Date());
+        return save(entity);
+    }
+
+    /**
+     * 校验并更新计划地点。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updatePlanLocation(PlanLocationDTO dto) {
+        PlanLocation original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
+            throw new ServiceException("待修改的计划地点不存在");
+        }
+        PlanLocation entity = planLocationConvert.toEntity(dto);
+        validateAndFill(entity, original);
+        entity.setCreateBy(original.getCreateBy());
+        entity.setCreateTime(original.getCreateTime());
+        entity.setUpdateBy(SecurityUtils.getUsername());
+        entity.setUpdateTime(new Date());
+        return updateById(entity);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param entity   待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(PlanLocation entity, PlanLocation original) {
+        var violations = validator.validate(planLocationConvert.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        PlanLocation original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
-            throw new ServiceException("待修改的计划地点不存在");
-        }
-        if ((!update || !dto.getPlanLocationCode().equals(original.getPlanLocationCode()))
+        if ((original == null || !entity.getPlanLocationCode().equals(original.getPlanLocationCode()))
                 && count(Wrappers.<PlanLocation>lambdaQuery()
-                .eq(PlanLocation::getPlanLocationCode, dto.getPlanLocationCode())
-                .ne(update, PlanLocation::getId, update ? original.getId() : null)) > 0) {
+                .eq(PlanLocation::getPlanLocationCode, entity.getPlanLocationCode())
+                .ne(original != null, PlanLocation::getId, entity.getId())) > 0) {
             throw new ServiceException("计划地点代码已存在");
         }
-        PlanLocation entity = planLocationConvert.toEntity(dto);
+        String orgCode = entity.getOrgCode();
         entity.setOrgId(null);
         entity.setOrgCode(null);
         entity.setOrgName(null);
-        if (dto.getOrgCode() != null && !dto.getOrgCode().isBlank()) {
+        if (orgCode != null && !orgCode.isBlank()) {
             List<Organization> organizations = organizationMapper.selectList(Wrappers.<Organization>lambdaQuery()
-                    .eq(Organization::getOrgCode, dto.getOrgCode()));
+                    .eq(Organization::getOrgCode, orgCode));
             if (organizations.size() != 1) {
                 throw new ServiceException("所属组织编码不存在或不唯一");
             }
@@ -92,24 +126,11 @@ public class PlanLocationServiceImpl extends BaseServiceImpl<PlanLocationMapper,
             entity.setOrgName(organization.getOrgName());
         }
         if (entity.getStatus() == null || entity.getStatus().isBlank()) {
-            entity.setStatus(update ? original.getStatus() : CommonStatus.ENABLED.getCode());
+            entity.setStatus(original != null ? original.getStatus() : CommonStatus.ENABLED.getCode());
         }
         var statusViolations = validator.validateProperty(entity, "status");
         if (!statusViolations.isEmpty()) {
             throw new ServiceException(statusViolations.iterator().next().getMessage());
         }
-        if (update) {
-            entity.setCreateBy(original.getCreateBy());
-            entity.setCreateTime(original.getCreateTime());
-            entity.setUpdateBy(SecurityUtils.getUsername());
-            entity.setUpdateTime(new Date());
-            return updateById(entity);
-        }
-        entity.setId(null);
-        entity.setCreateBy(SecurityUtils.getUsername());
-        entity.setCreateTime(new Date());
-        entity.setUpdateBy(SecurityUtils.getUsername());
-        entity.setUpdateTime(new Date());
-        return save(entity);
     }
 }

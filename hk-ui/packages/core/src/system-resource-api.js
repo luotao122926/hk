@@ -49,7 +49,7 @@ export async function listPageOptions(query = {}, pageNum = 1) {
  */
 export async function listAllPageOptions(query = {}) {
     const response = await request({
-        path: `/system/page/optionselect${queryString(query)}`,
+        path: `/system/page/optionSelect${queryString(query)}`,
         method: 'GET'
     });
     return {

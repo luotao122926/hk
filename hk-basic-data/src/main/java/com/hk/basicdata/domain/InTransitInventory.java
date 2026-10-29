@@ -1,12 +1,15 @@
 package com.hk.basicdata.domain;
 
-import lombok.Getter;
-import lombok.Setter;
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseEntity;
-import com.baomidou.mybatisplus.annotation.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * 在途库存数据库实体。

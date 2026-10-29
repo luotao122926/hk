@@ -76,7 +76,7 @@ public class ItemWarehouseController extends BaseController {
     @PostMapping("/add")
     @Log(title = "物料仓库关系", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@Validated @RequestBody ItemWarehouseDTO dto) {
-        return toAjax(itemWarehouseService.saveRelation(dto, false));
+        return toAjax(itemWarehouseService.insertItemWarehouse(dto));
     }
 
     /**
@@ -88,7 +88,7 @@ public class ItemWarehouseController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "物料仓库关系", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@Validated @RequestBody ItemWarehouseDTO dto) {
-        return toAjax(itemWarehouseService.saveRelation(dto, true));
+        return toAjax(itemWarehouseService.updateItemWarehouse(dto));
     }
 
     /**

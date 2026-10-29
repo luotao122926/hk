@@ -60,3 +60,5 @@ export * from './wip-inventory-api'
 
 export * from './resource-pool-api'
 export * from './resource-api'
+export * from './pool-item-matrix-api'
+export * from './pool-capacity-bucket-api'

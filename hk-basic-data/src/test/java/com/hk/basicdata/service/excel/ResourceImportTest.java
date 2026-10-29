@@ -1,23 +1,25 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.hk.basicdata.domain.Resource;
-import com.hk.basicdata.domain.ResourcePool;
-import com.hk.basicdata.domain.PlanLocation;
 import com.hk.basicdata.convert.ResourceConvert;
 import com.hk.basicdata.convert.ResourcePoolConvert;
-import com.hk.basicdata.mapper.ResourcePoolMapper;
+import com.hk.basicdata.domain.PlanLocation;
+import com.hk.basicdata.domain.Resource;
+import com.hk.basicdata.domain.ResourcePool;
 import com.hk.basicdata.mapper.PlanLocationMapper;
-import com.hk.basicdata.service.IResourceService;
+import com.hk.basicdata.mapper.ResourcePoolMapper;
 import com.hk.basicdata.service.IResourcePoolService;
+import com.hk.basicdata.service.IResourceService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import org.springframework.test.util.ReflectionTestUtils;
+
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -57,21 +59,21 @@ class ResourceImportTest {
         row.setPlanLocationCode("ref");
         row.setPlanLocationName("伪造名称");
         var data = List.of(row);
-        var attributes = new HashMap<String, Object>();
+        var validationData = new ValidationData<PlanLocation, Long, Void, Void>();
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            service.prepareValidation(data, true, "admin", attributes);
-            var context = new ImportValidationContext<>(2, true, "admin", data, attributes);
+            service.prepareValidation(data, true, "admin", validationData);
+            var context = new ImportValidationContext<>(2, true, "admin", data, validationData);
             var errors = new ArrayList<String>();
             service.validateFieldLegal(row, context, errors);
-            service.validateBatchUnique(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
             service.validateUniqueness(row, context, errors);
             assertTrue(errors.isEmpty(), errors.toString());
             assertEquals(2L, row.getId());
             assertEquals(1L, row.getPlanLocationId());
             assertEquals("REF", row.getPlanLocationCode());
             assertEquals("来源名称", row.getPlanLocationName());
-            service.validateBatchUnique(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
             assertFalse(errors.isEmpty());
             errors.clear();
             row.setPlanLocationCode("MISSING");
@@ -112,21 +114,21 @@ class ResourceImportTest {
         row.setPoolCode("ref");
         row.setPoolName("伪造名称");
         var data = List.of(row);
-        var attributes = new HashMap<String, Object>();
+        var validationData = new ValidationData<ResourcePool, Long, Void, Void>();
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            service.prepareValidation(data, true, "admin", attributes);
-            var context = new ImportValidationContext<>(2, true, "admin", data, attributes);
+            service.prepareValidation(data, true, "admin", validationData);
+            var context = new ImportValidationContext<>(2, true, "admin", data, validationData);
             var errors = new ArrayList<String>();
             service.validateFieldLegal(row, context, errors);
-            service.validateBatchUnique(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
             service.validateUniqueness(row, context, errors);
             assertTrue(errors.isEmpty(), errors.toString());
             assertEquals(2L, row.getId());
             assertEquals(1L, row.getPoolId());
             assertEquals("REF", row.getPoolCode());
             assertEquals("来源名称", row.getPoolName());
-            service.validateBatchUnique(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
             assertFalse(errors.isEmpty());
             errors.clear();
             row.setPoolCode("MISSING");

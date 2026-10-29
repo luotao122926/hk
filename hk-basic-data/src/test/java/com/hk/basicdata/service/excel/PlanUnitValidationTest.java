@@ -8,11 +8,13 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.PlanLocationMapper;
 import com.hk.basicdata.service.IPlanUnitService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -56,11 +58,11 @@ class PlanUnitValidationTest {
         row.setItemCode("i1");
         row.setPlanLocationCode("l1");
         List<PlanUnit> rows = List.of(row);
-        var attributes = new HashMap<String, Object>();
-        service.prepareValidation(rows, true, "admin", attributes);
-        var context = new ImportValidationContext<>(2, true, "admin", rows, attributes);
+        var validationData = new ValidationData<Item, PlanUnit, PlanLocation, Void>();
+        service.prepareValidation(rows, true, "admin", validationData);
+        var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
-        service.validateBatchUnique(row, context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
         service.validateForeignKey(row, context, errors);
         service.validateUniqueness(row, context, errors);
         assertTrue(errors.isEmpty());
@@ -69,7 +71,7 @@ class PlanUnitValidationTest {
         assertEquals("物料", row.getItemName());
         assertEquals(20L, row.getPlanLocationId());
         assertEquals("地点", row.getPlanLocationName());
-        service.validateBatchUnique(row, context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
         assertFalse(errors.isEmpty());
         errors.clear();
         row.setPlanLocationCode("MISSING");

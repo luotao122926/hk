@@ -79,28 +79,42 @@
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.userId}, #{item.systemId}, #{item.menuId}, #{item.pageId}, #{item.orderNum},
-            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}, #{item.userName}, #{item.nickName}, #{item.systemCode}, #{item.systemName}, #{item.menuName}, #{item.pageName})
+            #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark},
+            #{item.userName}, #{item.nickName}, #{item.systemCode}, #{item.systemName}, #{item.menuName},
+            #{item.pageName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
         user_name = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.userName}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.userName}
+        </foreach>
         end,
         nick_name = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.nickName}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.nickName}
+        </foreach>
         end,
         system_code = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.systemCode}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.systemCode}
+        </foreach>
         end,
         system_name = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.systemName}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.systemName}
+        </foreach>
         end,
         menu_name = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.menuName}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.menuName}
+        </foreach>
         end,
         page_name = case favorite_id
-        <foreach collection="list" item="item">when #{item.favoriteId} then #{item.pageName}</foreach>
+        <foreach collection="list" item="item">
+            when #{item.favoriteId} then #{item.pageName}
+        </foreach>
         end,
         user_id = case favorite_id
         <foreach collection="list" item="item">

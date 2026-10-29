@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyPlanLocation, deletePlanLocation, getPlanLocation, listPlanLocations,
-    savePlanLocation, showError, type PlanLocationRow
+    createEmptyPlanLocation,
+    deletePlanLocation,
+    getPlanLocation,
+    listPlanLocations,
+    type PlanLocationRow,
+    savePlanLocation,
+    showError
 } from '@hk/core'
 
 export function usePlanLocations() {
@@ -11,7 +16,7 @@ export function usePlanLocations() {
     const dialogError = shallowRef('')
     const rows = ref<PlanLocationRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyPlanLocation())
     const formTitle = shallowRef('新增计划地点')

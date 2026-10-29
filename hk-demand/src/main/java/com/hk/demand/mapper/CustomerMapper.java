@@ -1,9 +1,10 @@
 package com.hk.demand.mapper;
 
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.dto.CustomerDTO;
 import com.hk.demand.domain.vo.CustomerVO;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+
 import java.util.List;
 
 /**

@@ -1,7 +1,13 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {createEmptyResource, getCommonApiOptions, getCommonEnumOptions, type ResourceRow, type LabelValue} from '@hk/core'
+import {
+  createEmptyResource,
+  getCommonApiOptions,
+  getCommonEnumOptions,
+  type LabelValue,
+  type ResourceRow
+} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
@@ -10,7 +16,7 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: ResourceRow
 }>()
-const emit = defineEmits<{close: []; submit: [payload: ResourceRow]}>()
+const emit = defineEmits<{ close: []; submit: [payload: ResourceRow] }>()
 const model = reactive<ResourceRow>(createEmptyResource())
 const types = ref<LabelValue<string>[]>([])
 const pools = ref<LabelValue[]>([])
@@ -60,8 +66,8 @@ watch(() => props.open, async open => {
 </script>
 
 <template>
-  <BasicDataFormDialog :open="open" :title="title" :loading="loading"
-                       :error-message="errorMessage || optionError" eyebrow="资源"
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open"
+                       :title="title" eyebrow="资源"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="resourceCode">
@@ -71,15 +77,18 @@ watch(() => props.open, async open => {
         <span>资源名称</span><input v-model.trim="model.resourceName" maxlength="50" required/>
       </label>
       <label class="system-dialog-field" data-column-code="resourceType">
-        <span>资源类型</span><SystemSelectField v-model="model.resourceType" :options="types" placeholder="请选择资源类型"/>
+        <span>资源类型</span>
+        <SystemSelectField v-model="model.resourceType" :options="types" placeholder="请选择资源类型"/>
       </label>
       <label class="system-dialog-field" data-column-code="poolCode">
         <span>资源池</span>
-        <SystemPagedSelectField v-model="model.poolCode" :options="orgOptions" :has-more="hasMore"
-                                :loading-more="loadingOptions" placeholder="请选择资源池" @load-more="loadResourcePools"/>
+        <SystemPagedSelectField v-model="model.poolCode" :has-more="hasMore" :loading-more="loadingOptions"
+                                :options="orgOptions" placeholder="请选择资源池"
+                                @load-more="loadResourcePools"/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
-        <span>数据状态</span><BasicDataStatusSwitch v-model="model.status"/>
+        <span>数据状态</span>
+        <BasicDataStatusSwitch v-model="model.status"/>
       </label>
       <label class="system-dialog-field" data-column-code="remark">
         <span>备注</span><textarea v-model="model.remark" maxlength="500" rows="3"/>

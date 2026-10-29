@@ -1,7 +1,5 @@
 package com.hk.common.security.permission;
 
-import com.hk.common.core.web.domain.BaseEntity;
-
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -18,6 +16,7 @@ import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.system.api.model.LoginUser;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.apache.ibatis.builder.StaticSqlSource;

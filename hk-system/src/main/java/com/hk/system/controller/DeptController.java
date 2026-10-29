@@ -1,8 +1,7 @@
 package com.hk.system.controller;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;

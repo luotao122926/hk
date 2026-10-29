@@ -1,9 +1,11 @@
 package com.hk.basicdata.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.PlanLocation;
 import com.hk.basicdata.domain.dto.PlanLocationDTO;
 import com.hk.basicdata.domain.vo.PlanLocationVO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
+
 import java.util.List;
 
 /**
@@ -23,12 +25,21 @@ public interface IPlanLocationService extends IService<PlanLocation> {
     List<PlanLocationVO> selectPlanLocationList(PlanLocationDTO query);
 
     /**
-     * 校验编码和组织关联后保存计划地点。
+     * 校验并新增计划地点。
      *
-     * @param dto 计划地点数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean savePlanLocation(PlanLocationDTO dto, boolean update);
+    boolean insertPlanLocation(PlanLocationDTO dto);
+
+    /**
+     * 校验并更新计划地点。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updatePlanLocation(PlanLocationDTO dto);
 }
 

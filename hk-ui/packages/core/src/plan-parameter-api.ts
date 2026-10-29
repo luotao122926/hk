@@ -33,13 +33,13 @@ export function listPlanParameters(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: PlanParameterRow[]; total: number}>({
+    return request<{ rows: PlanParameterRow[]; total: number }>({
         path: `/basic-data/planParameter/list?${params.toString()}`, showError: false
     })
 }
 
 export function getPlanParameter(id: number) {
-    return request<{data: PlanParameterRow | null}>({
+    return request<{ data: PlanParameterRow | null }>({
         path: `/basic-data/planParameter/getInfo/${id}`, showError: false
     })
 }

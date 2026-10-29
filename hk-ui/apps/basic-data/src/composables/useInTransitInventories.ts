@@ -1,7 +1,12 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createEmptyInTransitInventory, deleteInTransitInventory, getInTransitInventory, listInTransitInventories,
-    saveInTransitInventory, showError, type InTransitInventoryRow
+    createEmptyInTransitInventory,
+    deleteInTransitInventory,
+    getInTransitInventory,
+    type InTransitInventoryRow,
+    listInTransitInventories,
+    saveInTransitInventory,
+    showError
 } from '@hk/core'
 
 export function useInTransitInventories() {
@@ -11,7 +16,7 @@ export function useInTransitInventories() {
     const dialogError = shallowRef('')
     const rows = ref<InTransitInventoryRow[]>([])
     const total = shallowRef(0)
-    const query = reactive<Record<string, unknown> & {pageNum: number; pageSize: number}>({pageNum: 1, pageSize: 10})
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
     const formModel = ref(createEmptyInTransitInventory())
     const formTitle = shallowRef('新增在途库存')

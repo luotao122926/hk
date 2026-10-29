@@ -1,9 +1,8 @@
 package com.hk.system.api.domain.dto;
 
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.annotation.EnumValue;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;

@@ -11,7 +11,6 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +21,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, Equipment, IEquipmentService> {
+public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, Equipment, IEquipmentService, Void, Long, Void, Void> {
 
     @Resource
     private IEquipmentService equipmentService;
@@ -72,35 +71,52 @@ public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, 
 
     @Override
     protected void prepareValidation(List<Equipment> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
-        Map<String, Long> existing = new HashMap<>();
+                                     ValidationData<Void, Long, Void, Void> validationData) {
+        Map<Object, Long> existing = validationData.getExisting();
         List<String> codes = dataList.stream().map(Equipment::getEquipmentCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             equipmentService.list(Wrappers.<Equipment>lambdaQuery().in(Equipment::getEquipmentCode, codes))
                     .forEach(row -> existing.put(row.getEquipmentCode(), row.getId()));
         }
-        attributes.put("existingEquipmentCodes", existing);
+
     }
 
+    /**
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
+     */
     @Override
-    protected void validateBatchUnique(Equipment item, ImportValidationContext<Equipment> context, List<String> errors) {
-        if (item != null) {
-            validateBatchUnique("equipmentCode", item.getEquipmentCode(), "设备编码", context, errors);
+    protected Object getBatchUniqueValue(Equipment item, ImportValidationContext<Equipment, ValidationData<Void, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
+        return item.getEquipmentCode();
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "设备编码";
     }
 
     @Override
-    protected void validateUniqueness(Equipment item, ImportValidationContext<Equipment> context, List<String> errors) {
+    protected void validateUniqueness(Equipment item, ImportValidationContext<Equipment, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingEquipmentCodes");
-        Long id = existing == null ? null : existing.get(item.getEquipmentCode());
+        Long id = context.validationData().getExisting().get(item.getEquipmentCode());
         if (id == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(id);
         } else {
             errors.add("设备编码已存在");

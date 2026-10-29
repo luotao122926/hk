@@ -12,10 +12,11 @@ import com.hk.basicdata.service.IResourceService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.validation.Validator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -51,22 +52,47 @@ public class ResourceServiceImpl extends BaseServiceImpl<ResourceMapper, Resourc
     }
 
     /**
-     * 先校验关联并填充数据，再执行字段约束及唯一性校验。
+     * 校验并新增资源。
      *
-     * @param dto 保存数据
-     * @param update 是否更新
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveResource(ResourceDTO dto, boolean update) {
-        Resource original = update && dto.getId() != null ? getById(dto.getId()) : null;
-        if (update && original == null) {
+    public boolean insertResource(ResourceDTO dto) {
+        Resource entity = converter.toEntity(dto);
+        entity.setId(null);
+        validateAndFill(entity, null);
+        return save(entity);
+    }
+
+    /**
+     * 校验并更新资源。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateResource(ResourceDTO dto) {
+        Resource original = dto.getId() == null ? null : getById(dto.getId());
+        if (original == null) {
             throw new ServiceException("待修改的资源不存在");
         }
         Resource entity = converter.toEntity(dto);
+        validateAndFill(entity, original);
+        return updateById(entity);
+    }
+
+    /**
+     * 统一校验关联、填充数据并检查字段和唯一性约束。
+     *
+     * @param entity   待新增或更新的数据
+     * @param original 原记录，新增时为空
+     */
+    private void validateAndFill(Resource entity, Resource original) {
         ResourcePool source = referenceMapper.selectOne(Wrappers.<ResourcePool>lambdaQuery()
-                .eq(ResourcePool::getPoolCode, dto.getPoolCode()));
+                .eq(ResourcePool::getPoolCode, entity.getPoolCode()));
         if (source == null) {
             throw new ServiceException("资源池编码不存在");
         }
@@ -74,21 +100,16 @@ public class ResourceServiceImpl extends BaseServiceImpl<ResourceMapper, Resourc
         entity.setPoolCode(source.getPoolCode());
         entity.setPoolName(source.getPoolName());
         if (entity.getStatus() == null || entity.getStatus().isBlank()) {
-            entity.setStatus(update ? original.getStatus() : CommonStatus.ENABLED.getCode());
+            entity.setStatus(original != null ? original.getStatus() : CommonStatus.ENABLED.getCode());
         }
         var violations = validator.validate(converter.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        if ((!update || !Objects.equals(entity.getResourceCode(), original.getResourceCode()))
+        if ((original == null || !Objects.equals(entity.getResourceCode(), original.getResourceCode()))
                 && count(Wrappers.<Resource>lambdaQuery().eq(Resource::getResourceCode, entity.getResourceCode())
-                .ne(update, Resource::getId, update ? original.getId() : null)) > 0) {
+                .ne(original != null, Resource::getId, entity.getId())) > 0) {
             throw new ServiceException("资源编码已存在");
         }
-        if (update) {
-            return updateById(entity);
-        }
-        entity.setId(null);
-        return save(entity);
     }
 }

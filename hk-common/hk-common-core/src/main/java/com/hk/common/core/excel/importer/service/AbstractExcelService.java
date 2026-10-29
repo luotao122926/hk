@@ -37,12 +37,21 @@ import java.util.*;
  * @param <E> Excel导入导出模型类型
  * @param <P> 数据库持久化实体类型
  * @param <M> 数据库实体服务类型
+ * @param <S> 首个关联来源的数据类型
+ * @param <X> 已有记录或主键的数据类型
+ * @param <R> 第二个关联来源的数据类型
+ * @param <G> 分组关联的数据类型
  * @author hk
  * @date 2026-08-26 16:44:59
  */
 @Service
-public abstract class AbstractExcelService<E, P, M extends IService<P>>
+public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R, G>
         implements ImportStrategy<E>, ExportStrategy<E> {
+
+    /**
+     * 当前导入批次统一使用的重复校验索引名称。
+     */
+    private static final String BATCH_UNIQUE_CACHE_KEY = "batch_unique";
 
     @Resource
     protected Validator validator;
@@ -120,7 +129,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateFieldLegal(P item, ImportValidationContext<P> context, List<String> errors) {
+    protected void validateFieldLegal(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
     }
 
     /**
@@ -130,7 +139,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateForeignKey(P item, ImportValidationContext<P> context, List<String> errors) {
+    protected void validateForeignKey(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
     }
 
     /**
@@ -140,7 +149,36 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param context 导入校验上下文
      * @param errors  当前行错误集合
      */
-    protected void validateBatchUnique(P item, ImportValidationContext<P> context, List<String> errors) {
+    protected final void validateBatchUnique(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
+        Object uniqueValue = getBatchUniqueValue(item, context);
+        if (uniqueValue == null || String.valueOf(uniqueValue).isEmpty()) {
+            return;
+        }
+        Map<Object, Integer> uniqueCache = context.getUniqueCache(BATCH_UNIQUE_CACHE_KEY);
+        Integer firstRowNum = uniqueCache.putIfAbsent(uniqueValue, context.rowNum());
+        if (firstRowNum != null) {
+            errors.add(getBatchUniqueLabel() + "重复，首次出现于第" + firstRowNum + "行");
+        }
+    }
+
+    /**
+     * 提供业务唯一性校验值，默认不启用批内重复校验。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 校验值，不参与校验时为空
+     */
+    protected Object getBatchUniqueValue(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context) {
+        return null;
+    }
+
+    /**
+     * 提供重复错误中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    protected String getBatchUniqueLabel() {
+        return "数据";
     }
 
     /**
@@ -150,7 +188,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateUniqueness(P item, ImportValidationContext<P> context, List<String> errors) {
+    protected void validateUniqueness(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
     }
 
     /**
@@ -159,13 +197,13 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * <p>子类应在此处一次性加载唯一性和外键校验所需的数据，逐行校验阶段只允许读取上下文，
      * 不应再次访问数据库。</p>
      *
-     * @param dataList      导入数据集合
-     * @param updateSupport 是否支持更新
-     * @param operName      操作人
-     * @param attributes    批次共享属性
+     * @param dataList       导入数据集合
+     * @param updateSupport  是否支持更新
+     * @param operName       操作人
+     * @param validationData 子类定义的本批次校验数据
      */
     protected void prepareValidation(List<P> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<S, X, R, G> validationData) {
     }
 
     /**
@@ -239,14 +277,14 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
         result.setErrorCount(0);
 
         StringBuilder errorBuilder = new StringBuilder();
-        Map<String, Object> sharedAttributes = new HashMap<>();
-        prepareValidation(dataList, updateSupport, operName, sharedAttributes);
+        ValidationData<S, X, R, G> validationData = new ValidationData<>();
+        prepareValidation(dataList, updateSupport, operName, validationData);
         List<P> validData = new ArrayList<>();
         for (int i = 0; i < dataList.size(); i++) {
             P item = dataList.get(i);
             int rowNum = i + 2;
-            ImportValidationContext<P> context =
-                    new ImportValidationContext<>(rowNum, updateSupport, operName, dataList, sharedAttributes);
+            ImportValidationContext<P, ValidationData<S, X, R, G>> context =
+                    new ImportValidationContext<>(rowNum, updateSupport, operName, dataList, validationData);
             List<String> errors = new ArrayList<>();
             if (item == null) {
                 errors.add("导入实体不能为空");
@@ -468,27 +506,6 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
     }
 
     /**
-     * 批次内唯一性校验辅助方法
-     *
-     * @param key     业务键
-     * @param value   校验值
-     * @param label   字段名称
-     * @param context 校验上下文
-     * @param errors  错误列表
-     */
-    protected void validateBatchUnique(String key, Object value, String label, ImportValidationContext<P> context,
-                                       List<String> errors) {
-        if (value == null || StringUtils.isEmpty(String.valueOf(value))) {
-            return;
-        }
-        Map<Object, Integer> cache = context.getUniqueCache("batch_unique_" + key);
-        Integer existedRowNum = cache.putIfAbsent(value, context.getRowNum());
-        if (existedRowNum != null) {
-            errors.add(label + "重复，首次出现于第" + existedRowNum + "行");
-        }
-    }
-
-    /**
      * 获取可展示的异常消息。
      *
      * @param ex 导入异常
@@ -497,5 +514,110 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
     private String resolveErrorMessage(Exception ex) {
         String message = ex.getMessage();
         return StringUtils.isEmpty(message) ? "未知错误" : message;
+    }
+
+    /**
+     * 每批导入独享的校验数据，子类仅指定泛型，不再重复定义载体类。
+     *
+     * @param <S> 首个关联来源的数据类型
+     * @param <X> 已有记录或主键的数据类型
+     * @param <R> 第二个关联来源的数据类型
+     * @param <G> 分组关联的数据类型
+     * @author hk
+     * @date 2026-10-29 12:00:00
+     */
+    public static final class ValidationData<S, X, R, G> {
+
+        /**
+         * 按业务键索引的首个关联来源。
+         */
+        private final Map<Object, S> sources = new HashMap<>();
+
+        /**
+         * 按业务唯一键索引的已有记录或主键。
+         */
+        private final Map<Object, X> existing = new HashMap<>();
+
+        /**
+         * 按业务键索引的第二个关联来源。
+         */
+        private final Map<Object, R> references = new HashMap<>();
+
+        /**
+         * 按业务键分组的关联候选数据。
+         */
+        private final Map<Object, List<G>> sourceGroups = new HashMap<>();
+        /**
+         * 各唯一性规则对应的首次出现行号。
+         */
+        private final Map<String, Map<Object, Integer>> uniqueCaches = new HashMap<>();
+        /**
+         * 当前批次启用的字典值。
+         */
+        private Set<String> dictionaryValues = Set.of();
+
+        /**
+         * 获取首个关联来源索引。
+         *
+         * @return 当前批次关联来源
+         */
+        public Map<Object, S> getSources() {
+            return sources;
+        }
+
+        /**
+         * 获取已有记录索引。
+         *
+         * @return 当前批次已有记录
+         */
+        public Map<Object, X> getExisting() {
+            return existing;
+        }
+
+        /**
+         * 获取第二个关联来源索引。
+         *
+         * @return 当前批次关联来源
+         */
+        public Map<Object, R> getReferences() {
+            return references;
+        }
+
+        /**
+         * 获取分组关联索引。
+         *
+         * @return 当前批次关联候选数据
+         */
+        public Map<Object, List<G>> getSourceGroups() {
+            return sourceGroups;
+        }
+
+        /**
+         * 获取本批次字典值。
+         *
+         * @return 启用的字典值
+         */
+        public Set<String> getDictionaryValues() {
+            return dictionaryValues;
+        }
+
+        /**
+         * 设置本批次字典值。
+         *
+         * @param values 启用的字典值
+         */
+        public void setDictionaryValues(Set<String> values) {
+            dictionaryValues = Set.copyOf(values);
+        }
+
+        /**
+         * 获取当前批次规则的重复行索引，批内校验按顺序执行。
+         *
+         * @param key 唯一性规则标识
+         * @return 校验值与首次行号索引
+         */
+        public Map<Object, Integer> getUniqueCache(String key) {
+            return uniqueCaches.computeIfAbsent(key, ignored -> new HashMap<>());
+        }
     }
 }

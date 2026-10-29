@@ -1,11 +1,10 @@
 package com.hk.basicdata.service.excel;
 
-import com.hk.common.core.enums.CommonStatus;
-
 import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.excel.OrganizationExcel;
 import com.hk.basicdata.service.IOrganizationService;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
@@ -22,7 +21,7 @@ import java.util.*;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization, IOrganizationService> {
+public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization, IOrganizationService, Organization, Long, Void, Void> {
 
     @Resource
     private IOrganizationService organizationService;
@@ -76,9 +75,9 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
 
     @Override
     protected void prepareValidation(List<Organization> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
-        Map<String, Long> existing = new HashMap<>();
-        Map<String, Organization> graph = new HashMap<>();
+                                     ValidationData<Organization, Long, Void, Void> validationData) {
+        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Organization> graph = validationData.getSources();
         for (Organization row : organizationService.list()) {
             existing.put(row.getOrgCode().toLowerCase(Locale.ROOT), row.getId());
             graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
@@ -88,28 +87,44 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
                 graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
             }
         }
-        attributes.put("existingOrgCodes", existing);
-        attributes.put("organizationGraph", graph);
+
     }
 
+    /**
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
+     */
     @Override
-    protected void validateBatchUnique(Organization item, ImportValidationContext<Organization> context, List<String> errors) {
-        if (item != null) {
-            validateBatchUnique("orgCode", item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT), "组织编码", context, errors);
+    protected Object getBatchUniqueValue(Organization item, ImportValidationContext<Organization, ValidationData<Organization, Long, Void, Void>> context) {
+        if (item == null) {
+            return null;
         }
+        return item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "组织编码";
     }
 
     @Override
-    protected void validateUniqueness(Organization item, ImportValidationContext<Organization> context, List<String> errors) {
+    protected void validateUniqueness(Organization item, ImportValidationContext<Organization, ValidationData<Organization, Long, Void, Void>> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingOrgCodes");
-        Long id = existing == null ? null : existing.get(item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT));
+        Long id = context.validationData().getExisting().get(item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT));
         if (id == null) {
             return;
         }
-        if (context.isUpdateSupport()) {
+        if (context.updateSupport()) {
             item.setId(id);
         } else {
             errors.add("组织编码已存在");
@@ -124,14 +139,13 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(Organization item, ImportValidationContext<Organization> context,
+    protected void validateFieldLegal(Organization item, ImportValidationContext<Organization, ValidationData<Organization, Long, Void, Void>> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
         fieldValidator.validate(organizationConvert.toDto(item))
                 .forEach(violation -> errors.add(violation.getMessage()));
-        Map<String, Organization> graph = (Map<String, Organization>) context.getAttribute("organizationGraph");
         Set<String> visited = new HashSet<>();
         if (item.getOrgCode() != null) {
             visited.add(item.getOrgCode().toLowerCase(Locale.ROOT));
@@ -143,7 +157,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
                 errors.add("上级组织不能形成循环层级");
                 break;
             }
-            Organization parent = graph.get(key);
+            Organization parent = context.validationData().getSources().get(key);
             if (parent == null) {
                 errors.add("上级组织编码不存在");
                 break;

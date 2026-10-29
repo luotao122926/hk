@@ -8,6 +8,7 @@ import com.hk.demand.service.ISalesOrderService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import jakarta.annotation.Resource;
@@ -17,7 +18,6 @@ import com.hk.demand.domain.Customer;
 import com.hk.demand.mapper.CustomerMapper;
 import java.util.UUID;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -31,17 +31,7 @@ import java.util.Set;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel, SalesOrder, ISalesOrderService> {
-
-    /**
-     * 已有业务编号缓存键。
-     */
-    private static final String EXISTING = "existingSalesOrderCodes";
-
-    /**
-     * 客户来源缓存键。
-     */
-    private static final String CUSTOMERS = "salesOrderCustomers";
+public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel, SalesOrder, ISalesOrderService, Customer, SalesOrder, Void, Void> {
 
     @Resource
     private CustomerMapper customerMapper;
@@ -142,11 +132,11 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param dataList 导入数据
      * @param updateSupport 是否支持更新
      * @param operName 操作人员
-     * @param attributes 批次共享属性
+     * @param validationData 本次导入独享的强类型校验数据
      */
     @Override
     protected void prepareValidation(List<SalesOrder> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+                                     ValidationData<Customer, SalesOrder, Void, Void> validationData) {
         Set<String> codeSet = new LinkedHashSet<>();
         for (SalesOrder row : dataList) {
             if (row != null) {
@@ -158,7 +148,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
                 }
             }
         }
-        Map<String, SalesOrder> existing = new HashMap<>();
+        Map<Object, SalesOrder> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(codeSet);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -166,14 +156,14 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
                 existing.put(normalize(row.getOrderLineId()), row);
             }
         }
-        attributes.put(EXISTING, existing);
+
         Set<String> customerCodes = new LinkedHashSet<>();
         for (SalesOrder row : dataList) {
             if (row != null && row.getCustomerCode() != null && !row.getCustomerCode().isBlank()) {
                 customerCodes.add(row.getCustomerCode());
             }
         }
-        Map<String, Customer> customers = new HashMap<>();
+        Map<Object, Customer> customers = validationData.getSources();
         codes = new ArrayList<>(customerCodes);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
@@ -181,7 +171,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
                 customers.put(normalize(row.getCustomerCode()), row);
             }
         }
-        attributes.put(CUSTOMERS, customers);
+
     }
 
     /**
@@ -192,7 +182,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param errors 当前行错误
      */
     @Override
-    protected void validateFieldLegal(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
+    protected void validateFieldLegal(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -200,15 +190,28 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
     }
 
     /**
-     * 独立校验导入批次内的业务编号重复。
+     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
      *
      * @param item 导入实体
-     * @param context 校验上下文
-     * @param errors 当前行错误
+     * @param context 当前批次上下文
+     * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected void validateBatchUnique(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
-        validateBatchUnique("orderLineId", normalize(item.getOrderLineId()), "订单行编号", context, errors);
+    protected Object getBatchUniqueValue(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context) {
+        if (item == null) {
+            return null;
+        }
+        return normalize(item.getOrderLineId());
+    }
+
+    /**
+     * 获取重复数据提示中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "订单行编号";
     }
 
     /**
@@ -219,16 +222,14 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param errors 当前行错误
      */
     @Override
-    protected void validateForeignKey(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
-        Map<?, ?> customers = (Map<?, ?>) context.getAttribute(CUSTOMERS);
-        Map<?, ?> existing = (Map<?, ?>) context.getAttribute(EXISTING);
-        Object source = customers.get(normalize(item.getCustomerCode()));
-        Object previous = existing.get(normalize(item.getOrderLineId()));
-        if (!(source instanceof Customer customer)) {
+    protected void validateForeignKey(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context, List<String> errors) {
+        Customer customer = context.validationData().getSources().get(normalize(item.getCustomerCode()));
+        SalesOrder original = context.validationData().getExisting().get(normalize(item.getOrderLineId()));
+        if (customer == null) {
             errors.add("客户编码不存在");
             return;
         }
-        boolean sameCustomer = context.isUpdateSupport() && previous instanceof SalesOrder original
+        boolean sameCustomer = context.updateSupport() && original != null
                 && customer.getId().equals(original.getCustomerId());
         if (!sameCustomer && !CommonStatus.ENABLED.getCode().equals(customer.getStatus())) {
             errors.add("停用客户不允许新增需求引用");
@@ -246,11 +247,10 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param errors 当前行错误
      */
     @Override
-    protected void validateUniqueness(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
-        Map<?, ?> existing = (Map<?, ?>) context.getAttribute(EXISTING);
-        Object source = existing.get(normalize(item.getOrderLineId()));
-        if (source instanceof SalesOrder original) {
-            if (context.isUpdateSupport()) {
+    protected void validateUniqueness(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context, List<String> errors) {
+        SalesOrder original = context.validationData().getExisting().get(normalize(item.getOrderLineId()));
+        if (original != null) {
+            if (context.updateSupport()) {
                 item.setId(original.getId());
             } else {
                 errors.add("订单行编号已存在");

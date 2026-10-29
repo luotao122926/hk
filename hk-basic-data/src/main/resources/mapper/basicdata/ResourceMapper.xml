@@ -18,7 +18,8 @@
     </resultMap>
 
     <sql id="resourceColumns">
-        id, resource_code, resource_name, resource_type, pool_id, pool_code, pool_name, status, create_by, create_time, update_by, update_time, remark
+        id
+        , resource_code, resource_name, resource_type, pool_id, pool_code, pool_name, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="ResourceVOResult" type="com.hk.basicdata.domain.vo.ResourceVO" extends="ResourceResult"/>
@@ -28,7 +29,20 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.resourceCode}, #{item.resourceName}, #{item.resourceType}, #{item.poolId}, #{item.poolCode}, #{item.poolName}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.resourceCode},
+        #{item.resourceName},
+        #{item.resourceType},
+        #{item.poolId},
+        #{item.poolCode},
+        #{item.poolName},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -85,7 +99,8 @@
     </sql>
 
     <select id="selectResourceList" resultMap="ResourceVOResult">
-        select <include refid="resourceColumns"/>
+        select
+        <include refid="resourceColumns"/>
         from resource
         <where>
             <if test="id != null">
@@ -150,7 +165,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update resource set <include refid="batchUpdateColumns"/>
+        update resource set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

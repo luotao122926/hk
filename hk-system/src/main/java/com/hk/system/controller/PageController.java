@@ -55,8 +55,8 @@ public class PageController extends BaseController {
      * @param menuId   菜单标识
      * @return 页面下拉选项
      */
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect(@RequestParam(value = "systemId", required = false) Long systemId,
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect(@RequestParam(value = "systemId", required = false) Long systemId,
                                       @RequestParam(value = "menuId", required = false) Long menuId) {
         return success(pageConvert.toVoList(pageService.selectPageOptions(systemId, menuId)));
     }

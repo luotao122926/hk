@@ -52,7 +52,8 @@
         <foreach collection="list" item="item" separator=",">
             (#{item.itemCode}, #{item.itemName}, #{item.productFamilyId}, #{item.itemCategory}, #{item.uom},
             #{item.makeOrBuy}, #{item.mfgLeadTimeDays}, #{item.purLeadTimeDays}, #{item.maintainValidFrom},
-            #{item.maintainValidTo}, #{item.substituteFlag}, #{item.shelfLife}, #{item.phantomFlag}, #{item.packagingFlag}, #{item.criticalItemFlag}, #{item.expiryCostRate},
+            #{item.maintainValidTo}, #{item.substituteFlag}, #{item.shelfLife}, #{item.phantomFlag},
+            #{item.packagingFlag}, #{item.criticalItemFlag}, #{item.expiryCostRate},
             #{item.unitCost}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark},
             #{item.productFamilyCode}, #{item.productFamilyName})
         </foreach>

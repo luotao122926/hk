@@ -1,6 +1,8 @@
 package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.SalesOrder;
 import com.hk.demand.domain.dto.CustomerDTO;
@@ -8,17 +10,16 @@ import com.hk.demand.domain.dto.DemandDTO;
 import com.hk.demand.domain.dto.SalesOrderDTO;
 import com.hk.demand.mapper.CustomerMapper;
 import com.hk.demand.service.ISalesOrderService;
-import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.stream.IntStream;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -101,7 +102,7 @@ class DemandValidationTest {
             row.setCustomerCode("C" + index);
             return row;
         }).toList();
-        excel.prepareValidation(rows, true, "admin", new HashMap<>());
+        excel.prepareValidation(rows, true, "admin", new ValidationData<Customer, SalesOrder, Void, Void>());
         verify(service, times(2)).list(any(Wrapper.class));
         verify(customers, times(2)).selectList(any(Wrapper.class));
     }
@@ -131,18 +132,18 @@ class DemandValidationTest {
         when(mapper.selectList(any(Wrapper.class))).thenReturn(List.of(customer));
         ReflectionTestUtils.setField(excel, "salesOrderService", service);
         ReflectionTestUtils.setField(excel, "customerMapper", mapper);
-        Map<String, Object> attributes = new HashMap<>();
-        excel.prepareValidation(List.of(row), true, "admin", attributes);
+        var validationData = new ValidationData<Customer, SalesOrder, Void, Void>();
+        excel.prepareValidation(List.of(row), true, "admin", validationData);
         clearInvocations(service, mapper);
         List<String> errors = new ArrayList<>();
-        var update = new ImportValidationContext<>(1, true, "admin", List.of(row), attributes);
+        var update = new ImportValidationContext<>(1, true, "admin", List.of(row), validationData);
         excel.validateForeignKey(row, update, errors);
         excel.validateUniqueness(row, update, errors);
         assertTrue(errors.isEmpty());
         assertEquals(8L, row.getId());
         assertEquals(1L, row.getCustomerId());
         assertEquals("客户", row.getCustomerName());
-        var insert = new ImportValidationContext<>(1, false, "admin", List.of(row), attributes);
+        var insert = new ImportValidationContext<>(1, false, "admin", List.of(row), validationData);
         excel.validateForeignKey(row, insert, errors);
         assertTrue(errors.stream().anyMatch(message -> message.contains("停用客户")));
         row.setCustomerCode("MISSING");

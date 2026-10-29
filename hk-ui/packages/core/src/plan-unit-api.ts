@@ -28,13 +28,13 @@ export function listPlanUnits(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: PlanUnitRow[]; total: number}>({
+    return request<{ rows: PlanUnitRow[]; total: number }>({
         path: `/basic-data/planUnit/list?${params.toString()}`, showError: false
     })
 }
 
 export function getPlanUnit(id: number) {
-    return request<{data: PlanUnitRow | null}>({
+    return request<{ data: PlanUnitRow | null }>({
         path: `/basic-data/planUnit/getInfo/${id}`, showError: false
     })
 }

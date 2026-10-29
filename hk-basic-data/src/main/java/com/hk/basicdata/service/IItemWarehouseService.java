@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.domain.ItemWarehouse;
 import com.hk.basicdata.domain.dto.ItemWarehouseDTO;
 import com.hk.basicdata.domain.vo.ItemWarehouseVO;
+import com.hk.common.core.exception.ServiceException;
 
 import java.util.List;
 
@@ -24,11 +25,20 @@ public interface IItemWarehouseService extends IService<ItemWarehouse> {
     List<ItemWarehouseVO> selectItemWarehouseList(ItemWarehouseDTO query);
 
     /**
-     * 校验物料、仓库关联及关系唯一性，保存关系。
+     * 校验并新增物料仓库关系。
      *
-     * @param dto 关系数据
-     * @param update 是否修改现有关系
-     * @return 是否保存成功
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean saveRelation(ItemWarehouseDTO dto, boolean update);
+    boolean insertItemWarehouse(ItemWarehouseDTO dto);
+
+    /**
+     * 校验并更新物料仓库关系。
+     *
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
+     */
+    boolean updateItemWarehouse(ItemWarehouseDTO dto);
 }

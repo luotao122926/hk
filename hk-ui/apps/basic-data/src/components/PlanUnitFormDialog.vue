@@ -1,7 +1,13 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {createEmptyPlanUnit, getCommonApiOptions, getCommonEnumOptions, type PlanUnitRow, type LabelValue} from '@hk/core'
+import {
+  createEmptyPlanUnit,
+  getCommonApiOptions,
+  getCommonEnumOptions,
+  type LabelValue,
+  type PlanUnitRow
+} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
@@ -10,7 +16,7 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: PlanUnitRow
 }>()
-const emit = defineEmits<{close: []; submit: [payload: PlanUnitRow]}>()
+const emit = defineEmits<{ close: []; submit: [payload: PlanUnitRow] }>()
 const model = reactive<PlanUnitRow>(createEmptyPlanUnit())
 const optionError = shallowRef('')
 const enumOptions = ref<Record<string, LabelValue<string>[]>>({})
@@ -43,7 +49,10 @@ const planLocationCodePage = shallowRef(0)
 const planLocationCodeHasMore = shallowRef(true)
 const planLocationCodeLoading = shallowRef(false)
 const planLocationCodeOptions = computed(() => model.planLocationCode && !planLocationCodeRows.value.some(option => option.value === model.planLocationCode)
-    ? [{value: model.planLocationCode, label: model.planLocationCode}, ...planLocationCodeRows.value] : planLocationCodeRows.value)
+    ? [{
+      value: model.planLocationCode,
+      label: model.planLocationCode
+    }, ...planLocationCodeRows.value] : planLocationCodeRows.value)
 
 async function loadplanLocationCode() {
   if (planLocationCodeLoading.value || !planLocationCodeHasMore.value) {
@@ -87,23 +96,30 @@ watch(() => props.open, async open => {
 </script>
 
 <template>
-  <BasicDataFormDialog :open="open" :title="title" :loading="loading"
-                       :error-message="errorMessage || optionError" eyebrow="计划单元"
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open"
+                       :title="title" eyebrow="计划单元"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="itemCode">
-        <span>物料编码</span><SystemPagedSelectField v-model="model.itemCode" :options="itemCodeOptions" :has-more="itemCodeHasMore"
-                                :loading-more="itemCodeLoading" placeholder="请选择物料编码" @load-more="loaditemCode"/>
+        <span>物料编码</span>
+        <SystemPagedSelectField v-model="model.itemCode" :has-more="itemCodeHasMore" :loading-more="itemCodeLoading"
+                                :options="itemCodeOptions" placeholder="请选择物料编码" @load-more="loaditemCode"/>
       </label>
       <label class="system-dialog-field" data-column-code="planLocationCode">
-        <span>计划地点代码</span><SystemPagedSelectField v-model="model.planLocationCode" :options="planLocationCodeOptions" :has-more="planLocationCodeHasMore"
-                                :loading-more="planLocationCodeLoading" placeholder="请选择计划地点代码" @load-more="loadplanLocationCode"/>
+        <span>计划地点代码</span>
+        <SystemPagedSelectField v-model="model.planLocationCode" :has-more="planLocationCodeHasMore"
+                                :loading-more="planLocationCodeLoading"
+                                :options="planLocationCodeOptions" placeholder="请选择计划地点代码"
+                                @load-more="loadplanLocationCode"/>
       </label>
       <label class="system-dialog-field" data-column-code="growthRule">
-        <span>建行规则</span><SystemSelectField v-model="model.growthRule" :options="enumOptions.PlanUnitGrowthRule || []" placeholder="请选择建行规则"/>
+        <span>建行规则</span>
+        <SystemSelectField v-model="model.growthRule" :options="enumOptions.PlanUnitGrowthRule || []"
+                           placeholder="请选择建行规则"/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
-        <span>状态</span><BasicDataStatusSwitch v-model="model.status"/>
+        <span>状态</span>
+        <BasicDataStatusSwitch v-model="model.status"/>
       </label>
       <label class="system-dialog-field" data-column-code="remark">
         <span>备注</span><textarea v-model="model.remark" maxlength="500" rows="3"/>

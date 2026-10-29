@@ -21,7 +21,8 @@
     </resultMap>
 
     <sql id="itemWarehouseColumns">
-        id, item_id, item_code, item_name, warehouse_id, warehouse_code, warehouse_name, org_id, org_code, org_name, status, create_by, create_time, update_by, update_time, remark
+        id
+        , item_id, item_code, item_name, warehouse_id, warehouse_code, warehouse_name, org_id, org_code, org_name, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="ItemWarehouseVOResult" type="com.hk.basicdata.domain.vo.ItemWarehouseVO"
@@ -32,7 +33,23 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.warehouseId}, #{item.warehouseCode}, #{item.warehouseName}, #{item.orgId}, #{item.orgCode}, #{item.orgName}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}
+        ,
+        #{item.itemId},
+        #{item.itemCode},
+        #{item.itemName},
+        #{item.warehouseId},
+        #{item.warehouseCode},
+        #{item.warehouseName},
+        #{item.orgId},
+        #{item.orgCode},
+        #{item.orgName},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -104,7 +121,8 @@
     </sql>
 
     <select id="selectItemWarehouseList" resultMap="ItemWarehouseVOResult">
-        select <include refid="itemWarehouseColumns"/>
+        select
+        <include refid="itemWarehouseColumns"/>
         from item_warehouse
         <where>
             <if test="id != null">
@@ -178,7 +196,8 @@
     </insert>
 
     <update id="executeBatchUpdate">
-        update item_warehouse set <include refid="batchUpdateColumns"/>
+        update item_warehouse set
+        <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

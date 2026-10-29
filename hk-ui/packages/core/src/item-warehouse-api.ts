@@ -30,13 +30,13 @@ export function listItemWarehouses(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: ItemWarehouseRow[]; total: number}>({
+    return request<{ rows: ItemWarehouseRow[]; total: number }>({
         path: `/basic-data/itemWarehouse/list?${params.toString()}`, showError: false
     })
 }
 
 export function getItemWarehouse(id: number) {
-    return request<{data: ItemWarehouseRow | null}>({
+    return request<{ data: ItemWarehouseRow | null }>({
         path: `/basic-data/itemWarehouse/getInfo/${id}`, showError: false
     })
 }

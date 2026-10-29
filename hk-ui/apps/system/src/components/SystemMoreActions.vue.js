@@ -1,8 +1,24 @@
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
 /// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
-import { computed, Fragment, inject, isVNode, nextTick, onMounted, onUnmounted, shallowRef, useSlots, useTemplateRef } from 'vue';
-import { isSystemButtonAllowed, isSystemButtonDeclarationAllowed, SYSTEM_BUTTON_ACCESS_KEY } from '../directives/systemButtonAccess';
-const { defineProps, defineSlots, withDefaults, } = {};
+import {
+    computed,
+    Fragment,
+    inject,
+    isVNode,
+    nextTick,
+    onMounted,
+    onUnmounted,
+    shallowRef,
+    useSlots,
+    useTemplateRef
+} from 'vue';
+import {
+    isSystemButtonAllowed,
+    isSystemButtonDeclarationAllowed,
+    SYSTEM_BUTTON_ACCESS_KEY
+} from '../directives/systemButtonAccess';
+
+const {defineProps, defineSlots, withDefaults,} = {};
 const __VLS_props = withDefaults(defineProps(), {
     label: '更多操作'
 });
@@ -14,15 +30,16 @@ const triggerRef = useTemplateRef('trigger');
 const menuRef = useTemplateRef('menu');
 const access = inject(SYSTEM_BUTTON_ACCESS_KEY, undefined);
 const slots = useSlots();
+
 function slotDeclarations(nodes) {
     return nodes.flatMap((node) => {
         const props = node.props || {};
         const declaration = props['data-button-id'] || props['data-button-name'] || props['data-button-access-ignore'] === 'true'
             ? [{
-                    id: props['data-button-id'],
-                    names: props['data-button-name'],
-                    ignored: props['data-button-access-ignore'] === 'true'
-                }]
+                id: props['data-button-id'],
+                names: props['data-button-name'],
+                ignored: props['data-button-access-ignore'] === 'true'
+            }]
             : [];
         if (node.type === Fragment && Array.isArray(node.children)) {
             return [...declaration, ...slotDeclarations(node.children.filter(isVNode))];
@@ -30,6 +47,7 @@ function slotDeclarations(nodes) {
         return declaration;
     });
 }
+
 const hasVisibleItems = computed(() => {
     const state = access?.value;
     if (!state) {
@@ -38,6 +56,7 @@ const hasVisibleItems = computed(() => {
     const declarations = slotDeclarations((slots.default?.() || []).filter(isVNode));
     return declarations.some(item => isSystemButtonDeclarationAllowed(item.id, item.names, item.ignored, state));
 });
+
 async function updatePosition() {
     if (!open.value || !triggerRef.value) {
         return;
@@ -56,6 +75,7 @@ async function updatePosition() {
         };
     }
 }
+
 async function filterMenu() {
     await nextTick();
     if (!menuRef.value || !access?.value) {
@@ -66,6 +86,7 @@ async function filterMenu() {
         item.style.display = isSystemButtonAllowed(item, access.value) ? '' : 'none';
     });
 }
+
 async function toggleMenu() {
     open.value = !open.value;
     if (open.value) {
@@ -73,9 +94,11 @@ async function toggleMenu() {
         await updatePosition();
     }
 }
+
 function closeMenu() {
     open.value = false;
 }
+
 function handleDocumentPointerDown(event) {
     const target = event.target;
     if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) {
@@ -83,6 +106,7 @@ function handleDocumentPointerDown(event) {
     }
     closeMenu();
 }
+
 function handleDocumentKeydown(event) {
     if (event.key !== 'Escape' || !open.value) {
         return;
@@ -90,6 +114,7 @@ function handleDocumentKeydown(event) {
     closeMenu();
     triggerRef.value?.focus();
 }
+
 function handleMenuClick(event) {
     const target = event.target.closest('button, a');
     if (!target || target.matches(':disabled, [aria-disabled="true"]')) {
@@ -97,6 +122,7 @@ function handleMenuClick(event) {
     }
     closeMenu();
 }
+
 onMounted(() => {
     document.addEventListener('pointerdown', handleDocumentPointerDown);
     document.addEventListener('keydown', handleDocumentKeydown);
@@ -127,32 +153,44 @@ __VLS_withDotValue(hasVisibleItems, {});
 // @ts-ignore
 __VLS_withDotValue(open, {});
 void {};
-/** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
-/** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */ ;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
+;
 __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
-    ...{ class: "system-more-actions" },
+    ...{class: "system-more-actions"},
 });
-/** @type {__VLS_StyleScopedClasses['system-more-actions']} */ ;
+/** @type {__VLS_StyleScopedClasses['system-more-actions']} */
+;
 if (hasVisibleItems.value) {
     __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
-        ...{ onClick: (toggleMenu) },
+        ...{onClick: (toggleMenu)},
         ref: "trigger",
         'aria-expanded': (open.value),
         'aria-label': (__VLS_ctx.label),
         title: (__VLS_ctx.label),
         'aria-haspopup': "menu",
-        ...{ class: "system-more-actions__trigger" },
+        ...{class: "system-more-actions__trigger"},
         type: "button",
     });
-    /** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */ ;
+    /** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
+    ;
 }
 let __VLS_0;
 /** @ts-ignore @type { | typeof __VLS_components.Teleport | typeof __VLS_components.Teleport} */
@@ -165,17 +203,18 @@ const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
 const __VLS_2 = __VLS_1({
     to: "body",
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const { default: __VLS_5 } = __VLS_nonNull(__VLS_3.slots);
+const {default: __VLS_5} = __VLS_nonNull(__VLS_3.slots);
 if (open.value && hasVisibleItems.value) {
     __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-        ...{ onClick: (handleMenuClick) },
+        ...{onClick: (handleMenuClick)},
         ref: "menu",
         'aria-label': (__VLS_ctx.label),
-        ...{ style: (__VLS_unwrap(menuStyle, {})) },
-        ...{ class: "system-more-actions__menu" },
+        ...{style: (__VLS_unwrap(menuStyle, {}))},
+        ...{class: "system-more-actions__menu"},
         role: "menu",
     });
-    /** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */ ;
+    /** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+    ;
     __VLS_asFunctionalSlot(__VLS_slots['default'])({});
 }
 // @ts-ignore

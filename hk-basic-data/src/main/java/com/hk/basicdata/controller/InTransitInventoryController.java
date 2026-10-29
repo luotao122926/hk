@@ -65,7 +65,7 @@ public class InTransitInventoryController extends BaseController {
     @PostMapping("/add")
     @Log(title = "在途库存", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@RequestBody InTransitInventoryDTO dto) {
-        return toAjax(inTransitInventoryService.saveInTransitInventory(dto, false));
+        return toAjax(inTransitInventoryService.insertInTransitInventory(dto));
     }
 
     /**
@@ -77,7 +77,7 @@ public class InTransitInventoryController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "在途库存", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@RequestBody InTransitInventoryDTO dto) {
-        return toAjax(inTransitInventoryService.saveInTransitInventory(dto, true));
+        return toAjax(inTransitInventoryService.updateInTransitInventory(dto));
     }
 
     /**

@@ -19,7 +19,22 @@ export interface DemandRow {
 }
 
 export function createEmptyDemand(): DemandRow {
-    return {demandRowId: "", planUnitId: null, demandVersion: "", demandStartDate: null, demandEndDate: null, demandQty: null, customerRef: "", priority: null, status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
+    return {
+        demandRowId: "",
+        planUnitId: null,
+        demandVersion: "",
+        demandStartDate: null,
+        demandEndDate: null,
+        demandQty: null,
+        customerRef: "",
+        priority: null,
+        status: "0",
+        createBy: "",
+        createTime: null,
+        updateBy: "",
+        updateTime: null,
+        remark: ""
+    }
 }
 
 export function listDemands(query: Record<string, unknown>) {
@@ -29,18 +44,20 @@ export function listDemands(query: Record<string, unknown>) {
             params.set(key, String(value))
         }
     })
-    return request<{rows: DemandRow[]; total: number}>({
+    return request<{ rows: DemandRow[]; total: number }>({
         path: `/demand/demand/list?${params.toString()}`, showError: false
     })
 }
 
 export function getDemand(id: number) {
-    return request<{data: DemandRow | null}>({path: `/demand/demand/getInfo/${id}`, showError: false})
+    return request<{ data: DemandRow | null }>({path: `/demand/demand/getInfo/${id}`, showError: false})
 }
 
 export function saveDemand(row: DemandRow) {
-    return request({path: `/demand/demand/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
-        body: JSON.stringify(row), showError: false})
+    return request({
+        path: `/demand/demand/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        body: JSON.stringify(row), showError: false
+    })
 }
 
 export function deleteDemand(id: number) {
