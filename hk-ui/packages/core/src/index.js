@@ -54,3 +54,9 @@ export * from './workflow-model';
 export * from './plan-location-api';
 export * from './plan-unit-api';
 export * from './plan-parameter-api';
+export * from './inventory-balance-api'
+export * from './in-transit-inventory-api'
+export * from './wip-inventory-api'
+
+export * from './resource-pool-api'
+export * from './resource-api'

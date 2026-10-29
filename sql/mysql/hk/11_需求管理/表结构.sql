@@ -1,12 +1,11 @@
 -- 需求模块表结构，与实际数据库同步。
 USE `hk`;
 
-CREATE TABLE `customer` (
+CREATE TABLE IF NOT EXISTS `customer` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '客户标识',
   `customer_code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户编码',
   `customer_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户名称',
   `customer_grade` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '客户等级',
-  `enabled_flag` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '是' COMMENT '是否启用',
   `contact_phone` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '联系方式，支持区号和手机号',
   `address` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '客户地址',
   `status` char(1) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
@@ -28,7 +27,7 @@ CREATE TABLE `Sales_order` (
   `customer_id` bigint DEFAULT NULL COMMENT '客户标识',
   `customer_code` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户编码',
   `customer_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '客户名称',
-  `plan_unit_id` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `order_qty` decimal(20,4) NOT NULL COMMENT '订单数量',
   `delivery_date` date NOT NULL COMMENT '交付日期',
   `priority` int DEFAULT NULL COMMENT '优先级',
@@ -52,7 +51,7 @@ CREATE TABLE `Sales_order` (
 CREATE TABLE `demand` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '其他需求标识',
   `demand_row_id` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '需求行编号',
-  `plan_unit_id` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `demand_version` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '需求版本',
   `demand_start_date` date NOT NULL COMMENT '需求开始时间',
   `demand_end_date` date NOT NULL COMMENT '需求完成时间',

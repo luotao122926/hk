@@ -85,14 +85,12 @@ public class Item extends BaseEntity {
     /**
      * 维护有效期起。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate maintainValidFrom;
 
     /**
      * 维护有效期止。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate maintainValidTo;
 
@@ -104,13 +102,7 @@ public class Item extends BaseEntity {
     /**
      * 保质期。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String shelfLife;
-
-    /**
-     * 是否启用。
-     */
-    private String enabledFlag;
 
     /**
      * 虚拟件。
@@ -130,13 +122,11 @@ public class Item extends BaseEntity {
     /**
      * 过期成本率（元/件·天）。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal expiryCostRate;
 
     /**
      * 单位生产成本（元/件）。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal unitCost;
 
     /**

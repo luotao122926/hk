@@ -63,7 +63,6 @@ onMounted(async () => {
         <table>
           <thead>
           <tr>
-            <th data-column-code="planUnitId">计划单元编号</th>
             <th data-column-code="itemCode">物料编码</th>
             <th data-column-code="itemName">物料名称</th>
             <th data-column-code="planLocationCode">计划地点代码</th>
@@ -80,7 +79,6 @@ onMounted(async () => {
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.planUnitId ?? '-' }}</td>
             <td>{{ row.itemCode ?? '-' }}</td>
             <td>{{ row.itemName ?? '-' }}</td>
             <td>{{ row.planLocationCode ?? '-' }}</td>

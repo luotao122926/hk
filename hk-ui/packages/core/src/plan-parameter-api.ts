@@ -2,8 +2,7 @@ import {request} from './request'
 
 export interface PlanParameterRow {
     id?: number
-    planUnitRecordId?: number | null
-    planUnitId: string
+    planUnitId: number | null
     lotSizeRule: string
     lotSizeBase?: number | string | null
     lotSizeMax?: number | string | null
@@ -24,7 +23,7 @@ export interface PlanParameterRow {
 }
 
 export function createEmptyPlanParameter(): PlanParameterRow {
-    return {planUnitId: '', lotSizeRule: 'LFL', planBucketGranularity: 'DAY', status: '0', remark: ''}
+    return {planUnitId: null, lotSizeRule: 'LFL', planBucketGranularity: 'DAY', status: '0', remark: ''}
 }
 
 export function listPlanParameters(query: Record<string, unknown>) {

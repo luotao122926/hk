@@ -9,7 +9,6 @@ CREATE TABLE IF NOT EXISTS `plan_location` (
   `org_id` bigint DEFAULT NULL COMMENT '所属组织标识',
   `org_code` varchar(20) DEFAULT NULL COMMENT '所属组织编码，空值表示多组织挂点',
   `org_name` varchar(50) DEFAULT NULL COMMENT '所属组织名称',
-  `enabled_flag` varchar(2) NOT NULL DEFAULT '是' COMMENT '是否启用，是或否',
   `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态，0启用、1停用',
   `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
   `create_time` datetime DEFAULT NULL COMMENT '创建时间',
@@ -30,7 +29,6 @@ CREATE TABLE IF NOT EXISTS `plan_location` (
   `org_id` bigint DEFAULT NULL COMMENT '所属组织标识',
   `org_code` varchar(20) DEFAULT NULL COMMENT '所属组织编码，空值表示多组织挂点',
   `org_name` varchar(50) DEFAULT NULL COMMENT '所属组织名称',
-  `enabled_flag` varchar(2) NOT NULL DEFAULT '是' COMMENT '是否启用，是或否',
   `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态，0启用、1停用',
   `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
   `create_time` datetime DEFAULT NULL COMMENT '创建时间',
@@ -99,10 +97,6 @@ WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND colum
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @pl_page_id, '计划地点', 0, 'orgName', '所属组织名称', 'STRING', NULL, 5, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'orgName');
-
-INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @pl_page_id, '计划地点', 0, 'enabledFlag', '是否启用', 'ARRAY', '[{"label":"是","value":"是"},{"label":"否","value":"否"}]', 6, '0', 'admin', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'enabledFlag');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @pl_page_id, '计划地点', 0, 'status', '数据状态', 'ENUM', 'CommonStatus', 7, '0', 'admin', NOW()

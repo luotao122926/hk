@@ -2,7 +2,6 @@
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {createEmptyCustomer, getCommonApiOptions, type CustomerRow, type LabelValue} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import BasicDataFormDialog from '../../../basic-data/src/components/BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from '../../../basic-data/src/components/BasicDataStatusSwitch.vue'
@@ -67,9 +66,6 @@ watch(() => props.open, open => {
       <label class="system-dialog-field" data-column-code="customerGrade">
         <span>客户等级</span><SystemPagedSelectField v-model="model.customerGrade" :options="selectedOptions" :has-more="hasMore"
                                 :loading-more="loadingOptions" placeholder="请选择客户等级" @load-more="loadOptions"/>
-      </label>
-      <label class="system-dialog-field" data-column-code="enabledFlag">
-        <span>是否启用</span><SystemBooleanSwitch v-model="model.enabledFlag" active-value="是" inactive-value="否" aria-label="是否启用"/>
       </label>
       <label class="system-dialog-field" data-column-code="contactPhone">
         <span>联系方式</span><input v-model.trim="model.contactPhone" maxlength="32"  />

@@ -6,7 +6,7 @@ export interface SalesOrderRow {
     customerId?: number | null
     customerCode: string | null
     customerName?: string | null
-    planUnitId: string | null
+    planUnitId: number | null
     orderQty: number | null
     deliveryDate: string | null
     priority?: number | null
@@ -24,7 +24,7 @@ export interface SalesOrderRow {
 }
 
 export function createEmptySalesOrder(): SalesOrderRow {
-    return {orderLineId: "", customerId: null, customerCode: "", customerName: "", planUnitId: "", orderQty: null, deliveryDate: null, priority: null, acceptEarlyFlag: false, earlyToleranceDays: null, lateToleranceDays: null, delayCostRate: null, customerOrderNo: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
+    return {orderLineId: "", customerId: null, customerCode: "", customerName: "", planUnitId: null, orderQty: null, deliveryDate: null, priority: null, acceptEarlyFlag: false, earlyToleranceDays: null, lateToleranceDays: null, delayCostRate: null, customerOrderNo: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
 }
 
 export function listSalesOrders(query: Record<string, unknown>) {

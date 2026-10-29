@@ -36,7 +36,7 @@ class PlanningValidationTest {
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             var validator = factory.getValidator();
             PlanParameterDTO row = new PlanParameterDTO();
-            row.setPlanUnitId("U1");
+            row.setPlanUnitId(8L);
             row.setLotSizeRule("LFL");
             row.setPlanBucketGranularity("DAY");
             assertTrue(validator.validate(row).isEmpty());
@@ -69,10 +69,9 @@ class PlanningValidationTest {
         IPlanParameterService persistence = mock(IPlanParameterService.class);
         PlanUnit unit = new PlanUnit();
         unit.setId(8L);
-        unit.setPlanUnitId("U1");
         PlanParameter existing = new PlanParameter();
         existing.setId(3L);
-        existing.setPlanUnitId("U1");
+        existing.setPlanUnitId(8L);
         when(mapper.selectList(any())).thenReturn(List.of(unit));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(existing));
         PlanParameterExcelService service = new PlanParameterExcelService();
@@ -80,7 +79,7 @@ class PlanningValidationTest {
         ReflectionTestUtils.setField(service, "planParameterService", persistence);
         ReflectionTestUtils.setField(service, "planParameterConvert", Mappers.getMapper(PlanParameterConvert.class));
         PlanParameter row = new PlanParameter();
-        row.setPlanUnitId("u1");
+        row.setPlanUnitId(8L);
         List<PlanParameter> rows = List.of(row);
         var attributes = new HashMap<String, Object>();
         service.prepareValidation(rows, true, "admin", attributes);
@@ -90,13 +89,13 @@ class PlanningValidationTest {
         service.validateForeignKey(row, context, errors);
         service.validateUniqueness(row, context, errors);
         assertTrue(errors.isEmpty());
-        assertEquals(8L, row.getPlanUnitRecordId());
+        assertEquals(8L, row.getPlanUnitId());
         assertEquals(3L, row.getId());
         service.validateBatchUnique(row, context, errors);
         assertFalse(errors.isEmpty());
         errors.clear();
         service.validateUniqueness(row, new ImportValidationContext<>(2, false, "admin", rows, attributes), errors);
-        assertTrue(errors.contains("计划单元编号已存在"));
+        assertTrue(errors.contains("计划单元标识已存在"));
         verify(mapper, times(1)).selectList(any());
         verify(persistence, times(1)).list(any(Wrapper.class));
         verifyNoMoreInteractions(mapper, persistence);

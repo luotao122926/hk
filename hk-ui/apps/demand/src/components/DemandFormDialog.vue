@@ -6,6 +6,7 @@ import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwi
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import BasicDataFormDialog from '../../../basic-data/src/components/BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from '../../../basic-data/src/components/BasicDataStatusSwitch.vue'
+import PlanUnitSelectField from '../../../basic-data/src/components/PlanUnitSelectField.vue'
 
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: DemandRow
@@ -27,7 +28,7 @@ watch(() => props.modelValue, value => {
         <span>需求行编号</span><input v-model.trim="model.demandRowId" maxlength="20"  placeholder="留空自动生成"/>
       </label>
       <label class="system-dialog-field" data-column-code="planUnitId">
-        <span>计划单元编号</span><input v-model.trim="model.planUnitId" maxlength="20" required />
+        <span>计划单元</span><PlanUnitSelectField v-model="model.planUnitId"/>
       </label>
       <label class="system-dialog-field" data-column-code="demandVersion">
         <span>需求版本</span><input v-model.trim="model.demandVersion" maxlength="20"  />

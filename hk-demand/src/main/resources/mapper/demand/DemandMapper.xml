@@ -106,7 +106,7 @@
             <if test="demandRowId != null and demandRowId != ''">
                 and demand_row_id = #{demandRowId}
             </if>
-            <if test="planUnitId != null and planUnitId != ''">
+            <if test="planUnitId != null">
                 and plan_unit_id = #{planUnitId}
             </if>
             <if test="demandVersion != null and demandVersion != ''">

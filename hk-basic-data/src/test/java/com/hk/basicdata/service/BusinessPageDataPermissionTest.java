@@ -106,7 +106,7 @@ class BusinessPageDataPermissionTest {
         item.setMaintainValidTo(LocalDate.of(2026, 10, 31));
         item.setSubstituteFlag("是");
         item.setShelfLife("长期");
-        item.setEnabledFlag("是");
+        item.setStatus("0");
         item.setPhantomFlag(true);
         item.setPackagingFlag(false);
         item.setCriticalItemFlag(true);

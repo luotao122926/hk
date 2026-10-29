@@ -1,5 +1,7 @@
 package com.hk.basicdata.service.excel;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.excel.OrganizationExcel;
@@ -124,6 +126,9 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     @Override
     protected void validateFieldLegal(Organization item, ImportValidationContext<Organization> context,
                                       List<String> errors) {
+        if (item.getStatus() == null || item.getStatus().isBlank()) {
+            item.setStatus(CommonStatus.ENABLED.getCode());
+        }
         fieldValidator.validate(organizationConvert.toDto(item))
                 .forEach(violation -> errors.add(violation.getMessage()));
         Map<String, Organization> graph = (Map<String, Organization>) context.getAttribute("organizationGraph");

@@ -125,13 +125,6 @@ public class ItemDTO extends BaseDTO {
     private String shelfLife;
 
     /**
-     * 是否启用。
-     */
-    @NotBlank(message = "是否启用不能为空")
-    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用必须为是或否")
-    private String enabledFlag;
-
-    /**
      * 虚拟件。
      */
     @NotNull(message = "虚拟件不能为空")

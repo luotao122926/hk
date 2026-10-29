@@ -73,7 +73,6 @@ onMounted(fetchItems)
             <th data-column-code="maintainValidTo">维护有效期止</th>
             <th data-column-code="substituteFlag">替代标识</th>
             <th data-column-code="shelfLife">保质期</th>
-            <th data-column-code="enabledFlag">是否启用</th>
             <th data-column-code="phantomFlag">虚拟件</th>
             <th data-column-code="packagingFlag">包装类型标识</th>
             <th data-column-code="criticalItemFlag">关键物料</th>
@@ -99,7 +98,6 @@ onMounted(fetchItems)
             <td>{{ row.maintainValidTo ? formatDisplayTime(row.maintainValidTo).slice(0, 10) : '-' }}</td>
             <td>{{ row.substituteFlag }}</td>
             <td>{{ row.shelfLife }}</td>
-            <td>{{ row.enabledFlag }}</td>
             <td>{{ row.phantomFlag ? '是' : '否' }}</td>
             <td>{{ row.packagingFlag ? '是' : '否' }}</td>
             <td>{{ row.criticalItemFlag ? '是' : '否' }}</td>

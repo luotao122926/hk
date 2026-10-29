@@ -19,7 +19,6 @@ const localModel = reactive<OrganizationRow>({
   orgName: '',
   parentOrgCode: '',
   orgLevel: 1,
-  enabledFlag: '是',
   status: '0',
   remark: ''
 })
@@ -56,10 +55,6 @@ function handleSubmit() {
       </label>
       <label data-column-code="orgLevel"><span>层级</span>
         <input v-model.number="localModel.orgLevel" max="99" min="1" step="1" type="number"/>
-      </label>
-      <label data-column-code="enabledFlag"><span>是否启用</span>
-        <SystemSelectField v-model="localModel.enabledFlag" :clearable="false"
-                           :options="[{value: '是', label: '是'}, {value: '否', label: '否'}]"/>
       </label>
       <label><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>

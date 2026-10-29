@@ -1,5 +1,7 @@
 package com.hk.basicdata.service.excel;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.constant.ItemConstants;
 import com.hk.basicdata.convert.ItemConvert;
@@ -200,6 +202,9 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      */
     @Override
     protected void validateFieldLegal(Item item, ImportValidationContext<Item> context, List<String> errors) {
+        if (item.getStatus() == null || item.getStatus().isBlank()) {
+            item.setStatus(CommonStatus.ENABLED.getCode());
+        }
         validator.validate(itemConvert.toDto(item)).forEach(violation -> errors.add(violation.getMessage()));
         Set<String> uomValues = (Set<String>) context.getAttribute("itemUomValues");
         if (uomValues == null || !uomValues.contains(item.getUom())) {

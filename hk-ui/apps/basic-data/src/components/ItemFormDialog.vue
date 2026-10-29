@@ -135,11 +135,6 @@ function selectProductFamily(value: string | number | Array<string | number> | n
         <span>保质期</span>
         <input v-model.trim="localModel.shelfLife" maxlength="2" placeholder="请输入保质期"/>
       </label>
-      <label class="system-dialog-field" data-column-code="enabledFlag">
-        <span>是否启用</span>
-        <SystemBooleanSwitch v-model="localModel.enabledFlag" active-label="是" active-value="是" inactive-label="否"
-                             inactive-value="否"/>
-      </label>
       <label class="system-dialog-field" data-column-code="phantomFlag">
         <span>虚拟件</span>
         <SystemBooleanSwitch v-model="localModel.phantomFlag" :active-value="true" :inactive-value="false"

@@ -1,0 +1,170 @@
+package com.hk.basicdata.domain.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.annotation.EnumValue;
+import jakarta.validation.constraints.*;
+import com.hk.basicdata.enums.WipStatus;
+import com.hk.common.core.enums.CommonStatus;
+
+/**
+ * 在制库存请求及查询对象。
+ *
+ * @author hk
+ * @date 2026-10-28 16:00:00
+ */
+@Getter
+@Setter
+public class WipInventoryDTO extends BaseDTO {
+
+    /**
+     * 技术主键。
+     */
+    private Long id;
+
+    /**
+     * 计划单元标识。
+     */
+    @NotNull(message = "计划单元不能为空")
+    @Positive(message = "计划单元标识必须大于0")
+    private Long planUnitId;
+
+    /**
+     * 物料标识。
+     */
+    private Long itemId;
+
+    /**
+     * 物料编码。
+     */
+    @Size(max = 20, message = "物料编码不能超过20个字符")
+    private String itemCode;
+
+    /**
+     * 物料名称。
+     */
+    @Size(max = 100, message = "物料名称不能超过100个字符")
+    private String itemName;
+
+    /**
+     * 计划地点标识。
+     */
+    private Long planLocationId;
+
+    /**
+     * 计划地点代码。
+     */
+    @Size(max = 20, message = "计划地点代码不能超过20个字符")
+    private String planLocationCode;
+
+    /**
+     * 计划地点名称。
+     */
+    @Size(max = 100, message = "计划地点名称不能超过100个字符")
+    private String planLocationName;
+
+    /**
+     * 在制数量。
+     */
+    @NotNull(message = "在制数量不能为空")
+    @DecimalMin(value = "0", inclusive = false, message = "在制数量必须大于0")
+    @Digits(integer = 20, fraction = 4, message = "在制数量最多20位整数及4位小数")
+    private BigDecimal wipQty;
+
+    /**
+     * 预计完工日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @NotNull(message = "预计完工日期不能为空")
+    private LocalDate expectedCompletionDate;
+
+    /**
+     * 在制状态。
+     */
+    @NotBlank(message = "在制状态不能为空")
+    @Size(max = 20, message = "在制状态不能超过20个字符")
+    @EnumValue(value = WipStatus.class, useCode = true, message = "在制状态无效")
+    private String wipStatus;
+
+    /**
+     * 来源生产订单号。
+     */
+    @Size(max = 30, message = "来源生产订单号不能超过30个字符")
+    private String sourceProdOrderNo;
+
+    /**
+     * 创建人。
+     */
+    @Size(max = 64, message = "创建人不能超过64个字符")
+    private String createBy;
+
+    /**
+     * 创建时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+
+    /**
+     * 更新人。
+     */
+    @Size(max = 64, message = "更新人不能超过64个字符")
+    private String updateBy;
+
+    /**
+     * 更新时间。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
+
+    /**
+     * 预计完工日期查询起点。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate expectedCompletionDateStart;
+
+    /**
+     * 预计完工日期查询终点。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate expectedCompletionDateEnd;
+
+    /**
+     * 创建时间查询起点。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTimeStart;
+
+    /**
+     * 创建时间查询终点。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date createTimeEnd;
+
+    /**
+     * 更新时间查询起点。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTimeStart;
+
+    /**
+     * 更新时间查询终点。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTimeEnd;
+
+    /**
+     * 获取启停状态。
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "启停状态无效")
+    public String getStatus() {
+        return super.getStatus();
+    }
+
+}
+

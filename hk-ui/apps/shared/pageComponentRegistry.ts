@@ -1,3 +1,5 @@
+import ResourcePoolsPage from '../basic-data/src/pages/ResourcePoolsPage.vue'
+import ResourcesPage from '../basic-data/src/pages/ResourcesPage.vue'
 import {type Component, defineAsyncComponent} from 'vue'
 import type {PermissionPage} from '@hk/core'
 import {isRetiredPage} from './pageNavigationResources'
@@ -23,6 +25,9 @@ const ItemWarehousesPage = defineAsyncComponent(() => import('../basic-data/src/
 const PlanLocationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanLocationsPage.vue'))
 const PlanUnitsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanUnitsPage.vue'))
 const PlanParametersPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanParametersPage.vue'))
+const InventoryBalancesPage = defineAsyncComponent(() => import('../basic-data/src/pages/InventoryBalancesPage.vue'))
+const InTransitInventoriesPage = defineAsyncComponent(() => import('../basic-data/src/pages/InTransitInventoriesPage.vue'))
+const WipInventoriesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WipInventoriesPage.vue'))
 const StandardBomsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardBomsPage.vue'))
 // 系统日志页面属于跨平台公共资源，业务平台按权限展示同一套页面组件。
 const SystemLogininforsPage = defineAsyncComponent(() => import('../system/src/pages/SystemLogininforsPage.vue'))
@@ -63,6 +68,10 @@ const WorkflowApplicationDetailPage = defineAsyncComponent(() => import('../work
 const WorkflowOutboxAdminPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowOutboxAdminPage.vue'))
 
 const pageComponents: Record<string, Component> = {
+    'resource-pools': ResourcePoolsPage,
+    'hk-basic-data/resource-pools/index': ResourcePoolsPage,
+    'resources': ResourcesPage,
+    'hk-basic-data/resources/index': ResourcesPage,
     'sales-orders': SalesOrdersPage,
     'hk-demand/sales-orders/index': SalesOrdersPage,
     'hk-demand/ibp/order-information/index': SalesOrdersPage,
@@ -113,6 +122,12 @@ const pageComponents: Record<string, Component> = {
     'hk-basic-data/plan-units/index': PlanUnitsPage,
     'plan-parameters': PlanParametersPage,
     'hk-basic-data/plan-parameters/index': PlanParametersPage,
+    'inventory-balances': InventoryBalancesPage,
+    'hk-basic-data/inventory-balances/index': InventoryBalancesPage,
+    'in-transit-inventories': InTransitInventoriesPage,
+    'hk-basic-data/in-transit-inventories/index': InTransitInventoriesPage,
+    'wip-inventories': WipInventoriesPage,
+    'hk-basic-data/wip-inventories/index': WipInventoriesPage,
     'hk-basic-data/plan-locations/index': PlanLocationsPage,
     'hk-basic-data/item-warehouses/index': ItemWarehousesPage,
     'warehouse-information': WarehousesPage,

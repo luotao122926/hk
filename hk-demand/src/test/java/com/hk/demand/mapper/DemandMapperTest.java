@@ -47,13 +47,13 @@ class DemandMapperTest {
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
             try (var statement = session.getConnection().createStatement()) {
-                statement.execute("create table `customer` (id bigint auto_increment primary key, customer_code varchar(20) unique, customer_name varchar(50), customer_grade varchar(10), enabled_flag varchar(2), contact_phone varchar(32), address varchar(500), status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
+                statement.execute("create table `customer` (id bigint auto_increment primary key, customer_code varchar(20) unique, customer_name varchar(50), customer_grade varchar(10), contact_phone varchar(32), address varchar(500), status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
             }
             CustomerMapper mapper = session.getMapper(CustomerMapper.class);
             Customer row = new Customer();
             row.setCustomerCode("测试");
             row.setCustomerName("测试");
-            row.setEnabledFlag("是");
+            row.setStatus("0");
             row.setCustomerCode("CODE-A");
             row.setStatus("0");
             row.setCreateBy("admin");
@@ -99,12 +99,12 @@ class DemandMapperTest {
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
             try (var statement = session.getConnection().createStatement()) {
-                statement.execute("create table `Sales_order` (id bigint auto_increment primary key, order_line_id varchar(20) unique, customer_id bigint, customer_code varchar(20), customer_name varchar(50), plan_unit_id varchar(20), order_qty decimal(20,4), delivery_date date, priority int, accept_early_flag boolean, early_tolerance_days int, late_tolerance_days int, delay_cost_rate decimal(9,4), customer_order_no varchar(30), status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
+                statement.execute("create table `Sales_order` (id bigint auto_increment primary key, order_line_id varchar(20) unique, customer_id bigint, customer_code varchar(20), customer_name varchar(50), plan_unit_id bigint, order_qty decimal(20,4), delivery_date date, priority int, accept_early_flag boolean, early_tolerance_days int, late_tolerance_days int, delay_cost_rate decimal(9,4), customer_order_no varchar(30), status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
             }
             SalesOrderMapper mapper = session.getMapper(SalesOrderMapper.class);
             SalesOrder row = new SalesOrder();
             row.setCustomerCode("测试");
-            row.setPlanUnitId("测试");
+            row.setPlanUnitId(10L);
             row.setOrderQty(new BigDecimal("1.2345"));
             row.setDeliveryDate(new Date());
             row.setOrderLineId("CODE-A");
@@ -152,11 +152,11 @@ class DemandMapperTest {
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
             try (var statement = session.getConnection().createStatement()) {
-                statement.execute("create table `demand` (id bigint auto_increment primary key, demand_row_id varchar(20) unique, plan_unit_id varchar(20), demand_version varchar(20), demand_start_date date, demand_end_date date, demand_qty decimal(20,4), customer_ref varchar(2), priority int, status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
+                statement.execute("create table `demand` (id bigint auto_increment primary key, demand_row_id varchar(20) unique, plan_unit_id bigint, demand_version varchar(20), demand_start_date date, demand_end_date date, demand_qty decimal(20,4), customer_ref varchar(2), priority int, status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
             }
             DemandMapper mapper = session.getMapper(DemandMapper.class);
             Demand row = new Demand();
-            row.setPlanUnitId("测试");
+            row.setPlanUnitId(10L);
             row.setDemandStartDate(new Date());
             row.setDemandEndDate(new Date());
             row.setDemandQty(new BigDecimal("1.2345"));

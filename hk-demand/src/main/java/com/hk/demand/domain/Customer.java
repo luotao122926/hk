@@ -39,24 +39,16 @@ public class Customer extends BaseEntity {
     /**
      * 客户等级。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String customerGrade;
-
-    /**
-     * 是否启用。
-     */
-    private String enabledFlag;
 
     /**
      * 联系方式。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String contactPhone;
 
     /**
      * 客户地址。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String address;
 
     /**

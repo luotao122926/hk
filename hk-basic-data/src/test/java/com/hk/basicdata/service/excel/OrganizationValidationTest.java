@@ -60,11 +60,11 @@ class OrganizationValidationTest {
             root.setParentOrgCode(null);
             errors.clear();
             child.setOrgLevel(100);
-            child.setEnabledFlag("YES");
+            child.setStatus("YES");
             child.setOrgName("长".repeat(51));
             service.validateFieldLegal(child, context, errors);
             assertTrue(errors.contains("组织层级不能超过99"));
-            assertTrue(errors.contains("是否启用只能为是或否"));
+            assertTrue(errors.contains("状态只能为0（启用）或1（停用）"));
             assertTrue(errors.contains("组织名称不能超过50个字符"));
             verify(persistence, times(1)).list();
             verifyNoMoreInteractions(persistence);
@@ -84,7 +84,7 @@ class OrganizationValidationTest {
         row.setOrgName("生产组织");
         row.setParentOrgCode(parent);
         row.setOrgLevel(1);
-        row.setEnabledFlag("是");
+        row.setStatus("0");
         return row;
     }
 }

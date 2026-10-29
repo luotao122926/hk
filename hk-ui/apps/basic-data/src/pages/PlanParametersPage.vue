@@ -63,7 +63,6 @@ onMounted(async () => {
         <table>
           <thead>
           <tr>
-            <th data-column-code="planUnitId">计划单元编号</th>
             <th data-column-code="lotSizeRule">批量规则</th>
             <th data-column-code="lotSizeBase">批量基数</th>
             <th data-column-code="lotSizeMax">最大批量</th>
@@ -86,7 +85,6 @@ onMounted(async () => {
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.planUnitId ?? '-' }}</td>
             <td>{{ enumLabel('LotSizeRule', row.lotSizeRule) }}</td>
             <td>{{ row.lotSizeBase ?? '-' }}</td>
             <td>{{ row.lotSizeMax ?? '-' }}</td>

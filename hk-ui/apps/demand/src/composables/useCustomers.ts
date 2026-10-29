@@ -78,12 +78,6 @@ export function useCustomers() {
             if (String(payload.customerGrade || '').length > 10) {
                 throw new Error('客户等级长度不能超过10个字符')
             }
-            if (payload.enabledFlag === null || payload.enabledFlag === undefined || !String(payload.enabledFlag).trim()) {
-                throw new Error('是否启用不能为空')
-            }
-            if (String(payload.enabledFlag || '').length > 2) {
-                throw new Error('是否启用长度不能超过2个字符')
-            }
             if (String(payload.contactPhone || '').length > 32) {
                 throw new Error('联系方式长度不能超过32个字符')
             }

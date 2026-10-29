@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        {path: '/resource-pools', component: () => import('../pages/ResourcePoolsPage.vue')},
+        {path: '/resources', component: () => import('../pages/ResourcesPage.vue')},
         { path: '/', redirect: '/production-lines' },
         { path: '/production-lines', component: () => import('../pages/ProductionLinesPage.vue') },
         { path: '/organizations', component: () => import('../pages/OrganizationsPage.vue') },
@@ -10,6 +12,9 @@ export const router = createRouter({
         { path: '/plan-locations', component: () => import('../pages/PlanLocationsPage.vue') },
         { path: '/plan-units', component: () => import('../pages/PlanUnitsPage.vue') },
         { path: '/plan-parameters', component: () => import('../pages/PlanParametersPage.vue') },
+        {path: '/inventory-balances', component: () => import('../pages/InventoryBalancesPage.vue')},
+        {path: '/in-transit-inventories', component: () => import('../pages/InTransitInventoriesPage.vue')},
+        {path: '/wip-inventories', component: () => import('../pages/WipInventoriesPage.vue')},
         { path: '/customers', component: () => import('../../../demand/src/pages/CustomersPage.vue') },
         { path: '/product-families', component: () => import('../pages/ProductFamiliesPage.vue') },
         { path: '/items', component: () => import('../pages/ItemsPage.vue') },

@@ -39,31 +39,22 @@ public class PlanLocation extends BaseEntity {
     /**
      * 地点类型，工厂、仓或DC。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String locationType;
 
     /**
      * 所属组织标识。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Long orgId;
 
     /**
      * 所属组织编码，空值表示多组织挂点。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String orgCode;
 
     /**
      * 所属组织名称。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String orgName;
-
-    /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
 
     /**
      * 数据状态，0启用、1停用。

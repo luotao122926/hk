@@ -18,7 +18,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * 计划单元组合唯一性、系统编号与来源快照测试。
+ * 计划单元组合唯一性、默认主键与来源快照测试。
  *
  * @author hk
  * @date 2026-10-28 12:50:00
@@ -29,7 +29,7 @@ class PlanUnitValidationTest {
      * 导入按物料与地点组合更新，关联查询只发生在预加载阶段。
      */
     @Test
-    void importsByItemAndLocationAndGeneratesUnitNumber() {
+    void importsByItemAndLocationAndPreservesPrimaryKey() {
         ItemMapper itemMapper = mock(ItemMapper.class);
         PlanLocationMapper locationMapper = mock(PlanLocationMapper.class);
         IPlanUnitService persistence = mock(IPlanUnitService.class);
@@ -43,7 +43,6 @@ class PlanUnitValidationTest {
         location.setLocationName("地点");
         PlanUnit original = new PlanUnit();
         original.setId(30L);
-        original.setPlanUnitId("U1");
         original.setItemCode("I1");
         original.setPlanLocationCode("L1");
         when(itemMapper.selectList(any())).thenReturn(List.of(material));
@@ -66,7 +65,6 @@ class PlanUnitValidationTest {
         service.validateUniqueness(row, context, errors);
         assertTrue(errors.isEmpty());
         assertEquals(30L, row.getId());
-        assertEquals("U1", row.getPlanUnitId());
         assertEquals(10L, row.getItemId());
         assertEquals("物料", row.getItemName());
         assertEquals(20L, row.getPlanLocationId());
@@ -83,8 +81,7 @@ class PlanUnitValidationTest {
         fresh.setPlanLocationCode("NEW");
         service.validateUniqueness(fresh, context, errors);
         assertTrue(errors.isEmpty());
-        assertNotNull(fresh.getPlanUnitId());
-        assertTrue(fresh.getPlanUnitId().length() <= 20);
+        assertNull(fresh.getId());
         verify(itemMapper, times(1)).selectList(any());
         verify(locationMapper, times(1)).selectList(any());
         verify(persistence, times(1)).list(any(Wrapper.class));

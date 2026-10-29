@@ -8,7 +8,6 @@
         <result property="productFamilyCode" column="product_family_code"/>
         <result property="productFamilyName" column="product_family_name"/>
         <result property="aggLevel" column="agg_level"/>
-        <result property="enabledFlag" column="enabled_flag"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -25,7 +24,6 @@
                product_family_code,
                product_family_name,
                agg_level,
-               enabled_flag,
                status,
                create_by,
                create_time,
@@ -39,13 +37,12 @@
 
     <sql id="batchInsertColumns">
         product_family_code
-        , product_family_name, agg_level, enabled_flag, status, create_by, create_time, remark
+        , product_family_name, agg_level, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.productFamilyCode}, #{item.productFamilyName}, #{item.aggLevel}, #{item.enabledFlag},
-            #{item.status},
+            (#{item.productFamilyCode}, #{item.productFamilyName}, #{item.aggLevel}, #{item.status},
             #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
@@ -64,11 +61,6 @@
         agg_level = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.aggLevel}
-        </foreach>
-        end,
-        enabled_flag = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.enabledFlag}
         </foreach>
         end,
         status = case id
@@ -103,9 +95,6 @@
             </if>
             <if test="productFamilyName != null and productFamilyName != ''">
                 and product_family_name like concat('%', #{productFamilyName}, '%')
-            </if>
-            <if test="enabledFlag != null and enabledFlag != ''">
-                and enabled_flag = #{enabledFlag}
             </if>
             <if test="aggLevel != null">
                 and agg_level = #{aggLevel}

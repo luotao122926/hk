@@ -7,7 +7,6 @@ export interface OrganizationRow {
     parentOrgCode?: string
     parent?: OrganizationRow
     orgLevel: number
-    enabledFlag: string
     status: string
     remark?: string
     createBy?: string
@@ -19,7 +18,6 @@ export interface OrganizationRow {
 export interface OrganizationQuery {
     parentOrgCode?: string
     orgLevel?: number
-    enabledFlag?: string
     pageNum: number
     pageSize: number
     orgCode: string

@@ -3,7 +3,6 @@
 <mapper namespace="com.hk.basicdata.mapper.PlanParameterMapper">
     <resultMap id="PlanParameterResult" type="com.hk.basicdata.domain.PlanParameter">
         <id property="id" column="id"/>
-        <result property="planUnitRecordId" column="plan_unit_record_id"/>
         <result property="planUnitId" column="plan_unit_id"/>
         <result property="lotSizeRule" column="lot_size_rule"/>
         <result property="lotSizeBase" column="lot_size_base"/>
@@ -25,7 +24,7 @@
     </resultMap>
 
     <sql id="planParameterColumns">
-        id, plan_unit_record_id, plan_unit_id, lot_size_rule, lot_size_base, lot_size_max, safety_stock_level, safety_coverage_days, frozen_days, slushy_days, plan_bucket_granularity, inventory_target, holding_cost_rate, max_inventory, status, create_by, create_time, update_by, update_time, remark
+        id, plan_unit_id, lot_size_rule, lot_size_base, lot_size_max, safety_stock_level, safety_coverage_days, frozen_days, slushy_days, plan_bucket_granularity, inventory_target, holding_cost_rate, max_inventory, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="PlanParameterVOResult" type="com.hk.basicdata.domain.vo.PlanParameterVO" extends="PlanParameterResult"/>
@@ -35,15 +34,10 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.planUnitRecordId}, #{item.planUnitId}, #{item.lotSizeRule}, #{item.lotSizeBase}, #{item.lotSizeMax}, #{item.safetyStockLevel}, #{item.safetyCoverageDays}, #{item.frozenDays}, #{item.slushyDays}, #{item.planBucketGranularity}, #{item.inventoryTarget}, #{item.holdingCostRate}, #{item.maxInventory}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}, #{item.planUnitId}, #{item.lotSizeRule}, #{item.lotSizeBase}, #{item.lotSizeMax}, #{item.safetyStockLevel}, #{item.safetyCoverageDays}, #{item.frozenDays}, #{item.slushyDays}, #{item.planBucketGranularity}, #{item.inventoryTarget}, #{item.holdingCostRate}, #{item.maxInventory}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
-        plan_unit_record_id = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.planUnitRecordId}
-        </foreach>
-        else plan_unit_record_id end,
         plan_unit_id = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.planUnitId}
@@ -132,10 +126,7 @@
             <if test="id != null">
                 and id = #{id}
             </if>
-            <if test="planUnitRecordId != null">
-                and plan_unit_record_id = #{planUnitRecordId}
-            </if>
-            <if test="planUnitId != null and planUnitId != ''">
+            <if test="planUnitId != null">
                 and plan_unit_id = #{planUnitId}
             </if>
             <if test="lotSizeRule != null and lotSizeRule != ''">

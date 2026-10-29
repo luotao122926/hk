@@ -26,10 +26,10 @@ public class DemandExcel {
     private String demandRowId;
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    @Excel(name = "计划单元编号", sort = 2)
-    private String planUnitId;
+    @Excel(name = "计划单元标识", sort = 2)
+    private Long planUnitId;
 
     /**
      * 需求版本。

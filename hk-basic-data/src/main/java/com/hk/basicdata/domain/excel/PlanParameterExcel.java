@@ -21,10 +21,10 @@ import com.hk.common.core.excel.converter.EnumExcelConverter;
 public class PlanParameterExcel {
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    @Excel(name = "计划单元编号", sort = 1)
-    private String planUnitId;
+    @Excel(name = "计划单元标识", sort = 1)
+    private Long planUnitId;
 
     /**
      * 批量规则。

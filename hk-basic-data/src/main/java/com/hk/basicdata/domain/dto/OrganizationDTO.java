@@ -3,7 +3,6 @@ package com.hk.basicdata.domain.dto;
 import com.hk.common.core.enums.CommonStatus;
 
 import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
@@ -61,13 +60,6 @@ public class OrganizationDTO extends BaseDTO {
     @Min(value = 1, message = "组织层级不能小于1")
     @Max(value = 99, message = "组织层级不能超过99")
     private Integer orgLevel;
-
-    /**
-     * 是否启用，取值为是或否。
-     */
-    @NotBlank(message = "是否启用不能为空")
-    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用只能为是或否")
-    private String enabledFlag;
 
     /**
      * 获取通用启停状态，空值由业务默认值或必填约束处理。

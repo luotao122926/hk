@@ -35,11 +35,6 @@ public class CustomerVO extends BaseVO {
     private String customerGrade;
 
     /**
-     * 是否启用。
-     */
-    private String enabledFlag;
-
-    /**
      * 联系方式。
      */
     private String contactPhone;

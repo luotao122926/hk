@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
 import type {ProductFamilyRow} from '@hk/core'
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
@@ -14,7 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; submit: [payload: ProductFamilyRow] }>()
 const localModel = reactive<ProductFamilyRow>({
-  productFamilyCode: '', productFamilyName: '', aggLevel: 1, enabledFlag: '是', status: '0', remark: ''
+  productFamilyCode: '', productFamilyName: '', aggLevel: 1, status: '0', remark: ''
 })
 
 watch(
@@ -23,8 +22,7 @@ watch(
       id: undefined,
       productFamilyCode: '',
       productFamilyName: '',
-      aggLevel: 1, enabledFlag: '是',
-      status: '0',
+      aggLevel: 1, status: '0',
       remark: '',
       ...value
     }),
@@ -49,11 +47,6 @@ function handleSubmit() {
       <label class="system-dialog-field" data-column-code="aggLevel"><span>聚合层级</span><input
           v-model.number="localModel.aggLevel" max="99"
           min="1" placeholder="请输入1至99的整数" step="1" type="number"/></label>
-      <label class="product-family-switch-field system-dialog-field" data-column-code="enabledFlag">
-        <span>是否启用</span>
-        <SystemBooleanSwitch v-model="localModel.enabledFlag" active-label="已启用" active-value="是"
-                             inactive-label="未启用" inactive-value="否"/>
-      </label>
       <label class="system-dialog-field" data-column-code="status"><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>
       </label>

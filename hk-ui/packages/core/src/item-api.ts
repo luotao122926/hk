@@ -19,7 +19,6 @@ export interface ItemRow {
     maintainValidTo?: string | null
     substituteFlag: YesNo
     shelfLife?: string | null
-    enabledFlag: YesNo
     phantomFlag: boolean
     packagingFlag: boolean
     criticalItemFlag: boolean
@@ -39,7 +38,7 @@ export function createEmptyItem(): ItemRow {
     return {
         itemCode: '', itemName: '', productFamilyId: '', itemCategory: '成品', uom: '', makeOrBuy: '自制',
         mfgLeadTimeDays: 0, purLeadTimeDays: 0, maintainValidFrom: null, maintainValidTo: null,
-        substituteFlag: '否', shelfLife: '', enabledFlag: '是', phantomFlag: false,
+        substituteFlag: '否', shelfLife: '', phantomFlag: false,
         packagingFlag: false, criticalItemFlag: false, expiryCostRate: null, unitCost: null,
         status: '0', remark: ''
     }
@@ -63,9 +62,9 @@ export function validateItem(item: ItemRow) {
     if (!['采购', '自制'].includes(item.makeOrBuy)) {
         throw new Error('获取方式必须为采购或自制')
     }
-    for (const value of [item.substituteFlag, item.enabledFlag]) {
+    for (const value of [item.substituteFlag]) {
         if (!['是', '否'].includes(value)) {
-            throw new Error('替代标识、是否启用必须为是或否')
+            throw new Error('替代标识必须为是或否')
         }
     }
     for (const value of [item.mfgLeadTimeDays, item.purLeadTimeDays]) {

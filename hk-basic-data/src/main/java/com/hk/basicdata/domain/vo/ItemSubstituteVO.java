@@ -81,11 +81,6 @@ public class ItemSubstituteVO extends BaseVO {
     private LocalDate effectiveTo;
 
     /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
-
-    /**
      * 替代附加成本，允许为空。
      */
     private BigDecimal subExtraCost;

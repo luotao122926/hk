@@ -6,7 +6,6 @@ import com.hk.demand.domain.SalesOrder;
 import com.hk.demand.domain.excel.SalesOrderExcel;
 import com.hk.demand.service.ISalesOrderService;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
@@ -231,8 +230,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
         }
         boolean sameCustomer = context.isUpdateSupport() && previous instanceof SalesOrder original
                 && customer.getId().equals(original.getCustomerId());
-        if (!sameCustomer && (!YesOrNo.YES.getValue().equals(customer.getEnabledFlag())
-                || !CommonStatus.ENABLED.getCode().equals(customer.getStatus()))) {
+        if (!sameCustomer && !CommonStatus.ENABLED.getCode().equals(customer.getStatus())) {
             errors.add("停用客户不允许新增需求引用");
         }
         item.setCustomerId(customer.getId());

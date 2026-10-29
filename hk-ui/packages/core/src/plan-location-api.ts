@@ -8,7 +8,6 @@ export interface PlanLocationRow {
     orgId?: number
     orgCode?: string | null
     orgName?: string
-    enabledFlag: string
     status: string
     remark?: string
     createBy?: string
@@ -18,7 +17,7 @@ export interface PlanLocationRow {
 }
 
 export function createEmptyPlanLocation(): PlanLocationRow {
-    return {planLocationCode: '', locationName: '', locationType: null, orgCode: '', enabledFlag: '是', status: '0', remark: ''}
+    return {planLocationCode: '', locationName: '', locationType: null, orgCode: '', status: '0', remark: ''}
 }
 
 export function listPlanLocations(query: Record<string, unknown>) {

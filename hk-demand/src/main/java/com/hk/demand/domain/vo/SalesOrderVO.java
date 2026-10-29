@@ -43,9 +43,9 @@ public class SalesOrderVO extends BaseVO {
     private String customerName;
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    private String planUnitId;
+    private Long planUnitId;
 
     /**
      * 订单数量。

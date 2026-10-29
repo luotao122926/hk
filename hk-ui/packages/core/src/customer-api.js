@@ -1,6 +1,6 @@
 import { request } from './request';
 export function createEmptyCustomer() {
-    return { customerCode: "", customerName: "", customerGrade: "", enabledFlag: "是", contactPhone: "", address: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: "" };
+    return { customerCode: "", customerName: "", customerGrade: "", contactPhone: "", address: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: "" };
 }
 export function listCustomers(query) {
     const params = new URLSearchParams();

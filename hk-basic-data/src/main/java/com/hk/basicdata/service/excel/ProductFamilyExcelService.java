@@ -1,5 +1,7 @@
 package com.hk.basicdata.service.excel;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ProductFamilyConvert;
 import com.hk.basicdata.domain.ProductFamily;
@@ -44,6 +46,9 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
     @Override
     protected void validateFieldLegal(ProductFamily item, ImportValidationContext<ProductFamily> context,
                                       List<String> errors) {
+        if (item.getStatus() == null || item.getStatus().isBlank()) {
+            item.setStatus(CommonStatus.ENABLED.getCode());
+        }
         productFamilyValidator.validate(productFamilyConvert.toDto(item))
                 .forEach(violation -> errors.add(violation.getMessage()));
     }

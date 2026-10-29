@@ -32,10 +32,10 @@ class ProductFamilyValidationTest {
             dto.setProductFamilyCode("F".repeat(20));
             dto.setProductFamilyName("组".repeat(50));
             dto.setAggLevel(99);
-            dto.setEnabledFlag("是");
+            dto.setStatus("0");
             assertTrue(validator.validate(dto).isEmpty());
             dto.setAggLevel(1);
-            dto.setEnabledFlag("否");
+            dto.setStatus("1");
             assertTrue(validator.validate(dto).isEmpty());
             dto.setProductFamilyCode("F".repeat(21));
             assertFalse(validator.validate(dto).isEmpty());
@@ -50,7 +50,7 @@ class ProductFamilyValidationTest {
             dto.setAggLevel(null);
             assertFalse(validator.validate(dto).isEmpty());
             dto.setAggLevel(1);
-            dto.setEnabledFlag("1");
+            dto.setStatus("INVALID");
             assertFalse(validator.validate(dto).isEmpty());
         }
     }
@@ -68,12 +68,12 @@ class ProductFamilyValidationTest {
             item.setProductFamilyCode("F01");
             item.setProductFamilyName("产品组");
             item.setAggLevel(1);
-            item.setEnabledFlag("是");
+            item.setStatus("0");
             var errors = new ArrayList<String>();
             service.validateFieldLegal(item, null, errors);
             assertTrue(errors.isEmpty());
             item.setAggLevel(100);
-            item.setEnabledFlag("YES");
+            item.setStatus("YES");
             service.validateFieldLegal(item, null, errors);
             assertTrue(errors.size() >= 2);
         }

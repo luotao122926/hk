@@ -2,7 +2,6 @@ import {request} from './request'
 
 export interface PlanUnitRow {
     id?: number
-    planUnitId: string
     itemId?: number | null
     itemCode: string
     itemName?: string
@@ -19,7 +18,7 @@ export interface PlanUnitRow {
 }
 
 export function createEmptyPlanUnit(): PlanUnitRow {
-    return {planUnitId: '', itemCode: '', planLocationCode: '', growthRule: 'DEMAND', status: '0', remark: ''}
+    return {itemCode: '', planLocationCode: '', growthRule: 'DEMAND', status: '0', remark: ''}
 }
 
 export function listPlanUnits(query: Record<string, unknown>) {

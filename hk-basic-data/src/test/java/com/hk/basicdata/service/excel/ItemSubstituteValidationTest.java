@@ -30,7 +30,7 @@ class ItemSubstituteValidationTest {
             dto.setSubstituteItemCode("B");
             dto.setAltPriority(0);
             dto.setDrawQty(new BigDecimal("99999.9999"));
-            dto.setEnabledFlag("是");
+            dto.setStatus("0");
             dto.setSubExtraCost(new BigDecimal("-1.2345"));
             assertTrue(validator.validate(dto).isEmpty());
             dto.setDrawQty(BigDecimal.ZERO);
@@ -52,12 +52,12 @@ class ItemSubstituteValidationTest {
             dto.setPrimaryItemCode("A".repeat(21));
             assertFalse(validator.validate(dto).isEmpty());
             dto.setPrimaryItemCode("A");
-            dto.setEnabledFlag("YES");
+            dto.setStatus("YES");
             assertFalse(validator.validate(dto).isEmpty());
-            dto.setEnabledFlag("否");
+            dto.setStatus("1");
             assertTrue(validator.validate(dto).isEmpty());
-            dto.setEnabledFlag(null);
-            assertFalse(validator.validate(dto).isEmpty());
+            dto.setStatus(null);
+            assertTrue(validator.validate(dto).isEmpty());
         }
     }
 }

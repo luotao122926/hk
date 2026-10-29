@@ -44,11 +44,6 @@ public class ProductFamily extends BaseEntity {
     private Integer aggLevel;
 
     /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
-
-    /**
      * 启用状态，0表示启用，1表示停用。
      */
     @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")

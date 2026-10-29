@@ -83,7 +83,6 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
             <th data-column-code="altPriority">优先序</th>
             <th data-column-code="drawQty">用量比例</th>
             <th data-column-code="dmdUsageRule">需求用法</th>
-            <th data-column-code="enabledFlag">是否启用</th>
             <th data-column-code="subExtraCost">替代附加成本</th>
             <th data-column-code="status">状态</th>
             <th data-column-code="createTime">创建时间</th>
@@ -101,7 +100,6 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
             <td>{{ row.altPriority }}</td>
             <td>{{ row.drawQty }}</td>
             <td>{{ row.dmdUsageRule || '-' }}</td>
-            <td>{{ row.enabledFlag }}</td>
             <td>{{ row.subExtraCost ?? '-' }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="substitute-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>

@@ -3,7 +3,7 @@ import {request} from './request'
 export interface DemandRow {
     id?: number
     demandRowId?: string | null
-    planUnitId: string | null
+    planUnitId: number | null
     demandVersion?: string | null
     demandStartDate: string | null
     demandEndDate: string | null
@@ -19,7 +19,7 @@ export interface DemandRow {
 }
 
 export function createEmptyDemand(): DemandRow {
-    return {demandRowId: "", planUnitId: "", demandVersion: "", demandStartDate: null, demandEndDate: null, demandQty: null, customerRef: "", priority: null, status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
+    return {demandRowId: "", planUnitId: null, demandVersion: "", demandStartDate: null, demandEndDate: null, demandQty: null, customerRef: "", priority: null, status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
 }
 
 export function listDemands(query: Record<string, unknown>) {

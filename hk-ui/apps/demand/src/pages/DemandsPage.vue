@@ -49,7 +49,6 @@ onMounted(fetchRows)
           <thead>
           <tr>
             <th data-column-code="demandRowId">需求行编号</th>
-            <th data-column-code="planUnitId">计划单元编号</th>
             <th data-column-code="demandVersion">需求版本</th>
             <th data-column-code="demandStartDate">需求开始时间</th>
             <th data-column-code="demandEndDate">需求完成时间</th>
@@ -68,7 +67,6 @@ onMounted(fetchRows)
           <tbody>
           <tr v-for="row in rows" :key="row.id">
             <td>{{ row.demandRowId ?? '-' }}</td>
-            <td>{{ row.planUnitId ?? '-' }}</td>
             <td>{{ row.demandVersion ?? '-' }}</td>
             <td>{{ formatDisplayTime(row.demandStartDate) || '-' }}</td>
             <td>{{ formatDisplayTime(row.demandEndDate) || '-' }}</td>

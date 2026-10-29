@@ -58,7 +58,7 @@ class DemandValidationTest {
             var validator = factory.getValidator();
             SalesOrderDTO order = new SalesOrderDTO();
             order.setCustomerCode("C001");
-            order.setPlanUnitId("PU001");
+            order.setPlanUnitId(1L);
             order.setOrderQty(new BigDecimal("1.2345"));
             order.setDeliveryDate(new Date());
             assertTrue(validator.validate(order).isEmpty());
@@ -68,7 +68,7 @@ class DemandValidationTest {
             order.setOrderQty(new BigDecimal("1.23456"));
             assertTrue(validator.validate(order).stream().anyMatch(v -> v.getPropertyPath().toString().equals("orderQty")));
             DemandDTO demand = new DemandDTO();
-            demand.setPlanUnitId("PU001");
+            demand.setPlanUnitId(1L);
             demand.setDemandQty(BigDecimal.ONE);
             demand.setDemandStartDate(new Date(2000));
             demand.setDemandEndDate(new Date(1000));
@@ -76,9 +76,9 @@ class DemandValidationTest {
             CustomerDTO customer = new CustomerDTO();
             customer.setCustomerCode("C001");
             customer.setCustomerName("客户");
-            customer.setEnabledFlag("是");
+            customer.setStatus("0");
             assertTrue(validator.validate(customer).isEmpty());
-            customer.setEnabledFlag("YES");
+            customer.setStatus("YES");
             assertFalse(validator.validate(customer).isEmpty());
         }
     }
@@ -118,8 +118,7 @@ class DemandValidationTest {
         customer.setId(1L);
         customer.setCustomerCode("C001");
         customer.setCustomerName("客户");
-        customer.setEnabledFlag("否");
-        customer.setStatus("0");
+        customer.setStatus("1");
         SalesOrder original = new SalesOrder();
         original.setId(8L);
         original.setOrderLineId("SO001");

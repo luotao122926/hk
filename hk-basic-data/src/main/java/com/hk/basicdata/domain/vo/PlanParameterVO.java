@@ -22,14 +22,9 @@ public class PlanParameterVO extends BaseVO {
     private Long id;
 
     /**
-     * 关联计划单元技术标识。
+     * 计划单元标识。
      */
-    private Long planUnitRecordId;
-
-    /**
-     * 计划单元编号。
-     */
-    private String planUnitId;
+    private Long planUnitId;
 
     /**
      * 批量规则。

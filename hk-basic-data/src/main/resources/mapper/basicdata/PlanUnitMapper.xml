@@ -3,7 +3,6 @@
 <mapper namespace="com.hk.basicdata.mapper.PlanUnitMapper">
     <resultMap id="PlanUnitResult" type="com.hk.basicdata.domain.PlanUnit">
         <id property="id" column="id"/>
-        <result property="planUnitId" column="plan_unit_id"/>
         <result property="itemId" column="item_id"/>
         <result property="itemCode" column="item_code"/>
         <result property="itemName" column="item_name"/>
@@ -20,7 +19,7 @@
     </resultMap>
 
     <sql id="planUnitColumns">
-        id, plan_unit_id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, growth_rule, status, create_by, create_time, update_by, update_time, remark
+        id, item_id, item_code, item_name, plan_location_id, plan_location_code, plan_location_name, growth_rule, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="PlanUnitVOResult" type="com.hk.basicdata.domain.vo.PlanUnitVO" extends="PlanUnitResult"/>
@@ -30,15 +29,10 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.planUnitId}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.growthRule}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.growthRule}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
-        plan_unit_id = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.planUnitId}
-        </foreach>
-        else plan_unit_id end,
         item_id = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.itemId}
@@ -101,9 +95,6 @@
         <where>
             <if test="id != null">
                 and id = #{id}
-            </if>
-            <if test="planUnitId != null and planUnitId != ''">
-                and plan_unit_id = #{planUnitId}
             </if>
             <if test="itemId != null">
                 and item_id = #{itemId}

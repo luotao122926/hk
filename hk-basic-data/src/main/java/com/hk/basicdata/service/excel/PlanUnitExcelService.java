@@ -8,7 +8,6 @@ import com.hk.basicdata.domain.PlanLocation;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.PlanLocationMapper;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hk.basicdata.domain.excel.PlanUnitExcel;
 
 import com.hk.basicdata.service.IPlanUnitService;
@@ -266,12 +265,9 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
         if (source instanceof PlanUnit original) {
             if (context.isUpdateSupport()) {
                 item.setId(original.getId());
-                item.setPlanUnitId(original.getPlanUnitId());
             } else {
                 errors.add("物料与计划地点组合已存在");
             }
-        } else {
-            item.setPlanUnitId(PlanUnit.NUMBER_PREFIX + IdWorker.getIdStr());
         }
     }
 

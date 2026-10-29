@@ -39,10 +39,10 @@ public class SalesOrderExcel {
     private String customerName;
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    @Excel(name = "计划单元编号", sort = 4)
-    private String planUnitId;
+    @Excel(name = "计划单元标识", sort = 4)
+    private Long planUnitId;
 
     /**
      * 订单数量。

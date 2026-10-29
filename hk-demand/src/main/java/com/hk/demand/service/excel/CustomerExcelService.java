@@ -6,7 +6,6 @@ import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.excel.CustomerExcel;
 import com.hk.demand.service.ICustomerService;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
@@ -170,9 +169,6 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
      */
     @Override
     protected void validateFieldLegal(Customer item, ImportValidationContext<Customer> context, List<String> errors) {
-        if (item.getEnabledFlag() == null || item.getEnabledFlag().isBlank()) {
-            item.setEnabledFlag(YesOrNo.YES.getValue());
-        }
         if (item.getCustomerGrade() != null && !item.getCustomerGrade().isBlank()) {
             Object values = context.getAttribute(DemandConstants.CUSTOMER_GRADE_DICT);
             if (!(values instanceof Set<?> grades) || !grades.contains(item.getCustomerGrade())) {

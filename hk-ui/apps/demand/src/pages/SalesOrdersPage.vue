@@ -51,7 +51,6 @@ onMounted(fetchRows)
             <th data-column-code="orderLineId">订单行编号</th>
             <th data-column-code="customerCode">客户编码</th>
             <th data-column-code="customerName">客户名称</th>
-            <th data-column-code="planUnitId">计划单元编号</th>
             <th data-column-code="orderQty">订单数量</th>
             <th data-column-code="deliveryDate">交付日期</th>
             <th data-column-code="priority">优先级</th>
@@ -74,7 +73,6 @@ onMounted(fetchRows)
             <td>{{ row.orderLineId ?? '-' }}</td>
             <td>{{ row.customerCode ?? '-' }}</td>
             <td>{{ row.customerName ?? '-' }}</td>
-            <td>{{ row.planUnitId ?? '-' }}</td>
             <td>{{ row.orderQty ?? '-' }}</td>
             <td>{{ formatDisplayTime(row.deliveryDate) || '-' }}</td>
             <td>{{ row.priority ?? '-' }}</td>

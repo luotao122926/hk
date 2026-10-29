@@ -3,7 +3,6 @@ import {computed, reactive, watch} from 'vue'
 import type {ItemRow, ItemSubstituteRow} from '@hk/core'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
@@ -18,7 +17,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; submit: [payload: ItemSubstituteRow] }>()
 const localModel = reactive<ItemSubstituteRow>({
   primaryItemCode: '', substituteItemCode: '', altPriority: 1, drawQty: 1,
-  dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', enabledFlag: '是', subExtraCost: null,
+  dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', subExtraCost: null,
   status: '0', remark: ''
 })
 const itemOptions = computed(() => props.items.map(item => ({
@@ -27,7 +26,7 @@ const itemOptions = computed(() => props.items.map(item => ({
 const substituteOptions = computed(() => itemOptions.value.filter(item => item.value !== localModel.primaryItemCode))
 watch(() => props.modelValue, value => Object.assign(localModel, {
   id: undefined, primaryItemCode: '', substituteItemCode: '', altPriority: 1, drawQty: 1,
-  dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', enabledFlag: '是', subExtraCost: null,
+  dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', subExtraCost: null,
   status: '0', remark: '', ...value
 }), {immediate: true, deep: true})
 
@@ -64,9 +63,6 @@ function handleSubmit() {
       </label>
       <label class="system-dialog-field" data-column-code="effectiveTo"><span>失效日期</span>
         <SystemDatePicker v-model="localModel.effectiveTo" type="date"/>
-      </label>
-      <label class="system-dialog-field" data-column-code="enabledFlag"><span>是否启用</span>
-        <SystemBooleanSwitch v-model="localModel.enabledFlag" active-value="是" inactive-value="否"/>
       </label>
       <label class="system-dialog-field" data-column-code="status"><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>

@@ -2,7 +2,6 @@ package com.hk.basicdata.domain.excel;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.ExcelEnumValue;
 import java.math.BigDecimal;
@@ -77,28 +76,21 @@ public class ItemSubstituteExcel {
     private LocalDate effectiveTo;
 
     /**
-     * 是否启用，取值为是或否。
-     */
-    @Excel(name = "是否启用", sort = 8, converter = EnumExcelConverter.class,
-            enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
-    private String enabledFlag;
-
-    /**
      * 替代附加成本，允许为空。
      */
-    @Excel(name = "替代附加成本", sort = 9)
+    @Excel(name = "替代附加成本", sort = 8)
     private BigDecimal subExtraCost;
 
     /**
      * 数据状态。
      */
-    @Excel(name = "状态", sort = 10)
+    @Excel(name = "状态", sort = 9)
     private String status;
 
     /**
      * 备注。
      */
-    @Excel(name = "备注", sort = 11)
+    @Excel(name = "备注", sort = 10)
     private String remark;
 
 }

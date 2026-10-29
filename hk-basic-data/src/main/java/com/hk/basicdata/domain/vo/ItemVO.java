@@ -98,11 +98,6 @@ public class ItemVO extends BaseVO {
     private String shelfLife;
 
     /**
-     * 是否启用。
-     */
-    private String enabledFlag;
-
-    /**
      * 虚拟件。
      */
     private Boolean phantomFlag;

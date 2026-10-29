@@ -3,7 +3,6 @@ package com.hk.basicdata.domain.dto;
 import com.hk.common.core.enums.CommonStatus;
 
 import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
@@ -37,13 +36,6 @@ public class ProductFamilyDTO extends BaseDTO {
     @NotBlank(message = "产品组名称不能为空")
     @Size(max = 50, message = "产品组名称不能超过50个字符")
     private String productFamilyName;
-
-    /**
-     * 是否启用，取值为是或否。
-     */
-    @NotBlank(message = "是否启用不能为空")
-    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用只能为是或否")
-    private String enabledFlag;
 
     /**
      * 聚合层级，取值为1至99的整数。

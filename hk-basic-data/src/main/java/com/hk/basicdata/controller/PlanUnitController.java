@@ -115,18 +115,18 @@ public class PlanUnitController extends BaseController {
     }
 
     /**
-     * 分页提供计划单元业务编号选项。
+     * 分页提供以默认主键为值的计划单元选项。
      *
      * @param pageNum 页码
      * @return 计划单元选项
      */
     @GetMapping("/labelValueOptions")
-    public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<LabelValuePage<Long>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<PlanUnit> rows = planUnitService.list(Wrappers.emptyWrapper());
         return success(getLabelValuePage(rows, currentPage,
-                row -> new LabelValue<>(row.getPlanUnitId() + " · " + row.getItemName()
-                        + " · " + row.getPlanLocationName(), row.getPlanUnitId())));
+                row -> new LabelValue<>(row.getItemName()
+                        + " · " + row.getPlanLocationName(), row.getId())));
     }
 }
 

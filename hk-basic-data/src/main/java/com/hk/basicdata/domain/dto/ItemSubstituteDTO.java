@@ -4,7 +4,6 @@ import com.hk.common.core.enums.CommonStatus;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
@@ -95,13 +94,6 @@ public class ItemSubstituteDTO extends BaseDTO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveTo;
-
-    /**
-     * 是否启用，取值为是或否。
-     */
-    @NotBlank(message = "是否启用不能为空")
-    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用只能为是或否")
-    private String enabledFlag;
 
     /**
      * 替代附加成本，允许为空。

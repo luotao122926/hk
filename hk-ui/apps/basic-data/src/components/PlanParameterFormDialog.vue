@@ -19,7 +19,7 @@ const planUnitIdPage = shallowRef(0)
 const planUnitIdHasMore = shallowRef(true)
 const planUnitIdLoading = shallowRef(false)
 const planUnitIdOptions = computed(() => model.planUnitId && !planUnitIdRows.value.some(option => option.value === model.planUnitId)
-    ? [{value: model.planUnitId, label: model.planUnitId}, ...planUnitIdRows.value] : planUnitIdRows.value)
+    ? [{value: model.planUnitId, label: "未找到计划单元"}, ...planUnitIdRows.value] : planUnitIdRows.value)
 
 async function loadplanUnitId() {
   if (planUnitIdLoading.value || !planUnitIdHasMore.value) {
@@ -67,8 +67,8 @@ watch(() => props.open, async open => {
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
       <label class="system-dialog-field" data-column-code="planUnitId">
-        <span>计划单元编号</span><SystemPagedSelectField v-model="model.planUnitId" :options="planUnitIdOptions" :has-more="planUnitIdHasMore"
-                                :loading-more="planUnitIdLoading" placeholder="请选择计划单元编号" @load-more="loadplanUnitId"/>
+        <span>计划单元</span><SystemPagedSelectField v-model="model.planUnitId" :options="planUnitIdOptions" :has-more="planUnitIdHasMore"
+                                :loading-more="planUnitIdLoading" placeholder="请选择计划单元" @load-more="loadplanUnitId"/>
       </label>
       <label class="system-dialog-field" data-column-code="lotSizeRule">
         <span>批量规则</span><SystemSelectField v-model="model.lotSizeRule" :options="enumOptions.LotSizeRule || []" placeholder="请选择批量规则"/>

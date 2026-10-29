@@ -52,12 +52,6 @@ public class PlanUnitDTO extends BaseDTO {
     private Long id;
 
     /**
-     * 计划单元编号。
-     */
-    @Size(max = 20, message = "计划单元编号不能超过20个字符")
-    private String planUnitId;
-
-    /**
      * 物料标识。
      */
     private Long itemId;

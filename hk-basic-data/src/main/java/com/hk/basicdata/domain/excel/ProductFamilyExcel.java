@@ -1,7 +1,6 @@
 package com.hk.basicdata.domain.excel;
 
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.ExcelEnumValue;
 import lombok.Getter;
@@ -20,38 +19,31 @@ public class ProductFamilyExcel {
     /**
      * 产品组编码。
      */
-    @Excel(name = "产品组编码", sort = 2)
+    @Excel(name = "产品组编码", sort = 1)
     private String productFamilyCode;
 
     /**
      * 产品组名称。
      */
-    @Excel(name = "产品组名称", sort = 3)
+    @Excel(name = "产品组名称", sort = 2)
     private String productFamilyName;
 
     /**
      * 聚合层级，取值为1至99的整数。
      */
-    @Excel(name = "聚合层级", sort = 4)
+    @Excel(name = "聚合层级", sort = 3)
     private Integer aggLevel;
-
-    /**
-     * 是否启用。
-     */
-    @Excel(name = "是否启用", sort = 5, converter = EnumExcelConverter.class,
-            enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
-    private String enabledFlag;
 
     /**
      * 状态。
      */
-    @Excel(name = "状态", sort = 6)
+    @Excel(name = "状态", sort = 4)
     private String status;
 
     /**
      * 备注。
      */
-    @Excel(name = "备注", sort = 7)
+    @Excel(name = "备注", sort = 5)
     private String remark;
 }
 

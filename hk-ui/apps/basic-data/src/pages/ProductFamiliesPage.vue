@@ -67,7 +67,6 @@ onMounted(fetchProductFamilies)
             <th data-column-code="productFamilyCode">产品组编码</th>
             <th data-column-code="productFamilyName">产品组名称</th>
             <th data-column-code="aggLevel">聚合层级</th>
-            <th data-column-code="enabledFlag">是否启用</th>
             <th data-column-code="status">状态</th>
             <th data-column-code="createTime">创建时间</th>
             <th class="product-family-table__operation system-table-operation-column">操作</th>
@@ -78,8 +77,6 @@ onMounted(fetchProductFamilies)
             <td>{{ row.productFamilyCode }}</td>
             <td>{{ row.productFamilyName }}</td>
             <td>{{ row.aggLevel }}</td>
-            <td><span :class="row.enabledFlag === '是' ? 'is-enabled' : 'is-disabled'"
-                      class="product-family-status">{{ row.enabledFlag === '是' ? '已启用' : '未启用' }}</span></td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="product-family-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>

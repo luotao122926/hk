@@ -73,32 +73,23 @@ public class ItemSubstitute extends BaseEntity {
     /**
      * 需求用法字典编码。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String dmdUsageRule;
 
     /**
      * 生效日期。
      */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDate effectiveFrom;
 
     /**
      * 失效日期。
      */
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDate effectiveTo;
-
-    /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
 
     /**
      * 替代附加成本，允许为空。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal subExtraCost;
 
     /**

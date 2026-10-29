@@ -11,7 +11,7 @@ import {
 } from '@hk/core'
 
 function createEmptyOrganization(): OrganizationRow {
-    return {orgCode: '', orgName: '', parentOrgCode: '', orgLevel: 1, enabledFlag: '是', status: '0', remark: ''}
+    return {orgCode: '', orgName: '', parentOrgCode: '', orgLevel: 1, status: '0', remark: ''}
 }
 
 export function useOrganizations() {
@@ -85,9 +85,6 @@ export function useOrganizations() {
             }
             if (!Number.isInteger(payload.orgLevel) || payload.orgLevel < 1 || payload.orgLevel > 99) {
                 throw new Error('组织层级必须为1至99的整数')
-            }
-            if (!['是', '否'].includes(payload.enabledFlag)) {
-                throw new Error('是否启用只能为是或否')
             }
             if (payload.parentOrgCode && payload.parentOrgCode.toLowerCase() === payload.orgCode.toLowerCase()) {
                 throw new Error('上级组织不能选择当前组织')

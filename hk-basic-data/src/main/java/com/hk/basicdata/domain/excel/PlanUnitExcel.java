@@ -20,12 +20,6 @@ import com.hk.common.core.excel.converter.EnumExcelConverter;
 public class PlanUnitExcel {
 
     /**
-     * 计划单元编号。
-     */
-    @Excel(name = "计划单元编号", sort = 1)
-    private String planUnitId;
-
-    /**
      * 物料编码。
      */
     @Excel(name = "物料编码", sort = 2)

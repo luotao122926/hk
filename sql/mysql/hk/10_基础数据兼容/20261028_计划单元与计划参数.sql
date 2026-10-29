@@ -3,7 +3,6 @@ SET NAMES utf8mb4;
 USE `hk`;
 CREATE TABLE IF NOT EXISTS `plan_unit` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划单元标识',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
   `item_id` bigint NOT NULL COMMENT '物料标识',
   `item_code` varchar(20) NOT NULL COMMENT '物料编码',
   `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
@@ -18,7 +17,6 @@ CREATE TABLE IF NOT EXISTS `plan_unit` (
   `update_time` datetime DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_plan_unit_unit` (`plan_unit_id`),
   UNIQUE KEY `uk_plan_unit_item_location` (`item_code`, `plan_location_code`),
   KEY `idx_plan_unit_item` (`item_id`),
   KEY `idx_plan_unit_location` (`plan_location_id`),
@@ -27,8 +25,7 @@ CREATE TABLE IF NOT EXISTS `plan_unit` (
 
 CREATE TABLE IF NOT EXISTS `plan_parameter` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划参数标识',
-  `plan_unit_record_id` bigint NOT NULL COMMENT '关联计划单元技术标识',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `lot_size_rule` varchar(10) NOT NULL COMMENT '批量规则',
   `lot_size_base` decimal(24,4) DEFAULT NULL COMMENT '批量基数',
   `lot_size_max` decimal(24,4) DEFAULT NULL COMMENT '最大批量',
@@ -48,7 +45,6 @@ CREATE TABLE IF NOT EXISTS `plan_parameter` (
   `remark` varchar(500) DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_plan_parameter_unit` (`plan_unit_id`),
-  KEY `idx_plan_parameter_unit_record` (`plan_unit_record_id`),
   CONSTRAINT `chk_plan_parameter_lot_rule` CHECK (`lot_size_rule` IN ('LFL','FOQ','POQ')),
   CONSTRAINT `chk_plan_parameter_bucket` CHECK (`plan_bucket_granularity` IN ('DAY','WEEK')),
   CONSTRAINT `chk_plan_parameter_foq` CHECK (`lot_size_rule` <> 'FOQ' OR `lot_size_base` IS NOT NULL),
@@ -68,7 +64,6 @@ CREATE TABLE IF NOT EXISTS `plan_parameter` (
 USE `hk-basic`;
 CREATE TABLE IF NOT EXISTS `plan_unit` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划单元标识',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
   `item_id` bigint NOT NULL COMMENT '物料标识',
   `item_code` varchar(20) NOT NULL COMMENT '物料编码',
   `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
@@ -83,7 +78,6 @@ CREATE TABLE IF NOT EXISTS `plan_unit` (
   `update_time` datetime DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_plan_unit_unit` (`plan_unit_id`),
   UNIQUE KEY `uk_plan_unit_item_location` (`item_code`, `plan_location_code`),
   KEY `idx_plan_unit_item` (`item_id`),
   KEY `idx_plan_unit_location` (`plan_location_id`),
@@ -92,8 +86,7 @@ CREATE TABLE IF NOT EXISTS `plan_unit` (
 
 CREATE TABLE IF NOT EXISTS `plan_parameter` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '计划参数标识',
-  `plan_unit_record_id` bigint NOT NULL COMMENT '关联计划单元技术标识',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `lot_size_rule` varchar(10) NOT NULL COMMENT '批量规则',
   `lot_size_base` decimal(24,4) DEFAULT NULL COMMENT '批量基数',
   `lot_size_max` decimal(24,4) DEFAULT NULL COMMENT '最大批量',
@@ -113,7 +106,6 @@ CREATE TABLE IF NOT EXISTS `plan_parameter` (
   `remark` varchar(500) DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_plan_parameter_unit` (`plan_unit_id`),
-  KEY `idx_plan_parameter_unit_record` (`plan_unit_record_id`),
   CONSTRAINT `chk_plan_parameter_lot_rule` CHECK (`lot_size_rule` IN ('LFL','FOQ','POQ')),
   CONSTRAINT `chk_plan_parameter_bucket` CHECK (`plan_bucket_granularity` IN ('DAY','WEEK')),
   CONSTRAINT `chk_plan_parameter_foq` CHECK (`lot_size_rule` <> 'FOQ' OR `lot_size_base` IS NOT NULL),
@@ -167,10 +159,6 @@ WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id, '计划单元', '导出模板', 9, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
-INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @page_id, '计划单元', 0, 'planUnitId', '计划单元编号', 'STRING', NULL, 1, '0', 'admin', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
-UPDATE sys_column SET column_name = '计划单元编号', data_type = 'STRING', data_source = NULL, order_num = 1, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'planUnitId';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @page_id, '计划单元', 0, 'itemCode', '物料编码', 'STRING', NULL, 2, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemCode');
@@ -249,9 +237,9 @@ INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by,
 SELECT @page_id, '计划参数', '导出模板', 9, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @page_id, '计划参数', 0, 'planUnitId', '计划单元编号', 'STRING', NULL, 1, '0', 'admin', NOW()
+SELECT @page_id, '计划参数', 0, 'planUnitId', '计划单元', 'API', '/basic-data/planUnit/labelValueOptions', 1, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
-UPDATE sys_column SET column_name = '计划单元编号', data_type = 'STRING', data_source = NULL, order_num = 1, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'planUnitId';
+UPDATE sys_column SET column_name = '计划单元', data_type = 'API', data_source = '/basic-data/planUnit/labelValueOptions', order_num = 1, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'planUnitId';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @page_id, '计划参数', 0, 'lotSizeRule', '批量规则', 'ENUM', 'LotSizeRule', 2, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'lotSizeRule');

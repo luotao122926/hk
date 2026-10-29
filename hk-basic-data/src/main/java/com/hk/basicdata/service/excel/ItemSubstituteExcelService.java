@@ -1,5 +1,7 @@
 package com.hk.basicdata.service.excel;
 
+import com.hk.common.core.enums.CommonStatus;
+
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ItemSubstituteConvert;
 import com.hk.basicdata.domain.Item;
@@ -49,6 +51,9 @@ public class ItemSubstituteExcelService
     @Override
     protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
                                       List<String> errors) {
+        if (item.getStatus() == null || item.getStatus().isBlank()) {
+            item.setStatus(CommonStatus.ENABLED.getCode());
+        }
         fieldValidator.validate(itemSubstituteConvert.toDto(item))
                 .forEach(violation -> errors.add(violation.getMessage()));
     }

@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
 import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.YesOrNo;
 
 /**
  * 客户信息请求及查询对象。
@@ -45,13 +44,6 @@ public class CustomerDTO extends BaseDTO {
      */
     @Size(max = 10, message = "客户等级不能超过10个字符")
     private String customerGrade;
-
-    /**
-     * 是否启用。
-     */
-    @NotBlank(message = "是否启用不能为空")
-    @EnumValue(value = YesOrNo.class, useValue = true, message = "是否启用只能为是或否")
-    private String enabledFlag;
 
     /**
      * 联系方式。

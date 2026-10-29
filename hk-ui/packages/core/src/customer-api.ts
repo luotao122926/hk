@@ -5,7 +5,6 @@ export interface CustomerRow {
     customerCode: string | null
     customerName: string | null
     customerGrade?: string | null
-    enabledFlag: string | null
     contactPhone?: string | null
     address?: string | null
     status: string
@@ -17,7 +16,7 @@ export interface CustomerRow {
 }
 
 export function createEmptyCustomer(): CustomerRow {
-    return {customerCode: "", customerName: "", customerGrade: "", enabledFlag: "是", contactPhone: "", address: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
+    return {customerCode: "", customerName: "", customerGrade: "", contactPhone: "", address: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: ""}
 }
 
 export function listCustomers(query: Record<string, unknown>) {

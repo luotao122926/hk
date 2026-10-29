@@ -45,18 +45,16 @@ class PlanningMapperTest {
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
             try (var statement = session.getConnection().createStatement()) {
-                statement.execute("create table plan_unit (id bigint auto_increment primary key, plan_unit_id varchar(100), item_id bigint, item_code varchar(100), item_name varchar(100), plan_location_id bigint, plan_location_code varchar(100), plan_location_name varchar(100), growth_rule varchar(100), status varchar(100), create_by varchar(100), create_time timestamp, update_by varchar(100), update_time timestamp, remark varchar(100), unique(plan_unit_id), unique(item_code, plan_location_code))");
+                statement.execute("create table plan_unit (id bigint auto_increment primary key, item_id bigint, item_code varchar(100), item_name varchar(100), plan_location_id bigint, plan_location_code varchar(100), plan_location_name varchar(100), growth_rule varchar(100), status varchar(100), create_by varchar(100), create_time timestamp, update_by varchar(100), update_time timestamp, remark varchar(100), unique(item_code, plan_location_code))");
             }
             PlanUnitMapper mapper = session.getMapper(PlanUnitMapper.class);
             PlanUnit first = new PlanUnit();
-            first.setPlanUnitId("UNIT-A");
             first.setStatus("0");
             first.setCreateTime(new Date());
             first.setItemCode("ITEM");
             first.setPlanLocationCode("LOC");
             first.setGrowthRule("DEMAND");
             PlanUnit second = new PlanUnit();
-            second.setPlanUnitId("UNIT-B");
             second.setStatus("0");
             second.setItemCode("ITEM");
             second.setPlanLocationCode("LOC-B");
@@ -66,17 +64,18 @@ class PlanningMapperTest {
             first.setStatus("1");
             assertEquals(2, mapper.batchUpdate(List.of(first, second), 1));
             PlanUnitDTO query = new PlanUnitDTO();
-            query.setPlanUnitId("UNIT-A");
+            query.setId(first.getId());
             query.setStatus("1");
             query.setCreateTimeStart(new Date(0));
             var rows = mapper.selectPlanUnitList(query);
             assertEquals(1, rows.size());
-            assertEquals("UNIT-A", rows.get(0).getPlanUnitId());
+            assertEquals(first.getId(), rows.get(0).getId());
 
             query.setCreateTimeEnd(new Date(0));
             assertTrue(mapper.selectPlanUnitList(query).isEmpty());
             PlanUnit duplicate = new PlanUnit();
-            duplicate.setPlanUnitId("UNIT-A");
+            duplicate.setItemCode("ITEM");
+            duplicate.setPlanLocationCode("LOC");
             assertThrows(RuntimeException.class, () -> mapper.batchInsert(List.of(duplicate)));
         }
     }
@@ -99,19 +98,18 @@ class PlanningMapperTest {
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
             try (var statement = session.getConnection().createStatement()) {
-                statement.execute("create table plan_parameter (id bigint auto_increment primary key, plan_unit_record_id bigint, plan_unit_id varchar(100), lot_size_rule varchar(100), lot_size_base decimal(24,4), lot_size_max decimal(24,4), safety_stock_level decimal(24,4), safety_coverage_days int, frozen_days int, slushy_days int, plan_bucket_granularity varchar(100), inventory_target decimal(24,4), holding_cost_rate decimal(24,4), max_inventory decimal(24,4), status varchar(100), create_by varchar(100), create_time timestamp, update_by varchar(100), update_time timestamp, remark varchar(100), unique(plan_unit_id))");
+                statement.execute("create table plan_parameter (id bigint auto_increment primary key, plan_unit_id bigint, lot_size_rule varchar(100), lot_size_base decimal(24,4), lot_size_max decimal(24,4), safety_stock_level decimal(24,4), safety_coverage_days int, frozen_days int, slushy_days int, plan_bucket_granularity varchar(100), inventory_target decimal(24,4), holding_cost_rate decimal(24,4), max_inventory decimal(24,4), status varchar(100), create_by varchar(100), create_time timestamp, update_by varchar(100), update_time timestamp, remark varchar(100), unique(plan_unit_id))");
             }
             PlanParameterMapper mapper = session.getMapper(PlanParameterMapper.class);
             PlanParameter first = new PlanParameter();
-            first.setPlanUnitId("UNIT-A");
+            first.setPlanUnitId(10L);
             first.setStatus("0");
             first.setCreateTime(new Date());
-            first.setPlanUnitRecordId(10L);
             first.setLotSizeRule("LFL");
             first.setPlanBucketGranularity("DAY");
             first.setLotSizeBase(new BigDecimal("12.3456"));
             PlanParameter second = new PlanParameter();
-            second.setPlanUnitId("UNIT-B");
+            second.setPlanUnitId(20L);
             second.setStatus("0");
 
             assertEquals(2, mapper.batchInsert(List.of(first, second), 1));
@@ -120,17 +118,17 @@ class PlanningMapperTest {
             first.setStatus("1");
             assertEquals(2, mapper.batchUpdate(List.of(first, second), 1));
             PlanParameterDTO query = new PlanParameterDTO();
-            query.setPlanUnitId("UNIT-A");
+            query.setPlanUnitId(10L);
             query.setStatus("1");
             query.setCreateTimeStart(new Date(0));
             var rows = mapper.selectPlanParameterList(query);
             assertEquals(1, rows.size());
-            assertEquals("UNIT-A", rows.get(0).getPlanUnitId());
+            assertEquals(10L, rows.get(0).getPlanUnitId());
             assertEquals(new BigDecimal("12.3456"), rows.get(0).getLotSizeBase());
             query.setCreateTimeEnd(new Date(0));
             assertTrue(mapper.selectPlanParameterList(query).isEmpty());
             PlanParameter duplicate = new PlanParameter();
-            duplicate.setPlanUnitId("UNIT-A");
+            duplicate.setPlanUnitId(10L);
             assertThrows(RuntimeException.class, () -> mapper.batchInsert(List.of(duplicate)));
         }
     }

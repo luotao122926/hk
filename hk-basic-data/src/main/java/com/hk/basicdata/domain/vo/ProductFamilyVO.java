@@ -35,11 +35,6 @@ public class ProductFamilyVO extends BaseVO {
     private Integer aggLevel;
 
     /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
-
-    /**
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;

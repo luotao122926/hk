@@ -4,7 +4,6 @@ import {runtimeEnv} from '@hk/config/runtime'
 import {createEmptyPlanLocation, getCommonApiOptions, getCommonEnumOptions, type PlanLocationRow, type LabelValue} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 
@@ -78,10 +77,6 @@ watch(() => props.open, async open => {
         <span>所属组织</span>
         <SystemPagedSelectField v-model="model.orgCode" :options="orgOptions" :has-more="hasMore"
                                 :loading-more="loadingOptions" placeholder="可留空" @load-more="loadOrganizations"/>
-      </label>
-      <label class="system-dialog-field" data-column-code="enabledFlag">
-        <span>是否启用</span>
-        <SystemBooleanSwitch v-model="model.enabledFlag" active-value="是" inactive-value="否" aria-label="是否启用"/>
       </label>
       <label class="system-dialog-field" data-column-code="status">
         <span>数据状态</span><BasicDataStatusSwitch v-model="model.status"/>

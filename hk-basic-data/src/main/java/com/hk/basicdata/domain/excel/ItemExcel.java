@@ -110,51 +110,45 @@ public class ItemExcel {
     private String shelfLife;
 
     /**
-     * 是否启用。
-     */
-    @Excel(name = "是否启用", sort = 13, converter = EnumExcelConverter.class, enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
-    private String enabledFlag;
-
-    /**
      * 虚拟件。
      */
-    @Excel(name = "虚拟件", sort = 14, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
+    @Excel(name = "虚拟件", sort = 13, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
     private Boolean phantomFlag;
 
     /**
      * 包装类型标识。
      */
-    @Excel(name = "包装类型标识", sort = 15, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
+    @Excel(name = "包装类型标识", sort = 14, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
     private Boolean packagingFlag;
 
     /**
      * 关键物料。
      */
-    @Excel(name = "关键物料", sort = 16, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
+    @Excel(name = "关键物料", sort = 15, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
     private Boolean criticalItemFlag;
 
     /**
      * 过期成本率（元/件·天）。
      */
-    @Excel(name = "过期成本率（元/件·天）", sort = 17, converter = TextExcelConverter.class)
+    @Excel(name = "过期成本率（元/件·天）", sort = 16, converter = TextExcelConverter.class)
     private BigDecimal expiryCostRate;
 
     /**
      * 单位生产成本（元/件）。
      */
-    @Excel(name = "单位生产成本（元/件）", sort = 18, converter = TextExcelConverter.class)
+    @Excel(name = "单位生产成本（元/件）", sort = 17, converter = TextExcelConverter.class)
     private BigDecimal unitCost;
 
     /**
      * 数据状态。
      */
-    @Excel(name = "数据状态", sort = 19, converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
+    @Excel(name = "数据状态", sort = 18, converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
     private String status;
 
     /**
      * 备注。
      */
-    @Excel(name = "备注", sort = 20)
+    @Excel(name = "备注", sort = 19)
     private String remark;
 
 }

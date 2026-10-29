@@ -91,9 +91,6 @@ watch(() => props.open, async open => {
                        :error-message="errorMessage || optionError" eyebrow="计划单元"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
-      <label class="system-dialog-field" data-column-code="planUnitId">
-        <span>计划单元编号</span><input :value="model.planUnitId || '保存后自动生成'" disabled/>
-      </label>
       <label class="system-dialog-field" data-column-code="itemCode">
         <span>物料编码</span><SystemPagedSelectField v-model="model.itemCode" :options="itemCodeOptions" :has-more="itemCodeHasMore"
                                 :loading-more="itemCodeLoading" placeholder="请选择物料编码" @load-more="loaditemCode"/>

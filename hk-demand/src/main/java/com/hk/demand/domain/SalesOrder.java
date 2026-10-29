@@ -32,13 +32,11 @@ public class SalesOrder extends BaseEntity {
     /**
      * 订单行编号。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String orderLineId;
 
     /**
      * 客户标识。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Long customerId;
 
     /**
@@ -49,13 +47,12 @@ public class SalesOrder extends BaseEntity {
     /**
      * 客户名称。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String customerName;
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    private String planUnitId;
+    private Long planUnitId;
 
     /**
      * 订单数量。
@@ -71,37 +68,31 @@ public class SalesOrder extends BaseEntity {
     /**
      * 优先级。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer priority;
 
     /**
      * 是否接受提前。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Boolean acceptEarlyFlag;
 
     /**
      * 提前交付时长。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer earlyToleranceDays;
 
     /**
      * 延迟交付时长。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer lateToleranceDays;
 
     /**
      * 延迟成本率。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal delayCostRate;
 
     /**
      * 客户订单号。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String customerOrderNo;
 
     /**

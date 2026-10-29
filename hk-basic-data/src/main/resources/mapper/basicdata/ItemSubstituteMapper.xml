@@ -14,7 +14,6 @@
         <result property="dmdUsageRule" column="dmd_usage_rule"/>
         <result property="effectiveFrom" column="effective_from"/>
         <result property="effectiveTo" column="effective_to"/>
-        <result property="enabledFlag" column="enabled_flag"/>
         <result property="subExtraCost" column="sub_extra_cost"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
@@ -27,19 +26,19 @@
                extends="ItemSubstituteResult"/>
     <sql id="itemSubstituteColumns">
         id
-        , primary_item_code, substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, enabled_flag, sub_extra_cost, status, create_by, create_time, update_by, update_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
+        , primary_item_code, substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, sub_extra_cost, status, create_by, create_time, update_by, update_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
     </sql>
     <sql id="itemSubstituteVoColumns">
         <include refid="itemSubstituteColumns"/>
     </sql>
     <sql id="batchInsertColumns">
         primary_item_code
-        , substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, enabled_flag, sub_extra_cost, status, create_by, create_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
+        , substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, sub_extra_cost, status, create_by, create_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.primaryItemCode}, #{item.substituteItemCode}, #{item.altPriority}, #{item.drawQty},
-            #{item.dmdUsageRule}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.enabledFlag}, #{item.subExtraCost},
+            #{item.dmdUsageRule}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.subExtraCost},
             #{item.status}, #{item.createBy}, current_timestamp, #{item.remark}, #{item.primaryItemId},
             #{item.primaryItemName}, #{item.substituteItemId}, #{item.substituteItemName})
         </foreach>
@@ -100,11 +99,6 @@
             when #{item.id} then #{item.effectiveTo}
         </foreach>
         end,
-        enabled_flag = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.enabledFlag}
-        </foreach>
-        end,
         sub_extra_cost = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.subExtraCost}
@@ -155,9 +149,6 @@
             </if>
             <if test="effectiveTo != null">
                 and effective_to = #{effectiveTo}
-            </if>
-            <if test="enabledFlag != null and enabledFlag != ''">
-                and enabled_flag = #{enabledFlag}
             </if>
             <if test="subExtraCost != null">
                 and sub_extra_cost = #{subExtraCost}

@@ -21,11 +21,6 @@ public class PlanUnitVO extends BaseVO {
     private Long id;
 
     /**
-     * 计划单元编号。
-     */
-    private String planUnitId;
-
-    /**
      * 物料标识。
      */
     private Long itemId;

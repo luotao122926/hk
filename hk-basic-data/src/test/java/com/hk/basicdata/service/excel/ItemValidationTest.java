@@ -155,7 +155,7 @@ class ItemValidationTest {
         source.setMfgLeadTimeDays(0);
         source.setPurLeadTimeDays(2);
         source.setSubstituteFlag("否");
-        source.setEnabledFlag("是");
+        source.setStatus("0");
         source.setPhantomFlag(false);
         source.setPackagingFlag(true);
         source.setCriticalItemFlag(true);
@@ -189,7 +189,7 @@ class ItemValidationTest {
             "itemCode,123456789012345678901", "itemName,",
             "itemCategory,", "makeOrBuy,",
             "uom,123456789012345678901", "mfgLeadTimeDays,-1", "purLeadTimeDays,1000000000",
-            "substituteFlag,1", "enabledFlag,0", "shelfLife,123",
+            "substituteFlag,1", "status,INVALID", "shelfLife,123",
             "expiryCostRate,10.0000", "expiryCostRate,0.00001",
             "unitCost,-0.0001", "unitCost,10000000000000000.0000"
     })
@@ -323,7 +323,7 @@ class ItemValidationTest {
         EnumExcelConverter converter = new EnumExcelConverter();
         assertEquals(true, converter.importValue("是", field, annotation));
         assertEquals(false, converter.importValue("false", field, annotation));
-        assertEquals("是", converter.exportValue(true, field, annotation));
+        assertEquals("0", converter.exportValue(true, field, annotation));
         assertThrows(RuntimeException.class, () -> converter.importValue("未知", field, annotation));
     }
 
@@ -343,7 +343,7 @@ class ItemValidationTest {
         dto.setMfgLeadTimeDays(0);
         dto.setPurLeadTimeDays(0);
         dto.setSubstituteFlag("否");
-        dto.setEnabledFlag("是");
+        dto.setStatus("0");
         dto.setPhantomFlag(false);
         dto.setPackagingFlag(false);
         dto.setCriticalItemFlag(false);

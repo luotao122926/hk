@@ -32,18 +32,16 @@ public class Demand extends BaseEntity {
     /**
      * 需求行编号。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String demandRowId;
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    private String planUnitId;
+    private Long planUnitId;
 
     /**
      * 需求版本。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String demandVersion;
 
     /**
@@ -66,13 +64,11 @@ public class Demand extends BaseEntity {
     /**
      * 客户信息。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String customerRef;
 
     /**
      * 优先级。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer priority;
 
     /**

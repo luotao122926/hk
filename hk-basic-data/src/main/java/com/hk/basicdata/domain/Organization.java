@@ -44,7 +44,6 @@ public class Organization extends BaseEntity {
     /**
      * 上级组织编码，空值表示根组织。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String parentOrgCode;
 
     /**
@@ -62,10 +61,5 @@ public class Organization extends BaseEntity {
      * 组织层级，取值为1至99。
      */
     private Integer orgLevel;
-
-    /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
 
 }

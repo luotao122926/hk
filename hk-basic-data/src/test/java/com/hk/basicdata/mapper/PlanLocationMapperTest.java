@@ -47,7 +47,7 @@ class PlanLocationMapperTest {
                 statement.execute("create table plan_location (id bigint auto_increment primary key, "
                         + "plan_location_code varchar(20) not null unique, location_name varchar(50) not null, "
                         + "location_type varchar(20), org_id bigint, org_code varchar(20), org_name varchar(50), "
-                        + "enabled_flag varchar(2), status char(1), create_by varchar(64), create_time timestamp, "
+                        + "status char(1), create_by varchar(64), create_time timestamp, "
                         + "update_by varchar(64), update_time timestamp, remark varchar(500))");
             }
             PlanLocationMapper mapper = session.getMapper(PlanLocationMapper.class);
@@ -92,7 +92,7 @@ class PlanLocationMapperTest {
         row.setPlanLocationCode(code);
         row.setLocationName("计划地点");
         row.setLocationType("工厂");
-        row.setEnabledFlag("是");
+        row.setStatus("0");
         row.setStatus("0");
         row.setCreateBy("admin");
         row.setCreateTime(new Date());

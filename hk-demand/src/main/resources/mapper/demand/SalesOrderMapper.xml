@@ -145,7 +145,7 @@
             <if test="customerName != null and customerName != ''">
                 and customer_name like concat('%', #{customerName}, '%')
             </if>
-            <if test="planUnitId != null and planUnitId != ''">
+            <if test="planUnitId != null">
                 and plan_unit_id = #{planUnitId}
             </if>
             <if test="orderQty != null">

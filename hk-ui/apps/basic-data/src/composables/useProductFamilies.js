@@ -2,7 +2,7 @@ import { computed, reactive, ref, shallowRef } from 'vue';
 import { createProductFamily, deleteProductFamily, getProductFamily, listProductFamilies, updateProductFamily } from '@hk/core';
 function createEmptyProductFamily() {
     return {
-        productFamilyCode: '', productFamilyName: '', aggLevel: 1, enabledFlag: '是', status: '0', remark: ''
+        productFamilyCode: '', productFamilyName: '', aggLevel: 1, status: '0', remark: ''
     };
 }
 export function useProductFamilies() {
@@ -20,8 +20,7 @@ export function useProductFamilies() {
         pageSize: 10,
         productFamilyCode: '',
         productFamilyName: '',
-        aggLevel: '', enabledFlag: '',
-        status: ''
+        aggLevel: '', status: ''
     });
     const hasRows = computed(() => rows.value.length > 0);
     async function fetchProductFamilies() {
@@ -76,9 +75,6 @@ export function useProductFamilies() {
             if (!Number.isInteger(payload.aggLevel) || payload.aggLevel < 1 || payload.aggLevel > 99) {
                 throw new Error('聚合层级必须为1至99的整数');
             }
-            if (!['是', '否'].includes(payload.enabledFlag)) {
-                throw new Error('是否启用只能为是或否');
-            }
             if (payload.id) {
                 await updateProductFamily(payload);
             }
@@ -115,8 +111,7 @@ export function useProductFamilies() {
             pageSize: 10,
             productFamilyCode: '',
             productFamilyName: '',
-            aggLevel: '', enabledFlag: '',
-            status: ''
+            aggLevel: '', status: ''
         });
     }
     return {

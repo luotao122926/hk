@@ -6,6 +6,7 @@ import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwi
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import BasicDataFormDialog from '../../../basic-data/src/components/BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from '../../../basic-data/src/components/BasicDataStatusSwitch.vue'
+import PlanUnitSelectField from '../../../basic-data/src/components/PlanUnitSelectField.vue'
 
 const props = defineProps<{
   open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: SalesOrderRow
@@ -66,7 +67,7 @@ watch(() => props.open, open => {
                                 :loading-more="loadingOptions" placeholder="请选择客户编码" @load-more="loadOptions"/>
       </label>
       <label class="system-dialog-field" data-column-code="planUnitId">
-        <span>计划单元编号</span><input v-model.trim="model.planUnitId" maxlength="20" required />
+        <span>计划单元</span><PlanUnitSelectField v-model="model.planUnitId"/>
       </label>
       <label class="system-dialog-field" data-column-code="orderQty">
         <span>订单数量</span><input v-model.number="model.orderQty" type="number" min="0.0001" step="0.0001" required/>

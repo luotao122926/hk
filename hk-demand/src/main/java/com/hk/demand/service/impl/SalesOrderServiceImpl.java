@@ -10,7 +10,6 @@ import com.hk.demand.mapper.SalesOrderMapper;
 import com.hk.demand.mapper.CustomerMapper;
 import com.hk.demand.service.ISalesOrderService;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.security.utils.SecurityUtils;
@@ -85,8 +84,7 @@ public class SalesOrderServiceImpl extends BaseServiceImpl<SalesOrderMapper, Sal
             throw new ServiceException("客户编码不存在");
         }
         boolean sameCustomer = original != null && customer.getId().equals(original.getCustomerId());
-        if (!sameCustomer && (!YesOrNo.YES.getValue().equals(customer.getEnabledFlag())
-                || !CommonStatus.ENABLED.getCode().equals(customer.getStatus()))) {
+        if (!sameCustomer && !CommonStatus.ENABLED.getCode().equals(customer.getStatus())) {
             throw new ServiceException("停用客户不允许新增需求引用");
         }
         entity.setCustomerId(customer.getId());

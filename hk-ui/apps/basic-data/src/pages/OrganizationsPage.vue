@@ -69,7 +69,6 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <th data-column-code="orgName">组织名称</th>
             <th data-column-code="parentOrgCode">上级组织</th>
             <th data-column-code="orgLevel">层级</th>
-            <th data-column-code="enabledFlag">是否启用</th>
             <th data-column-code="status">状态</th>
             <th data-column-code="createTime">创建时间</th>
             <th class="organization-table__operation system-table-operation-column">操作</th>
@@ -81,7 +80,6 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <td>{{ row.orgName }}</td>
             <td>{{ row.parentOrgCode ? (row.parent?.orgName || row.parentOrgCode) : '根组织' }}</td>
             <td>{{ row.orgLevel }}</td>
-            <td>{{ row.enabledFlag }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="organization-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>

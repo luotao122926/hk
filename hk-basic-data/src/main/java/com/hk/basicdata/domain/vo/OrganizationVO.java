@@ -59,9 +59,4 @@ public class OrganizationVO extends BaseVO {
      */
     private Integer orgLevel;
 
-    /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
-
 }

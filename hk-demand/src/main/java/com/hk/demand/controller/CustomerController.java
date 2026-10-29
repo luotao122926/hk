@@ -16,7 +16,6 @@ import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.enums.CommonStatus;
 import java.util.Arrays;
 import java.util.List;
@@ -97,16 +96,7 @@ public class CustomerController extends BaseController {
         return toAjax(customerService.removeBatchByIds(Arrays.asList(ids)));
     }
 
-    /**
-     * 复用公共枚举提供中文存储值的启用选项。
-     *
-     * @return 启用状态选项
-     */
-    @GetMapping("/enabledFlagOptions")
-    public AjaxResult<List<LabelValue<String>>> enabledFlagOptions() {
-        return success(Arrays.stream(YesOrNo.values())
-                .map(value -> new LabelValue<>(value.getValue(), value.getValue())).toList());
-    }
+
 
     /**
      * 分页获取启用客户选项，每页十条。
@@ -118,7 +108,6 @@ public class CustomerController extends BaseController {
     public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Customer> rows = customerService.list(Wrappers.<Customer>lambdaQuery()
-                .eq(Customer::getEnabledFlag, YesOrNo.YES.getValue())
                 .eq(Customer::getStatus, CommonStatus.ENABLED.getCode()));
         return success(getLabelValuePage(rows, currentPage,
                 row -> new LabelValue<>(row.getCustomerName() + "（" + row.getCustomerCode() + "）", row.getCustomerCode())));

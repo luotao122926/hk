@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -151,23 +150,23 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
     @Override
     protected void prepareValidation(List<PlanParameter> dataList, boolean updateSupport, String operName,
                                      Map<String, Object> attributes) {
-        Set<String> unitCodes = new LinkedHashSet<>();
+        Set<Long> unitIds = new LinkedHashSet<>();
         for (PlanParameter row : dataList) {
-            if (row.getPlanUnitId() != null && !row.getPlanUnitId().isBlank()) {
-                unitCodes.add(row.getPlanUnitId());
+            if (row.getPlanUnitId() != null) {
+                unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<String, PlanUnit> units = new HashMap<>();
-        Map<String, PlanParameter> existing = new HashMap<>();
-        List<String> codes = new ArrayList<>(unitCodes);
+        Map<Long, PlanUnit> units = new HashMap<>();
+        Map<Long, PlanParameter> existing = new HashMap<>();
+        List<Long> codes = new ArrayList<>(unitIds);
         for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (PlanUnit row : planUnitMapper.selectList(Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getPlanUnitId, batch))) {
-                units.put(normalize(row.getPlanUnitId()), row);
+            List<Long> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
+            for (PlanUnit row : planUnitMapper.selectList(Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getId, batch))) {
+                units.put(row.getId(), row);
             }
             for (PlanParameter row : planParameterService.list(Wrappers.<PlanParameter>lambdaQuery()
                     .in(PlanParameter::getPlanUnitId, batch))) {
-                existing.put(normalize(row.getPlanUnitId()), row);
+                existing.put(row.getPlanUnitId(), row);
             }
         }
         attributes.put(EXISTING, existing);
@@ -198,7 +197,7 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
      */
     @Override
     protected void validateBatchUnique(PlanParameter item, ImportValidationContext<PlanParameter> context, List<String> errors) {
-        validateBatchUnique("planUnitId", normalize(item.getPlanUnitId()), "计划单元编号", context, errors);
+        validateBatchUnique("planUnitId", String.valueOf(item.getPlanUnitId()), "计划单元标识", context, errors);
     }
 
     /**
@@ -211,12 +210,11 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
     @Override
     protected void validateForeignKey(PlanParameter item, ImportValidationContext<PlanParameter> context, List<String> errors) {
         Map<?, ?> sources = (Map<?, ?>) context.getAttribute(SOURCES);
-        Object source = sources.get(normalize(item.getPlanUnitId()));
+        Object source = sources.get(item.getPlanUnitId());
         if (source instanceof PlanUnit unit) {
-            item.setPlanUnitRecordId(unit.getId());
-            item.setPlanUnitId(unit.getPlanUnitId());
+            item.setPlanUnitId(unit.getId());
         } else {
-            errors.add("计划单元编号不存在");
+            errors.add("计划单元标识不存在");
         }
     }
 
@@ -230,25 +228,16 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
     @Override
     protected void validateUniqueness(PlanParameter item, ImportValidationContext<PlanParameter> context, List<String> errors) {
         Map<?, ?> existing = (Map<?, ?>) context.getAttribute(EXISTING);
-        Object source = existing.get(normalize(item.getPlanUnitId()));
+        Object source = existing.get(item.getPlanUnitId());
         if (source instanceof PlanParameter original) {
             if (context.isUpdateSupport()) {
                 item.setId(original.getId());
             } else {
-                errors.add("计划单元编号已存在");
+                errors.add("计划单元标识已存在");
             }
 
         }
     }
 
-    /**
-     * 统一业务编码大小写及尾部空格。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
-    }
 }
 

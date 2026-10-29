@@ -70,16 +70,15 @@ public class PlanParameterServiceImpl extends BaseServiceImpl<PlanParameterMappe
         }
         PlanParameter entity = planParameterConvert.toEntity(dto);
         PlanUnit unit = planUnitMapper.selectOne(Wrappers.<PlanUnit>lambdaQuery()
-                .eq(PlanUnit::getPlanUnitId, dto.getPlanUnitId()));
+                .eq(PlanUnit::getId, dto.getPlanUnitId()));
         if (unit == null) {
-            throw new ServiceException("计划单元编号不存在");
+            throw new ServiceException("计划单元标识不存在");
         }
-        if (count(Wrappers.<PlanParameter>lambdaQuery().eq(PlanParameter::getPlanUnitId, unit.getPlanUnitId())
+        if (count(Wrappers.<PlanParameter>lambdaQuery().eq(PlanParameter::getPlanUnitId, unit.getId())
                 .ne(update, PlanParameter::getId, update ? original.getId() : null)) > 0) {
             throw new ServiceException("该计划单元已配置计划参数");
         }
-        entity.setPlanUnitRecordId(unit.getId());
-        entity.setPlanUnitId(unit.getPlanUnitId());
+        entity.setPlanUnitId(unit.getId());
         var violations = validator.validate(planParameterConvert.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());

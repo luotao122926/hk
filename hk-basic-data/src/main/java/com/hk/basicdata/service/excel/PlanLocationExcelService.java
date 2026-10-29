@@ -8,7 +8,6 @@ import com.hk.basicdata.domain.excel.PlanLocationExcel;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IPlanLocationService;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
@@ -191,9 +190,6 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     @Override
     protected void validateFieldLegal(PlanLocation item, ImportValidationContext<PlanLocation> context,
                                       List<String> errors) {
-        if (item.getEnabledFlag() == null || item.getEnabledFlag().isBlank()) {
-            item.setEnabledFlag(YesOrNo.YES.getValue());
-        }
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }

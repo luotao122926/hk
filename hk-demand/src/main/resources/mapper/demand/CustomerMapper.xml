@@ -6,7 +6,6 @@
         <result property="customerCode" column="customer_code"/>
         <result property="customerName" column="customer_name"/>
         <result property="customerGrade" column="customer_grade"/>
-        <result property="enabledFlag" column="enabled_flag"/>
         <result property="contactPhone" column="contact_phone"/>
         <result property="address" column="address"/>
         <result property="status" column="status"/>
@@ -18,7 +17,7 @@
     </resultMap>
 
     <sql id="customerColumns">
-        id, customer_code, customer_name, customer_grade, enabled_flag, contact_phone, address, status, create_by, create_time, update_by, update_time, remark
+        id, customer_code, customer_name, customer_grade, contact_phone, address, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <resultMap id="CustomerVOResult" type="com.hk.demand.domain.vo.CustomerVO" extends="CustomerResult"/>
@@ -28,7 +27,7 @@
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.id}, #{item.customerCode}, #{item.customerName}, #{item.customerGrade}, #{item.enabledFlag}, #{item.contactPhone}, #{item.address}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
+        #{item.id}, #{item.customerCode}, #{item.customerName}, #{item.customerGrade}, #{item.contactPhone}, #{item.address}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -47,11 +46,6 @@
             when #{item.id} then #{item.customerGrade}
         </foreach>
         else customer_grade end,
-        enabled_flag = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.enabledFlag}
-        </foreach>
-        else enabled_flag end,
         contact_phone = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.contactPhone}
@@ -99,9 +93,6 @@
             </if>
             <if test="customerGrade != null and customerGrade != ''">
                 and customer_grade = #{customerGrade}
-            </if>
-            <if test="enabledFlag != null and enabledFlag != ''">
-                and enabled_flag = #{enabledFlag}
             </if>
             <if test="contactPhone != null and contactPhone != ''">
                 and contact_phone = #{contactPhone}

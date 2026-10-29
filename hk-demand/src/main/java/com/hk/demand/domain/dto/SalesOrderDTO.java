@@ -51,11 +51,11 @@ public class SalesOrderDTO extends BaseDTO {
     private String customerName;
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    @NotBlank(message = "计划单元编号不能为空")
-    @Size(max = 20, message = "计划单元编号不能超过20个字符")
-    private String planUnitId;
+    @NotNull(message = "计划单元不能为空")
+    @Positive(message = "计划单元标识必须大于0")
+    private Long planUnitId;
 
     /**
      * 订单数量。

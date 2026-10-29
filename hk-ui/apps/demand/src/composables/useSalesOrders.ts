@@ -73,10 +73,7 @@ export function useSalesOrders() {
                 throw new Error('客户编码长度不能超过20个字符')
             }
             if (payload.planUnitId === null || payload.planUnitId === undefined || !String(payload.planUnitId).trim()) {
-                throw new Error('计划单元编号不能为空')
-            }
-            if (String(payload.planUnitId || '').length > 20) {
-                throw new Error('计划单元编号长度不能超过20个字符')
+                throw new Error('计划单元不能为空')
             }
             if (payload.orderQty === null || payload.orderQty === undefined) {
                 throw new Error('订单数量不能为空')

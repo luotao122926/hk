@@ -50,11 +50,6 @@ public class PlanLocationVO extends BaseVO {
     private String orgName;
 
     /**
-     * 是否启用，取值为是或否。
-     */
-    private String enabledFlag;
-
-    /**
      * 数据状态，0启用、1停用。
      */
     private String status;

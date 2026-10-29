@@ -10,8 +10,6 @@ DEALLOCATE PREPARE stmt;
 ALTER TABLE customer MODIFY COLUMN customer_code varchar(20) NOT NULL COMMENT '客户编码',
   MODIFY COLUMN customer_name varchar(50) NOT NULL COMMENT '客户名称',
   MODIFY COLUMN contact_phone varchar(32) NULL COMMENT '联系方式，支持区号和手机号';
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'customer' AND column_name = 'enabled_flag'),
-  'ALTER TABLE customer ADD COLUMN enabled_flag varchar(2) NOT NULL DEFAULT ''是'' COMMENT ''是否启用'' AFTER customer_grade', 'SELECT 1');
 PREPARE stmt FROM @ddl;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
@@ -21,7 +19,7 @@ CREATE TABLE IF NOT EXISTS `Sales_order` (
   `customer_id` bigint DEFAULT NULL COMMENT '客户标识',
   `customer_code` varchar(20) NOT NULL COMMENT '客户编码',
   `customer_name` varchar(50) DEFAULT NULL COMMENT '客户名称',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `order_qty` decimal(20,4) NOT NULL COMMENT '订单数量',
   `delivery_date` date NOT NULL COMMENT '交付日期',
   `priority` int DEFAULT NULL COMMENT '优先级',
@@ -45,7 +43,7 @@ CREATE TABLE IF NOT EXISTS `Sales_order` (
 CREATE TABLE IF NOT EXISTS `demand` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '其他需求标识',
   `demand_row_id` varchar(20) NOT NULL COMMENT '需求行编号',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `demand_version` varchar(20) DEFAULT NULL COMMENT '需求版本',
   `demand_start_date` date NOT NULL COMMENT '需求开始时间',
   `demand_end_date` date NOT NULL COMMENT '需求完成时间',
@@ -72,8 +70,6 @@ DEALLOCATE PREPARE stmt;
 ALTER TABLE customer MODIFY COLUMN customer_code varchar(20) NOT NULL COMMENT '客户编码',
   MODIFY COLUMN customer_name varchar(50) NOT NULL COMMENT '客户名称',
   MODIFY COLUMN contact_phone varchar(32) NULL COMMENT '联系方式，支持区号和手机号';
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'customer' AND column_name = 'enabled_flag'),
-  'ALTER TABLE customer ADD COLUMN enabled_flag varchar(2) NOT NULL DEFAULT ''是'' COMMENT ''是否启用'' AFTER customer_grade', 'SELECT 1');
 PREPARE stmt FROM @ddl;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
@@ -83,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `Sales_order` (
   `customer_id` bigint DEFAULT NULL COMMENT '客户标识',
   `customer_code` varchar(20) NOT NULL COMMENT '客户编码',
   `customer_name` varchar(50) DEFAULT NULL COMMENT '客户名称',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `order_qty` decimal(20,4) NOT NULL COMMENT '订单数量',
   `delivery_date` date NOT NULL COMMENT '交付日期',
   `priority` int DEFAULT NULL COMMENT '优先级',
@@ -107,7 +103,7 @@ CREATE TABLE IF NOT EXISTS `Sales_order` (
 CREATE TABLE IF NOT EXISTS `demand` (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '其他需求标识',
   `demand_row_id` varchar(20) NOT NULL COMMENT '需求行编号',
-  `plan_unit_id` varchar(20) NOT NULL COMMENT '计划单元编号',
+  `plan_unit_id` bigint NOT NULL COMMENT '计划单元标识',
   `demand_version` varchar(20) DEFAULT NULL COMMENT '需求版本',
   `demand_start_date` date NOT NULL COMMENT '需求开始时间',
   `demand_end_date` date NOT NULL COMMENT '需求完成时间',
@@ -174,10 +170,6 @@ INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name,
 SELECT @page_id, '客户信息', 0, 'customerGrade', '客户等级', 'API', '/system/dict/data/options/customer_grade', 3, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerGrade');
 UPDATE sys_column SET column_name = '客户等级', data_type = 'API', data_source = '/system/dict/data/options/customer_grade', order_num = 3, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'customerGrade';
-INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @page_id, '客户信息', 0, 'enabledFlag', '是否启用', 'API', '/demand/customer/enabledFlagOptions', 4, '0', 'admin', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'enabledFlag');
-UPDATE sys_column SET column_name = '是否启用', data_type = 'API', data_source = '/demand/customer/enabledFlagOptions', order_num = 4, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'enabledFlag';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @page_id, '客户信息', 0, 'contactPhone', '联系方式', 'STRING', NULL, 5, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'contactPhone');
@@ -256,9 +248,9 @@ SELECT @page_id, '客户订单行', 0, 'customerName', '客户名称', 'STRING',
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerName');
 UPDATE sys_column SET column_name = '客户名称', data_type = 'STRING', data_source = NULL, order_num = 3, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'customerName';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @page_id, '客户订单行', 0, 'planUnitId', '计划单元编号', 'STRING', NULL, 4, '0', 'admin', NOW()
+SELECT @page_id, '客户订单行', 0, 'planUnitId', '计划单元', 'API', '/basic-data/planUnit/labelValueOptions', 4, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
-UPDATE sys_column SET column_name = '计划单元编号', data_type = 'STRING', data_source = NULL, order_num = 4, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'planUnitId';
+UPDATE sys_column SET column_name = '计划单元', data_type = 'API', data_source = '/basic-data/planUnit/labelValueOptions', order_num = 4, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'planUnitId';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @page_id, '客户订单行', 0, 'orderQty', '订单数量', 'NUMBER', NULL, 5, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'orderQty');
@@ -353,9 +345,9 @@ SELECT @page_id, '其他需求', 0, 'demandRowId', '需求行编号', 'STRING', 
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'demandRowId');
 UPDATE sys_column SET column_name = '需求行编号', data_type = 'STRING', data_source = NULL, order_num = 1, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'demandRowId';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @page_id, '其他需求', 0, 'planUnitId', '计划单元编号', 'STRING', NULL, 2, '0', 'admin', NOW()
+SELECT @page_id, '其他需求', 0, 'planUnitId', '计划单元', 'API', '/basic-data/planUnit/labelValueOptions', 2, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
-UPDATE sys_column SET column_name = '计划单元编号', data_type = 'STRING', data_source = NULL, order_num = 2, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'planUnitId';
+UPDATE sys_column SET column_name = '计划单元', data_type = 'API', data_source = '/basic-data/planUnit/labelValueOptions', order_num = 2, update_by = 'admin', update_time = NOW() WHERE page_id = @page_id AND column_code = 'planUnitId';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @page_id, '其他需求', 0, 'demandVersion', '需求版本', 'STRING', NULL, 3, '0', 'admin', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'demandVersion');

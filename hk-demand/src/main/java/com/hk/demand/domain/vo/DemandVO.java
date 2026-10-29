@@ -28,9 +28,9 @@ public class DemandVO extends BaseVO {
     private String demandRowId;
 
     /**
-     * 计划单元编号。
+     * 计划单元标识。
      */
-    private String planUnitId;
+    private Long planUnitId;
 
     /**
      * 需求版本。

@@ -10,8 +10,6 @@ import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.hk.common.core.annotation.EnumValue;
 
 /**
@@ -32,81 +30,63 @@ public class PlanParameter extends BaseEntity {
     private Long id;
 
     /**
-     * 关联计划单元技术标识。
+     * 计划单元标识。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
-    private Long planUnitRecordId;
-
-    /**
-     * 计划单元编号。
-     */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
-    private String planUnitId;
+    private Long planUnitId;
 
     /**
      * 批量规则。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String lotSizeRule;
 
     /**
      * 批量基数。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal lotSizeBase;
 
     /**
      * 最大批量。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal lotSizeMax;
 
     /**
      * 安全库存水位。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal safetyStockLevel;
 
     /**
      * 安全覆盖天数。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer safetyCoverageDays;
 
     /**
      * 冻结天数。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer frozenDays;
 
     /**
      * 协商期天数。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer slushyDays;
 
     /**
      * 计划时间粒度。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String planBucketGranularity;
 
     /**
      * 目标库存。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal inventoryTarget;
 
     /**
      * 持有成本费率。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal holdingCostRate;
 
     /**
      * 最大库存。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal maxInventory;
 
     /**

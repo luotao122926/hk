@@ -3,7 +3,7 @@ import { createItemSubstitute, deleteItemSubstitute, getItemSubstitute, listItem
 function createEmptyModel() {
     return {
         primaryItemCode: '', substituteItemCode: '', altPriority: 1, drawQty: 1,
-        dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', enabledFlag: '是', subExtraCost: null,
+        dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', subExtraCost: null,
         status: '0', remark: ''
     };
 }

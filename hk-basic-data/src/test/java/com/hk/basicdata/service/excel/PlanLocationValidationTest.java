@@ -97,14 +97,14 @@ class PlanLocationValidationTest {
             PlanLocation row = location("");
             row.setLocationName("X".repeat(51));
             row.setLocationType("未知类型");
-            row.setEnabledFlag("Y");
+            row.setStatus("Y");
             var context = new ImportValidationContext<>(2, false, "admin", List.of(row), new HashMap<>());
             List<String> errors = new ArrayList<>();
             service.validateFieldLegal(row, context, errors);
             assertTrue(errors.contains("计划地点代码不能为空"));
             assertTrue(errors.contains("地点名称不能超过50个字符"));
             assertTrue(errors.contains("地点类型只能为工厂、仓或DC"));
-            assertTrue(errors.contains("是否启用只能为是或否"));
+            assertTrue(errors.contains("状态只能为0（启用）或1（停用）"));
             row = location("X".repeat(21));
             errors.clear();
             service.validateFieldLegal(row, context, errors);
@@ -113,7 +113,6 @@ class PlanLocationValidationTest {
             errors.clear();
             service.validateFieldLegal(row, context, errors);
             assertTrue(errors.isEmpty());
-            assertEquals("是", row.getEnabledFlag());
             assertEquals("0", row.getStatus());
         }
     }
@@ -126,10 +125,10 @@ class PlanLocationValidationTest {
     @Test
     void convertsEnumsUsingActualStoredValues() throws Exception {
         EnumExcelConverter converter = new EnumExcelConverter();
-        var enabled = PlanLocationExcel.class.getDeclaredField("enabledFlag");
+        var enabled = PlanLocationExcel.class.getDeclaredField("status");
         Excel enabledExcel = enabled.getAnnotation(Excel.class);
-        assertEquals("是", converter.importValue("YES", enabled, enabledExcel));
-        assertEquals("否", converter.importValue("否", enabled, enabledExcel));
+        assertEquals("0", converter.importValue("启用", enabled, enabledExcel));
+        assertEquals("1", converter.importValue("停用", enabled, enabledExcel));
         var type = PlanLocationExcel.class.getDeclaredField("locationType");
         Excel typeExcel = type.getAnnotation(Excel.class);
         assertEquals("工厂", converter.importValue("FACTORY", type, typeExcel));

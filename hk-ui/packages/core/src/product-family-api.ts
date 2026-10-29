@@ -5,7 +5,6 @@ export interface ProductFamilyRow {
     productFamilyCode: string
     productFamilyName: string
     aggLevel: number
-    enabledFlag: '是' | '否'
     status: string
     remark?: string
     createBy?: string
@@ -20,7 +19,6 @@ export interface ProductFamilyQuery {
     productFamilyCode: string
     productFamilyName: string
     aggLevel: number | ''
-    enabledFlag: string
     status: string
 }
 

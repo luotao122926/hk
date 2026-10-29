@@ -49,7 +49,6 @@ public class CalculationRule extends BaseEntity {
     /**
      * 数字结果保留的小数位数，非数字结果为空。
      */
-    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Integer decimalScale;
 
     /**

@@ -53,7 +53,6 @@ onMounted(fetchRows)
             <th data-column-code="locationType">地点类型</th>
             <th data-column-code="orgCode">所属组织编码</th>
             <th data-column-code="orgName">所属组织名称</th>
-            <th data-column-code="enabledFlag">是否启用</th>
             <th data-column-code="status">数据状态</th>
             <th data-column-code="createBy">创建人</th>
             <th data-column-code="createTime">创建时间</th>
@@ -70,7 +69,6 @@ onMounted(fetchRows)
             <td>{{ row.locationType || '-' }}</td>
             <td>{{ row.orgCode || '-' }}</td>
             <td>{{ row.orgName || '-' }}</td>
-            <td>{{ row.enabledFlag || '-' }}</td>
             <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
             <td>{{ row.createBy || '-' }}</td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>

@@ -11,7 +11,6 @@ export interface ItemSubstituteRow {
     dmdUsageRule?: string
     effectiveFrom?: string
     effectiveTo?: string
-    enabledFlag: '是' | '否'
     subExtraCost?: number | string | null
     status: string
     remark?: string

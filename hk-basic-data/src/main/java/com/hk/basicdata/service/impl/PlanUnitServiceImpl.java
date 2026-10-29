@@ -10,8 +10,6 @@ import com.hk.basicdata.domain.PlanParameter;
 import com.hk.basicdata.mapper.PlanParameterMapper;
 import com.hk.basicdata.mapper.PlanLocationMapper;
 import com.hk.basicdata.mapper.PlanUnitMapper;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import java.util.Objects;
 import com.hk.basicdata.domain.dto.PlanUnitDTO;
 import com.hk.basicdata.domain.vo.PlanUnitVO;
 
@@ -64,7 +62,7 @@ public class PlanUnitServiceImpl extends BaseServiceImpl<PlanUnitMapper, PlanUni
             return false;
         }
         if (planParameterMapper.selectCount(Wrappers.<PlanParameter>lambdaQuery()
-                .in(PlanParameter::getPlanUnitRecordId, ids)) > 0) {
+                .in(PlanParameter::getPlanUnitId, ids)) > 0) {
             throw new ServiceException("计划单元已配置计划参数，请先删除计划参数");
         }
         return removeBatchByIds(ids);
@@ -97,15 +95,6 @@ public class PlanUnitServiceImpl extends BaseServiceImpl<PlanUnitMapper, PlanUni
             throw new ServiceException("待修改的计划单元不存在");
         }
         PlanUnit entity = planUnitConvert.toEntity(dto);
-        if (update) {
-            if (dto.getPlanUnitId() != null && !dto.getPlanUnitId().isBlank()
-                    && !Objects.equals(dto.getPlanUnitId(), original.getPlanUnitId())) {
-                throw new ServiceException("计划单元编号不允许修改");
-            }
-            entity.setPlanUnitId(original.getPlanUnitId());
-        } else {
-            entity.setPlanUnitId(PlanUnit.NUMBER_PREFIX + IdWorker.getIdStr());
-        }
         if (count(Wrappers.<PlanUnit>lambdaQuery()
                 .eq(PlanUnit::getItemCode, dto.getItemCode())
                 .eq(PlanUnit::getPlanLocationCode, dto.getPlanLocationCode())
