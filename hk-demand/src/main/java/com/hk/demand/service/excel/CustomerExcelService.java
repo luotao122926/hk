@@ -5,7 +5,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.security.utils.DictUtils;
 import com.hk.demand.constant.DemandConstants;
 import com.hk.demand.convert.CustomerConvert;
@@ -24,7 +24,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Customer, ICustomerService, Void, Customer, Void, Void> {
+public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Customer, ICustomerService> {
 
     @Resource
     private ICustomerService customerService;
@@ -117,16 +117,16 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     }
 
     /**
-     * 分批预加载唯一编号，行校验不查询数据库。
+     * 汇总预加载唯一编号，行校验不查询数据库。
      *
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<Customer> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Void, Customer, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<String> codeSet = new LinkedHashSet<>();
         for (Customer row : dataList) {
             if (row != null) {
@@ -135,14 +135,11 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
                 }
             }
         }
-        Map<Object, Customer> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(codeSet);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Customer row : customerService.list(Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch))) {
-                existing.put(normalize(row.getCustomerCode()), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> customerService.list(
+                Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getCustomerCode()), row));
 
         if (dataList.stream().anyMatch(row -> row != null && row.getCustomerGrade() != null && !row.getCustomerGrade().isBlank())) {
             validationData.setDictionaryValues(DictUtils.getRequiredDictValues(DemandConstants.CUSTOMER_GRADE_DICT));
@@ -157,7 +154,7 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(Customer item, ImportValidationContext<Customer, ValidationData<Void, Customer, Void, Void>> context, List<String> errors) {
+    protected void validateFieldLegal(Customer item, ImportValidationContext<Customer> context, List<String> errors) {
         if (item.getCustomerGrade() != null && !item.getCustomerGrade().isBlank()) {
             Set<String> grades = context.validationData().getDictionaryValues();
             if (!grades.contains(item.getCustomerGrade())) {
@@ -178,7 +175,7 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Customer item, ImportValidationContext<Customer, ValidationData<Void, Customer, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Customer item, ImportValidationContext<Customer> context) {
         if (item == null) {
             return null;
         }
@@ -203,8 +200,8 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
      * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(Customer item, ImportValidationContext<Customer, ValidationData<Void, Customer, Void, Void>> context, List<String> errors) {
-        Customer original = context.validationData().getExisting().get(normalize(item.getCustomerCode()));
+    protected void validateUniqueness(Customer item, ImportValidationContext<Customer> context, List<String> errors) {
+        Customer original = context.validationData().getExisting(normalize(item.getCustomerCode()), Customer.class);
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());

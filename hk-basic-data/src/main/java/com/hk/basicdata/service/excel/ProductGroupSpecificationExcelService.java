@@ -24,7 +24,7 @@ import java.util.Map;
  */
 @Service
 public class ProductGroupSpecificationExcelService
-        extends AbstractExcelService<ProductGroupSpecificationExcel, ProductGroupSpecification, IProductGroupSpecificationService, Long, Long, Void, Void> {
+        extends AbstractExcelService<ProductGroupSpecificationExcel, ProductGroupSpecification, IProductGroupSpecificationService> {
 
     @Resource
     private IProductGroupSpecificationService productGroupSpecificationService;
@@ -79,15 +79,15 @@ public class ProductGroupSpecificationExcelService
 
     @Override
     protected void prepareValidation(List<ProductGroupSpecification> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Long, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         List<String> codes = dataList.stream().map(ProductGroupSpecification::getProductGroupCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        Map<Object, Long> groups = validationData.getSources();
+        Map<Object, Object> groups = validationData.getSources();
         if (!codes.isEmpty()) {
             productFamilyService.list(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getProductFamilyCode, codes))
                     .forEach(group -> groups.put(group.getProductFamilyCode(), group.getId()));
         }
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         if (!codes.isEmpty()) {
             productGroupSpecificationService.list(Wrappers.<ProductGroupSpecification>lambdaQuery()
                             .in(ProductGroupSpecification::getProductGroupCode, codes))
@@ -98,12 +98,12 @@ public class ProductGroupSpecificationExcelService
 
     @Override
     protected void validateForeignKey(ProductGroupSpecification item,
-                                      ImportValidationContext<ProductGroupSpecification, ValidationData<Long, Long, Void, Void>> context,
+                                      ImportValidationContext<ProductGroupSpecification> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getSources().get(item.getProductGroupCode());
+        Long id = context.validationData().getSource(item.getProductGroupCode(), Long.class);
         if (id == null) {
             errors.add("产品组编码不存在");
         } else {
@@ -120,7 +120,7 @@ public class ProductGroupSpecificationExcelService
      */
     @Override
     protected Object getBatchUniqueValue(ProductGroupSpecification item,
-                                         ImportValidationContext<ProductGroupSpecification, ValidationData<Long, Long, Void, Void>> context) {
+                                         ImportValidationContext<ProductGroupSpecification> context) {
         if (item == null) {
             return null;
         }
@@ -139,12 +139,12 @@ public class ProductGroupSpecificationExcelService
 
     @Override
     protected void validateUniqueness(ProductGroupSpecification item,
-                                      ImportValidationContext<ProductGroupSpecification, ValidationData<Long, Long, Void, Void>> context,
+                                      ImportValidationContext<ProductGroupSpecification> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(key(item.getProductGroupCode(), item.getSpecification()));
+        Long id = context.validationData().getExisting(key(item.getProductGroupCode(), item.getSpecification()), Long.class);
         if (id == null) {
             return;
         }

@@ -5,7 +5,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.demand.convert.DemandConvert;
 import com.hk.demand.domain.Demand;
 import com.hk.demand.domain.excel.DemandExcel;
@@ -22,7 +22,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand, IDemandService, Void, Demand, Void, Void> {
+public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand, IDemandService> {
 
     @Resource
     private IDemandService demandService;
@@ -115,16 +115,16 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
     }
 
     /**
-     * 分批预加载唯一编号，行校验不查询数据库。
+     * 汇总预加载唯一编号，行校验不查询数据库。
      *
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<Demand> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Void, Demand, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<String> codeSet = new LinkedHashSet<>();
         for (Demand row : dataList) {
             if (row != null) {
@@ -136,14 +136,11 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
                 }
             }
         }
-        Map<Object, Demand> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(codeSet);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Demand row : demandService.list(Wrappers.<Demand>lambdaQuery().in(Demand::getDemandRowId, batch))) {
-                existing.put(normalize(row.getDemandRowId()), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> demandService.list(
+                Wrappers.<Demand>lambdaQuery().in(Demand::getDemandRowId, batch)))
+                .forEach(row -> existing.put(normalize(row.getDemandRowId()), row));
 
     }
 
@@ -155,7 +152,7 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(Demand item, ImportValidationContext<Demand, ValidationData<Void, Demand, Void, Void>> context, List<String> errors) {
+    protected void validateFieldLegal(Demand item, ImportValidationContext<Demand> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -170,7 +167,7 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Demand item, ImportValidationContext<Demand, ValidationData<Void, Demand, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Demand item, ImportValidationContext<Demand> context) {
         if (item == null) {
             return null;
         }
@@ -195,8 +192,8 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
      * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(Demand item, ImportValidationContext<Demand, ValidationData<Void, Demand, Void, Void>> context, List<String> errors) {
-        Demand original = context.validationData().getExisting().get(normalize(item.getDemandRowId()));
+    protected void validateUniqueness(Demand item, ImportValidationContext<Demand> context, List<String> errors) {
+        Demand original = context.validationData().getExisting(normalize(item.getDemandRowId()), Demand.class);
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());

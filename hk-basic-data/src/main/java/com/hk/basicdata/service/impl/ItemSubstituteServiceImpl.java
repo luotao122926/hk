@@ -11,7 +11,7 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ItemSubstituteMapper;
 import com.hk.basicdata.service.IItemSubstituteService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
@@ -76,19 +76,16 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
         }
         List<String> relatedIds = new ArrayList<>(ids);
         Map<String, ItemVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<Item> related;
+        List<Item> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(ItemMapper.class, "selectList",
+                return queryWithDataPermission(ItemMapper.class, "selectList",
                         () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)));
             } else {
-                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch));
+                return itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch));
             }
-            for (Item record : related) {
-                relatedById.put(record.getItemCode(), itemConvert.toVo(record));
-            }
+        });
+        for (Item record : related) {
+            relatedById.put(record.getItemCode(), itemConvert.toVo(record));
         }
         for (ItemSubstituteVO row : rows) {
             row.setItem(relatedById.get(row.getPrimaryItemCode()));

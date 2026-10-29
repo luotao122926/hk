@@ -13,7 +13,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +27,7 @@ import java.util.*;
  */
 @Service
 public class ItemWarehouseExcelService
-        extends AbstractExcelService<ItemWarehouseExcel, ItemWarehouse, IItemWarehouseService, Item, Long, Void, Warehouse> {
+        extends AbstractExcelService<ItemWarehouseExcel, ItemWarehouse, IItemWarehouseService> {
 
     @Resource
     private IItemWarehouseService itemWarehouseService;
@@ -126,16 +126,16 @@ public class ItemWarehouseExcelService
     }
 
     /**
-     * 分批预加载物料、仓库及已有关系，逐行校验阶段不访问数据库。
+     * 汇总预加载物料、仓库及已有关系，逐行校验阶段不访问数据库。
      *
      * @param dataList       当前导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<ItemWarehouse> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Item, Long, Void, Warehouse> validationData) {
+                                     ValidationData validationData) {
         Set<String> itemCodes = new LinkedHashSet<>();
         Set<String> warehouseCodes = new LinkedHashSet<>();
         for (ItemWarehouse row : dataList) {
@@ -148,28 +148,20 @@ public class ItemWarehouseExcelService
                 }
             }
         }
-        Map<Object, Item> items = validationData.getSources();
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> items = validationData.getSources();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(itemCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Item row : itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch))) {
-                items.put(normalize(row.getItemCode()), row);
-            }
-            for (ItemWarehouse row : itemWarehouseService.list(Wrappers.<ItemWarehouse>lambdaQuery()
-                    .in(ItemWarehouse::getItemCode, batch))) {
-                existing.put(normalize(row.getItemCode()) + ":" + row.getWarehouseId(), row.getId());
-            }
-        }
-        Map<Object, List<Warehouse>> warehouses = validationData.getSourceGroups();
+        BatchQueryUtils.query(codes, batch -> itemMapper.selectList(
+                Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)))
+                .forEach(row -> items.put(normalize(row.getItemCode()), row));
+        BatchQueryUtils.query(codes, batch -> itemWarehouseService.list(
+                Wrappers.<ItemWarehouse>lambdaQuery().in(ItemWarehouse::getItemCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getItemCode()) + ":" + row.getWarehouseId(), row.getId()));
+        Map<Object, List<Object>> warehouses = validationData.getSourceGroups();
         codes = new ArrayList<>(warehouseCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Warehouse row : warehouseMapper.selectList(
-                    Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, batch))) {
-                warehouses.computeIfAbsent(normalize(row.getWarehouseCode()), key -> new ArrayList<>()).add(row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> warehouseMapper.selectList(
+                Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, batch)))
+                .forEach(row -> warehouses.computeIfAbsent(normalize(row.getWarehouseCode()), key -> new ArrayList<>()).add(row));
 
     }
 
@@ -181,7 +173,7 @@ public class ItemWarehouseExcelService
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context,
+    protected void validateFieldLegal(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -197,7 +189,7 @@ public class ItemWarehouseExcelService
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context) {
+    protected Object getBatchUniqueValue(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context) {
         if (item == null) {
             return null;
         }
@@ -226,9 +218,9 @@ public class ItemWarehouseExcelService
      * @param errors  当前行错误
      */
     @Override
-    protected void validateForeignKey(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context,
+    protected void validateForeignKey(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
                                       List<String> errors) {
-        Item material = context.validationData().getSources().get(normalize(item.getItemCode()));
+        Item material = context.validationData().getSource(normalize(item.getItemCode()), Item.class);
         if (material != null) {
             item.setItemId(material.getId());
             item.setItemCode(material.getItemCode());
@@ -258,9 +250,9 @@ public class ItemWarehouseExcelService
      * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context,
+    protected void validateUniqueness(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
                                       List<String> errors) {
-        Long existingId = context.validationData().getExisting().get(normalize(item.getItemCode()) + ":" + item.getWarehouseId());
+        Long existingId = context.validationData().getExisting(normalize(item.getItemCode()) + ":" + item.getWarehouseId(), Long.class);
         if (existingId != null) {
             if (context.updateSupport()) {
                 item.setId(existingId);
@@ -277,9 +269,9 @@ public class ItemWarehouseExcelService
      * @param context 校验上下文
      * @return 匹配仓库
      */
-    private List<Warehouse> matchingWarehouses(ItemWarehouse item, ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context) {
+    private List<Warehouse> matchingWarehouses(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context) {
         List<Warehouse> matches = new ArrayList<>();
-        for (Warehouse warehouse : context.validationData().getSourceGroups().getOrDefault(normalize(item.getWarehouseCode()), List.of())) {
+        for (Warehouse warehouse : context.validationData().getSourceGroup(normalize(item.getWarehouseCode()), Warehouse.class).toList()) {
             if (normalize(item.getOrgCode()).isEmpty()
                     || normalize(item.getOrgCode()).equals(normalize(warehouse.getOrgCode()))) {
                 matches.add(warehouse);

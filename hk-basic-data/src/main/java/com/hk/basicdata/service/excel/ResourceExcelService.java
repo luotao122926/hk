@@ -11,7 +11,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Resource, IResourceService, ResourcePool, Long, Void, Void> {
+public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Resource, IResourceService> {
 
     @Autowired
     private IResourceService resourceService;
@@ -120,16 +120,16 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
     }
 
     /**
-     * 分批预加载已有资源及资源池，逐行校验不访问数据库。
+     * 汇总预加载已有资源及资源池，逐行校验不访问数据库。
      *
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<Resource> dataList, boolean updateSupport, String operName,
-                                     ValidationData<ResourcePool, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> poolCodes = new LinkedHashSet<>();
         for (Resource row : dataList) {
@@ -142,24 +142,16 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
                 }
             }
         }
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(locationCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Resource row : resourceService.list(Wrappers.<Resource>lambdaQuery()
-                    .in(Resource::getResourceCode, batch))) {
-                existing.put(normalize(row.getResourceCode()), row.getId());
-            }
-        }
-        Map<Object, ResourcePool> pools = validationData.getSources();
+        BatchQueryUtils.query(codes, batch -> resourceService.list(
+                Wrappers.<Resource>lambdaQuery().in(Resource::getResourceCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getResourceCode()), row.getId()));
+        Map<Object, Object> pools = validationData.getSources();
         codes = new ArrayList<>(poolCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (ResourcePool row : poolMapper.selectList(Wrappers.<ResourcePool>lambdaQuery()
-                    .in(ResourcePool::getPoolCode, batch))) {
-                pools.put(normalize(row.getPoolCode()), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> poolMapper.selectList(
+                Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
+                .forEach(row -> pools.put(normalize(row.getPoolCode()), row));
 
     }
 
@@ -171,11 +163,11 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(Resource item, ImportValidationContext<Resource, ValidationData<ResourcePool, Long, Void, Void>> context,
+    protected void validateFieldLegal(Resource item, ImportValidationContext<Resource> context,
                                       List<String> errors) {
         item.setPoolId(null);
         item.setPoolName(null);
-        ResourcePool pool = context.validationData().getSources().get(normalize(item.getPoolCode()));
+        ResourcePool pool = context.validationData().getSource(normalize(item.getPoolCode()), ResourcePool.class);
         if (pool != null) {
             item.setPoolId(pool.getId());
             item.setPoolCode(pool.getPoolCode());
@@ -197,7 +189,7 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Resource item, ImportValidationContext<Resource, ValidationData<ResourcePool, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Resource item, ImportValidationContext<Resource> context) {
         if (item == null) {
             return null;
         }
@@ -222,9 +214,9 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
      * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(Resource item, ImportValidationContext<Resource, ValidationData<ResourcePool, Long, Void, Void>> context,
+    protected void validateUniqueness(Resource item, ImportValidationContext<Resource> context,
                                       List<String> errors) {
-        Long existingId = context.validationData().getExisting().get(normalize(item.getResourceCode()));
+        Long existingId = context.validationData().getExisting(normalize(item.getResourceCode()), Long.class);
         if (existingId != null) {
             if (context.updateSupport()) {
                 item.setId(existingId);

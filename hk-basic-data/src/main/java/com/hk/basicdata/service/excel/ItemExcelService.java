@@ -12,7 +12,7 @@ import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.excel.processor.ExcelProcessorType;
 import com.hk.common.core.excel.processor.UseExcelProcessor;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.DictUtils;
 import jakarta.annotation.Resource;
@@ -28,7 +28,7 @@ import java.util.*;
  */
 @Service
 @UseExcelProcessor(ExcelProcessorType.EASY_EXCEL)
-public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IItemService, Void, Long, Void, Void> {
+public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IItemService> {
 
     @Resource
     private IItemService itemService;
@@ -125,11 +125,11 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      * @param dataList       导入数据集合
      * @param updateSupport  是否支持更新
      * @param operName       操作人
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<Item> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Void, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<String> materialCodes = new HashSet<>();
         for (Item item : dataList) {
             if (item == null) {
@@ -140,14 +140,11 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
             }
         }
 
-        Map<Object, Long> existingMaterialIds = validationData.getExisting();
+        Map<Object, Object> existingMaterialIds = validationData.getExisting();
         List<String> codes = new ArrayList<>(materialCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            itemService.list(Wrappers.<Item>lambdaQuery()
-                            .select(Item::getId, Item::getItemCode).in(Item::getItemCode, batch))
-                    .forEach(item -> existingMaterialIds.put(normalizeCode(item.getItemCode()), item.getId()));
-        }
+        BatchQueryUtils.query(codes, batch -> itemService.list(Wrappers.<Item>lambdaQuery()
+                        .select(Item::getId, Item::getItemCode).in(Item::getItemCode, batch)))
+                .forEach(item -> existingMaterialIds.put(normalizeCode(item.getItemCode()), item.getId()));
 
         validationData.setDictionaryValues(DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE));
     }
@@ -160,7 +157,7 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Item item, ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Item item, ImportValidationContext<Item> context) {
         if (item == null) {
             return null;
         }
@@ -185,11 +182,11 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      * @param errors  当前行错误集合
      */
     @Override
-    protected void validateUniqueness(Item item, ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
+    protected void validateUniqueness(Item item, ImportValidationContext<Item> context, List<String> errors) {
         if (item == null || StringUtils.isBlank(item.getItemCode())) {
             return;
         }
-        Long existingId = context.validationData().getExisting().get(normalizeCode(item.getItemCode()));
+        Long existingId = context.validationData().getExisting(normalizeCode(item.getItemCode()), Long.class);
         if (existingId == null) {
             return;
         }
@@ -208,7 +205,7 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      * @param errors  当前行错误集合
      */
     @Override
-    protected void validateFieldLegal(Item item, ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
+    protected void validateFieldLegal(Item item, ImportValidationContext<Item> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }

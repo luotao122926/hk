@@ -5,6 +5,7 @@ import com.hk.system.domain.DictData;
 import com.hk.system.domain.DictType;
 
 import java.util.List;
+import java.util.Collection;
 
 /**
  * 字典 业务层
@@ -42,6 +43,13 @@ public interface IDictTypeService extends IService<DictType> {
      * @param dictType 字典类型编码
      */
     void refreshDictCache(String dictType);
+
+    /**
+     * 汇总查询多个字典及其数据项并刷新缓存，不逐个读取数据库。
+     *
+     * @param dictTypes 待刷新的字典类型
+     */
+    void refreshDictCaches(Collection<String> dictTypes);
 
     /**
      * 根据字典类型查询信息

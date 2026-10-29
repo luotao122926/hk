@@ -11,7 +11,7 @@ import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IWarehouseService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
@@ -73,19 +73,16 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
         }
         List<Long> relatedIds = new ArrayList<>(ids);
         Map<Long, OrganizationVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<Organization> related;
+        List<Organization> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(OrganizationMapper.class, "selectList",
+                return queryWithDataPermission(OrganizationMapper.class, "selectList",
                         () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch)));
             } else {
-                related = organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
+                return organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
             }
-            for (Organization record : related) {
-                relatedById.put(record.getId(), organizationConvert.toVo(record));
-            }
+        });
+        for (Organization record : related) {
+            relatedById.put(record.getId(), organizationConvert.toVo(record));
         }
         for (WarehouseVO row : rows) {
             row.setOrganization(relatedById.get(row.getOrgId()));

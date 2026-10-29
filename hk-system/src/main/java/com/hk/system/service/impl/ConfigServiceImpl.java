@@ -1,11 +1,13 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.redis.service.RedisService;
 import com.hk.system.domain.Config;
 import com.hk.system.domain.vo.ConfigVO;
@@ -16,6 +18,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -102,15 +105,15 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
      */
     @Override
     public void deleteConfigByIds(Long[] configIds) {
-        for (Long configId : configIds) {
-            Config config = getById(configId);
-            if (config != null && StringUtils.equals(UserConstants.YES, config.getConfigType())) {
+        List<Config> configs = BatchQueryUtils.query(Arrays.asList(configIds), batch -> configMapper.selectList(
+                Wrappers.<Config>lambdaQuery().in(Config::getConfigId, batch)));
+        for (Config config : configs) {
+            if (StringUtils.equals(UserConstants.YES, config.getConfigType())) {
                 throw new ServiceException(String.format("内置参数【%s】不能删除 ", config.getConfigKey()));
             }
-            if (config != null) {
-                removeById(configId);
-                redisService.deleteObject(getCacheKey(config.getConfigKey()));
-            }
+        }
+        if (removeBatchByIds(Arrays.asList(configIds))) {
+            redisService.deleteObject(configs.stream().map(config -> getCacheKey(config.getConfigKey())).toList());
         }
     }
 

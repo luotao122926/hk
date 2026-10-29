@@ -87,10 +87,10 @@ class ItemWarehouseValidationTest {
         ReflectionTestUtils.setField(service, "warehouseMapper", warehouses);
         ReflectionTestUtils.setField(service, "itemWarehouseService", persistence);
         ReflectionTestUtils.setField(service, "itemWarehouseConvert", Mappers.getMapper(ItemWarehouseConvert.class));
-        var validationData = new ValidationData<Item, Long, Void, Warehouse>();
+        var validationData = new ValidationData();
         List<ItemWarehouse> rows = List.of(relation("item", "store", "org-a"));
         service.prepareValidation(rows, true, "admin", validationData);
-        ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
+        ImportValidationContext<ItemWarehouse> context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", rows.get(0), context, errors);
         service.validateForeignKey(rows.get(0), context, errors);
@@ -107,7 +107,7 @@ class ItemWarehouseValidationTest {
         assertTrue(errors.contains("物料编码不存在"));
         assertTrue(errors.contains("仓库编码对应多个组织，请填写组织编码"));
         errors.clear();
-        ImportValidationContext<ItemWarehouse, ValidationData<Item, Long, Void, Warehouse>> insert = new ImportValidationContext<>(3, false, "admin", rows, validationData);
+        ImportValidationContext<ItemWarehouse> insert = new ImportValidationContext<>(3, false, "admin", rows, validationData);
         service.validateUniqueness(rows.get(0), insert, errors);
         assertTrue(errors.contains("物料和仓库关系已存在"));
         verify(items, times(1)).selectList(any());
@@ -129,7 +129,7 @@ class ItemWarehouseValidationTest {
         ReflectionTestUtils.setField(service, "warehouseMapper", warehouses);
         ReflectionTestUtils.setField(service, "itemWarehouseService", persistence);
         ReflectionTestUtils.setField(service, "itemWarehouseConvert", Mappers.getMapper(ItemWarehouseConvert.class));
-        service.prepareValidation(List.of(), false, "admin", new ValidationData<Item, Long, Void, Warehouse>());
+        service.prepareValidation(List.of(), false, "admin", new ValidationData());
         verifyNoInteractions(items, warehouses, persistence);
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
@@ -137,7 +137,7 @@ class ItemWarehouseValidationTest {
             row.setStatus("INVALID");
             List<String> errors = new ArrayList<>();
             service.validateFieldLegal(row, new ImportValidationContext<>(2, false, "admin",
-                    List.of(row), new ValidationData<Item, Long, Void, Warehouse>()), errors);
+                    List.of(row), new ValidationData()), errors);
             assertTrue(errors.contains("物料编码不能为空"));
             assertTrue(errors.contains("仓库编码不能超过20个字符"));
             assertTrue(errors.contains("状态只能为0（启用）或1（停用）"));

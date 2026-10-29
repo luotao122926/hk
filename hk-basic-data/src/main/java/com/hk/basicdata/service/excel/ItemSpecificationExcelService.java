@@ -24,7 +24,7 @@ import java.util.Map;
  */
 @Service
 public class ItemSpecificationExcelService
-        extends AbstractExcelService<ItemSpecificationExcel, ItemSpecification, IItemSpecificationService, Long, Void, Void, Void> {
+        extends AbstractExcelService<ItemSpecificationExcel, ItemSpecification, IItemSpecificationService> {
 
     @Resource
     private IItemSpecificationService itemSpecificationService;
@@ -78,8 +78,8 @@ public class ItemSpecificationExcelService
 
     @Override
     protected void prepareValidation(List<ItemSpecification> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Long, Void, Void, Void> validationData) {
-        Map<Object, Long> itemIds = validationData.getSources();
+                                     ValidationData validationData) {
+        Map<Object, Object> itemIds = validationData.getSources();
         List<String> codes = dataList.stream().map(ItemSpecification::getItemCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
@@ -91,12 +91,12 @@ public class ItemSpecificationExcelService
     }
 
     @Override
-    protected void validateForeignKey(ItemSpecification item, ImportValidationContext<ItemSpecification, ValidationData<Long, Void, Void, Void>> context,
+    protected void validateForeignKey(ItemSpecification item, ImportValidationContext<ItemSpecification> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Long itemId = context.validationData().getSources().get(item.getItemCode());
+        Long itemId = context.validationData().getSource(item.getItemCode(), Long.class);
         if (itemId == null) {
             errors.add("物料代码不存在");
         } else {

@@ -24,7 +24,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ProductionLineExcelService extends AbstractExcelService<ProductionLineExcel, ProductionLine, IProductionLineService, Organization, Long, Void, Void> {
+public class ProductionLineExcelService extends AbstractExcelService<ProductionLineExcel, ProductionLine, IProductionLineService> {
 
     @Resource
     private IProductionLineService productionLineService;
@@ -78,17 +78,17 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
 
     @Override
     protected void prepareValidation(List<ProductionLine> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Organization, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         List<String> orgCodes = dataList.stream().map(ProductionLine::getOrgCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
-        Map<Object, Organization> organizations = validationData.getSources();
+        Map<Object, Object> organizations = validationData.getSources();
         if (!orgCodes.isEmpty()) {
             organizationService.list(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, orgCodes))
                     .forEach(org -> organizations.put(org.getOrgCode(), org));
         }
         List<String> lineCodes = dataList.stream().map(ProductionLine::getLineCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         if (!lineCodes.isEmpty() && !orgCodes.isEmpty()) {
             productionLineService.list(Wrappers.<ProductionLine>lambdaQuery().in(ProductionLine::getLineCode, lineCodes)
                             .in(ProductionLine::getOrgCode, orgCodes))
@@ -98,12 +98,12 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
     }
 
     @Override
-    protected void validateForeignKey(ProductionLine item, ImportValidationContext<ProductionLine, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateForeignKey(ProductionLine item, ImportValidationContext<ProductionLine> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Organization org = context.validationData().getSources().get(item.getOrgCode());
+        Organization org = context.validationData().getSource(item.getOrgCode(), Organization.class);
         if (org == null) {
             errors.add("组织编码不存在");
         } else {
@@ -120,7 +120,7 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(ProductionLine item, ImportValidationContext<ProductionLine, ValidationData<Organization, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(ProductionLine item, ImportValidationContext<ProductionLine> context) {
         if (item == null) {
             return null;
         }
@@ -138,12 +138,12 @@ public class ProductionLineExcelService extends AbstractExcelService<ProductionL
     }
 
     @Override
-    protected void validateUniqueness(ProductionLine item, ImportValidationContext<ProductionLine, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateUniqueness(ProductionLine item, ImportValidationContext<ProductionLine> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(key(item.getLineCode(), item.getOrgCode()));
+        Long id = context.validationData().getExisting(key(item.getLineCode(), item.getOrgCode()), Long.class);
         if (id == null) {
             return;
         }

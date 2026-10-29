@@ -12,7 +12,7 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ProductFamilyMapper;
 import com.hk.basicdata.service.IItemService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.DictUtils;
@@ -75,21 +75,18 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
         }
         List<String> relatedIds = new ArrayList<>(ids);
         Map<String, ProductFamilyVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<ProductFamily> related;
+        List<ProductFamily> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(ProductFamilyMapper.class, "selectList",
+                return queryWithDataPermission(ProductFamilyMapper.class, "selectList",
                         Map.of("productFamilyName", "product_family.product_family_name",
                                 "productFamilyId", "cast(product_family.id as char(20))"),
                         () -> productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch)));
             } else {
-                related = productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
+                return productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
             }
-            for (ProductFamily record : related) {
-                relatedById.put(String.valueOf(record.getId()), productFamilyConvert.toVo(record));
-            }
+        });
+        for (ProductFamily record : related) {
+            relatedById.put(String.valueOf(record.getId()), productFamilyConvert.toVo(record));
         }
         for (ItemVO row : rows) {
             ProductFamilyVO productFamily = relatedById.get(row.getProductFamilyId());

@@ -26,7 +26,7 @@ import java.util.*;
  */
 @Service
 public class ItemSubstituteExcelService
-        extends AbstractExcelService<ItemSubstituteExcel, ItemSubstitute, IItemSubstituteService, Item, Long, Void, Void> {
+        extends AbstractExcelService<ItemSubstituteExcel, ItemSubstitute, IItemSubstituteService> {
 
     @Resource
     private IItemSubstituteService itemSubstituteService;
@@ -48,7 +48,7 @@ public class ItemSubstituteExcelService
      * @param errors  错误集合
      */
     @Override
-    protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context,
+    protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -100,7 +100,7 @@ public class ItemSubstituteExcelService
 
     @Override
     protected void prepareValidation(List<ItemSubstitute> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Item, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         List<String> sourceCodes = new ArrayList<>();
         List<String> targetCodes = new ArrayList<>();
         Set<String> codes = new LinkedHashSet<>();
@@ -116,12 +116,12 @@ public class ItemSubstituteExcelService
                 codes.add(targetCode);
             }
         }
-        Map<Object, Item> items = validationData.getSources();
+        Map<Object, Object> items = validationData.getSources();
         if (!codes.isEmpty()) {
             itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, codes))
                     .forEach(item -> items.put(item.getItemCode(), item));
         }
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         if (!sourceCodes.isEmpty() && !targetCodes.isEmpty()) {
             itemSubstituteService.list(Wrappers.<ItemSubstitute>lambdaQuery()
                             .in(ItemSubstitute::getPrimaryItemCode, sourceCodes)
@@ -132,13 +132,13 @@ public class ItemSubstituteExcelService
     }
 
     @Override
-    protected void validateForeignKey(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context,
+    protected void validateForeignKey(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Item source = context.validationData().getSources().get(item.getPrimaryItemCode());
-        Item target = context.validationData().getSources().get(item.getSubstituteItemCode());
+        Item source = context.validationData().getSource(item.getPrimaryItemCode(), Item.class);
+        Item target = context.validationData().getSource(item.getSubstituteItemCode(), Item.class);
         if (source == null) {
             errors.add("物料代码不存在");
         }
@@ -155,7 +155,7 @@ public class ItemSubstituteExcelService
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context) {
         if (item == null) {
             return null;
         }
@@ -173,12 +173,12 @@ public class ItemSubstituteExcelService
     }
 
     @Override
-    protected void validateUniqueness(ItemSubstitute item, ImportValidationContext<ItemSubstitute, ValidationData<Item, Long, Void, Void>> context,
+    protected void validateUniqueness(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(key(item.getPrimaryItemCode(), item.getSubstituteItemCode()));
+        Long id = context.validationData().getExisting(key(item.getPrimaryItemCode(), item.getSubstituteItemCode()), Long.class);
         if (id == null) {
             return;
         }

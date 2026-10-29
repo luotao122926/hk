@@ -254,7 +254,7 @@ class ItemValidationTest {
         Item duplicate = convert.toEntity(validDto());
         duplicate.setItemCode("code");
         List<Item> rows = List.of(first, duplicate);
-        var validationData = new ValidationData<Void, Long, Void, Void>();
+        var validationData = new ValidationData();
         try (var dictionary = mockStatic(DictUtils.class)) {
             dictionary.when(() -> DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE))
                     .thenReturn(Set.of("PCS"));
@@ -263,12 +263,12 @@ class ItemValidationTest {
         }
         assertEquals(Set.of("PCS"), validationData.getDictionaryValues());
         List<String> errors = new ArrayList<>();
-        ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> firstContext = new ImportValidationContext<>(1, true, "admin", rows, validationData);
+        ImportValidationContext<Item> firstContext = new ImportValidationContext<>(1, true, "admin", rows, validationData);
         ReflectionTestUtils.invokeMethod(excel, "validateBatchUnique", first, firstContext, errors);
         excel.validateUniqueness(first, firstContext, errors);
         assertTrue(errors.isEmpty());
         assertEquals(88L, first.getId());
-        ImportValidationContext<Item, ValidationData<Void, Long, Void, Void>> secondContext = new ImportValidationContext<>(2, true, "admin", rows, validationData);
+        ImportValidationContext<Item> secondContext = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         ReflectionTestUtils.invokeMethod(excel, "validateBatchUnique", duplicate, secondContext, errors);
         assertFalse(errors.isEmpty());
         errors.clear();

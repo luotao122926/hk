@@ -71,7 +71,7 @@ class InventoryImportTest {
         row.setOnHandQty(BigDecimal.TEN);
         row.setAllocatedQty(BigDecimal.ONE);
         var data = List.of(row);
-        var validationData = new ValidationData<PlanUnit, InventoryBalance, Void, Warehouse>();
+        var validationData = new ValidationData();
         try (var dictionaries = mockStatic(DictUtils.class);
              var factory = Validation.buildDefaultValidatorFactory()) {
             dictionaries.when(() -> DictUtils.getRequiredDictValues("inventory_type")).thenReturn(Set.of("GOOD"));

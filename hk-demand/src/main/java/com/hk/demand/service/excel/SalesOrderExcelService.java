@@ -10,7 +10,7 @@ import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -31,7 +31,7 @@ import java.util.Set;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel, SalesOrder, ISalesOrderService, Customer, SalesOrder, Void, Void> {
+public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel, SalesOrder, ISalesOrderService> {
 
     @Resource
     private CustomerMapper customerMapper;
@@ -127,16 +127,16 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
     }
 
     /**
-     * 分批预加载唯一编号和客户来源，行校验不查询数据库。
+     * 汇总预加载唯一编号和客户来源，行校验不查询数据库。
      *
      * @param dataList 导入数据
      * @param updateSupport 是否支持更新
      * @param operName 操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<SalesOrder> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Customer, SalesOrder, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<String> codeSet = new LinkedHashSet<>();
         for (SalesOrder row : dataList) {
             if (row != null) {
@@ -148,14 +148,11 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
                 }
             }
         }
-        Map<Object, SalesOrder> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(codeSet);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (SalesOrder row : salesOrderService.list(Wrappers.<SalesOrder>lambdaQuery().in(SalesOrder::getOrderLineId, batch))) {
-                existing.put(normalize(row.getOrderLineId()), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> salesOrderService.list(
+                Wrappers.<SalesOrder>lambdaQuery().in(SalesOrder::getOrderLineId, batch)))
+                .forEach(row -> existing.put(normalize(row.getOrderLineId()), row));
 
         Set<String> customerCodes = new LinkedHashSet<>();
         for (SalesOrder row : dataList) {
@@ -163,14 +160,11 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
                 customerCodes.add(row.getCustomerCode());
             }
         }
-        Map<Object, Customer> customers = validationData.getSources();
+        Map<Object, Object> customers = validationData.getSources();
         codes = new ArrayList<>(customerCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Customer row : customerMapper.selectList(Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch))) {
-                customers.put(normalize(row.getCustomerCode()), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> customerMapper.selectList(
+                Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch)))
+                .forEach(row -> customers.put(normalize(row.getCustomerCode()), row));
 
     }
 
@@ -182,7 +176,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param errors 当前行错误
      */
     @Override
-    protected void validateFieldLegal(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context, List<String> errors) {
+    protected void validateFieldLegal(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -197,7 +191,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context) {
+    protected Object getBatchUniqueValue(SalesOrder item, ImportValidationContext<SalesOrder> context) {
         if (item == null) {
             return null;
         }
@@ -222,9 +216,9 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param errors 当前行错误
      */
     @Override
-    protected void validateForeignKey(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context, List<String> errors) {
-        Customer customer = context.validationData().getSources().get(normalize(item.getCustomerCode()));
-        SalesOrder original = context.validationData().getExisting().get(normalize(item.getOrderLineId()));
+    protected void validateForeignKey(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
+        Customer customer = context.validationData().getSource(normalize(item.getCustomerCode()), Customer.class);
+        SalesOrder original = context.validationData().getExisting(normalize(item.getOrderLineId()), SalesOrder.class);
         if (customer == null) {
             errors.add("客户编码不存在");
             return;
@@ -247,8 +241,8 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param errors 当前行错误
      */
     @Override
-    protected void validateUniqueness(SalesOrder item, ImportValidationContext<SalesOrder, ValidationData<Customer, SalesOrder, Void, Void>> context, List<String> errors) {
-        SalesOrder original = context.validationData().getExisting().get(normalize(item.getOrderLineId()));
+    protected void validateUniqueness(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
+        SalesOrder original = context.validationData().getExisting(normalize(item.getOrderLineId()), SalesOrder.class);
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());

@@ -10,7 +10,7 @@ import com.hk.basicdata.domain.vo.ItemVO;
 import com.hk.basicdata.mapper.BomMapper;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.service.IBomService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
@@ -75,18 +75,15 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
         }
         List<String> materialCodes = new ArrayList<>(codes);
         Map<String, ItemVO> materials = new HashMap<>();
-        for (int offset = 0; offset < materialCodes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = materialCodes.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, materialCodes.size()));
-            List<Item> related;
+        List<Item> related = BatchQueryUtils.query(materialCodes, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(ItemMapper.class, "selectList",
+                return queryWithDataPermission(ItemMapper.class, "selectList",
                         () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)));
             } else {
-                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch));
+                return itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch));
             }
-            related.forEach(item -> materials.put(item.getItemCode(), itemConvert.toVo(item)));
-        }
+        });
+        related.forEach(item -> materials.put(item.getItemCode(), itemConvert.toVo(item)));
         for (BomVO row : rows) {
             row.setMaterial(materials.get(row.getMaterialCode()));
             row.setParentMaterial(materials.get(row.getParentMaterialCode()));

@@ -23,7 +23,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, Warehouse, IWarehouseService, Organization, Long, Void, Void> {
+public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, Warehouse, IWarehouseService> {
 
     @Resource
     private IWarehouseService warehouseService;
@@ -77,17 +77,17 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
 
     @Override
     protected void prepareValidation(List<Warehouse> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Organization, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         List<String> orgCodes = dataList.stream().map(Warehouse::getOrgCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        Map<Object, Organization> organizations = validationData.getSources();
+        Map<Object, Object> organizations = validationData.getSources();
         if (!orgCodes.isEmpty()) {
             organizationService.list(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, orgCodes))
                     .forEach(org -> organizations.put(org.getOrgCode(), org));
         }
         List<String> warehouseCodes = dataList.stream().map(Warehouse::getWarehouseCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         if (!warehouseCodes.isEmpty() && !orgCodes.isEmpty()) {
             warehouseService.list(Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, warehouseCodes)
                             .in(Warehouse::getOrgCode, orgCodes))
@@ -97,12 +97,12 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
     }
 
     @Override
-    protected void validateForeignKey(Warehouse item, ImportValidationContext<Warehouse, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateForeignKey(Warehouse item, ImportValidationContext<Warehouse> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Organization org = context.validationData().getSources().get(item.getOrgCode());
+        Organization org = context.validationData().getSource(item.getOrgCode(), Organization.class);
         if (org == null) {
             errors.add("组织编码不存在");
         } else {
@@ -119,7 +119,7 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Warehouse item, ImportValidationContext<Warehouse, ValidationData<Organization, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Warehouse item, ImportValidationContext<Warehouse> context) {
         if (item == null) {
             return null;
         }
@@ -137,12 +137,12 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
     }
 
     @Override
-    protected void validateUniqueness(Warehouse item, ImportValidationContext<Warehouse, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateUniqueness(Warehouse item, ImportValidationContext<Warehouse> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(key(item.getWarehouseCode(), item.getOrgCode()));
+        Long id = context.validationData().getExisting(key(item.getWarehouseCode(), item.getOrgCode()), Long.class);
         if (id == null) {
             return;
         }

@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 用户数据传输对象。
@@ -45,6 +46,11 @@ public class UserDTO extends BaseDTO {
      * 用户标识。
      */
     private Long userId;
+
+    /**
+     * 批量查询的用户标识。
+     */
+    private List<Long> userIds;
 
     /**
      * 部门标识。

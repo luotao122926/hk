@@ -22,7 +22,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomService, Void, Long, Void, Void> {
+public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomService> {
 
     @Resource
     private IBomService bomService;
@@ -72,8 +72,8 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomSer
 
     @Override
     protected void prepareValidation(List<Bom> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Void, Long, Void, Void> validationData) {
-        Map<Object, Long> existing = validationData.getExisting();
+                                     ValidationData validationData) {
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> materials = dataList.stream().map(Bom::getMaterialCode).filter(v -> v != null && !v.isBlank()).distinct().toList();
         List<String> parents = dataList.stream().map(Bom::getParentMaterialCode).filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!materials.isEmpty() && !parents.isEmpty()) {
@@ -91,7 +91,7 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomSer
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Bom item, ImportValidationContext<Bom, ValidationData<Void, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Bom item, ImportValidationContext<Bom> context) {
         if (item == null) {
             return null;
         }
@@ -109,11 +109,11 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom, IBomSer
     }
 
     @Override
-    protected void validateUniqueness(Bom item, ImportValidationContext<Bom, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
+    protected void validateUniqueness(Bom item, ImportValidationContext<Bom> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(key(item.getMaterialCode(), item.getParentMaterialCode(), item.getVersion()));
+        Long id = context.validationData().getExisting(key(item.getMaterialCode(), item.getParentMaterialCode(), item.getVersion()), Long.class);
         if (id == null) {
             return;
         }

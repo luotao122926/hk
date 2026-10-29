@@ -21,7 +21,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, Equipment, IEquipmentService, Void, Long, Void, Void> {
+public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, Equipment, IEquipmentService> {
 
     @Resource
     private IEquipmentService equipmentService;
@@ -71,8 +71,8 @@ public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, 
 
     @Override
     protected void prepareValidation(List<Equipment> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Void, Long, Void, Void> validationData) {
-        Map<Object, Long> existing = validationData.getExisting();
+                                     ValidationData validationData) {
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = dataList.stream().map(Equipment::getEquipmentCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
@@ -90,7 +90,7 @@ public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, 
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Equipment item, ImportValidationContext<Equipment, ValidationData<Void, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Equipment item, ImportValidationContext<Equipment> context) {
         if (item == null) {
             return null;
         }
@@ -108,11 +108,11 @@ public class EquipmentExcelService extends AbstractExcelService<EquipmentExcel, 
     }
 
     @Override
-    protected void validateUniqueness(Equipment item, ImportValidationContext<Equipment, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
+    protected void validateUniqueness(Equipment item, ImportValidationContext<Equipment> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(item.getEquipmentCode());
+        Long id = context.validationData().getExisting(item.getEquipmentCode(), Long.class);
         if (id == null) {
             return;
         }

@@ -10,7 +10,7 @@ import com.hk.basicdata.domain.vo.ProductionLineVO;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.mapper.ProductionLineMapper;
 import com.hk.basicdata.service.IProductionLineService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -71,19 +71,16 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
         }
         List<Long> relatedIds = new ArrayList<>(ids);
         Map<Long, OrganizationVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<Organization> related;
+        List<Organization> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(OrganizationMapper.class, "selectList",
+                return queryWithDataPermission(OrganizationMapper.class, "selectList",
                         () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch)));
             } else {
-                related = organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
+                return organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
             }
-            for (Organization record : related) {
-                relatedById.put(record.getId(), organizationConvert.toVo(record));
-            }
+        });
+        for (Organization record : related) {
+            relatedById.put(record.getId(), organizationConvert.toVo(record));
         }
         for (ProductionLineVO row : rows) {
             row.setOrganization(relatedById.get(row.getOrgId()));

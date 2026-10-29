@@ -52,7 +52,7 @@ class PlanLocationValidationTest {
         PlanLocation row = location("pl");
         row.setOrgCode("org");
         List<PlanLocation> rows = List.of(row);
-        var validationData = new ValidationData<Organization, Long, Void, Void>();
+        var validationData = new ValidationData();
         service.prepareValidation(rows, true, "admin", validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
@@ -97,7 +97,7 @@ class PlanLocationValidationTest {
             row.setLocationName("X".repeat(51));
             row.setLocationType("未知类型");
             row.setStatus("Y");
-            var context = new ImportValidationContext<>(2, false, "admin", List.of(row), new ValidationData<Organization, Long, Void, Void>());
+            var context = new ImportValidationContext<>(2, false, "admin", List.of(row), new ValidationData());
             List<String> errors = new ArrayList<>();
             service.validateFieldLegal(row, context, errors);
             assertTrue(errors.contains("计划地点代码不能为空"));

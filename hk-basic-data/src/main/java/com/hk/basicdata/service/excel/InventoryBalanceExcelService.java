@@ -13,7 +13,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.security.utils.DictUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -27,7 +27,7 @@ import java.util.*;
  * @date 2026-10-28 12:51:00
  */
 @Service
-public class InventoryBalanceExcelService extends AbstractExcelService<InventoryBalanceExcel, InventoryBalance, IInventoryBalanceService, PlanUnit, InventoryBalance, Void, Warehouse> {
+public class InventoryBalanceExcelService extends AbstractExcelService<InventoryBalanceExcel, InventoryBalance, IInventoryBalanceService> {
 
     @Resource
     private IInventoryBalanceService inventoryBalanceService;
@@ -126,39 +126,35 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
     }
 
     /**
-     * 分批预加载已有记录和关联数据，逐行校验不访问数据库。
+     * 汇总预加载已有记录和关联数据，逐行校验不访问数据库。
      *
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<InventoryBalance> dataList, boolean updateSupport, String operName,
-                                     ValidationData<PlanUnit, InventoryBalance, Void, Warehouse> validationData) {
+                                     ValidationData validationData) {
         Set<Long> unitIds = new LinkedHashSet<>();
         for (InventoryBalance row : dataList) {
             if (row.getPlanUnitId() != null) {
                 unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<Object, PlanUnit> units = validationData.getSources();
+        Map<Object, Object> units = validationData.getSources();
         List<Long> codes = new ArrayList<>(unitIds);
-        Map<Object, InventoryBalance> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
 
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (PlanUnit row : planUnitMapper.selectList(Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getId, batch))) {
-                units.put(row.getId(), row);
-            }
-            for (InventoryBalance row : inventoryBalanceService.list(Wrappers.<InventoryBalance>lambdaQuery()
-                    .in(InventoryBalance::getPlanUnitId, batch))) {
-                existing.put(businessKey(row), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> planUnitMapper.selectList(
+                Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getId, batch)))
+                .forEach(row -> units.put(row.getId(), row));
+        BatchQueryUtils.query(codes, batch -> inventoryBalanceService.list(
+                Wrappers.<InventoryBalance>lambdaQuery().in(InventoryBalance::getPlanUnitId, batch)))
+                .forEach(row -> existing.put(businessKey(row), row));
 
         for (InventoryBalance row : dataList) {
-            PlanUnit unit = units.get(row.getPlanUnitId());
+            PlanUnit unit = validationData.getSource(row.getPlanUnitId(), PlanUnit.class);
             if (unit != null) {
                 row.setPlanUnitId(unit.getId());
                 row.setItemId(unit.getItemId());
@@ -176,17 +172,14 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
                 warehouseCodes.add(row.getWarehouseCode());
             }
         }
-        Map<Object, List<Warehouse>> warehouses = validationData.getSourceGroups();
+        Map<Object, List<Object>> warehouses = validationData.getSourceGroups();
         List<String> warehouseList = new ArrayList<>(warehouseCodes);
-        for (int offset = 0; offset < warehouseList.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = warehouseList.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, warehouseList.size()));
-            for (Warehouse row : warehouseMapper.selectList(Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, batch))) {
-                warehouses.computeIfAbsent(normalize(row.getWarehouseCode()), ignored -> new ArrayList<>()).add(row);
-            }
-        }
+        BatchQueryUtils.query(warehouseList, batch -> warehouseMapper.selectList(
+                Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, batch)))
+                .forEach(row -> warehouses.computeIfAbsent(normalize(row.getWarehouseCode()), ignored -> new ArrayList<>()).add(row));
 
         for (InventoryBalance row : dataList) {
-            List<Warehouse> matches = warehouses.getOrDefault(normalize(row.getWarehouseCode()), List.of()).stream()
+            List<Warehouse> matches = validationData.getSourceGroup(normalize(row.getWarehouseCode()), Warehouse.class)
                     .filter(warehouse -> row.getOrgCode() == null || row.getOrgCode().isBlank()
                             || normalize(row.getOrgCode()).equals(normalize(warehouse.getOrgCode())))
                     .toList();
@@ -211,7 +204,7 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(InventoryBalance item, ImportValidationContext<InventoryBalance, ValidationData<PlanUnit, InventoryBalance, Void, Warehouse>> context, List<String> errors) {
+    protected void validateFieldLegal(InventoryBalance item, ImportValidationContext<InventoryBalance> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -230,7 +223,7 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(InventoryBalance item, ImportValidationContext<InventoryBalance, ValidationData<PlanUnit, InventoryBalance, Void, Warehouse>> context) {
+    protected Object getBatchUniqueValue(InventoryBalance item, ImportValidationContext<InventoryBalance> context) {
         if (item == null) {
             return null;
         }
@@ -255,13 +248,13 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
      * @param errors  当前行错误
      */
     @Override
-    protected void validateForeignKey(InventoryBalance item, ImportValidationContext<InventoryBalance, ValidationData<PlanUnit, InventoryBalance, Void, Warehouse>> context, List<String> errors) {
-        PlanUnit source = context.validationData().getSources().get(item.getPlanUnitId());
+    protected void validateForeignKey(InventoryBalance item, ImportValidationContext<InventoryBalance> context, List<String> errors) {
+        PlanUnit source = context.validationData().getSource(item.getPlanUnitId(), PlanUnit.class);
         if (source == null) {
             errors.add("计划单元标识不存在");
         }
         List<Warehouse> matches = new ArrayList<>();
-        for (Warehouse warehouse : context.validationData().getSourceGroups().getOrDefault(normalize(item.getWarehouseCode()), List.of())) {
+        for (Warehouse warehouse : context.validationData().getSourceGroup(normalize(item.getWarehouseCode()), Warehouse.class).toList()) {
             if (item.getOrgCode() == null || item.getOrgCode().isBlank()
                     || normalize(item.getOrgCode()).equals(normalize(warehouse.getOrgCode()))) {
                 matches.add(warehouse);
@@ -280,8 +273,8 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
      * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(InventoryBalance item, ImportValidationContext<InventoryBalance, ValidationData<PlanUnit, InventoryBalance, Void, Warehouse>> context, List<String> errors) {
-        InventoryBalance original = context.validationData().getExisting().get(businessKey(item));
+    protected void validateUniqueness(InventoryBalance item, ImportValidationContext<InventoryBalance> context, List<String> errors) {
+        InventoryBalance original = context.validationData().getExisting(businessKey(item), InventoryBalance.class);
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());

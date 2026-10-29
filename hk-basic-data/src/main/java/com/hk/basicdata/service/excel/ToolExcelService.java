@@ -21,7 +21,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToolService, Void, Long, Void, Void> {
+public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToolService> {
 
     @Resource
     private IToolService toolService;
@@ -71,8 +71,8 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
 
     @Override
     protected void prepareValidation(List<Tool> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Void, Long, Void, Void> validationData) {
-        Map<Object, Long> existing = validationData.getExisting();
+                                     ValidationData validationData) {
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = dataList.stream().map(Tool::getToolCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
@@ -90,7 +90,7 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Tool item, ImportValidationContext<Tool, ValidationData<Void, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Tool item, ImportValidationContext<Tool> context) {
         if (item == null) {
             return null;
         }
@@ -108,11 +108,11 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
     }
 
     @Override
-    protected void validateUniqueness(Tool item, ImportValidationContext<Tool, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
+    protected void validateUniqueness(Tool item, ImportValidationContext<Tool> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(item.getToolCode());
+        Long id = context.validationData().getExisting(item.getToolCode(), Long.class);
         if (id == null) {
             return;
         }

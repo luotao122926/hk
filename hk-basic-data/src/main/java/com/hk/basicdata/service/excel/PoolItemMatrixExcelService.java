@@ -13,7 +13,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +26,7 @@ import java.util.*;
  * @date 2026-10-29 10:00:00
  */
 @Service
-public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMatrixExcel, PoolItemMatrix, IPoolItemMatrixService, ResourcePool, PoolItemMatrix, Item, Void> {
+public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMatrixExcel, PoolItemMatrix, IPoolItemMatrixService> {
 
     @Resource
     private IPoolItemMatrixService poolItemMatrixService;
@@ -130,10 +130,10 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
-    protected void prepareValidation(List<PoolItemMatrix> dataList, boolean updateSupport, String operName, ValidationData<ResourcePool, PoolItemMatrix, Item, Void> validationData) {
+    protected void prepareValidation(List<PoolItemMatrix> dataList, boolean updateSupport, String operName, ValidationData validationData) {
         Set<String> poolCodes = new LinkedHashSet<>();
         Set<String> itemCodes = new LinkedHashSet<>();
         for (PoolItemMatrix row : dataList) {
@@ -144,36 +144,30 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
                 itemCodes.add(row.getItemCode());
             }
         }
-        Map<Object, ResourcePool> pools = validationData.getSources();
-        Map<Object, PoolItemMatrix> existing = validationData.getExisting();
+        Map<Object, Object> pools = validationData.getSources();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(poolCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (ResourcePool pool : resourcePoolMapper.selectList(Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch))) {
-                pools.put(normalize(pool.getPoolCode()), pool);
-            }
-            for (PoolItemMatrix row : poolItemMatrixService.list(Wrappers.<PoolItemMatrix>lambdaQuery().in(PoolItemMatrix::getPoolCode, batch))) {
-                existing.put(businessKey(row), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> resourcePoolMapper.selectList(
+                Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
+                .forEach(pool -> pools.put(normalize(pool.getPoolCode()), pool));
+        BatchQueryUtils.query(codes, batch -> poolItemMatrixService.list(
+                Wrappers.<PoolItemMatrix>lambdaQuery().in(PoolItemMatrix::getPoolCode, batch)))
+                .forEach(row -> existing.put(businessKey(row), row));
 
-        Map<Object, Item> items = validationData.getReferences();
+        Map<Object, Object> items = validationData.getReferences();
         codes = new ArrayList<>(itemCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Item item : itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch))) {
-                items.put(normalize(item.getItemCode()), item);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> itemMapper.selectList(
+                Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)))
+                .forEach(item -> items.put(normalize(item.getItemCode()), item));
 
         for (PoolItemMatrix row : dataList) {
-            ResourcePool pool = pools.get(normalize(row.getPoolCode()));
+            ResourcePool pool = validationData.getSource(normalize(row.getPoolCode()), ResourcePool.class);
             if (pool != null) {
                 row.setPoolId(pool.getId());
                 row.setPoolCode(pool.getPoolCode());
                 row.setPoolName(pool.getPoolName());
             }
-            Item item = items.get(normalize(row.getItemCode()));
+            Item item = validationData.getReference(normalize(row.getItemCode()), Item.class);
             if (item != null) {
                 row.setItemId(item.getId());
                 row.setItemCode(item.getItemCode());
@@ -190,7 +184,7 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
      * @param errors  错误集合
      */
     @Override
-    protected void validateFieldLegal(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix, ValidationData<ResourcePool, PoolItemMatrix, Item, Void>> context, List<String> errors) {
+    protected void validateFieldLegal(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -205,7 +199,7 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
      * @param errors  错误集合
      */
     @Override
-    protected void validateForeignKey(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix, ValidationData<ResourcePool, PoolItemMatrix, Item, Void>> context, List<String> errors) {
+    protected void validateForeignKey(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix> context, List<String> errors) {
         if (context.validationData().getSources().get(normalize(item.getPoolCode())) == null) {
             errors.add("资源池编码不存在");
         }
@@ -222,7 +216,7 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix, ValidationData<ResourcePool, PoolItemMatrix, Item, Void>> context) {
+    protected Object getBatchUniqueValue(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix> context) {
         if (item == null) {
             return null;
         }
@@ -247,8 +241,8 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
      * @param errors  错误集合
      */
     @Override
-    protected void validateUniqueness(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix, ValidationData<ResourcePool, PoolItemMatrix, Item, Void>> context, List<String> errors) {
-        PoolItemMatrix original = context.validationData().getExisting().get(businessKey(item));
+    protected void validateUniqueness(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix> context, List<String> errors) {
+        PoolItemMatrix original = context.validationData().getExisting(businessKey(item), PoolItemMatrix.class);
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());

@@ -23,7 +23,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ProductFamilyExcelService extends AbstractExcelService<ProductFamilyExcel, ProductFamily, IProductFamilyService, Void, Long, Void, Void> {
+public class ProductFamilyExcelService extends AbstractExcelService<ProductFamilyExcel, ProductFamily, IProductFamilyService> {
 
     @Resource
     private IProductFamilyService productFamilyService;
@@ -42,7 +42,7 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
      * @param errors  校验错误集合
      */
     @Override
-    protected void validateFieldLegal(ProductFamily item, ImportValidationContext<ProductFamily, ValidationData<Void, Long, Void, Void>> context,
+    protected void validateFieldLegal(ProductFamily item, ImportValidationContext<ProductFamily> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -94,8 +94,8 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
 
     @Override
     protected void prepareValidation(List<ProductFamily> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Void, Long, Void, Void> validationData) {
-        Map<Object, Long> existing = validationData.getExisting();
+                                     ValidationData validationData) {
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = dataList.stream().map(ProductFamily::getProductFamilyCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
@@ -113,7 +113,7 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(ProductFamily item, ImportValidationContext<ProductFamily, ValidationData<Void, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(ProductFamily item, ImportValidationContext<ProductFamily> context) {
         if (item == null) {
             return null;
         }
@@ -131,11 +131,11 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
     }
 
     @Override
-    protected void validateUniqueness(ProductFamily item, ImportValidationContext<ProductFamily, ValidationData<Void, Long, Void, Void>> context, List<String> errors) {
+    protected void validateUniqueness(ProductFamily item, ImportValidationContext<ProductFamily> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(item.getProductFamilyCode());
+        Long id = context.validationData().getExisting(item.getProductFamilyCode(), Long.class);
         if (id == null) {
             return;
         }

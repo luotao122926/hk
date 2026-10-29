@@ -40,7 +40,7 @@ class OrganizationValidationTest {
             ReflectionTestUtils.setField(service, "organizationService", persistence);
             ReflectionTestUtils.setField(service, "organizationConvert", Mappers.getMapper(OrganizationConvert.class));
             ReflectionTestUtils.setField(service, "fieldValidator", factory.getValidator());
-            var validationData = new ValidationData<Organization, Long, Void, Void>();
+            var validationData = new ValidationData();
             List<Organization> rows = List.of(root, child);
             service.prepareValidation(rows, true, "hk", validationData);
             var context = new ImportValidationContext<>(1, true, "hk", rows, validationData);

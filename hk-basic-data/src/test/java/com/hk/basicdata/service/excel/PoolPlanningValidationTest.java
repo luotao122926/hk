@@ -115,7 +115,7 @@ class PoolPlanningValidationTest {
         row.setPoolCode("pool");
         row.setItemCode("item");
         List<PoolItemMatrix> rows = List.of(row);
-        var validationData = new ValidationData<ResourcePool, PoolItemMatrix, Item, Void>();
+        var validationData = new ValidationData();
         service.prepareValidation(rows, true, "admin", validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
@@ -169,7 +169,7 @@ class PoolPlanningValidationTest {
         row.setBucketStartDate(existing.getBucketStartDate());
         row.setBucketGranularity("DAY");
         List<PoolCapacityBucket> rows = List.of(row);
-        var validationData = new ValidationData<ResourcePool, PoolCapacityBucket, Void, Void>();
+        var validationData = new ValidationData();
         service.prepareValidation(rows, true, "admin", validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();

@@ -37,6 +37,14 @@ public interface UserRoleMapper extends BatchMapper<UserRole> {
     int countUserRoleByRoleId(Long roleId);
 
     /**
+     * 汇总查询已分配用户的角色标识。
+     *
+     * @param roleIds 待校验角色标识
+     * @return 已分配角色标识
+     */
+    List<Long> selectAssignedRoleIds(List<Long> roleIds);
+
+    /**
      * 批量新增用户角色信息
      *
      * @param userRoleList 用户角色列表

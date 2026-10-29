@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * 公共 Excel 导入导出抽象服务。
@@ -37,15 +38,11 @@ import java.util.*;
  * @param <E> Excel导入导出模型类型
  * @param <P> 数据库持久化实体类型
  * @param <M> 数据库实体服务类型
- * @param <S> 首个关联来源的数据类型
- * @param <X> 已有记录或主键的数据类型
- * @param <R> 第二个关联来源的数据类型
- * @param <G> 分组关联的数据类型
  * @author hk
  * @date 2026-08-26 16:44:59
  */
 @Service
-public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R, G>
+public abstract class AbstractExcelService<E, P, M extends IService<P>>
         implements ImportStrategy<E>, ExportStrategy<E> {
 
     /**
@@ -129,7 +126,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateFieldLegal(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
+    protected void validateFieldLegal(P item, ImportValidationContext<P> context, List<String> errors) {
     }
 
     /**
@@ -139,7 +136,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateForeignKey(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
+    protected void validateForeignKey(P item, ImportValidationContext<P> context, List<String> errors) {
     }
 
     /**
@@ -149,7 +146,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
      * @param context 导入校验上下文
      * @param errors  当前行错误集合
      */
-    protected final void validateBatchUnique(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
+    protected final void validateBatchUnique(P item, ImportValidationContext<P> context, List<String> errors) {
         Object uniqueValue = getBatchUniqueValue(item, context);
         if (uniqueValue == null || String.valueOf(uniqueValue).isEmpty()) {
             return;
@@ -168,7 +165,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
      * @param context 当前批次上下文
      * @return 校验值，不参与校验时为空
      */
-    protected Object getBatchUniqueValue(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context) {
+    protected Object getBatchUniqueValue(P item, ImportValidationContext<P> context) {
         return null;
     }
 
@@ -188,7 +185,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
      * @param context 校验上下文
      * @param errors  错误列表
      */
-    protected void validateUniqueness(P item, ImportValidationContext<P, ValidationData<S, X, R, G>> context, List<String> errors) {
+    protected void validateUniqueness(P item, ImportValidationContext<P> context, List<String> errors) {
     }
 
     /**
@@ -200,10 +197,10 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
      * @param dataList       导入数据集合
      * @param updateSupport  是否支持更新
      * @param operName       操作人
-     * @param validationData 子类定义的本批次校验数据
+     * @param validationData 本批次校验数据
      */
     protected void prepareValidation(List<P> dataList, boolean updateSupport, String operName,
-                                     ValidationData<S, X, R, G> validationData) {
+                                     ValidationData validationData) {
     }
 
     /**
@@ -277,13 +274,13 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
         result.setErrorCount(0);
 
         StringBuilder errorBuilder = new StringBuilder();
-        ValidationData<S, X, R, G> validationData = new ValidationData<>();
+        ValidationData validationData = new ValidationData();
         prepareValidation(dataList, updateSupport, operName, validationData);
         List<P> validData = new ArrayList<>();
         for (int i = 0; i < dataList.size(); i++) {
             P item = dataList.get(i);
             int rowNum = i + 2;
-            ImportValidationContext<P, ValidationData<S, X, R, G>> context =
+            ImportValidationContext<P> context =
                     new ImportValidationContext<>(rowNum, updateSupport, operName, dataList, validationData);
             List<String> errors = new ArrayList<>();
             if (item == null) {
@@ -517,40 +514,38 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
     }
 
     /**
-     * 每批导入独享的校验数据，子类仅指定泛型，不再重复定义载体类。
+     * 每批导入独享的校验数据，子类直接填充索引并按类型读取。
      *
-     * @param <S> 首个关联来源的数据类型
-     * @param <X> 已有记录或主键的数据类型
-     * @param <R> 第二个关联来源的数据类型
-     * @param <G> 分组关联的数据类型
      * @author hk
      * @date 2026-10-29 12:00:00
      */
-    public static final class ValidationData<S, X, R, G> {
+    public static final class ValidationData {
 
         /**
          * 按业务键索引的首个关联来源。
          */
-        private final Map<Object, S> sources = new HashMap<>();
+        private final Map<Object, Object> sources = new HashMap<>();
 
         /**
          * 按业务唯一键索引的已有记录或主键。
          */
-        private final Map<Object, X> existing = new HashMap<>();
+        private final Map<Object, Object> existing = new HashMap<>();
 
         /**
          * 按业务键索引的第二个关联来源。
          */
-        private final Map<Object, R> references = new HashMap<>();
+        private final Map<Object, Object> references = new HashMap<>();
 
         /**
          * 按业务键分组的关联候选数据。
          */
-        private final Map<Object, List<G>> sourceGroups = new HashMap<>();
+        private final Map<Object, List<Object>> sourceGroups = new HashMap<>();
+
         /**
          * 各唯一性规则对应的首次出现行号。
          */
         private final Map<String, Map<Object, Integer>> uniqueCaches = new HashMap<>();
+
         /**
          * 当前批次启用的字典值。
          */
@@ -561,7 +556,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
          *
          * @return 当前批次关联来源
          */
-        public Map<Object, S> getSources() {
+        public Map<Object, Object> getSources() {
             return sources;
         }
 
@@ -570,7 +565,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
          *
          * @return 当前批次已有记录
          */
-        public Map<Object, X> getExisting() {
+        public Map<Object, Object> getExisting() {
             return existing;
         }
 
@@ -579,7 +574,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
          *
          * @return 当前批次关联来源
          */
-        public Map<Object, R> getReferences() {
+        public Map<Object, Object> getReferences() {
             return references;
         }
 
@@ -588,8 +583,56 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>, S, X, R,
          *
          * @return 当前批次关联候选数据
          */
-        public Map<Object, List<G>> getSourceGroups() {
+        public Map<Object, List<Object>> getSourceGroups() {
             return sourceGroups;
+        }
+
+        /**
+         * 按指定类型读取首个关联来源，类型不匹配时直接报错。
+         *
+         * @param key 业务索引键
+         * @param type 预期数据类型
+         * @param <T> 数据类型
+         * @return 匹配的数据，不存在时为空
+         */
+        public <T> T getSource(Object key, Class<T> type) {
+            return type.cast(sources.get(key));
+        }
+
+        /**
+         * 按指定类型读取已有记录，类型不匹配时直接报错。
+         *
+         * @param key 业务索引键
+         * @param type 预期数据类型
+         * @param <T> 数据类型
+         * @return 匹配的数据，不存在时为空
+         */
+        public <T> T getExisting(Object key, Class<T> type) {
+            return type.cast(existing.get(key));
+        }
+
+        /**
+         * 按指定类型读取第二个关联来源，类型不匹配时直接报错。
+         *
+         * @param key 业务索引键
+         * @param type 预期数据类型
+         * @param <T> 数据类型
+         * @return 匹配的数据，不存在时为空
+         */
+        public <T> T getReference(Object key, Class<T> type) {
+            return type.cast(references.get(key));
+        }
+
+        /**
+         * 按指定类型读取分组关联数据，保留组内顺序。
+         *
+         * @param key 业务分组键
+         * @param type 预期数据类型
+         * @param <T> 数据类型
+         * @return 分组数据流，不存在时为空流
+         */
+        public <T> Stream<T> getSourceGroup(Object key, Class<T> type) {
+            return sourceGroups.getOrDefault(key, List.of()).stream().map(type::cast);
         }
 
         /**

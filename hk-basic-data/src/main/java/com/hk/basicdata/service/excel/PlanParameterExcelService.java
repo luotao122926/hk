@@ -17,7 +17,7 @@ import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -34,7 +34,7 @@ import java.util.Set;
  * @date 2026-10-28 12:51:00
  */
 @Service
-public class PlanParameterExcelService extends AbstractExcelService<PlanParameterExcel, PlanParameter, IPlanParameterService, PlanUnit, PlanParameter, Void, Void> {
+public class PlanParameterExcelService extends AbstractExcelService<PlanParameterExcel, PlanParameter, IPlanParameterService> {
 
     @Resource
     private IPlanParameterService planParameterService;
@@ -130,35 +130,31 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
     }
 
     /**
-     * 分批预加载已有记录和关联数据，逐行校验不访问数据库。
+     * 汇总预加载已有记录和关联数据，逐行校验不访问数据库。
      *
      * @param dataList 导入数据
      * @param updateSupport 是否支持更新
      * @param operName 操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<PlanParameter> dataList, boolean updateSupport, String operName,
-                                     ValidationData<PlanUnit, PlanParameter, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<Long> unitIds = new LinkedHashSet<>();
         for (PlanParameter row : dataList) {
             if (row.getPlanUnitId() != null) {
                 unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<Object, PlanUnit> units = validationData.getSources();
-        Map<Object, PlanParameter> existing = validationData.getExisting();
+        Map<Object, Object> units = validationData.getSources();
+        Map<Object, Object> existing = validationData.getExisting();
         List<Long> codes = new ArrayList<>(unitIds);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (PlanUnit row : planUnitMapper.selectList(Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getId, batch))) {
-                units.put(row.getId(), row);
-            }
-            for (PlanParameter row : planParameterService.list(Wrappers.<PlanParameter>lambdaQuery()
-                    .in(PlanParameter::getPlanUnitId, batch))) {
-                existing.put(row.getPlanUnitId(), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> planUnitMapper.selectList(
+                Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getId, batch)))
+                .forEach(row -> units.put(row.getId(), row));
+        BatchQueryUtils.query(codes, batch -> planParameterService.list(
+                Wrappers.<PlanParameter>lambdaQuery().in(PlanParameter::getPlanUnitId, batch)))
+                .forEach(row -> existing.put(row.getPlanUnitId(), row));
 
     }
 
@@ -170,7 +166,7 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
      * @param errors 当前行错误
      */
     @Override
-    protected void validateFieldLegal(PlanParameter item, ImportValidationContext<PlanParameter, ValidationData<PlanUnit, PlanParameter, Void, Void>> context, List<String> errors) {
+    protected void validateFieldLegal(PlanParameter item, ImportValidationContext<PlanParameter> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -185,7 +181,7 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(PlanParameter item, ImportValidationContext<PlanParameter, ValidationData<PlanUnit, PlanParameter, Void, Void>> context) {
+    protected Object getBatchUniqueValue(PlanParameter item, ImportValidationContext<PlanParameter> context) {
         if (item == null) {
             return null;
         }
@@ -210,8 +206,8 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
      * @param errors 当前行错误
      */
     @Override
-    protected void validateForeignKey(PlanParameter item, ImportValidationContext<PlanParameter, ValidationData<PlanUnit, PlanParameter, Void, Void>> context, List<String> errors) {
-        PlanUnit unit = context.validationData().getSources().get(item.getPlanUnitId());
+    protected void validateForeignKey(PlanParameter item, ImportValidationContext<PlanParameter> context, List<String> errors) {
+        PlanUnit unit = context.validationData().getSource(item.getPlanUnitId(), PlanUnit.class);
         if (unit != null) {
             item.setPlanUnitId(unit.getId());
         } else {
@@ -227,8 +223,8 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
      * @param errors 当前行错误
      */
     @Override
-    protected void validateUniqueness(PlanParameter item, ImportValidationContext<PlanParameter, ValidationData<PlanUnit, PlanParameter, Void, Void>> context, List<String> errors) {
-        PlanParameter original = context.validationData().getExisting().get(item.getPlanUnitId());
+    protected void validateUniqueness(PlanParameter item, ImportValidationContext<PlanParameter> context, List<String> errors) {
+        PlanParameter original = context.validationData().getExisting(item.getPlanUnitId(), PlanParameter.class);
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());

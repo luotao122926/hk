@@ -12,7 +12,7 @@ import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +25,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolExcel, ResourcePool, IResourcePoolService, PlanLocation, Long, Void, Void> {
+public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolExcel, ResourcePool, IResourcePoolService> {
 
     @Resource
     private IResourcePoolService resourcePoolService;
@@ -121,16 +121,16 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
     }
 
     /**
-     * 分批预加载已有资源池及计划地点，逐行校验不访问数据库。
+     * 汇总预加载已有资源池及计划地点，逐行校验不访问数据库。
      *
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<ResourcePool> dataList, boolean updateSupport, String operName,
-                                     ValidationData<PlanLocation, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> planLocationCodes = new LinkedHashSet<>();
         for (ResourcePool row : dataList) {
@@ -143,24 +143,16 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
                 }
             }
         }
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(locationCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (ResourcePool row : resourcePoolService.list(Wrappers.<ResourcePool>lambdaQuery()
-                    .in(ResourcePool::getPoolCode, batch))) {
-                existing.put(normalize(row.getPoolCode()), row.getId());
-            }
-        }
-        Map<Object, PlanLocation> planLocations = validationData.getSources();
+        BatchQueryUtils.query(codes, batch -> resourcePoolService.list(
+                Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getPoolCode()), row.getId()));
+        Map<Object, Object> planLocations = validationData.getSources();
         codes = new ArrayList<>(planLocationCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (PlanLocation row : planLocationMapper.selectList(Wrappers.<PlanLocation>lambdaQuery()
-                    .in(PlanLocation::getPlanLocationCode, batch))) {
-                planLocations.put(normalize(row.getPlanLocationCode()), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> planLocationMapper.selectList(
+                Wrappers.<PlanLocation>lambdaQuery().in(PlanLocation::getPlanLocationCode, batch)))
+                .forEach(row -> planLocations.put(normalize(row.getPlanLocationCode()), row));
 
     }
 
@@ -172,14 +164,14 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(ResourcePool item, ImportValidationContext<ResourcePool, ValidationData<PlanLocation, Long, Void, Void>> context,
+    protected void validateFieldLegal(ResourcePool item, ImportValidationContext<ResourcePool> context,
                                       List<String> errors) {
         if (item.getCriticalResourceFlag() == null || item.getCriticalResourceFlag().isBlank()) {
             item.setCriticalResourceFlag(YesOrNo.NO.getValue());
         }
         item.setPlanLocationId(null);
         item.setPlanLocationName(null);
-        PlanLocation planLocation = context.validationData().getSources().get(normalize(item.getPlanLocationCode()));
+        PlanLocation planLocation = context.validationData().getSource(normalize(item.getPlanLocationCode()), PlanLocation.class);
         if (planLocation != null) {
             item.setPlanLocationId(planLocation.getId());
             item.setPlanLocationCode(planLocation.getPlanLocationCode());
@@ -201,7 +193,7 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(ResourcePool item, ImportValidationContext<ResourcePool, ValidationData<PlanLocation, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(ResourcePool item, ImportValidationContext<ResourcePool> context) {
         if (item == null) {
             return null;
         }
@@ -226,9 +218,9 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
      * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(ResourcePool item, ImportValidationContext<ResourcePool, ValidationData<PlanLocation, Long, Void, Void>> context,
+    protected void validateUniqueness(ResourcePool item, ImportValidationContext<ResourcePool> context,
                                       List<String> errors) {
-        Long existingId = context.validationData().getExisting().get(normalize(item.getPoolCode()));
+        Long existingId = context.validationData().getExisting(normalize(item.getPoolCode()), Long.class);
         if (existingId != null) {
             if (context.updateSupport()) {
                 item.setId(existingId);

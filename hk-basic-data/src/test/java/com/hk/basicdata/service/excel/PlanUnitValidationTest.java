@@ -58,7 +58,7 @@ class PlanUnitValidationTest {
         row.setItemCode("i1");
         row.setPlanLocationCode("l1");
         List<PlanUnit> rows = List.of(row);
-        var validationData = new ValidationData<Item, PlanUnit, PlanLocation, Void>();
+        var validationData = new ValidationData();
         service.prepareValidation(rows, true, "admin", validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();

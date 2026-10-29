@@ -59,7 +59,7 @@ class ResourceImportTest {
         row.setPlanLocationCode("ref");
         row.setPlanLocationName("伪造名称");
         var data = List.of(row);
-        var validationData = new ValidationData<PlanLocation, Long, Void, Void>();
+        var validationData = new ValidationData();
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
             service.prepareValidation(data, true, "admin", validationData);
@@ -114,7 +114,7 @@ class ResourceImportTest {
         row.setPoolCode("ref");
         row.setPoolName("伪造名称");
         var data = List.of(row);
-        var validationData = new ValidationData<ResourcePool, Long, Void, Void>();
+        var validationData = new ValidationData();
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
             service.prepareValidation(data, true, "admin", validationData);

@@ -21,7 +21,7 @@ import java.util.*;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization, IOrganizationService, Organization, Long, Void, Void> {
+public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization, IOrganizationService> {
 
     @Resource
     private IOrganizationService organizationService;
@@ -75,9 +75,9 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
 
     @Override
     protected void prepareValidation(List<Organization> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Organization, Long, Void, Void> validationData) {
-        Map<Object, Long> existing = validationData.getExisting();
-        Map<Object, Organization> graph = validationData.getSources();
+                                     ValidationData validationData) {
+        Map<Object, Object> existing = validationData.getExisting();
+        Map<Object, Object> graph = validationData.getSources();
         for (Organization row : organizationService.list()) {
             existing.put(row.getOrgCode().toLowerCase(Locale.ROOT), row.getId());
             graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
@@ -98,7 +98,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(Organization item, ImportValidationContext<Organization, ValidationData<Organization, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(Organization item, ImportValidationContext<Organization> context) {
         if (item == null) {
             return null;
         }
@@ -116,11 +116,11 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     }
 
     @Override
-    protected void validateUniqueness(Organization item, ImportValidationContext<Organization, ValidationData<Organization, Long, Void, Void>> context, List<String> errors) {
+    protected void validateUniqueness(Organization item, ImportValidationContext<Organization> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting().get(item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT));
+        Long id = context.validationData().getExisting(item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT), Long.class);
         if (id == null) {
             return;
         }
@@ -139,7 +139,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(Organization item, ImportValidationContext<Organization, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateFieldLegal(Organization item, ImportValidationContext<Organization> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -157,7 +157,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
                 errors.add("上级组织不能形成循环层级");
                 break;
             }
-            Organization parent = context.validationData().getSources().get(key);
+            Organization parent = context.validationData().getSource(key, Organization.class);
             if (parent == null) {
                 errors.add("上级组织编码不存在");
                 break;

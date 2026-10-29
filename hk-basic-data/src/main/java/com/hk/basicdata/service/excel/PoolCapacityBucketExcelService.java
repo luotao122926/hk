@@ -11,7 +11,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,7 @@ import java.util.*;
  * @date 2026-10-29 10:00:00
  */
 @Service
-public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCapacityBucketExcel, PoolCapacityBucket, IPoolCapacityBucketService, ResourcePool, PoolCapacityBucket, Void, Void> {
+public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCapacityBucketExcel, PoolCapacityBucket, IPoolCapacityBucketService> {
 
     @Resource
     private IPoolCapacityBucketService poolCapacityBucketService;
@@ -125,31 +125,28 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
-    protected void prepareValidation(List<PoolCapacityBucket> dataList, boolean updateSupport, String operName, ValidationData<ResourcePool, PoolCapacityBucket, Void, Void> validationData) {
+    protected void prepareValidation(List<PoolCapacityBucket> dataList, boolean updateSupport, String operName, ValidationData validationData) {
         Set<String> poolCodes = new LinkedHashSet<>();
         for (PoolCapacityBucket row : dataList) {
             if (row.getPoolCode() != null && !row.getPoolCode().isBlank()) {
                 poolCodes.add(row.getPoolCode());
             }
         }
-        Map<Object, ResourcePool> pools = validationData.getSources();
-        Map<Object, PoolCapacityBucket> existing = validationData.getExisting();
+        Map<Object, Object> pools = validationData.getSources();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(poolCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (ResourcePool pool : resourcePoolMapper.selectList(Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch))) {
-                pools.put(normalize(pool.getPoolCode()), pool);
-            }
-            for (PoolCapacityBucket row : poolCapacityBucketService.list(Wrappers.<PoolCapacityBucket>lambdaQuery().in(PoolCapacityBucket::getPoolCode, batch))) {
-                existing.put(businessKey(row), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> resourcePoolMapper.selectList(
+                Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
+                .forEach(pool -> pools.put(normalize(pool.getPoolCode()), pool));
+        BatchQueryUtils.query(codes, batch -> poolCapacityBucketService.list(
+                Wrappers.<PoolCapacityBucket>lambdaQuery().in(PoolCapacityBucket::getPoolCode, batch)))
+                .forEach(row -> existing.put(businessKey(row), row));
 
         for (PoolCapacityBucket row : dataList) {
-            ResourcePool pool = pools.get(normalize(row.getPoolCode()));
+            ResourcePool pool = validationData.getSource(normalize(row.getPoolCode()), ResourcePool.class);
             if (pool != null) {
                 row.setPoolId(pool.getId());
                 row.setPoolCode(pool.getPoolCode());
@@ -166,7 +163,7 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      * @param errors  错误集合
      */
     @Override
-    protected void validateFieldLegal(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket, ValidationData<ResourcePool, PoolCapacityBucket, Void, Void>> context, List<String> errors) {
+    protected void validateFieldLegal(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket> context, List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
@@ -181,7 +178,7 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      * @param errors  错误集合
      */
     @Override
-    protected void validateForeignKey(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket, ValidationData<ResourcePool, PoolCapacityBucket, Void, Void>> context, List<String> errors) {
+    protected void validateForeignKey(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket> context, List<String> errors) {
         if (context.validationData().getSources().get(normalize(item.getPoolCode())) == null) {
             errors.add("资源池编码不存在");
         }
@@ -195,7 +192,7 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket, ValidationData<ResourcePool, PoolCapacityBucket, Void, Void>> context) {
+    protected Object getBatchUniqueValue(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket> context) {
         if (item == null) {
             return null;
         }
@@ -220,8 +217,8 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      * @param errors  错误集合
      */
     @Override
-    protected void validateUniqueness(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket, ValidationData<ResourcePool, PoolCapacityBucket, Void, Void>> context, List<String> errors) {
-        PoolCapacityBucket original = context.validationData().getExisting().get(businessKey(item));
+    protected void validateUniqueness(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket> context, List<String> errors) {
+        PoolCapacityBucket original = context.validationData().getExisting(businessKey(item), PoolCapacityBucket.class);
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());

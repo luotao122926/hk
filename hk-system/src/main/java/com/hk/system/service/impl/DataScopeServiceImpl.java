@@ -9,6 +9,7 @@ import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.security.enums.DataPermissionValueType;
 import com.hk.common.security.permission.DataPermissionMetadata;
 import com.hk.common.security.utils.SecurityUtils;
@@ -327,7 +328,19 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteByRoleId(Long roleId) {
-        List<DataScope> scopes = baseMapper.selectList(Wrappers.<DataScope>lambdaQuery().eq(DataScope::getRoleId, roleId));
+        deleteByRoleIds(List.of(roleId));
+    }
+
+    /**
+     * 汇总查询角色规则后统一删除主从配置，避免逐角色读取数据库。
+     *
+     * @param roleIds 角色标识集合
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByRoleIds(Collection<Long> roleIds) {
+        List<DataScope> scopes = BatchQueryUtils.query(roleIds, batch -> baseMapper.selectList(
+                Wrappers.<DataScope>lambdaQuery().in(DataScope::getRoleId, batch)));
         if (!scopes.isEmpty()) {
             columnScopeMapper.delete(Wrappers.<DataScopeColumn>lambdaQuery()
                     .in(DataScopeColumn::getDataScopeId, scopes.stream().map(DataScope::getId).toList()));

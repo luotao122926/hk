@@ -102,7 +102,7 @@ class DemandValidationTest {
             row.setCustomerCode("C" + index);
             return row;
         }).toList();
-        excel.prepareValidation(rows, true, "admin", new ValidationData<Customer, SalesOrder, Void, Void>());
+        excel.prepareValidation(rows, true, "admin", new ValidationData());
         verify(service, times(2)).list(any(Wrapper.class));
         verify(customers, times(2)).selectList(any(Wrapper.class));
     }
@@ -132,7 +132,7 @@ class DemandValidationTest {
         when(mapper.selectList(any(Wrapper.class))).thenReturn(List.of(customer));
         ReflectionTestUtils.setField(excel, "salesOrderService", service);
         ReflectionTestUtils.setField(excel, "customerMapper", mapper);
-        var validationData = new ValidationData<Customer, SalesOrder, Void, Void>();
+        var validationData = new ValidationData();
         excel.prepareValidation(List.of(row), true, "admin", validationData);
         clearInvocations(service, mapper);
         List<String> errors = new ArrayList<>();

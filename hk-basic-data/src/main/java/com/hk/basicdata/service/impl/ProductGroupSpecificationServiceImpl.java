@@ -11,7 +11,7 @@ import com.hk.basicdata.mapper.ProductFamilyMapper;
 import com.hk.basicdata.mapper.ProductGroupSpecificationMapper;
 import com.hk.basicdata.service.IProductGroupSpecificationService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
@@ -75,19 +75,16 @@ public class ProductGroupSpecificationServiceImpl
         }
         List<Long> relatedIds = new ArrayList<>(ids);
         Map<Long, ProductFamilyVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<ProductFamily> related;
+        List<ProductFamily> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(ProductFamilyMapper.class, "selectList",
+                return queryWithDataPermission(ProductFamilyMapper.class, "selectList",
                         () -> productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch)));
             } else {
-                related = productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
+                return productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
             }
-            for (ProductFamily record : related) {
-                relatedById.put(record.getId(), productFamilyConvert.toVo(record));
-            }
+        });
+        for (ProductFamily record : related) {
+            relatedById.put(record.getId(), productFamilyConvert.toVo(record));
         }
         for (ProductGroupSpecificationVO row : rows) {
             row.setProductFamily(relatedById.get(row.getProductGroupId()));

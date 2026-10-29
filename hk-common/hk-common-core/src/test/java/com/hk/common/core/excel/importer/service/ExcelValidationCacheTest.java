@@ -27,7 +27,7 @@ class ExcelValidationCacheTest {
      */
     @Test
     void sharesTypedDataWithinOneBatch() {
-        ValidationData<String, String, Void, String> data = new ValidationData<>();
+        ValidationData data = new ValidationData();
         data.getSources().put("key", "source");
         data.getExisting().put("key", "existing");
         data.getSourceGroups().put("key", List.of("first", "second"));
@@ -37,10 +37,15 @@ class ExcelValidationCacheTest {
         assertSame(first.validationData().getSources(), second.validationData().getSources());
         assertEquals("source", first.validationData().getSources().get("key"));
         assertEquals("existing", first.validationData().getExisting().get("key"));
+        assertEquals("source", data.getSource("key", String.class));
+        assertNull(data.getSource("missing", String.class));
+        assertThrows(ClassCastException.class, () -> data.getSource("key", Long.class));
+        assertEquals(List.of("first", "second"), data.getSourceGroup("key", String.class).toList());
+        assertEquals(List.of(), data.getSourceGroup("missing", String.class).toList());
         assertEquals(List.of("first", "second"), first.validationData().getSourceGroups().get("key"));
         first.getUniqueCache("rule").put("same", 2);
         assertEquals(2, second.getUniqueCache("rule").get("same"));
-        ValidationData<String, String, Void, String> other = new ValidationData<>();
+        ValidationData other = new ValidationData();
         assertTrue(other.getSources().isEmpty());
         assertTrue(other.getExisting().isEmpty());
         var third = new ImportValidationContext<>(2, true, "admin", List.<String>of(), other);
@@ -80,7 +85,7 @@ class ExcelValidationCacheTest {
      * @author hk
      * @date 2026-10-29 12:00:00
      */
-    private static class CacheService extends AbstractExcelService<String, String, IService<String>, String, String, Void, String> {
+    private static class CacheService extends AbstractExcelService<String, String, IService<String>> {
 
         /**
          * 同步两个测试导入到缓存已发布的位置。
@@ -189,7 +194,7 @@ class ExcelValidationCacheTest {
          */
         @Override
         protected void prepareValidation(List<String> dataList, boolean updateSupport, String operName,
-                                         ValidationData<String, String, Void, String> validationData) {
+                                         ValidationData validationData) {
             validationData.getSources().put("shared", dataList.get(0));
             validationData.getExisting().put("shared", operName);
             try {
@@ -210,7 +215,7 @@ class ExcelValidationCacheTest {
          * @param errors  校验错误
          */
         @Override
-        protected void validateFieldLegal(String item, ImportValidationContext<String, ValidationData<String, String, Void, String>> context,
+        protected void validateFieldLegal(String item, ImportValidationContext<String> context,
                                           List<String> errors) {
             assertEquals(item, context.validationData().getSources().get("shared"));
             assertEquals(context.operName(), context.validationData().getExisting().get("shared"));
@@ -226,7 +231,7 @@ class ExcelValidationCacheTest {
          */
         @Override
         protected Object getBatchUniqueValue(String item,
-                                             ImportValidationContext<String, ValidationData<String, String, Void, String>> context) {
+                                             ImportValidationContext<String> context) {
             return "sameValue";
         }
 

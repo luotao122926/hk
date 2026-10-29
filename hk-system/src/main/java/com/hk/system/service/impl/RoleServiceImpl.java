@@ -1,10 +1,12 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.system.api.domain.vo.RoleVO;
@@ -315,7 +317,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
             if (ids.isEmpty()) {
                 throw new ServiceException("没有权限访问角色数据");
             }
-            List<Role> roles = roleMapper.selectRoleListByIds(ids);
+            List<Role> roles = BatchQueryUtils.query(ids, roleMapper::selectRoleListByIds);
             Set<Long> accessibleIds = roles.stream().map(Role::getRoleId).collect(Collectors.toSet());
             if (accessibleIds.size() != ids.size()) {
                 throw new ServiceException("没有权限访问角色数据");
@@ -669,11 +671,16 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteRoleByIds(Long[] roleIds) {
+        checkRoleDataScope(roleIds);
+        List<Long> ids = Arrays.asList(roleIds);
+        List<Role> roles = BatchQueryUtils.query(ids, batch -> roleMapper.selectList(
+                Wrappers.<Role>lambdaQuery().in(Role::getRoleId, batch)));
+        Set<Long> assigned = new HashSet<>(BatchQueryUtils.query(ids, userRoleMapper::selectAssignedRoleIds));
         for (Long roleId : roleIds) {
             checkRoleAllowed(new Role(roleId));
-            checkRoleDataScope(roleId);
-            Role role = selectRoleById(roleId);
-            if (countUserRoleByRoleId(roleId) > 0) {
+        }
+        for (Role role : roles) {
+            if (assigned.contains(role.getRoleId())) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", role.getRoleName()));
             }
         }
@@ -684,9 +691,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         roleBtnMapper.deleteRoleBtn(roleIds);
         roleColumnMapper.deleteRoleColumn(roleIds);
         roleTenantMapper.deleteByRoleIds(roleIds);
-        for (Long roleId : roleIds) {
-            dataScopeService.deleteByRoleId(roleId);
-        }
+        dataScopeService.deleteByRoleIds(ids);
         return roleMapper.deleteRoleByIds(roleIds);
     }
 

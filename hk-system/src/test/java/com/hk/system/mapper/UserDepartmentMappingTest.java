@@ -75,6 +75,12 @@ class UserDepartmentMappingTest {
             assertNull(mapper.selectUserDetailById(2L).getDept());
             assertNull(mapper.selectUserDetailById(3L).getDept());
             assertNull(mapper.selectUserDetailById(999L));
+            UserDTO batchQuery = new UserDTO();
+            batchQuery.setUserIds(List.of(1L, 3L));
+            assertEquals(List.of(1L, 3L), mapper.selectUserList(batchQuery).stream()
+                    .map(UserVO::getUserId).sorted().toList());
+            batchQuery.setUserIds(List.of());
+            assertTrue(mapper.selectUserList(batchQuery).isEmpty());
         }
     }
 }

@@ -11,7 +11,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class PlanLocationExcelService extends AbstractExcelService<PlanLocationExcel, PlanLocation, IPlanLocationService, Organization, Long, Void, Void> {
+public class PlanLocationExcelService extends AbstractExcelService<PlanLocationExcel, PlanLocation, IPlanLocationService> {
 
     @Resource
     private IPlanLocationService planLocationService;
@@ -120,16 +120,16 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     }
 
     /**
-     * 分批预加载已有地点及组织，逐行校验不访问数据库。
+     * 汇总预加载已有地点及组织，逐行校验不访问数据库。
      *
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的强类型校验数据
+     * @param validationData 本次导入独享的校验数据
      */
     @Override
     protected void prepareValidation(List<PlanLocation> dataList, boolean updateSupport, String operName,
-                                     ValidationData<Organization, Long, Void, Void> validationData) {
+                                     ValidationData validationData) {
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> orgCodes = new LinkedHashSet<>();
         for (PlanLocation row : dataList) {
@@ -142,24 +142,16 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
                 }
             }
         }
-        Map<Object, Long> existing = validationData.getExisting();
+        Map<Object, Object> existing = validationData.getExisting();
         List<String> codes = new ArrayList<>(locationCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (PlanLocation row : planLocationService.list(Wrappers.<PlanLocation>lambdaQuery()
-                    .in(PlanLocation::getPlanLocationCode, batch))) {
-                existing.put(normalize(row.getPlanLocationCode()), row.getId());
-            }
-        }
-        Map<Object, Organization> organizations = validationData.getSources();
+        BatchQueryUtils.query(codes, batch -> planLocationService.list(
+                Wrappers.<PlanLocation>lambdaQuery().in(PlanLocation::getPlanLocationCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getPlanLocationCode()), row.getId()));
+        Map<Object, Object> organizations = validationData.getSources();
         codes = new ArrayList<>(orgCodes);
-        for (int offset = 0; offset < codes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<String> batch = codes.subList(offset, Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, codes.size()));
-            for (Organization row : organizationMapper.selectList(Wrappers.<Organization>lambdaQuery()
-                    .in(Organization::getOrgCode, batch))) {
-                organizations.put(normalize(row.getOrgCode()), row);
-            }
-        }
+        BatchQueryUtils.query(codes, batch -> organizationMapper.selectList(
+                Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch)))
+                .forEach(row -> organizations.put(normalize(row.getOrgCode()), row));
 
     }
 
@@ -171,7 +163,7 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
      * @param errors  当前行错误
      */
     @Override
-    protected void validateFieldLegal(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateFieldLegal(PlanLocation item, ImportValidationContext<PlanLocation> context,
                                       List<String> errors) {
         if (item.getStatus() == null || item.getStatus().isBlank()) {
             item.setStatus(CommonStatus.ENABLED.getCode());
@@ -187,7 +179,7 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
      * @return 唯一性校验值，不参与校验时返回空
      */
     @Override
-    protected Object getBatchUniqueValue(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context) {
+    protected Object getBatchUniqueValue(PlanLocation item, ImportValidationContext<PlanLocation> context) {
         if (item == null) {
             return null;
         }
@@ -212,7 +204,7 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
      * @param errors  当前行错误
      */
     @Override
-    protected void validateForeignKey(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateForeignKey(PlanLocation item, ImportValidationContext<PlanLocation> context,
                                       List<String> errors) {
         item.setOrgId(null);
         item.setOrgName(null);
@@ -220,7 +212,7 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
             item.setOrgCode(null);
             return;
         }
-        Organization organization = context.validationData().getSources().get(normalize(item.getOrgCode()));
+        Organization organization = context.validationData().getSource(normalize(item.getOrgCode()), Organization.class);
         if (organization != null) {
             item.setOrgId(organization.getId());
             item.setOrgCode(organization.getOrgCode());
@@ -238,9 +230,9 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
      * @param errors  当前行错误
      */
     @Override
-    protected void validateUniqueness(PlanLocation item, ImportValidationContext<PlanLocation, ValidationData<Organization, Long, Void, Void>> context,
+    protected void validateUniqueness(PlanLocation item, ImportValidationContext<PlanLocation> context,
                                       List<String> errors) {
-        Long existingId = context.validationData().getExisting().get(normalize(item.getPlanLocationCode()));
+        Long existingId = context.validationData().getExisting(normalize(item.getPlanLocationCode()), Long.class);
         if (existingId != null) {
             if (context.updateSupport()) {
                 item.setId(existingId);

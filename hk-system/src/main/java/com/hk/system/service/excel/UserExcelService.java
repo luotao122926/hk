@@ -18,7 +18,7 @@ import java.util.List;
  * @date 2026-08-26 15:54:35
  */
 @Service
-public class UserExcelService extends AbstractExcelService<UserExcel, User, IUserService, Void, Void, Void, Void> {
+public class UserExcelService extends AbstractExcelService<UserExcel, User, IUserService> {
 
     @Resource
     private IUserService userService;

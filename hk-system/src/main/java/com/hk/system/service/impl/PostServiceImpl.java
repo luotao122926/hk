@@ -1,7 +1,9 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.system.domain.Post;
 import com.hk.system.domain.vo.PostVO;
 import com.hk.system.mapper.PostMapper;
@@ -12,6 +14,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * 岗位信息 服务层处理
@@ -70,9 +74,12 @@ public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> i
 
     @Override
     public int deletePostByIds(Long[] postIds) {
-        for (Long postId : postIds) {
-            Post post = getById(postId);
-            if (countUserPostById(postId) > 0) {
+        List<Long> ids = Arrays.asList(postIds);
+        List<Post> posts = BatchQueryUtils.query(ids, batch -> postMapper.selectList(
+                Wrappers.<Post>lambdaQuery().in(Post::getPostId, batch)));
+        Set<Long> assigned = new HashSet<>(BatchQueryUtils.query(ids, userPostMapper::selectAssignedPostIds));
+        for (Post post : posts) {
+            if (assigned.contains(post.getPostId())) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", post.getPostName()));
             }
         }

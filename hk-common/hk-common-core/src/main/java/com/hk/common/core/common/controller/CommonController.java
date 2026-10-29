@@ -106,7 +106,7 @@ public class CommonController {
      * @param updateSupport 是否支持更新
      * @return 导入结果
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"rawtypes"})
     private ImportResult importExcelData(ImportStrategy<?> strategy, List<?> excelData,
                                          boolean updateSupport) {
         return ((ImportStrategy) strategy).importData(excelData, updateSupport, resolveOperName());
