@@ -24,7 +24,6 @@ export interface FileOperationLogRow {
     errorCount?: number
     errorMessage?: string
     costTime?: number
-    operName?: string
     createBy?: string
     createTime?: string
     updateTime?: string

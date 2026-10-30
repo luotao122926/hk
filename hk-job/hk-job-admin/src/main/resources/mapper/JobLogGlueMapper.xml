@@ -9,8 +9,12 @@
         <result column="glue_type" property="glueType"/>
         <result column="glue_source" property="glueSource"/>
         <result column="glue_remark" property="glueRemark"/>
-        <result column="add_time" property="addTime"/>
+        <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
     </resultMap>
 
     <resultMap id="JobLogGlueVO" type="com.hk.job.admin.domain.vo.JobLogGlueVO" extends="JobLogGlue"/>
@@ -24,8 +28,13 @@
 		t.glue_type,
 		t.glue_source,
 		t.glue_remark,
-		t.add_time,
-		t.update_time, t.job_name
+		t.create_time,
+		t.update_time,
+		t.create_by,
+		t.update_by,
+		t.remark,
+		t.status,
+		t.job_name
     </sql>
 
     <insert id="save" parameterType="com.hk.job.admin.domain.JobLogGlue" useGeneratedKeys="true" keyProperty="id">
@@ -33,14 +42,16 @@
                                  `glue_type`,
                                  `glue_source`,
                                  `glue_remark`,
-                                 `add_time`,
-                                 `update_time`, job_name)
+                                 `create_time`,
+                                 `update_time`,
+                                 `remark`, job_name)
         VALUES (#{jobId},
                 #{glueType},
                 #{glueSource},
                 #{glueRemark},
-                #{addTime},
-                #{updateTime}, #{jobName});
+                #{createTime},
+                #{updateTime},
+                #{remark}, #{jobName});
     </insert>
 
     <select id="findByJobId" parameterType="com.hk.job.admin.domain.dto.JobLogGlueDTO" resultMap="JobLogGlueVO">

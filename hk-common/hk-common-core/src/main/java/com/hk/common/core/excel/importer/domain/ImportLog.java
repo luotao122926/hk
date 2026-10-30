@@ -9,7 +9,7 @@ import com.hk.common.core.web.domain.BaseEntity;
  * @author hk
  * @date 2026-08-31 10:00:00
  */
-@TableName("sys_import_log")
+@TableName(value = "sys_import_log", excludeProperty = {"status"})
 public class ImportLog extends BaseEntity {
 
     /**

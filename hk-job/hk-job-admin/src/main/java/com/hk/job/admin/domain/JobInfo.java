@@ -16,7 +16,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName(value = "job_info", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+@TableName("job_info")
 public class JobInfo extends BaseEntity {
 
     /**
@@ -135,15 +135,5 @@ public class JobInfo extends BaseEntity {
      * 下次调度时间戳。
      */
     private long triggerNextTime;
-
-    /**
-     * 创建时间。
-     */
-    private Date addTime;
-
-    /**
-     * 更新时间。
-     */
-    private Date updateTime;
 
 }

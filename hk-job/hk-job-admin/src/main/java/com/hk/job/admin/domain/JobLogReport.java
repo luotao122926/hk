@@ -15,7 +15,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName(value = "job_log_report", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+@TableName("job_log_report")
 public class JobLogReport extends BaseEntity {
 
     /**
@@ -38,8 +38,4 @@ public class JobLogReport extends BaseEntity {
      */
     private int failCount;
 
-    /**
-     * 更新时间。
-     */
-    private Date updateTime;
 }

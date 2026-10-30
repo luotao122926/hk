@@ -27,11 +27,6 @@ public class MessageConsume extends BaseEntity {
     private String consumerCode;
 
     /**
-     * 消费状态。
-     */
-    private String status;
-
-    /**
      * 错误信息。
      */
     private String errorMessage;

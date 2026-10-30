@@ -7,12 +7,9 @@ import com.hk.basicdata.domain.ResourcePool;
 import com.hk.basicdata.domain.excel.ResourceExcel;
 import com.hk.basicdata.mapper.ResourcePoolMapper;
 import com.hk.basicdata.service.IResourceService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -23,68 +20,30 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 资源导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 10:30:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Resource> {
 
-    @Autowired
+    @jakarta.annotation.Resource
     private IResourceService resourceService;
 
-    @Autowired
+    @jakarta.annotation.Resource
     private ResourceConvert resourceConvert;
 
-    @Autowired
+    @jakarta.annotation.Resource
     private ResourcePoolMapper poolMapper;
 
     /**
-     * 获取持久化业务服务。
+     * 注册资源导入导出业务。
      *
-     * @return 资源业务服务
+     * @param resourceService 业务持久化服务
+     * @param resourceConvert 业务对象转换器
      */
-    @Override
-    protected IResourceService getService() {
-        return resourceService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "resource";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "资源";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<ResourceExcel> getEntityClass() {
-        return ResourceExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<Resource> getPersistenceClass() {
-        return Resource.class;
+    public ResourceExcelService(IResourceService resourceService, ResourceConvert resourceConvert) {
+        super(resourceService, "resource", "资源", resourceConvert::toDto);
+        this.resourceService = resourceService;
+        this.resourceConvert = resourceConvert;
     }
 
     /**
@@ -100,38 +59,13 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected Resource convertToPersistence(ResourceExcel source) {
-        return ExcelModelMapper.map(source, Resource.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected ResourceExcel convertToExcel(Resource source) {
-        return ExcelModelMapper.map(source, ResourceExcel.class);
-    }
-
-    /**
-     * 汇总预加载已有资源及资源池，逐行校验不访问数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<Resource> prepareValidation(List<Resource> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<Resource> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<Resource> context) {
+        List<Resource> dataList = context.dataList();
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> poolCodes = new LinkedHashSet<>();
         for (Resource row : dataList) {
@@ -144,17 +78,16 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
                 }
             }
         }
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(locationCodes);
         BatchQueryUtils.query(codes, batch -> resourceService.list(
                 Wrappers.<Resource>lambdaQuery().in(Resource::getResourceCode, batch)))
                 .forEach(row -> existing.put(normalize(row.getResourceCode()), String.valueOf(row.getId())));
-        Map<String, ResourcePool> pools = validationData.getCache(SOURCES, ResourcePool.class);
+        Map<String, ResourcePool> pools = context.getCache(SOURCES, ResourcePool.class);
         codes = new ArrayList<>(poolCodes);
         BatchQueryUtils.query(codes, batch -> poolMapper.selectList(
                 Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
                 .forEach(row -> pools.put(normalize(row.getPoolCode()), row));
-        return validationData;
     }
 
     /**
@@ -177,10 +110,7 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
         } else {
             errors.add("资源池编码不存在");
         }
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(resourceConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
+        super.validateFieldLegal(item, context, errors);
     }
 
     /**
@@ -206,36 +136,6 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
     @Override
     protected String getBatchUniqueLabel() {
         return "资源编码";
-    }
-
-    /**
-     * 独立校验数据库唯一性，允许更新时回填已有主键。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateUniqueness(Resource item, ImportValidationContext<Resource> context,
-                                      List<String> errors) {
-        String existingId = context.getCache(EXISTING, String.class).get(normalize(item.getResourceCode()));
-        if (existingId != null) {
-            if (context.updateSupport()) {
-                item.setId(Long.valueOf(existingId));
-            } else {
-                errors.add("资源编码已存在");
-            }
-        }
-    }
-
-    /**
-     * 统一业务编码的大小写与尾部空格比较。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

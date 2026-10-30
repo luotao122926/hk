@@ -15,7 +15,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName(value = "job_log", excludeProperty = {"createBy", "createTime", "updateBy", "updateTime", "remark"})
+@TableName("job_log")
 public class JobLog extends BaseEntity {
 
     /**

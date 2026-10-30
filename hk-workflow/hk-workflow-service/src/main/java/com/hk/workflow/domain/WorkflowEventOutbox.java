@@ -64,11 +64,6 @@ public class WorkflowEventOutbox extends BaseEntity {
     private String payloadJson;
 
     /**
-     * 投递状态。
-     */
-    private String status;
-
-    /**
      * 重试次数。
      */
     private Integer retryCount;

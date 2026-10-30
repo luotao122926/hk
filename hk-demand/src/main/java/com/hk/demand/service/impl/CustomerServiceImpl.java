@@ -4,9 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.security.utils.DictUtils;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.demand.constant.DemandConstants;
 import com.hk.demand.convert.CustomerConvert;
 import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.dto.CustomerDTO;
@@ -104,11 +102,6 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
         if ((original == null || !entity.getCustomerCode().equals(original.getCustomerCode()))
                 && count(Wrappers.<Customer>lambdaQuery().eq(Customer::getCustomerCode, entity.getCustomerCode())) > 0) {
             throw new ServiceException("客户编码已存在");
-        }
-        if (entity.getCustomerGrade() != null && !entity.getCustomerGrade().isBlank()
-                && (original == null || !entity.getCustomerGrade().equals(original.getCustomerGrade()))
-                && !DictUtils.getRequiredDictValues(DemandConstants.CUSTOMER_GRADE_DICT).contains(entity.getCustomerGrade())) {
-            throw new ServiceException("客户等级不在启用的数据字典中");
         }
         if (entity.getStatus() == null || entity.getStatus().isBlank()) {
             entity.setStatus(original != null ? original.getStatus() : CommonStatus.ENABLED.getCode());

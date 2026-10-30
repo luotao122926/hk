@@ -13,7 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("sys_user_favorite_page")
+@TableName(value = "sys_user_favorite_page", excludeProperty = {"status"})
 public class UserFavoritePage extends BaseEntity {
 
     /**

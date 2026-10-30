@@ -13,7 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("wf_application_data")
+@TableName(value = "wf_application_data", excludeProperty = {"status"})
 public class WorkflowApplicationData extends BaseEntity {
 
     /**

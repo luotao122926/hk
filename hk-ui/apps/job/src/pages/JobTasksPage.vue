@@ -55,7 +55,8 @@ function createEmptyForm(): JobInfoRow {
     executorFailRetryCount: 0,
     glueType: 'BEAN',
     childJobId: '',
-    triggerStatus: 0
+    triggerStatus: 0,
+    remark: ''
   }
 }
 
@@ -222,6 +223,8 @@ onMounted(load)
             <th data-column-code="scheduleConf">调度配置</th>
             <th data-column-code="triggerStatus">运行状态</th>
             <th data-column-code="triggerNextTime">下次执行时间</th>
+            <th data-column-code="createTime">创建时间</th>
+            <th data-column-code="remark">备注</th>
             <th class="system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -234,6 +237,8 @@ onMounted(load)
             <td><span :class="row.triggerStatus === 1 ? 'is-active' : 'is-inactive'"
                       class="task-status">{{ row.triggerStatus === 1 ? '运行中' : '已停止' }}</span></td>
             <td>{{ formatDisplayTime(row.triggerNextTime) }}</td>
+            <td>{{ formatDisplayTime(row.createTime) }}</td>
+            <td>{{ row.remark || '-' }}</td>
             <td>
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row)">编辑</SystemButton>
@@ -299,6 +304,9 @@ onMounted(load)
         <label class="system-dialog-field system-dialog-field--full"
                data-column-code="executorParam"><span>执行参数</span><textarea v-model="form.executorParam"
                                                                                maxlength="2048" rows="3"/></label>
+        <label class="system-dialog-field system-dialog-field--full"
+               data-column-code="remark"><span>备注</span><textarea v-model.trim="form.remark"
+                                                                      maxlength="500" rows="3"/></label>
         <label class="system-dialog-field" data-column-code="executorTimeout"><span>超时（秒）</span><input
             v-model.number="form.executorTimeout" min="0" type="number"/></label>
         <label class="system-dialog-field" data-column-code="executorFailRetryCount"><span>失败重试</span><input

@@ -71,12 +71,6 @@ public class Dept extends BaseEntity {
     private String email;
 
     /**
-     * 部门状态
-     */
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    private String status;
-
-    /**
      * 删除标志
      */
     private String delFlag;
@@ -101,4 +95,14 @@ public class Dept extends BaseEntity {
                 .toString();
     }
 
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

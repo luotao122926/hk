@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -51,13 +49,6 @@ public class Post extends BaseEntity {
     private Integer postSort;
 
     /**
-     * 状态
-     */
-    @Excel(name = "状态", converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    private String status;
-
-    /**
      * 用户是否存在此岗位标识
      */
     @TableField(exist = false)
@@ -77,5 +68,15 @@ public class Post extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

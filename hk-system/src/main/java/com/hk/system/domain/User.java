@@ -8,7 +8,6 @@ import com.hk.common.core.annotation.Excel.Type;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
@@ -99,13 +98,6 @@ public class User extends BaseEntity {
     private String password;
 
     /**
-     * 帐号状态
-     */
-    @Excel(name = "帐号状态", converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    private String status;
-
-    /**
      * 删除标志
      */
     private String delFlag;
@@ -166,4 +158,14 @@ public class User extends BaseEntity {
                 .toString();
     }
 
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

@@ -955,8 +955,8 @@ SELECT @page_id,
        0,
        'inventoryType',
        '库存类型',
-       'API',
-       '/system/dict/data/options/inventory_type',
+       'ENUM',
+       'InventoryType',
        14,
        '0',
        'admin',
@@ -1629,13 +1629,6 @@ SELECT @page_id,
        '0',
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
-INSERT INTO sys_dict_type (dict_name, dict_type, status, create_by, create_time, remark)
-SELECT '库存类型',
-       'inventory_type',
-       '0',
-       'admin',
-       NOW(),
-       '按业务维护选项后刷新字典缓存' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type = 'inventory_type');
 
 -- 在途库存供应状态使用枚举，兼容已存在的页面列配置。
 UPDATE sys_column c JOIN sys_page p

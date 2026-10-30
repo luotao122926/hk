@@ -28,6 +28,11 @@ public class BaseEntity implements Serializable {
     private Long id;
 
     /**
+     * 数据状态编码，具体取值及校验规则由所属业务定义。
+     */
+    private String status;
+
+    /**
      * 搜索值
      */
     @JsonIgnore
@@ -88,6 +93,24 @@ public class BaseEntity implements Serializable {
      */
     public void setId(Long id) {
         this.id = id;
+    }
+
+    /**
+     * 获取数据状态编码。
+     *
+     * @return 状态编码
+     */
+    public String getStatus() {
+        return status;
+    }
+
+    /**
+     * 设置数据状态编码。
+     *
+     * @param status 状态编码
+     */
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public String getSearchValue() {

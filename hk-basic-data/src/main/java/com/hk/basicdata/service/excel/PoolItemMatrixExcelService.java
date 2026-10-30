@@ -9,8 +9,6 @@ import com.hk.basicdata.domain.excel.PoolItemMatrixExcel;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ResourcePoolMapper;
 import com.hk.basicdata.service.IPoolItemMatrixService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -26,7 +24,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 消耗矩阵导入导出服务。
  *
  * @author hk
- * @date 2026-10-29 10:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMatrixExcel, PoolItemMatrix> {
@@ -34,8 +32,7 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
     @Resource
     private IPoolItemMatrixService poolItemMatrixService;
 
-    @Resource
-    private PoolItemMatrixConvert poolItemMatrixConvert;
+    private final PoolItemMatrixConvert poolItemMatrixConvert;
 
     @Resource
     private ResourcePoolMapper resourcePoolMapper;
@@ -44,53 +41,15 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
     private ItemMapper itemMapper;
 
     /**
-     * 获取持久化服务。
+     * 注册消耗矩阵导入导出业务。
      *
-     * @return 业务服务
+     * @param poolItemMatrixService 业务持久化服务
+     * @param poolItemMatrixConvert 业务对象转换器
      */
-    @Override
-    protected IPoolItemMatrixService getService() {
-        return poolItemMatrixService;
-    }
-
-    /**
-     * 获取业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "poolItemMatrix";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "消耗矩阵";
-    }
-
-    /**
-     * 获取导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<PoolItemMatrixExcel> getEntityClass() {
-        return PoolItemMatrixExcel.class;
-    }
-
-    /**
-     * 获取持久化模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    protected Class<PoolItemMatrix> getPersistenceClass() {
-        return PoolItemMatrix.class;
+    public PoolItemMatrixExcelService(IPoolItemMatrixService poolItemMatrixService, PoolItemMatrixConvert poolItemMatrixConvert) {
+        super(poolItemMatrixService, "poolItemMatrix", "消耗矩阵", poolItemMatrixConvert::toDto);
+        this.poolItemMatrixService = poolItemMatrixService;
+        this.poolItemMatrixConvert = poolItemMatrixConvert;
     }
 
     /**
@@ -106,38 +65,13 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
     }
 
     /**
-     * 转换导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入数据
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected PoolItemMatrix convertToPersistence(PoolItemMatrixExcel source) {
-        return ExcelModelMapper.map(source, PoolItemMatrix.class);
-    }
-
-    /**
-     * 转换导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出数据
-     */
-    @Override
-    protected PoolItemMatrixExcel convertToExcel(PoolItemMatrix source) {
-        return ExcelModelMapper.map(source, PoolItemMatrixExcel.class);
-    }
-
-    /**
-     * 分片预加载关联数据和已有记录，逐行校验不访问数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<PoolItemMatrix> prepareValidation(List<PoolItemMatrix> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<PoolItemMatrix> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<PoolItemMatrix> context) {
+        List<PoolItemMatrix> dataList = context.dataList();
         Set<String> poolCodes = new LinkedHashSet<>();
         Set<String> itemCodes = new LinkedHashSet<>();
         for (PoolItemMatrix row : dataList) {
@@ -148,8 +82,8 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
                 itemCodes.add(row.getItemCode());
             }
         }
-        Map<String, ResourcePool> pools = validationData.getCache(SOURCES, ResourcePool.class);
-        Map<String, PoolItemMatrix> existing = validationData.getCache(EXISTING, PoolItemMatrix.class);
+        Map<String, ResourcePool> pools = context.getCache(SOURCES, ResourcePool.class);
+        Map<String, PoolItemMatrix> existing = context.getCache(EXISTING, PoolItemMatrix.class);
         List<String> codes = new ArrayList<>(poolCodes);
         BatchQueryUtils.query(codes, batch -> resourcePoolMapper.selectList(
                 Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
@@ -158,42 +92,26 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
                 Wrappers.<PoolItemMatrix>lambdaQuery().in(PoolItemMatrix::getPoolCode, batch)))
                 .forEach(row -> existing.put(businessKey(row), row));
 
-        Map<String, Item> items = validationData.getCache(REFERENCES, Item.class);
+        Map<String, Item> items = context.getCache(REFERENCES, Item.class);
         codes = new ArrayList<>(itemCodes);
         BatchQueryUtils.query(codes, batch -> itemMapper.selectList(
                 Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)))
                 .forEach(item -> items.put(normalize(item.getItemCode()), item));
 
         for (PoolItemMatrix row : dataList) {
-            ResourcePool pool = validationData.getCache(SOURCES, ResourcePool.class).get(normalize(row.getPoolCode()));
+            ResourcePool pool = context.getCache(SOURCES, ResourcePool.class).get(normalize(row.getPoolCode()));
             if (pool != null) {
                 row.setPoolId(pool.getId());
                 row.setPoolCode(pool.getPoolCode());
                 row.setPoolName(pool.getPoolName());
             }
-            Item item = validationData.getCache(REFERENCES, Item.class).get(normalize(row.getItemCode()));
+            Item item = context.getCache(REFERENCES, Item.class).get(normalize(row.getItemCode()));
             if (item != null) {
                 row.setItemId(item.getId());
                 row.setItemCode(item.getItemCode());
                 row.setItemName(item.getItemName());
             }
         }
-        return validationData;
-    }
-
-    /**
-     * 校验基础字段及枚举、数值范围。
-     *
-     * @param item    当前行
-     * @param context 校验上下文
-     * @param errors  错误集合
-     */
-    @Override
-    protected void validateFieldLegal(PoolItemMatrix item, ImportValidationContext<PoolItemMatrix> context, List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(poolItemMatrixConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -265,16 +183,6 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
      */
     private String businessKey(PoolItemMatrix item) {
         return normalize(item.getPoolCode()) + "\u0001" + normalize(item.getItemCode());
-    }
-
-    /**
-     * 统一编码大小写与尾部空格。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

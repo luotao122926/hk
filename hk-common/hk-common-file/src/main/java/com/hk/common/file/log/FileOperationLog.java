@@ -2,7 +2,6 @@ package com.hk.common.file.log;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
-import com.hk.common.file.enums.FileOperationStatus;
 import com.hk.common.file.enums.FileOperationType;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,11 +25,6 @@ public class FileOperationLog extends BaseEntity {
      * 文件操作类型。
      */
     private FileOperationType operationType;
-
-    /**
-     * 文件操作状态。
-     */
-    private FileOperationStatus status;
 
     /**
      * 文件存储方式。

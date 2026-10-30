@@ -21,7 +21,7 @@ import java.util.Map;
  */
 @Getter
 @Setter
-@TableName(value = "sys_integration_api", autoResultMap = true)
+@TableName(value = "sys_integration_api", autoResultMap = true, excludeProperty = {"status"})
 public class IntegrationApiDefinition extends BaseEntity {
 
     /**

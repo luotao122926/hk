@@ -13,7 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName(value = "job_lock", excludeProperty = {"createBy", "createTime", "updateBy", "updateTime", "remark"})
+@TableName("job_lock")
 public class JobLock extends BaseEntity {
 
     /**

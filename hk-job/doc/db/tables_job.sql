@@ -13,6 +13,11 @@ CREATE TABLE `job_group`
     `address_list` TEXT                 DEFAULT NULL COMMENT '执行器地址列表，多地址逗号分隔',
     `access_token` VARCHAR(255)         DEFAULT NULL COMMENT '执行器AccessToken',
     `update_time`  DATETIME             DEFAULT NULL,
+    `status`       VARCHAR(20)           DEFAULT NULL COMMENT '业务状态编码',
+    `create_by`    VARCHAR(64)           DEFAULT '' COMMENT '创建者',
+    `create_time`  DATETIME              DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by`    VARCHAR(64)           DEFAULT '' COMMENT '更新者',
+    `remark`       VARCHAR(500)          DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`),
     UNIQUE KEY `i_app_name` (`app_name`) USING BTREE
 ) ENGINE = InnoDB
@@ -25,6 +30,11 @@ CREATE TABLE `job_registry`
     `registry_key`   VARCHAR(255) NOT NULL,
     `registry_value` VARCHAR(255) NOT NULL,
     `update_time`    DATETIME DEFAULT NULL,
+    `status`         VARCHAR(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by`      VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    `create_time`    DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by`      VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    `remark`         VARCHAR(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`),
     UNIQUE KEY `i_g_k_v` (`registry_group`, `registry_key`, `registry_value`) USING BTREE
 ) ENGINE = InnoDB
@@ -56,8 +66,12 @@ CREATE TABLE `job_info`
     `trigger_status`            TINYINT      NOT NULL DEFAULT 0 COMMENT '调度状态：0-停止，1-运行',
     `trigger_last_time`         BIGINT       NOT NULL DEFAULT 0 COMMENT '上次调度时间',
     `trigger_next_time`         BIGINT       NOT NULL DEFAULT 0 COMMENT '下次调度时间',
-    `add_time`                  DATETIME              DEFAULT NULL,
     `update_time`               DATETIME              DEFAULT NULL,
+    `status`                    VARCHAR(20)           DEFAULT NULL COMMENT '业务状态编码',
+    `create_by`                 VARCHAR(64)           DEFAULT '' COMMENT '创建者',
+    `create_time`                DATETIME              DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by`                 VARCHAR(64)           DEFAULT '' COMMENT '更新者',
+    `remark`                    VARCHAR(500)          DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4;
@@ -69,8 +83,12 @@ CREATE TABLE `job_logglue`
     `glue_type`   VARCHAR(50) DEFAULT NULL COMMENT 'GLUE类型',
     `glue_source` MEDIUMTEXT  DEFAULT NULL COMMENT 'GLUE源代码',
     `glue_remark` VARCHAR(128) NOT NULL COMMENT 'GLUE备注',
-    `add_time`    DATETIME    DEFAULT NULL,
     `update_time` DATETIME    DEFAULT NULL,
+    `status`      VARCHAR(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by`   VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by`   VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    `remark`      VARCHAR(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4;
@@ -94,6 +112,12 @@ CREATE TABLE `job_log`
     `handle_code`               INT     NOT NULL COMMENT '执行-状态',
     `handle_msg`                TEXT             DEFAULT NULL COMMENT '执行-日志',
     `alarm_status`              TINYINT NOT NULL DEFAULT 0 COMMENT '告警状态：0-默认、1-无需告警、2-告警成功、3-告警失败',
+    `status`                    VARCHAR(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by`                 VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    `create_time`                DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by`                 VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    `update_time`               DATETIME DEFAULT NULL COMMENT '更新时间',
+    `remark`                    VARCHAR(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`),
     KEY                         `i_trigger_time` (`trigger_time`),
     KEY                         `i_handle_code` (`handle_code`),
@@ -110,6 +134,11 @@ CREATE TABLE `job_log_report`
     `suc_count`     INT NOT NULL DEFAULT 0 COMMENT '执行成功-日志数量',
     `fail_count`    INT NOT NULL DEFAULT 0 COMMENT '执行失败-日志数量',
     `update_time`   DATETIME     DEFAULT NULL,
+    `status`        VARCHAR(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by`     VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    `create_time`   DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by`     VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    `remark`        VARCHAR(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`),
     UNIQUE KEY `i_trigger_day` (`trigger_day`) USING BTREE
 ) ENGINE = InnoDB
@@ -121,6 +150,12 @@ CREATE TABLE `job_lock`
 (
     `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
     `lock_name` VARCHAR(50) NOT NULL COMMENT '锁名称',
+    `status` VARCHAR(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    `update_time` DATETIME DEFAULT NULL COMMENT '更新时间',
+    `remark` VARCHAR(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_lock_name` (`lock_name`)
 ) ENGINE = InnoDB

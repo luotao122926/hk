@@ -1,13 +1,9 @@
 package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
-import com.hk.common.security.utils.DictUtils;
-import com.hk.demand.constant.DemandConstants;
 import com.hk.demand.convert.CustomerConvert;
 import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.excel.CustomerExcel;
@@ -22,7 +18,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
  * 客户信息导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 10:30:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Customer> {
@@ -30,57 +26,18 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     @Resource
     private ICustomerService customerService;
 
-    @Resource
-    private CustomerConvert customerConvert;
+    private final CustomerConvert customerConvert;
 
     /**
-     * 获取持久化业务服务。
+     * 注册客户信息导入导出业务。
      *
-     * @return 客户信息业务服务
+     * @param customerService 业务持久化服务
+     * @param customerConvert 业务对象转换器
      */
-    @Override
-    protected ICustomerService getService() {
-        return customerService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "customer";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "客户信息";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<CustomerExcel> getEntityClass() {
-        return CustomerExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<Customer> getPersistenceClass() {
-        return Customer.class;
+    public CustomerExcelService(ICustomerService customerService, CustomerConvert customerConvert) {
+        super(customerService, "customer", "客户信息", customerConvert::toDto);
+        this.customerService = customerService;
+        this.customerConvert = customerConvert;
     }
 
     /**
@@ -96,81 +53,26 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected Customer convertToPersistence(CustomerExcel source) {
-        return ExcelModelMapper.map(source, Customer.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected CustomerExcel convertToExcel(Customer source) {
-        return ExcelModelMapper.map(source, CustomerExcel.class);
-    }
-
-    /**
-     * 汇总预加载唯一编号，行校验不查询数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<Customer> prepareValidation(List<Customer> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<Customer> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<Customer> context) {
+        List<Customer> dataList = context.dataList();
         Set<String> codeSet = new LinkedHashSet<>();
-        boolean requiresGradeDictionary = false;
         for (Customer row : dataList) {
             if (row != null) {
                 if (row.getCustomerCode() != null && !row.getCustomerCode().isBlank()) {
                     codeSet.add(row.getCustomerCode());
                 }
-                if (row.getCustomerGrade() != null && !row.getCustomerGrade().isBlank()) {
-                    requiresGradeDictionary = true;
-                }
             }
         }
-        Map<String, Customer> existing = validationData.getCache(EXISTING, Customer.class);
+        Map<String, Customer> existing = context.getCache(EXISTING, Customer.class);
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> customerService.list(
                 Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch)))
                 .forEach(row -> existing.put(normalize(row.getCustomerCode()), row));
-
-        if (requiresGradeDictionary) {
-            validationData.setDictionaryValues(DictUtils.getRequiredDictValues(DemandConstants.CUSTOMER_GRADE_DICT));
-        }
-        return validationData;
-    }
-
-    /**
-     * 校验必填、长度、数值精度和日期区间。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(Customer item, ImportValidationContext<Customer> context, List<String> errors) {
-        if (item.getCustomerGrade() != null && !item.getCustomerGrade().isBlank()) {
-            Set<String> grades = context.getDictionaryValues();
-            if (!grades.contains(item.getCustomerGrade())) {
-                errors.add("客户等级不在启用的数据字典中");
-            }
-        }
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(customerConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -215,16 +117,6 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
                 errors.add("客户编码已存在");
             }
         }
-    }
-
-    /**
-     * 统一业务编码的大小写及尾部空格比较。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

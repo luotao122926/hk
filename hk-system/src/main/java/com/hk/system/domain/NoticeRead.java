@@ -17,7 +17,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName(value = "sys_notice_read", excludeProperty = {"createBy", "createTime", "updateBy", "updateTime", "remark"})
+@TableName(value = "sys_notice_read", excludeProperty = {"status", "createBy", "createTime", "updateBy", "updateTime", "remark"})
 public class NoticeRead extends BaseEntity {
 
     /**

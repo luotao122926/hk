@@ -16,7 +16,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName("wf_process_version")
+@TableName(value = "wf_process_version", excludeProperty = {"status"})
 public class WorkflowProcessVersion extends BaseEntity {
 
     /**

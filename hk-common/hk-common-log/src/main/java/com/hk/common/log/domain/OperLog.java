@@ -79,11 +79,6 @@ public class OperLog extends BaseEntity {
     private String jsonResult;
 
     /**
-     * 操作状态。
-     */
-    private Integer status;
-
-    /**
      * 错误消息。
      */
     private String errorMsg;

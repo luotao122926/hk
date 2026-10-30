@@ -81,19 +81,18 @@ class ItemWarehouseValidationTest {
         when(items.selectList(any())).thenReturn(List.of(material));
         when(warehouses.selectList(any())).thenReturn(List.of(first, second));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(existing));
-        ItemWarehouseExcelService service = new ItemWarehouseExcelService();
+        ItemWarehouseExcelService service = new ItemWarehouseExcelService(persistence, Mappers.getMapper(ItemWarehouseConvert.class));
         ReflectionTestUtils.setField(service, "itemMapper", items);
         ReflectionTestUtils.setField(service, "warehouseMapper", warehouses);
-        ReflectionTestUtils.setField(service, "itemWarehouseService", persistence);
-        ReflectionTestUtils.setField(service, "itemWarehouseConvert", Mappers.getMapper(ItemWarehouseConvert.class));
 
         List<ItemWarehouse> rows = List.of(relation("item", "store", "org-a"));
-        var validationData = service.prepareValidation(rows, true, "admin");
+        var validationData = new ImportValidationContext<>(0, true, "admin", rows);
+        service.prepareValidation(validationData);
         ImportValidationContext<ItemWarehouse> context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", rows.get(0), context, errors);
         service.validateForeignKey(rows.get(0), context, errors);
-        service.validateUniqueness(rows.get(0), context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", rows.get(0), context, errors);
         assertTrue(errors.isEmpty());
         assertEquals(100L, rows.get(0).getId());
         assertEquals(1L, rows.get(0).getItemId());
@@ -107,7 +106,7 @@ class ItemWarehouseValidationTest {
         assertTrue(errors.contains("仓库编码对应多个组织，请填写组织编码"));
         errors.clear();
         ImportValidationContext<ItemWarehouse> insert = new ImportValidationContext<>(3, false, "admin", rows, validationData);
-        service.validateUniqueness(rows.get(0), insert, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", rows.get(0), insert, errors);
         assertTrue(errors.contains("物料和仓库关系已存在"));
         verify(items, times(1)).selectList(any());
         verify(warehouses, times(1)).selectList(any());
@@ -123,19 +122,17 @@ class ItemWarehouseValidationTest {
         ItemMapper items = mock(ItemMapper.class);
         WarehouseMapper warehouses = mock(WarehouseMapper.class);
         IItemWarehouseService persistence = mock(IItemWarehouseService.class);
-        ItemWarehouseExcelService service = new ItemWarehouseExcelService();
+        ItemWarehouseExcelService service = new ItemWarehouseExcelService(persistence, Mappers.getMapper(ItemWarehouseConvert.class));
         ReflectionTestUtils.setField(service, "itemMapper", items);
         ReflectionTestUtils.setField(service, "warehouseMapper", warehouses);
-        ReflectionTestUtils.setField(service, "itemWarehouseService", persistence);
-        ReflectionTestUtils.setField(service, "itemWarehouseConvert", Mappers.getMapper(ItemWarehouseConvert.class));
-        service.prepareValidation(List.of(), false, "admin");
+        service.prepareValidation(new ImportValidationContext<>(0, false, "admin", List.of()));
         verifyNoInteractions(items, warehouses, persistence);
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
             ItemWarehouse row = relation("", "X".repeat(21), "");
             row.setStatus("INVALID");
             List<String> errors = new ArrayList<>();
-            service.validateFieldLegal(row, new ImportValidationContext<>(2, false, "admin",
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, new ImportValidationContext<>(2, false, "admin",
                     List.of(row), new ImportValidationContext<>(0, false, "admin", List.of())), errors);
             assertTrue(errors.contains("物料编码不能为空"));
             assertTrue(errors.contains("仓库编码不能超过20个字符"));

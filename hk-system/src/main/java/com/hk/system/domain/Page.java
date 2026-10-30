@@ -79,12 +79,6 @@ public class Page extends BaseEntity {
     private String visible;
 
     /**
-     * 启用状态。
-     */
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    private String status;
-
-    /**
      * 权限标识。
      */
     private String perms;
@@ -94,4 +88,14 @@ public class Page extends BaseEntity {
      */
     private String icon;
 
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

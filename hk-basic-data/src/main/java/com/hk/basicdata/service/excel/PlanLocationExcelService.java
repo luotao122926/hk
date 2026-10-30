@@ -7,8 +7,6 @@ import com.hk.basicdata.domain.PlanLocation;
 import com.hk.basicdata.domain.excel.PlanLocationExcel;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IPlanLocationService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -23,7 +21,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 计划地点导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 10:30:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class PlanLocationExcelService extends AbstractExcelService<PlanLocationExcel, PlanLocation> {
@@ -31,60 +29,21 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     @Resource
     private IPlanLocationService planLocationService;
 
-    @Resource
-    private PlanLocationConvert planLocationConvert;
+    private final PlanLocationConvert planLocationConvert;
 
     @Resource
     private OrganizationMapper organizationMapper;
 
     /**
-     * 获取持久化业务服务。
+     * 注册计划地点导入导出业务。
      *
-     * @return 计划地点业务服务
+     * @param planLocationService 业务持久化服务
+     * @param planLocationConvert 业务对象转换器
      */
-    @Override
-    protected IPlanLocationService getService() {
-        return planLocationService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "planLocation";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "计划地点";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<PlanLocationExcel> getEntityClass() {
-        return PlanLocationExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<PlanLocation> getPersistenceClass() {
-        return PlanLocation.class;
+    public PlanLocationExcelService(IPlanLocationService planLocationService, PlanLocationConvert planLocationConvert) {
+        super(planLocationService, "planLocation", "计划地点", planLocationConvert::toDto);
+        this.planLocationService = planLocationService;
+        this.planLocationConvert = planLocationConvert;
     }
 
     /**
@@ -100,38 +59,13 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected PlanLocation convertToPersistence(PlanLocationExcel source) {
-        return ExcelModelMapper.map(source, PlanLocation.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected PlanLocationExcel convertToExcel(PlanLocation source) {
-        return ExcelModelMapper.map(source, PlanLocationExcel.class);
-    }
-
-    /**
-     * 汇总预加载已有地点及组织，逐行校验不访问数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<PlanLocation> prepareValidation(List<PlanLocation> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<PlanLocation> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<PlanLocation> context) {
+        List<PlanLocation> dataList = context.dataList();
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> orgCodes = new LinkedHashSet<>();
         for (PlanLocation row : dataList) {
@@ -144,33 +78,16 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
                 }
             }
         }
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(locationCodes);
         BatchQueryUtils.query(codes, batch -> planLocationService.list(
                 Wrappers.<PlanLocation>lambdaQuery().in(PlanLocation::getPlanLocationCode, batch)))
                 .forEach(row -> existing.put(normalize(row.getPlanLocationCode()), String.valueOf(row.getId())));
-        Map<String, Organization> organizations = validationData.getCache(SOURCES, Organization.class);
+        Map<String, Organization> organizations = context.getCache(SOURCES, Organization.class);
         codes = new ArrayList<>(orgCodes);
         BatchQueryUtils.query(codes, batch -> organizationMapper.selectList(
                 Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch)))
                 .forEach(row -> organizations.put(normalize(row.getOrgCode()), row));
-        return validationData;
-    }
-
-    /**
-     * 校验必填、长度和枚举值，填充默认启用状态。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(PlanLocation item, ImportValidationContext<PlanLocation> context,
-                                      List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(planLocationConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -222,36 +139,6 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
         } else {
             errors.add("所属组织编码不存在");
         }
-    }
-
-    /**
-     * 独立校验数据库唯一性，允许更新时回填已有主键。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateUniqueness(PlanLocation item, ImportValidationContext<PlanLocation> context,
-                                      List<String> errors) {
-        String existingId = context.getCache(EXISTING, String.class).get(normalize(item.getPlanLocationCode()));
-        if (existingId != null) {
-            if (context.updateSupport()) {
-                item.setId(Long.valueOf(existingId));
-            } else {
-                errors.add("计划地点代码已存在");
-            }
-        }
-    }
-
-    /**
-     * 统一业务编码的大小写与尾部空格比较。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

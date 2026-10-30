@@ -71,7 +71,7 @@ public class FileOperationLogService {
             vo.setId(entity.getId());
             vo.setBusinessType(entity.getBusinessType());
             vo.setOperationType(entity.getOperationType() == null ? null : entity.getOperationType().name());
-            vo.setStatus(entity.getStatus() == null ? null : entity.getStatus().name());
+            vo.setStatus(entity.getStatus());
             vo.setStorageType(entity.getStorageType());
             vo.setFileName(entity.getFileName());
             vo.setFileKey(entity.getFileKey());

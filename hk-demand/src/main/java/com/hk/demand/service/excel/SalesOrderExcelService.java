@@ -2,7 +2,6 @@ package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -16,10 +15,8 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -30,7 +27,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 客户订单行导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 10:30:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel, SalesOrder> {
@@ -41,57 +38,18 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
     @Resource
     private ISalesOrderService salesOrderService;
 
-    @Resource
-    private SalesOrderConvert salesOrderConvert;
+    private final SalesOrderConvert salesOrderConvert;
 
     /**
-     * 获取持久化业务服务。
+     * 注册客户订单行导入导出业务。
      *
-     * @return 客户订单行业务服务
+     * @param salesOrderService 业务持久化服务
+     * @param salesOrderConvert 业务对象转换器
      */
-    @Override
-    protected ISalesOrderService getService() {
-        return salesOrderService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "salesOrder";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "客户订单行";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<SalesOrderExcel> getEntityClass() {
-        return SalesOrderExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<SalesOrder> getPersistenceClass() {
-        return SalesOrder.class;
+    public SalesOrderExcelService(ISalesOrderService salesOrderService, SalesOrderConvert salesOrderConvert) {
+        super(salesOrderService, "salesOrder", "客户订单行", salesOrderConvert::toDto);
+        this.salesOrderService = salesOrderService;
+        this.salesOrderConvert = salesOrderConvert;
     }
 
     /**
@@ -107,38 +65,13 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected SalesOrder convertToPersistence(SalesOrderExcel source) {
-        return ExcelModelMapper.map(source, SalesOrder.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected SalesOrderExcel convertToExcel(SalesOrder source) {
-        return ExcelModelMapper.map(source, SalesOrderExcel.class);
-    }
-
-    /**
-     * 汇总预加载唯一编号和客户来源，行校验不查询数据库。
-     *
-     * @param dataList 导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<SalesOrder> prepareValidation(List<SalesOrder> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<SalesOrder> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<SalesOrder> context) {
+        List<SalesOrder> dataList = context.dataList();
         Set<String> codeSet = new LinkedHashSet<>();
         Set<String> customerCodes = new LinkedHashSet<>();
         for (SalesOrder row : dataList) {
@@ -152,33 +85,17 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
                 }
             }
         }
-        Map<String, SalesOrder> existing = validationData.getCache(EXISTING, SalesOrder.class);
+        Map<String, SalesOrder> existing = context.getCache(EXISTING, SalesOrder.class);
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> salesOrderService.list(
                 Wrappers.<SalesOrder>lambdaQuery().in(SalesOrder::getOrderLineId, batch)))
                 .forEach(row -> existing.put(normalize(row.getOrderLineId()), row));
 
-        Map<String, Customer> customers = validationData.getCache(SOURCES, Customer.class);
+        Map<String, Customer> customers = context.getCache(SOURCES, Customer.class);
         codes = new ArrayList<>(customerCodes);
         BatchQueryUtils.query(codes, batch -> customerMapper.selectList(
                 Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch)))
                 .forEach(row -> customers.put(normalize(row.getCustomerCode()), row));
-        return validationData;
-    }
-
-    /**
-     * 校验必填、长度、数值精度和日期区间。
-     *
-     * @param item 导入实体
-     * @param context 校验上下文
-     * @param errors 当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(salesOrderConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -248,16 +165,6 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
                 errors.add("订单行编号已存在");
             }
         }
-    }
-
-    /**
-     * 统一业务编码的大小写及尾部空格比较。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

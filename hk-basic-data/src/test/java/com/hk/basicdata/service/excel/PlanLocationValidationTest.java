@@ -45,19 +45,19 @@ class PlanLocationValidationTest {
         existing.setId(3L);
         when(organizations.selectList(any())).thenReturn(List.of(organization));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(existing));
-        PlanLocationExcelService service = new PlanLocationExcelService();
+        PlanLocationExcelService service = new PlanLocationExcelService(persistence, Mappers.getMapper(PlanLocationConvert.class));
         ReflectionTestUtils.setField(service, "organizationMapper", organizations);
-        ReflectionTestUtils.setField(service, "planLocationService", persistence);
         PlanLocation row = location("pl");
         row.setOrgCode("org");
         List<PlanLocation> rows = List.of(row);
 
-        var validationData = service.prepareValidation(rows, true, "admin");
+        var validationData = new ImportValidationContext<>(0, true, "admin", rows);
+        service.prepareValidation(validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
         service.validateForeignKey(row, context, errors);
-        service.validateUniqueness(row, context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, context, errors);
         assertTrue(errors.isEmpty());
         assertEquals(3L, row.getId());
         assertEquals(8L, row.getOrgId());
@@ -76,7 +76,7 @@ class PlanLocationValidationTest {
         service.validateForeignKey(row, context, errors);
         assertTrue(errors.contains("所属组织编码不存在"));
         errors.clear();
-        service.validateUniqueness(row, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
         assertTrue(errors.contains("计划地点代码已存在"));
         verify(organizations, times(1)).selectList(any());
         verify(persistence, times(1)).list(any(Wrapper.class));
@@ -88,8 +88,7 @@ class PlanLocationValidationTest {
      */
     @Test
     void validatesFieldsAndDefaultEnabledValues() {
-        PlanLocationExcelService service = new PlanLocationExcelService();
-        ReflectionTestUtils.setField(service, "planLocationConvert", Mappers.getMapper(PlanLocationConvert.class));
+        PlanLocationExcelService service = new PlanLocationExcelService(mock(IPlanLocationService.class), Mappers.getMapper(PlanLocationConvert.class));
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
             PlanLocation row = location("");
@@ -99,18 +98,18 @@ class PlanLocationValidationTest {
             ImportValidationContext<PlanLocation> context =
                     new ImportValidationContext<>(2, false, "admin", List.of(row));
             List<String> errors = new ArrayList<>();
-            service.validateFieldLegal(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
             assertTrue(errors.contains("计划地点代码不能为空"));
             assertTrue(errors.contains("地点名称不能超过50个字符"));
             assertTrue(errors.contains("地点类型只能为工厂、仓或DC"));
             assertTrue(errors.contains("状态只能为0（启用）或1（停用）"));
             row = location("X".repeat(21));
             errors.clear();
-            service.validateFieldLegal(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
             assertTrue(errors.contains("计划地点代码不能超过20个字符"));
             row = location("PL");
             errors.clear();
-            service.validateFieldLegal(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
             assertTrue(errors.isEmpty());
             assertEquals("0", row.getStatus());
         }

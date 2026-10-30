@@ -47,10 +47,8 @@ class ResourceImportTest {
         original.setPoolCode("CODE");
         when(reference.selectList(any())).thenReturn(List.of(source));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(original));
-        var service = new ResourcePoolExcelService();
+        var service = new ResourcePoolExcelService(persistence, Mappers.getMapper(ResourcePoolConvert.class));
         ReflectionTestUtils.setField(service, "planLocationMapper", reference);
-        ReflectionTestUtils.setField(service, "resourcePoolService", persistence);
-        ReflectionTestUtils.setField(service, "resourcePoolConvert", Mappers.getMapper(ResourcePoolConvert.class));
         var row = new ResourcePool();
         row.setPoolCode("code");
         row.setPoolName("名称");
@@ -61,12 +59,13 @@ class ResourceImportTest {
 
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            var validationData = service.prepareValidation(data, true, "admin");
+            var validationData = new ImportValidationContext<>(0, true, "admin", data);
+            service.prepareValidation(validationData);
             var context = new ImportValidationContext<>(2, true, "admin", data, validationData);
             var errors = new ArrayList<String>();
-            service.validateFieldLegal(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
             ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
-            service.validateUniqueness(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, context, errors);
             assertTrue(errors.isEmpty(), errors.toString());
             assertEquals(2L, row.getId());
             assertEquals(1L, row.getPlanLocationId());
@@ -77,7 +76,7 @@ class ResourceImportTest {
             errors.clear();
             row.setPlanLocationCode("MISSING");
             row.setPoolType("UNKNOWN");
-            service.validateFieldLegal(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
             assertTrue(errors.stream().anyMatch(message -> message.contains("不存在")));
             assertTrue(errors.stream().anyMatch(message -> message.contains("类型")));
             verify(reference).selectList(any());
@@ -102,10 +101,8 @@ class ResourceImportTest {
         original.setResourceCode("CODE");
         when(reference.selectList(any())).thenReturn(List.of(source));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(original));
-        var service = new ResourceExcelService();
+        var service = new ResourceExcelService(persistence, Mappers.getMapper(ResourceConvert.class));
         ReflectionTestUtils.setField(service, "poolMapper", reference);
-        ReflectionTestUtils.setField(service, "resourceService", persistence);
-        ReflectionTestUtils.setField(service, "resourceConvert", Mappers.getMapper(ResourceConvert.class));
         var row = new Resource();
         row.setResourceCode("code");
         row.setResourceName("名称");
@@ -116,12 +113,13 @@ class ResourceImportTest {
 
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            var validationData = service.prepareValidation(data, true, "admin");
+            var validationData = new ImportValidationContext<>(0, true, "admin", data);
+            service.prepareValidation(validationData);
             var context = new ImportValidationContext<>(2, true, "admin", data, validationData);
             var errors = new ArrayList<String>();
-            service.validateFieldLegal(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
             ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
-            service.validateUniqueness(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, context, errors);
             assertTrue(errors.isEmpty(), errors.toString());
             assertEquals(2L, row.getId());
             assertEquals(1L, row.getPoolId());
@@ -132,7 +130,7 @@ class ResourceImportTest {
             errors.clear();
             row.setPoolCode("MISSING");
             row.setResourceType("UNKNOWN");
-            service.validateFieldLegal(row, context, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
             assertTrue(errors.stream().anyMatch(message -> message.contains("不存在")));
             assertTrue(errors.stream().anyMatch(message -> message.contains("类型")));
             verify(reference).selectList(any());

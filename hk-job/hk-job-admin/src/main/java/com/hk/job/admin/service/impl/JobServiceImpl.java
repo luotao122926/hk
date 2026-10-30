@@ -164,7 +164,7 @@ public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo, JobI
         }
 
         // add in db
-        jobInfo.setAddTime(new Date());
+        jobInfo.setCreateTime(new Date());
         jobInfo.setUpdateTime(new Date());
         jobInfo.setGlueUpdatetime(new Date());
         // remove the whitespace
@@ -315,6 +315,7 @@ public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo, JobI
         exists_jobInfo.setExecutorFailRetryCount(jobInfo.getExecutorFailRetryCount());
         exists_jobInfo.setChildJobId(jobInfo.getChildJobId());
         exists_jobInfo.setTriggerNextTime(nextTriggerTime);
+        exists_jobInfo.setRemark(jobInfo.getRemark());
 
         exists_jobInfo.setUpdateTime(new Date());
         jobInfoMapper.update(exists_jobInfo);

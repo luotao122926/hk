@@ -4,6 +4,8 @@ import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Date;
+
 /**
  * 调度任务请求数据传输对象。
  *
@@ -18,6 +20,11 @@ public class JobInfoDTO extends BaseDTO {
      * 任务标识。
      */
     private Long id;
+
+    /**
+     * 创建时间查询条件。
+     */
+    private Date createTime;
 
     /**
      * 执行器组标识。

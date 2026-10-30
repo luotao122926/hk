@@ -2,10 +2,13 @@ package com.hk.common.core.excel.importer.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.core.web.domain.BaseDTO;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.framework.ProxyFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CyclicBarrier;
@@ -14,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 import static com.hk.common.core.excel.importer.model.ImportValidationContext.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.*;
 
 /**
  * 多关联缓存共享、类型约束及同一服务并发导入隔离测试。
@@ -23,6 +26,18 @@ import static org.mockito.Mockito.mock;
  * @date 2026-10-29 12:00:00
  */
 class ExcelValidationCacheTest {
+
+    /**
+     * 父类统一编码比较规则，兼容空值、大小写及尾部空白，并保留有意义的前导空白。
+     */
+    @Test
+    void normalizesImportKeysConsistently() {
+        DefaultService service = new DefaultService(mock(IService.class));
+        assertEquals("", service.normalize(null));
+        assertEquals("item", service.normalize("ITEM \t"));
+        assertEquals(" item", service.normalize(" ITEM "));
+        assertEquals("", service.normalize(" \t"));
+    }
 
     /**
      * 主要业务关联缓存名称。
@@ -38,6 +53,77 @@ class ExcelValidationCacheTest {
      * 不同类型的关联缓存名称。
      */
     private static final String CODES = "codes";
+
+    /**
+     * 默认转换正确区分模型与持久化类型，代理调用保持泛型和业务元数据有效。
+     */
+    @Test
+    void resolvesTypesAndDefaultConversionsThroughProxy() {
+        DefaultService target = new DefaultService(mock(IService.class));
+        ProxyFactory factory = new ProxyFactory(target);
+        factory.setProxyTargetClass(true);
+        DefaultService service = DefaultService.class.cast(factory.getProxy());
+        assertSame(BaseDTO.class, service.getEntityClass());
+        assertSame(BaseEntity.class, target.getPersistenceClass());
+        assertEquals("defaults", service.getBusinessType());
+        assertEquals("默认策略", service.getSheetName());
+
+        BaseDTO source = new BaseDTO();
+        source.setRemark(PRIMARY);
+        BaseEntity entity = target.convertToPersistence(source);
+        assertEquals(PRIMARY, entity.getRemark());
+        assertEquals(PRIMARY, target.convertToExcel(entity).getRemark());
+        assertNull(target.convertToPersistence(null));
+        assertNull(target.convertToExcel(null));
+    }
+
+    /**
+     * 标准唯一性校验支持字符串主键回填、重复报错和未命中放行，不查询数据库或混入批内校验。
+     */
+    @Test
+    void validatesExistingKeysAndAssignsDefaultId() {
+        IService<BaseEntity> persistence = mock(IService.class);
+        DefaultService service = new DefaultService(persistence);
+        BaseEntity entity = new BaseEntity();
+        entity.setRemark(PRIMARY);
+        var batch = new ImportValidationContext<>(0, true, "admin", List.of(entity));
+        batch.getCache(EXISTING, String.class).put(PRIMARY, "42");
+        var update = new ImportValidationContext<>(2, true, "admin", List.of(entity), batch);
+        List<String> errors = new ArrayList<>();
+        service.validateUniqueness(entity, update, errors);
+        assertEquals(42L, entity.getId());
+        assertTrue(errors.isEmpty());
+
+        entity.setId(null);
+        var insert = new ImportValidationContext<>(2, false, "admin", List.of(entity), batch);
+        service.validateUniqueness(entity, insert, errors);
+        assertEquals(List.of("数据已存在"), errors);
+        assertNull(entity.getId());
+        errors.clear();
+        entity.setRemark(SECONDARY);
+        service.validateUniqueness(entity, update, errors);
+        assertTrue(errors.isEmpty());
+        assertNull(entity.getId());
+        service.validateBatchUnique(entity, update, errors);
+        assertTrue(errors.isEmpty());
+        verifyNoInteractions(persistence);
+    }
+
+    /**
+     * 没有预加载需求的策略直接使用父类空实现，不访问数据库且不同批次互相隔离。
+     */
+    @Test
+    void usesOptionalPreparationWithoutSubclassOverride() {
+        IService<BaseEntity> persistence = mock(IService.class);
+        DefaultService service = new DefaultService(persistence);
+        ImportValidationContext<BaseEntity> first = new ImportValidationContext<>(0, true, "admin", List.of());
+        ImportValidationContext<BaseEntity> second = new ImportValidationContext<>(0, true, "admin", List.of());
+        service.prepareValidation(first);
+        service.prepareValidation(second);
+        first.getCache(EXISTING, String.class).put(PRIMARY, "42");
+        assertTrue(second.getCache(EXISTING, String.class).isEmpty());
+        verifyNoInteractions(persistence);
+    }
 
     /**
      * 多个同类型和不同类型关联集合按名称独立存放，同批次各行共享原始对象。
@@ -176,12 +262,53 @@ class ExcelValidationCacheTest {
     }
 
     /**
+     * 验证父类默认类型解析、模型转换及标准唯一性校验的最小业务策略。
+     *
+     * @author hk
+     * @date 2026-10-30 10:30:00
+     */
+    public static class DefaultService extends AbstractExcelService<BaseDTO, BaseEntity> {
+
+        /**
+         * 注册最小业务策略。
+         *
+         * @param service 测试持久化服务
+         */
+        public DefaultService(IService<BaseEntity> service) {
+            super(service, "defaults", "默认策略");
+        }
+
+        /**
+         * 测试不执行导出查询。
+         *
+         * @param query 导出查询条件
+         * @return 空集合
+         */
+        @Override
+        protected List<BaseEntity> selectPersistenceData(BaseEntity query) {
+            return List.of();
+        }
+
+        /**
+         * 使用备注作为测试唯一键。
+         *
+         * @param item 当前实体
+         * @param context 当前导入批次
+         * @return 测试唯一键
+         */
+        @Override
+        protected Object getBatchUniqueValue(BaseEntity item, ImportValidationContext<BaseEntity> context) {
+            return item.getRemark();
+        }
+    }
+
+    /**
      * 通过真实导入入口验证批次状态隔离的轻量策略。
      *
      * @author hk
      * @date 2026-10-29 12:00:00
      */
-    private static class CacheService extends AbstractExcelService<String, String> {
+    private static class CacheService extends AbstractExcelService<String, BaseEntity> {
 
         /**
          * 同步两个测试导入到缓存已发布的位置。
@@ -194,28 +321,21 @@ class ExcelValidationCacheTest {
          * @param barrier 并发同步屏障，不并发时为空
          */
         private CacheService(CyclicBarrier barrier) {
+            super(mock(IService.class), "cacheTest", "缓存隔离");
             this.barrier = barrier;
         }
 
         /**
-         * 测试流程禁止访问数据库。
-         *
-         * @return 不返回数据库服务
-         */
-        @Override
-        protected IService<String> getService() {
-            throw new UnsupportedOperationException("测试不访问数据库");
-        }
-
-        /**
-         * 保留测试输入。
+         * 将测试输入封装为基础实体。
          *
          * @param source 测试输入
-         * @return 测试输入
+         * @return 承载测试输入的基础实体
          */
         @Override
-        protected String convertToPersistence(String source) {
-            return source;
+        protected BaseEntity convertToPersistence(String source) {
+            BaseEntity entity = new BaseEntity();
+            entity.setRemark(source);
+            return entity;
         }
 
         /**
@@ -225,28 +345,8 @@ class ExcelValidationCacheTest {
          * @return 测试输出
          */
         @Override
-        protected String convertToExcel(String source) {
-            return source;
-        }
-
-        /**
-         * 获取测试持久化模型。
-         *
-         * @return 字符串类型
-         */
-        @Override
-        protected Class<String> getPersistenceClass() {
-            return String.class;
-        }
-
-        /**
-         * 获取测试导入模型。
-         *
-         * @return 字符串类型
-         */
-        @Override
-        public Class<String> getEntityClass() {
-            return String.class;
+        protected String convertToExcel(BaseEntity source) {
+            return source.getRemark();
         }
 
         /**
@@ -256,43 +356,19 @@ class ExcelValidationCacheTest {
          * @return 空列表
          */
         @Override
-        protected List<String> selectPersistenceData(String query) {
+        protected List<BaseEntity> selectPersistenceData(BaseEntity query) {
             return List.of();
-        }
-
-        /**
-         * 获取测试业务编码。
-         *
-         * @return 测试业务编码
-         */
-        @Override
-        public String getBusinessType() {
-            return "cacheTest";
-        }
-
-        /**
-         * 获取测试工作表名称。
-         *
-         * @return 工作表名称
-         */
-        @Override
-        public String getSheetName() {
-            return "缓存隔离";
         }
 
         /**
          * 使用同名关联键发布不同批次数据，并等待另一批次完成发布。
          *
-         * @param dataList       批次数据
-         * @param updateSupport  是否支持更新
-         * @param operName       操作人
-         * @return 本批次独享的强类型数据
+         * @param context 当前导入批次上下文
          */
         @Override
-        protected ImportValidationContext<String> prepareValidation(List<String> dataList, boolean updateSupport, String operName) {
-            ImportValidationContext<String> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
-            validationData.getCache(SOURCES, String.class).put("shared", dataList.get(0));
-            validationData.getCache(EXISTING, String.class).put("shared", operName);
+        protected void prepareValidation(ImportValidationContext<BaseEntity> context) {
+            context.getCache(SOURCES, String.class).put("shared", context.dataList().get(0).getRemark());
+            context.getCache(EXISTING, String.class).put("shared", context.operName());
             try {
                 barrier.await(10, TimeUnit.SECONDS);
             } catch (InterruptedException ex) {
@@ -301,7 +377,6 @@ class ExcelValidationCacheTest {
             } catch (Exception ex) {
                 throw new IllegalStateException(ex);
             }
-            return validationData;
         }
 
         /**
@@ -312,9 +387,9 @@ class ExcelValidationCacheTest {
          * @param errors  校验错误
          */
         @Override
-        protected void validateFieldLegal(String item, ImportValidationContext<String> context,
+        protected void validateFieldLegal(BaseEntity item, ImportValidationContext<BaseEntity> context,
                                           List<String> errors) {
-            assertEquals(item, context.getCache(SOURCES, String.class).get("shared"));
+            assertEquals(item.getRemark(), context.getCache(SOURCES, String.class).get("shared"));
             assertEquals(context.operName(), context.getCache(EXISTING, String.class).get("shared"));
 
         }
@@ -327,8 +402,8 @@ class ExcelValidationCacheTest {
          * @return 固定的批内唯一值
          */
         @Override
-        protected Object getBatchUniqueValue(String item,
-                                             ImportValidationContext<String> context) {
+        protected Object getBatchUniqueValue(BaseEntity item,
+                                             ImportValidationContext<BaseEntity> context) {
             return "sameValue";
         }
 
@@ -340,7 +415,7 @@ class ExcelValidationCacheTest {
          * @param operName      操作人
          */
         @Override
-        protected void saveData(List<String> dataList, boolean updateSupport, String operName) {
+        protected void saveData(List<BaseEntity> dataList, boolean updateSupport, String operName) {
         }
     }
 

@@ -81,10 +81,5 @@ public class InTransitInventory extends BaseEntity {
      */
     private String receiptStatus;
 
-    /**
-     * 启停状态。
-     */
-    private String status;
-
 }
 

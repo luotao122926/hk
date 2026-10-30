@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName("sys_integration_auth")
+@TableName(value = "sys_integration_auth", excludeProperty = {"status"})
 public class IntegrationAuthDefinition extends BaseEntity {
 
     /**

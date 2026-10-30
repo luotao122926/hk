@@ -114,7 +114,7 @@ public class JobCodeController extends BaseController {
         jobLogGlue.setGlueSource(glueSource);
         jobLogGlue.setGlueRemark(glueRemark);
 
-        jobLogGlue.setAddTime(new Date());
+        jobLogGlue.setCreateTime(new Date());
         jobLogGlue.setUpdateTime(new Date());
         jobLogGlueMapper.save(jobLogGlue);
 

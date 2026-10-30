@@ -9,8 +9,6 @@ import com.hk.basicdata.domain.excel.ItemWarehouseExcel;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IItemWarehouseService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -26,7 +24,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.RE
  * 物料仓库关系导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 00:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class ItemWarehouseExcelService
@@ -35,8 +33,7 @@ public class ItemWarehouseExcelService
     @Resource
     private IItemWarehouseService itemWarehouseService;
 
-    @Resource
-    private ItemWarehouseConvert itemWarehouseConvert;
+    private final ItemWarehouseConvert itemWarehouseConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -45,53 +42,15 @@ public class ItemWarehouseExcelService
     private WarehouseMapper warehouseMapper;
 
     /**
-     * 获取持久化业务服务。
+     * 注册物料仓库关系导入导出业务。
      *
-     * @return 持久化业务服务
+     * @param itemWarehouseService 业务持久化服务
+     * @param itemWarehouseConvert 业务对象转换器
      */
-    @Override
-    protected IItemWarehouseService getService() {
-        return itemWarehouseService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "itemWarehouse";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "物料仓库关系";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 导入导出模型类型
-     */
-    @Override
-    public Class<ItemWarehouseExcel> getEntityClass() {
-        return ItemWarehouseExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 持久化实体类型
-     */
-    @Override
-    protected Class<ItemWarehouse> getPersistenceClass() {
-        return ItemWarehouse.class;
+    public ItemWarehouseExcelService(IItemWarehouseService itemWarehouseService, ItemWarehouseConvert itemWarehouseConvert) {
+        super(itemWarehouseService, "itemWarehouse", "物料仓库关系", itemWarehouseConvert::toDto);
+        this.itemWarehouseService = itemWarehouseService;
+        this.itemWarehouseConvert = itemWarehouseConvert;
     }
 
     /**
@@ -107,38 +66,13 @@ public class ItemWarehouseExcelService
     }
 
     /**
-     * 将独立 Excel 模型转换为持久化实体。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入数据
-     * @return 持久化实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected ItemWarehouse convertToPersistence(ItemWarehouseExcel source) {
-        return ExcelModelMapper.map(source, ItemWarehouse.class);
-    }
-
-    /**
-     * 将持久化实体转换为独立 Excel 模型。
-     *
-     * @param source 持久化实体
-     * @return 导出数据
-     */
-    @Override
-    protected ItemWarehouseExcel convertToExcel(ItemWarehouse source) {
-        return ExcelModelMapper.map(source, ItemWarehouseExcel.class);
-    }
-
-    /**
-     * 汇总预加载物料、仓库及已有关系，逐行校验阶段不访问数据库。
-     *
-     * @param dataList       当前导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<ItemWarehouse> prepareValidation(List<ItemWarehouse> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<ItemWarehouse> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<ItemWarehouse> context) {
+        List<ItemWarehouse> dataList = context.dataList();
         Set<String> itemCodes = new LinkedHashSet<>();
         Set<String> warehouseCodes = new LinkedHashSet<>();
         for (ItemWarehouse row : dataList) {
@@ -151,8 +85,8 @@ public class ItemWarehouseExcelService
                 }
             }
         }
-        Map<String, Item> items = validationData.getCache(SOURCES, Item.class);
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+        Map<String, Item> items = context.getCache(SOURCES, Item.class);
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(itemCodes);
         BatchQueryUtils.query(codes, batch -> itemMapper.selectList(
                 Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)))
@@ -160,28 +94,11 @@ public class ItemWarehouseExcelService
         BatchQueryUtils.query(codes, batch -> itemWarehouseService.list(
                 Wrappers.<ItemWarehouse>lambdaQuery().in(ItemWarehouse::getItemCode, batch)))
                 .forEach(row -> existing.put(normalize(row.getItemCode()) + ":" + row.getWarehouseId(), String.valueOf(row.getId())));
-        Map<String, Warehouse> warehouses = validationData.getCache(REFERENCES, Warehouse.class);
+        Map<String, Warehouse> warehouses = context.getCache(REFERENCES, Warehouse.class);
         codes = new ArrayList<>(warehouseCodes);
         BatchQueryUtils.query(codes, batch -> warehouseMapper.selectList(
                 Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, batch)))
                 .forEach(row -> warehouses.put(String.valueOf(row.getId()), row));
-        return validationData;
-    }
-
-    /**
-     * 校验必填、长度和状态取值。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
-                                      List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(itemWarehouseConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -282,16 +199,6 @@ public class ItemWarehouseExcelService
             }
         }
         return matches;
-    }
-
-    /**
-     * 规范化业务编码，保持批次比较的大小写及尾部空格语义。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import {computed, reactive, ref, shallowRef, watch} from 'vue'
-import {createEmptyInventoryBalance, getCommonApiOptions, type InventoryBalanceRow, type LabelValue} from '@hk/core'
+import {runtimeEnv} from '@hk/config/runtime'
+import {createEmptyInventoryBalance, getCommonApiOptions, getCommonEnumOptions, type InventoryBalanceRow, type LabelValue} from '@hk/core'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
+import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
@@ -63,31 +65,10 @@ async function loadwarehouseId() {
   }
 }
 
-const inventoryTypeRows = ref<LabelValue[]>([])
-const inventoryTypePage = shallowRef(0)
-const inventoryTypeHasMore = shallowRef(true)
-const inventoryTypeLoading = shallowRef(false)
-const inventoryTypeOptions = computed(() => model.inventoryType && !inventoryTypeRows.value.some(option => option.value === model.inventoryType)
-    ? [{
-      value: model.inventoryType,
-      label: model.inventoryType as string
-    }, ...inventoryTypeRows.value] : inventoryTypeRows.value)
+const inventoryTypeOptions = ref<LabelValue<string>[]>([])
 
-async function loadinventoryType() {
-  if (inventoryTypeLoading.value || !inventoryTypeHasMore.value) {
-    return
-  }
-  inventoryTypeLoading.value = true
-  try {
-    const result = await getCommonApiOptions('/system/dict/data/options/inventory_type', inventoryTypePage.value + 1, {}, false)
-    inventoryTypeRows.value.push(...result.rows)
-    inventoryTypePage.value = result.pageNum
-    inventoryTypeHasMore.value = result.hasMore
-  } catch (error) {
-    optionError.value = error instanceof Error ? error.message : '加载库存类型失败'
-  } finally {
-    inventoryTypeLoading.value = false
-  }
+async function loadInventoryTypes() {
+  inventoryTypeOptions.value = await getCommonEnumOptions('InventoryType', runtimeEnv.prefixes.basicData, false)
 }
 
 watch(() => props.modelValue, value => {
@@ -104,7 +85,7 @@ watch(() => props.open, async open => {
     await Promise.all([
       planUnitIdPage.value === 0 ? loadplanUnitId() : Promise.resolve(),
       warehouseIdPage.value === 0 ? loadwarehouseId() : Promise.resolve(),
-      inventoryTypePage.value === 0 ? loadinventoryType() : Promise.resolve()
+      loadInventoryTypes()
     ])
   } catch (error) {
     optionError.value = error instanceof Error ? error.message : '加载枚举失败'
@@ -142,9 +123,7 @@ watch(() => props.open, async open => {
       </label>
       <label class="system-dialog-field" data-column-code="inventoryType">
         <span>库存类型</span>
-        <SystemPagedSelectField v-model="model.inventoryType" :has-more="inventoryTypeHasMore"
-                                :loading-more="inventoryTypeLoading" :options="inventoryTypeOptions"
-                                @load-more="loadinventoryType"/>
+        <SystemSelectField v-model="model.inventoryType" :options="inventoryTypeOptions"/>
       </label>
       <label class="system-dialog-field" data-column-code="inventoryUpperLimit">
         <span>库存上限</span><input v-model="model.inventoryUpperLimit" min="0" step="0.0001" type="number"/>

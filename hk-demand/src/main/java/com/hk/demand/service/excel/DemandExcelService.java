@@ -1,8 +1,6 @@
 package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -20,7 +18,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
  * 其他需求导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 10:30:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand> {
@@ -28,57 +26,18 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
     @Resource
     private IDemandService demandService;
 
-    @Resource
-    private DemandConvert demandConvert;
+    private final DemandConvert demandConvert;
 
     /**
-     * 获取持久化业务服务。
+     * 注册其他需求导入导出业务。
      *
-     * @return 其他需求业务服务
+     * @param demandService 业务持久化服务
+     * @param demandConvert 业务对象转换器
      */
-    @Override
-    protected IDemandService getService() {
-        return demandService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "demand";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "其他需求";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<DemandExcel> getEntityClass() {
-        return DemandExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<Demand> getPersistenceClass() {
-        return Demand.class;
+    public DemandExcelService(IDemandService demandService, DemandConvert demandConvert) {
+        super(demandService, "demand", "其他需求", demandConvert::toDto);
+        this.demandService = demandService;
+        this.demandConvert = demandConvert;
     }
 
     /**
@@ -94,38 +53,13 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected Demand convertToPersistence(DemandExcel source) {
-        return ExcelModelMapper.map(source, Demand.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected DemandExcel convertToExcel(Demand source) {
-        return ExcelModelMapper.map(source, DemandExcel.class);
-    }
-
-    /**
-     * 汇总预加载唯一编号，行校验不查询数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<Demand> prepareValidation(List<Demand> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<Demand> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<Demand> context) {
+        List<Demand> dataList = context.dataList();
         Set<String> codeSet = new LinkedHashSet<>();
         for (Demand row : dataList) {
             if (row != null) {
@@ -137,27 +71,11 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
                 }
             }
         }
-        Map<String, Demand> existing = validationData.getCache(EXISTING, Demand.class);
+        Map<String, Demand> existing = context.getCache(EXISTING, Demand.class);
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> demandService.list(
                 Wrappers.<Demand>lambdaQuery().in(Demand::getDemandRowId, batch)))
                 .forEach(row -> existing.put(normalize(row.getDemandRowId()), row));
-        return validationData;
-    }
-
-    /**
-     * 校验必填、长度、数值精度和日期区间。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(Demand item, ImportValidationContext<Demand> context, List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(demandConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -202,16 +120,6 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
                 errors.add("需求行编号已存在");
             }
         }
-    }
-
-    /**
-     * 统一业务编码的大小写及尾部空格比较。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

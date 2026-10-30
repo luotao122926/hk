@@ -3,10 +3,7 @@ package com.hk.system.domain;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
-import com.hk.common.log.enums.BusinessStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -28,12 +25,6 @@ public class Logininfor extends BaseEntity {
      */
     @Excel(name = "用户账号")
     private String userName;
-
-    /**
-     * 状态 0成功 1失败
-     */
-    @Excel(name = "状态", converter = EnumExcelConverter.class, enumClass = BusinessStatus.class)
-    private String status;
 
     /**
      * 地址

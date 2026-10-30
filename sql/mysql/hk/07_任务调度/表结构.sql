@@ -34,6 +34,11 @@ CREATE TABLE IF NOT EXISTS `job_group`
     255
 ) DEFAULT NULL COMMENT '执行器AccessToken',
     `update_time` datetime DEFAULT NULL,
+    `status` varchar(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
     `id`
@@ -115,7 +120,6 @@ CREATE TABLE IF NOT EXISTS `job_info`
     `trigger_status` tinyint NOT NULL DEFAULT '0' COMMENT '调度状态：0-停止，1-运行',
     `trigger_last_time` bigint NOT NULL DEFAULT '0' COMMENT '上次调度时间',
     `trigger_next_time` bigint NOT NULL DEFAULT '0' COMMENT '下次调度时间',
-    `add_time` datetime DEFAULT NULL,
     `update_time` datetime DEFAULT NULL,
     `job_group_appname` varchar
 (
@@ -125,6 +129,11 @@ CREATE TABLE IF NOT EXISTS `job_info`
 (
     64
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '执行器名称快照',
+    `status` varchar(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
     `id`
@@ -136,6 +145,12 @@ CREATE TABLE IF NOT EXISTS `job_lock`
 (
     `id` bigint NOT NULL AUTO_INCREMENT,
     `lock_name` varchar(50) NOT NULL COMMENT '锁名称',
+    `status` varchar(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_lock_name` (`lock_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci;
@@ -194,6 +209,12 @@ CREATE TABLE IF NOT EXISTS `job_log`
 (
     64
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '执行器名称快照',
+    `status` varchar(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
     `id`
@@ -258,6 +279,11 @@ CREATE TABLE IF NOT EXISTS `job_log_report`
     datetime
     DEFAULT
     NULL,
+    `status` varchar(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY
     KEY
 (
@@ -293,12 +319,16 @@ CREATE TABLE IF NOT EXISTS `job_logglue`
 (
     128
 ) NOT NULL COMMENT 'GLUE备注',
-    `add_time` datetime DEFAULT NULL,
     `update_time` datetime DEFAULT NULL,
     `job_name` varchar
 (
     255
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '任务名称快照',
+    `status` varchar(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
     `id`
@@ -327,6 +357,11 @@ CREATE TABLE IF NOT EXISTS `job_registry`
     255
 ) NOT NULL,
     `update_time` datetime DEFAULT NULL,
+    `status` varchar(20) DEFAULT NULL COMMENT '业务状态编码',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建者',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新者',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
     `id`

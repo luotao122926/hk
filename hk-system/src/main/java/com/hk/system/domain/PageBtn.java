@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.Serializable;
 
 /**
  * 系统页面和按钮关联表 sys_page_btn
@@ -15,7 +14,7 @@ import java.io.Serializable;
  */
 @Getter
 @Setter
-@TableName(value = "sys_page_btn", excludeProperty = {"id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
+@TableName(value = "sys_page_btn", excludeProperty = {"status", "id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
 public class PageBtn extends BaseEntity {
 
     /**

@@ -15,7 +15,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  */
 @Getter
 @Setter
-@TableName(value = "sys_user_role", excludeProperty = {"id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
+@TableName(value = "sys_user_role", excludeProperty = {"status", "id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
 public class UserRole extends BaseEntity {
 
     /**

@@ -1,6 +1,8 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.hk.basicdata.convert.PoolCapacityBucketConvert;
+import com.hk.basicdata.convert.PoolItemMatrixConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.PoolCapacityBucket;
 import com.hk.basicdata.domain.PoolItemMatrix;
@@ -14,6 +16,7 @@ import com.hk.basicdata.service.IPoolItemMatrixService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -106,21 +109,21 @@ class PoolPlanningValidationTest {
         when(pools.selectList(any())).thenReturn(List.of(pool));
         when(items.selectList(any())).thenReturn(List.of(item));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(existing));
-        PoolItemMatrixExcelService service = new PoolItemMatrixExcelService();
+        PoolItemMatrixExcelService service = new PoolItemMatrixExcelService(persistence, Mappers.getMapper(PoolItemMatrixConvert.class));
         ReflectionTestUtils.setField(service, "resourcePoolMapper", pools);
         ReflectionTestUtils.setField(service, "itemMapper", items);
-        ReflectionTestUtils.setField(service, "poolItemMatrixService", persistence);
         PoolItemMatrix row = new PoolItemMatrix();
         row.setPoolCode("pool");
         row.setItemCode("item");
         List<PoolItemMatrix> rows = List.of(row);
 
-        var validationData = service.prepareValidation(rows, true, "admin");
+        var validationData = new ImportValidationContext<>(0, true, "admin", rows);
+        service.prepareValidation(validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         service.validateForeignKey(row, context, errors);
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
-        service.validateUniqueness(row, context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, context, errors);
         assertTrue(errors.isEmpty());
         assertEquals(1L, row.getPoolId());
         assertEquals("资源池", row.getPoolName());
@@ -130,7 +133,7 @@ class PoolPlanningValidationTest {
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
         assertFalse(errors.isEmpty());
         errors.clear();
-        service.validateUniqueness(row, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
         assertTrue(errors.contains("消耗矩阵组合已存在"));
         errors.clear();
         row.setItemCode("MISSING");
@@ -160,21 +163,21 @@ class PoolPlanningValidationTest {
         existing.setBucketGranularity("DAY");
         when(pools.selectList(any())).thenReturn(List.of(pool));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(existing));
-        PoolCapacityBucketExcelService service = new PoolCapacityBucketExcelService();
+        PoolCapacityBucketExcelService service = new PoolCapacityBucketExcelService(persistence, Mappers.getMapper(PoolCapacityBucketConvert.class));
         ReflectionTestUtils.setField(service, "resourcePoolMapper", pools);
-        ReflectionTestUtils.setField(service, "poolCapacityBucketService", persistence);
         PoolCapacityBucket row = new PoolCapacityBucket();
         row.setPoolCode("POOL");
         row.setBucketStartDate(existing.getBucketStartDate());
         row.setBucketGranularity("DAY");
         List<PoolCapacityBucket> rows = List.of(row);
 
-        var validationData = service.prepareValidation(rows, true, "admin");
+        var validationData = new ImportValidationContext<>(0, true, "admin", rows);
+        service.prepareValidation(validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         service.validateForeignKey(row, context, errors);
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
-        service.validateUniqueness(row, context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, context, errors);
         assertTrue(errors.isEmpty());
         assertEquals(1L, row.getPoolId());
         assertEquals(3L, row.getId());

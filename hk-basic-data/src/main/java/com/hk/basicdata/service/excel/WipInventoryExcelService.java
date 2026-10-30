@@ -7,8 +7,6 @@ import com.hk.basicdata.domain.WipInventory;
 import com.hk.basicdata.domain.excel.WipInventoryExcel;
 import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.service.IWipInventoryService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.exception.ServiceException;
@@ -23,7 +21,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 在制库存导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 12:51:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class WipInventoryExcelService extends AbstractExcelService<WipInventoryExcel, WipInventory> {
@@ -31,60 +29,21 @@ public class WipInventoryExcelService extends AbstractExcelService<WipInventoryE
     @Resource
     private IWipInventoryService wipInventoryService;
 
-    @Resource
-    private WipInventoryConvert wipInventoryConvert;
+    private final WipInventoryConvert wipInventoryConvert;
 
     @Resource
     private PlanUnitMapper planUnitMapper;
 
     /**
-     * 获取持久化业务服务。
+     * 注册在制库存导入导出业务。
      *
-     * @return 在制库存业务服务
+     * @param wipInventoryService 业务持久化服务
+     * @param wipInventoryConvert 业务对象转换器
      */
-    @Override
-    protected IWipInventoryService getService() {
-        return wipInventoryService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "wipInventory";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "在制库存";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<WipInventoryExcel> getEntityClass() {
-        return WipInventoryExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<WipInventory> getPersistenceClass() {
-        return WipInventory.class;
+    public WipInventoryExcelService(IWipInventoryService wipInventoryService, WipInventoryConvert wipInventoryConvert) {
+        super(wipInventoryService, "wipInventory", "在制库存", wipInventoryConvert::toDto);
+        this.wipInventoryService = wipInventoryService;
+        this.wipInventoryConvert = wipInventoryConvert;
     }
 
     /**
@@ -100,47 +59,22 @@ public class WipInventoryExcelService extends AbstractExcelService<WipInventoryE
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected WipInventory convertToPersistence(WipInventoryExcel source) {
-        return ExcelModelMapper.map(source, WipInventory.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected WipInventoryExcel convertToExcel(WipInventory source) {
-        return ExcelModelMapper.map(source, WipInventoryExcel.class);
-    }
-
-    /**
-     * 汇总预加载已有记录和关联数据，逐行校验不访问数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<WipInventory> prepareValidation(List<WipInventory> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<WipInventory> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<WipInventory> context) {
+        List<WipInventory> dataList = context.dataList();
         Set<Long> unitIds = new LinkedHashSet<>();
         for (WipInventory row : dataList) {
             if (row.getPlanUnitId() != null) {
                 unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<String, PlanUnit> units = validationData.getCache(SOURCES, PlanUnit.class);
+        Map<String, PlanUnit> units = context.getCache(SOURCES, PlanUnit.class);
         List<Long> codes = new ArrayList<>(unitIds);
-        if (updateSupport) {
+        if (context.updateSupport()) {
             throw new ServiceException("该业务没有唯一业务行编号，仅支持新增导入，请通过编辑修改已有记录");
         }
         BatchQueryUtils.query(codes, batch -> planUnitMapper.selectList(
@@ -148,7 +82,7 @@ public class WipInventoryExcelService extends AbstractExcelService<WipInventoryE
                 .forEach(row -> units.put(String.valueOf(row.getId()), row));
 
         for (WipInventory row : dataList) {
-            PlanUnit unit = validationData.getCache(SOURCES, PlanUnit.class).get(String.valueOf(row.getPlanUnitId()));
+            PlanUnit unit = context.getCache(SOURCES, PlanUnit.class).get(String.valueOf(row.getPlanUnitId()));
             if (unit != null) {
                 row.setPlanUnitId(unit.getId());
                 row.setItemId(unit.getItemId());
@@ -159,23 +93,6 @@ public class WipInventoryExcelService extends AbstractExcelService<WipInventoryE
                 row.setPlanLocationName(unit.getPlanLocationName());
             }
         }
-        return validationData;
-    }
-
-    /**
-     * 校验字段长度、枚举、数量和跨字段规则。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(WipInventory item, ImportValidationContext<WipInventory> context, List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-
-        validator.validate(wipInventoryConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -191,16 +108,6 @@ public class WipInventoryExcelService extends AbstractExcelService<WipInventoryE
         if (source == null) {
             errors.add("计划单元标识不存在");
         }
-    }
-
-    /**
-     * 统一业务编码大小写及尾部空格。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

@@ -99,11 +99,6 @@ public class MessageOutbox extends BaseEntity {
     private String receiversJson;
 
     /**
-     * 发送状态。
-     */
-    private String status;
-
-    /**
      * 重试次数。
      */
     private Integer retryCount;

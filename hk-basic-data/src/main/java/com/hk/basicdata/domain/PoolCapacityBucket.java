@@ -56,9 +56,4 @@ public class PoolCapacityBucket extends BaseEntity {
      */
     private String sourceType;
 
-    /**
-     * 启停状态。
-     */
-    private String status;
-
 }

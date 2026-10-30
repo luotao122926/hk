@@ -52,9 +52,13 @@ public class Tenant extends BaseEntity {
     private Integer orderNum;
 
     /**
-     * 启用状态，0表示正常，1表示停用。
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
      */
+    @Override
     @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    private String status;
-
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

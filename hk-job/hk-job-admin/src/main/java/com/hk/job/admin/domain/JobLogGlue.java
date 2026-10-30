@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
-
 /**
  * 任务 GLUE 变更日志实体。
  *
@@ -15,7 +13,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName(value = "job_logglue", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+@TableName("job_logglue")
 public class JobLogGlue extends BaseEntity {
 
     /**
@@ -42,15 +40,5 @@ public class JobLogGlue extends BaseEntity {
      * GLUE 备注。
      */
     private String glueRemark;
-
-    /**
-     * 创建时间。
-     */
-    private Date addTime;
-
-    /**
-     * 更新时间。
-     */
-    private Date updateTime;
 
 }

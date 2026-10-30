@@ -15,7 +15,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName("wf_operation_log")
+@TableName(value = "wf_operation_log", excludeProperty = {"status"})
 public class WorkflowOperationLog extends BaseEntity {
 
     /**

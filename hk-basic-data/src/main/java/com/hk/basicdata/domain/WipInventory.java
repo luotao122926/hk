@@ -76,10 +76,5 @@ public class WipInventory extends BaseEntity {
      */
     private String sourceProdOrderNo;
 
-    /**
-     * 启停状态。
-     */
-    private String status;
-
 }
 

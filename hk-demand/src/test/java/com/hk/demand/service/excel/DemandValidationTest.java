@@ -2,15 +2,20 @@ package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
+import com.hk.common.security.utils.DictUtils;
+import com.hk.demand.convert.CustomerConvert;
+import com.hk.demand.convert.SalesOrderConvert;
 import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.SalesOrder;
 import com.hk.demand.domain.dto.CustomerDTO;
 import com.hk.demand.domain.dto.DemandDTO;
 import com.hk.demand.domain.dto.SalesOrderDTO;
 import com.hk.demand.mapper.CustomerMapper;
+import com.hk.demand.service.ICustomerService;
 import com.hk.demand.service.ISalesOrderService;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -30,6 +35,34 @@ import static org.mockito.Mockito.*;
  * @date 2026-10-28 15:00:00
  */
 class DemandValidationTest {
+
+    /**
+     * 客户等级允许自由文本，父类仍校验字段长度、编码必填和默认启用状态，不访问字典。
+     */
+    @Test
+    void validatesCustomerFieldsWithoutGradeDictionary() {
+        var persistence = mock(ICustomerService.class);
+        CustomerExcelService service = new CustomerExcelService(persistence, Mappers.getMapper(CustomerConvert.class));
+        Customer row = new Customer();
+        row.setCustomerCode("C001");
+        row.setCustomerName("客户");
+        row.setCustomerGrade("自定义等级");
+        var context = new ImportValidationContext<>(2, false, "admin", List.of(row));
+        try (var dictionaries = mockStatic(DictUtils.class);
+             var factory = Validation.buildDefaultValidatorFactory()) {
+            ReflectionTestUtils.setField(service, "validator", factory.getValidator());
+            List<String> errors = new ArrayList<>();
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
+            assertTrue(errors.isEmpty(), errors.toString());
+            assertEquals("0", row.getStatus());
+            row.setCustomerGrade("X".repeat(11));
+            row.setCustomerCode("");
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", row, context, errors);
+            assertFalse(errors.isEmpty());
+            dictionaries.verifyNoInteractions();
+            verifyNoInteractions(persistence);
+        }
+    }
 
     /**
      * 需求对象的继承状态属性统一使用通用启停编码。
@@ -88,12 +121,11 @@ class DemandValidationTest {
      */
     @Test
     void preloadsImportReferencesInBatches() {
-        SalesOrderExcelService excel = new SalesOrderExcelService();
         ISalesOrderService service = mock(ISalesOrderService.class);
+        SalesOrderExcelService excel = new SalesOrderExcelService(service, Mappers.getMapper(SalesOrderConvert.class));
         CustomerMapper customers = mock(CustomerMapper.class);
         when(service.list(any(Wrapper.class))).thenReturn(List.of());
         when(customers.selectList(any(Wrapper.class))).thenReturn(List.of());
-        ReflectionTestUtils.setField(excel, "salesOrderService", service);
         ReflectionTestUtils.setField(excel, "customerMapper", customers);
         List<SalesOrder> rows = IntStream.range(0, 501).mapToObj(index -> {
             SalesOrder row = new SalesOrder();
@@ -101,7 +133,7 @@ class DemandValidationTest {
             row.setCustomerCode("C" + index);
             return row;
         }).toList();
-        excel.prepareValidation(rows, true, "admin");
+        excel.prepareValidation(new ImportValidationContext<>(0, true, "admin", rows));
         verify(service, times(2)).list(any(Wrapper.class));
         verify(customers, times(2)).selectList(any(Wrapper.class));
     }
@@ -111,7 +143,6 @@ class DemandValidationTest {
      */
     @Test
     void rejectsDisabledCustomerForNewReferencesOnly() {
-        SalesOrderExcelService excel = new SalesOrderExcelService();
         ISalesOrderService service = mock(ISalesOrderService.class);
         CustomerMapper mapper = mock(CustomerMapper.class);
         Customer customer = new Customer();
@@ -129,15 +160,16 @@ class DemandValidationTest {
         row.setCustomerCode("C001");
         when(service.list(any(Wrapper.class))).thenReturn(List.of(original));
         when(mapper.selectList(any(Wrapper.class))).thenReturn(List.of(customer));
-        ReflectionTestUtils.setField(excel, "salesOrderService", service);
+        SalesOrderExcelService excel = new SalesOrderExcelService(service, Mappers.getMapper(SalesOrderConvert.class));
         ReflectionTestUtils.setField(excel, "customerMapper", mapper);
 
-        var validationData = excel.prepareValidation(List.of(row), true, "admin");
+        var validationData = new ImportValidationContext<>(0, true, "admin", List.of(row));
+        excel.prepareValidation(validationData);
         clearInvocations(service, mapper);
         List<String> errors = new ArrayList<>();
         var update = new ImportValidationContext<>(1, true, "admin", List.of(row), validationData);
         excel.validateForeignKey(row, update, errors);
-        excel.validateUniqueness(row, update, errors);
+        ReflectionTestUtils.invokeMethod(excel, "validateUniqueness", row, update, errors);
         assertTrue(errors.isEmpty());
         assertEquals(8L, row.getId());
         assertEquals(1L, row.getCustomerId());

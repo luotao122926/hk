@@ -4,12 +4,9 @@ import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.excel.OrganizationExcel;
 import com.hk.basicdata.service.IOrganizationService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
-import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -20,7 +17,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 组织信息 Excel 服务。
  *
  * @author hk
- * @date 2026-09-09 11:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization> {
@@ -28,66 +25,42 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     @Resource
     private IOrganizationService organizationService;
 
-    @Resource
-    private OrganizationConvert organizationConvert;
+    private final OrganizationConvert organizationConvert;
 
-    @Resource
-    private Validator fieldValidator;
-
-    @Override
-    protected IOrganizationService getService() {
-        return organizationService;
+    /**
+     * 注册组织数据导入导出业务。
+     *
+     * @param organizationService 业务持久化服务
+     * @param organizationConvert 业务对象转换器
+     */
+    public OrganizationExcelService(IOrganizationService organizationService, OrganizationConvert organizationConvert) {
+        super(organizationService, "organization", "组织数据", organizationConvert::toDto);
+        this.organizationService = organizationService;
+        this.organizationConvert = organizationConvert;
     }
 
-    @Override
-    public String getBusinessType() {
-        return "organization";
-    }
-
-    @Override
-    public String getSheetName() {
-        return "组织数据";
-    }
-
-    @Override
-    public Class<OrganizationExcel> getEntityClass() {
-        return OrganizationExcel.class;
-    }
-
+    /**
+     * 按业务查询及数据权限获取待导出的数据。
+     *
+     * @param query 导出查询条件
+     * @return 待导出的持久化数据集合
+     */
     @Override
     protected List<Organization> selectPersistenceData(Organization query) {
         return organizationConvert.toEntityListFromVoList(
                 organizationService.selectOrganizationList(organizationConvert.toDto(query)));
     }
 
-    @Override
-    protected Organization convertToPersistence(OrganizationExcel source) {
-        return ExcelModelMapper.map(source, Organization.class);
-    }
-
-    @Override
-    protected OrganizationExcel convertToExcel(Organization source) {
-        return ExcelModelMapper.map(source, OrganizationExcel.class);
-    }
-
-    @Override
-    protected Class<Organization> getPersistenceClass() {
-        return Organization.class;
-    }
-
     /**
-     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param dataList 导入实体集合
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人
-     * @return 本次导入独享的业务校验数据
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected ImportValidationContext<Organization> prepareValidation(List<Organization> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<Organization> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
-        Map<String, Organization> graph = validationData.getCache(SOURCES, Organization.class);
+    protected void prepareValidation(ImportValidationContext<Organization> context) {
+        List<Organization> dataList = context.dataList();
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
+        Map<String, Organization> graph = context.getCache(SOURCES, Organization.class);
         for (Organization row : organizationService.list()) {
             existing.put(row.getOrgCode().toLowerCase(Locale.ROOT), String.valueOf(row.getId()));
             graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
@@ -97,7 +70,6 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
                 graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
             }
         }
-        return validationData;
     }
 
     /**
@@ -126,29 +98,6 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     }
 
     /**
-     * 校验已有数据的唯一性，支持更新时回填主键。
-     *
-     * @param item 当前导入实体
-     * @param context 当前批次校验上下文
-     * @param errors 当前行错误集合
-     */
-    @Override
-    protected void validateUniqueness(Organization item, ImportValidationContext<Organization> context, List<String> errors) {
-        if (item == null) {
-            return;
-        }
-        String id = context.getCache(EXISTING, String.class).get(item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT));
-        if (id == null) {
-            return;
-        }
-        if (context.updateSupport()) {
-            item.setId(Long.valueOf(id));
-        } else {
-            errors.add("组织编码已存在");
-        }
-    }
-
-    /**
      * 校验字段约束，并基于预加载的组织图校验外键与循环关系，不逐行查询数据库。
      *
      * @param item    导入组织
@@ -158,11 +107,6 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     @Override
     protected void validateFieldLegal(Organization item, ImportValidationContext<Organization> context,
                                       List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        fieldValidator.validate(organizationConvert.toDto(item))
-                .forEach(violation -> errors.add(violation.getMessage()));
         Set<String> visited = new HashSet<>();
         if (item.getOrgCode() != null) {
             visited.add(item.getOrgCode().toLowerCase(Locale.ROOT));
@@ -181,6 +125,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
             }
             parentCode = parent.getParentOrgCode();
         }
+        super.validateFieldLegal(item, context, errors);
     }
 
 }

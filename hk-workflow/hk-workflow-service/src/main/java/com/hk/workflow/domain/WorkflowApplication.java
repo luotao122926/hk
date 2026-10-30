@@ -35,11 +35,6 @@ public class WorkflowApplication extends BaseEntity {
     private String title;
 
     /**
-     * 申请状态。
-     */
-    private String status;
-
-    /**
      * 申请人标识。
      */
     private String applicantId;

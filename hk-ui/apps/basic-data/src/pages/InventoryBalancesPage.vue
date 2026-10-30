@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import {onMounted} from 'vue'
+import {onMounted, ref} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {formatDisplayTime, getCommonEnumOptions, type LabelValue, showError, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -26,7 +26,20 @@ async function remove(id?: number) {
   }
 }
 
-onMounted(fetchRows)
+const inventoryTypes = ref<LabelValue<string>[]>([])
+
+function inventoryTypeLabel(code: string) {
+  return inventoryTypes.value.find(option => option.value === code)?.label || code || '-'
+}
+
+onMounted(async () => {
+  await Promise.all([
+    fetchRows(),
+    getCommonEnumOptions('InventoryType', runtimeEnv.prefixes.basicData, false)
+      .then(options => { inventoryTypes.value = options })
+      .catch(error => { void showError(error instanceof Error ? error.message : '加载库存类型失败') })
+  ])
+})
 </script>
 
 <template>
@@ -85,7 +98,7 @@ onMounted(fetchRows)
             <td>{{ row.shelfLifeUntil ?? '-' }}</td>
             <td>{{ row.onHandQty ?? '-' }}</td>
             <td>{{ row.allocatedQty ?? '-' }}</td>
-            <td>{{ row.inventoryType ?? '-' }}</td>
+            <td>{{ inventoryTypeLabel(row.inventoryType) }}</td>
             <td>{{ row.inventoryUpperLimit ?? '-' }}</td>
             <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
             <td>{{ row.createBy ?? '-' }}</td>

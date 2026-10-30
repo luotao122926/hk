@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
-
 /**
  * 执行器注册信息实体。
  *
@@ -15,7 +13,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName(value = "job_registry", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+@TableName("job_registry")
 public class JobRegistry extends BaseEntity {
 
     /**
@@ -33,8 +31,4 @@ public class JobRegistry extends BaseEntity {
      */
     private String registryValue;
 
-    /**
-     * 更新时间。
-     */
-    private Date updateTime;
 }

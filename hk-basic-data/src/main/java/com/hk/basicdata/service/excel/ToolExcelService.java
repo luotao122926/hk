@@ -5,13 +5,11 @@ import com.hk.basicdata.convert.ToolConvert;
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.domain.excel.ToolExcel;
 import com.hk.basicdata.service.IToolService;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
@@ -20,7 +18,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
  * 工具信息 Excel 服务。
  *
  * @author hk
- * @date 2026-09-09 11:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool> {
@@ -28,68 +26,46 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool> {
     @Resource
     private IToolService toolService;
 
-    @Resource
-    private ToolConvert toolConvert;
+    private final ToolConvert toolConvert;
 
-    @Override
-    protected IToolService getService() {
-        return toolService;
+    /**
+     * 注册工具数据导入导出业务。
+     *
+     * @param toolService 业务持久化服务
+     * @param toolConvert 业务对象转换器
+     */
+    public ToolExcelService(IToolService toolService, ToolConvert toolConvert) {
+        super(toolService, "tool", "工具数据", toolConvert::toDto);
+        this.toolService = toolService;
+        this.toolConvert = toolConvert;
     }
 
-    @Override
-    public String getBusinessType() {
-        return "tool";
-    }
-
-    @Override
-    public String getSheetName() {
-        return "工具数据";
-    }
-
-    @Override
-    public Class<ToolExcel> getEntityClass() {
-        return ToolExcel.class;
-    }
-
+    /**
+     * 按业务查询及数据权限获取待导出的数据。
+     *
+     * @param query 导出查询条件
+     * @return 待导出的持久化数据集合
+     */
     @Override
     protected List<Tool> selectPersistenceData(Tool query) {
         return toolConvert.toEntityListFromVoList(toolService.selectToolList(toolConvert.toDto(query)));
     }
 
-    @Override
-    protected Tool convertToPersistence(ToolExcel source) {
-        return ExcelModelMapper.map(source, Tool.class);
-    }
-
-    @Override
-    protected ToolExcel convertToExcel(Tool source) {
-        return ExcelModelMapper.map(source, ToolExcel.class);
-    }
-
-    @Override
-    protected Class<Tool> getPersistenceClass() {
-        return Tool.class;
-    }
-
     /**
-     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param dataList 导入实体集合
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人
-     * @return 本次导入独享的业务校验数据
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected ImportValidationContext<Tool> prepareValidation(List<Tool> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<Tool> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+    protected void prepareValidation(ImportValidationContext<Tool> context) {
+        List<Tool> dataList = context.dataList();
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
         List<String> codes = dataList.stream().map(Tool::getToolCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             toolService.list(Wrappers.<Tool>lambdaQuery().in(Tool::getToolCode, codes))
                     .forEach(row -> existing.put(row.getToolCode(), String.valueOf(row.getId())));
         }
-        return validationData;
     }
 
     /**
@@ -115,29 +91,6 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool> {
     @Override
     protected String getBatchUniqueLabel() {
         return "工具编码";
-    }
-
-    /**
-     * 校验已有数据的唯一性，支持更新时回填主键。
-     *
-     * @param item 当前导入实体
-     * @param context 当前批次校验上下文
-     * @param errors 当前行错误集合
-     */
-    @Override
-    protected void validateUniqueness(Tool item, ImportValidationContext<Tool> context, List<String> errors) {
-        if (item == null) {
-            return;
-        }
-        String id = context.getCache(EXISTING, String.class).get(item.getToolCode());
-        if (id == null) {
-            return;
-        }
-        if (context.updateSupport()) {
-            item.setId(Long.valueOf(id));
-        } else {
-            errors.add("工具编码已存在");
-        }
     }
 
 }

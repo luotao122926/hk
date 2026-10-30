@@ -50,12 +50,32 @@ public class JobLogGlueVO {
      * 创建时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date addTime;
+    private Date createTime;
 
     /**
      * 更新时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
+
+    /**
+     * 创建者。
+     */
+    private String createBy;
+
+    /**
+     * 更新者。
+     */
+    private String updateBy;
+
+    /**
+     * 数据状态编码。
+     */
+    private String status;
+
+    /**
+     * 标准实体备注。
+     */
+    private String remark;
 
 }

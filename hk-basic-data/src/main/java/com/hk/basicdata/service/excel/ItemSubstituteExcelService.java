@@ -7,13 +7,10 @@ import com.hk.basicdata.domain.ItemSubstitute;
 import com.hk.basicdata.domain.excel.ItemSubstituteExcel;
 import com.hk.basicdata.service.IItemService;
 import com.hk.basicdata.service.IItemSubstituteService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
-import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -24,7 +21,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 物料替代料 Excel 服务。
  *
  * @author hk
- * @date 2026-09-09 11:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class ItemSubstituteExcelService
@@ -33,84 +30,43 @@ public class ItemSubstituteExcelService
     @Resource
     private IItemSubstituteService itemSubstituteService;
 
-    @Resource
-    private ItemSubstituteConvert itemSubstituteConvert;
+    private final ItemSubstituteConvert itemSubstituteConvert;
 
     @Resource
     private IItemService itemService;
 
-    @Resource
-    private Validator fieldValidator;
+    /**
+     * 注册物料替代料导入导出业务。
+     *
+     * @param itemSubstituteService 业务持久化服务
+     * @param itemSubstituteConvert 业务对象转换器
+     */
+    public ItemSubstituteExcelService(IItemSubstituteService itemSubstituteService, ItemSubstituteConvert itemSubstituteConvert) {
+        super(itemSubstituteService, "itemSubstitute", "物料替代料", itemSubstituteConvert::toDto);
+        this.itemSubstituteService = itemSubstituteService;
+        this.itemSubstituteConvert = itemSubstituteConvert;
+    }
 
     /**
-     * 复用请求字段校验，并拒绝主料与替代料相同、失效早于生效的记录。
+     * 按业务查询及数据权限获取待导出的数据。
      *
-     * @param item    替代关系
-     * @param context 导入上下文
-     * @param errors  错误集合
+     * @param query 导出查询条件
+     * @return 待导出的持久化数据集合
      */
-    @Override
-    protected void validateFieldLegal(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
-                                      List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        fieldValidator.validate(itemSubstituteConvert.toDto(item))
-                .forEach(violation -> errors.add(violation.getMessage()));
-    }
-
-    @Override
-    protected IItemSubstituteService getService() {
-        return itemSubstituteService;
-    }
-
-    @Override
-    public String getBusinessType() {
-        return "itemSubstitute";
-    }
-
-    @Override
-    public String getSheetName() {
-        return "物料替代料";
-    }
-
-    @Override
-    public Class<ItemSubstituteExcel> getEntityClass() {
-        return ItemSubstituteExcel.class;
-    }
-
     @Override
     protected List<ItemSubstitute> selectPersistenceData(ItemSubstitute query) {
         return itemSubstituteConvert.toEntityListFromVoList(
                 itemSubstituteService.selectItemSubstituteList(itemSubstituteConvert.toDto(query)));
     }
 
-    @Override
-    protected ItemSubstitute convertToPersistence(ItemSubstituteExcel source) {
-        return ExcelModelMapper.map(source, ItemSubstitute.class);
-    }
-
-    @Override
-    protected ItemSubstituteExcel convertToExcel(ItemSubstitute source) {
-        return ExcelModelMapper.map(source, ItemSubstituteExcel.class);
-    }
-
-    @Override
-    protected Class<ItemSubstitute> getPersistenceClass() {
-        return ItemSubstitute.class;
-    }
-
     /**
-     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param dataList 导入实体集合
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人
-     * @return 本次导入独享的业务校验数据
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected ImportValidationContext<ItemSubstitute> prepareValidation(List<ItemSubstitute> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<ItemSubstitute> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<ItemSubstitute> context) {
+        List<ItemSubstitute> dataList = context.dataList();
         List<String> sourceCodes = new ArrayList<>();
         List<String> targetCodes = new ArrayList<>();
         Set<String> codes = new LinkedHashSet<>();
@@ -126,19 +82,18 @@ public class ItemSubstituteExcelService
                 codes.add(targetCode);
             }
         }
-        Map<String, Item> items = validationData.getCache(SOURCES, Item.class);
+        Map<String, Item> items = context.getCache(SOURCES, Item.class);
         if (!codes.isEmpty()) {
             itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, codes))
                     .forEach(item -> items.put(item.getItemCode(), item));
         }
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
         if (!sourceCodes.isEmpty() && !targetCodes.isEmpty()) {
             itemSubstituteService.list(Wrappers.<ItemSubstitute>lambdaQuery()
                             .in(ItemSubstitute::getPrimaryItemCode, sourceCodes)
                             .in(ItemSubstitute::getSubstituteItemCode, targetCodes))
                     .forEach(row -> existing.put(key(row.getPrimaryItemCode(), row.getSubstituteItemCode()), String.valueOf(row.getId())));
         }
-        return validationData;
     }
 
     /**
@@ -187,30 +142,6 @@ public class ItemSubstituteExcelService
     @Override
     protected String getBatchUniqueLabel() {
         return "物料编码和替代料编码";
-    }
-
-    /**
-     * 校验已有数据的唯一性，支持更新时回填主键。
-     *
-     * @param item 当前导入实体
-     * @param context 当前批次校验上下文
-     * @param errors 当前行错误集合
-     */
-    @Override
-    protected void validateUniqueness(ItemSubstitute item, ImportValidationContext<ItemSubstitute> context,
-                                      List<String> errors) {
-        if (item == null) {
-            return;
-        }
-        String id = context.getCache(EXISTING, String.class).get(key(item.getPrimaryItemCode(), item.getSubstituteItemCode()));
-        if (id == null) {
-            return;
-        }
-        if (context.updateSupport()) {
-            item.setId(Long.valueOf(id));
-        } else {
-            errors.add("物料编码和替代料编码已存在");
-        }
     }
 
     /**

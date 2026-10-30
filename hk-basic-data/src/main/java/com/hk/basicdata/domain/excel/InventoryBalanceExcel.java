@@ -1,6 +1,7 @@
 package com.hk.basicdata.domain.excel;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.basicdata.enums.InventoryType;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
@@ -103,7 +104,7 @@ public class InventoryBalanceExcel {
     /**
      * 库存类型。
      */
-    @Excel(name = "库存类型", sort = 14)
+    @Excel(name = "库存类型", sort = 14, converter = EnumExcelConverter.class, enumClass = InventoryType.class)
     private String inventoryType;
 
     /**

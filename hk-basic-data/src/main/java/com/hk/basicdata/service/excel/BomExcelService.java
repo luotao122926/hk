@@ -5,7 +5,6 @@ import com.hk.basicdata.convert.BomConvert;
 import com.hk.basicdata.domain.Bom;
 import com.hk.basicdata.domain.excel.BomExcel;
 import com.hk.basicdata.service.IBomService;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
@@ -22,7 +21,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
  * 标准BOM数据 Excel 服务。
  *
  * @author hk
- * @date 2026-09-09 11:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class BomExcelService extends AbstractExcelService<BomExcel, Bom> {
@@ -30,61 +29,40 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom> {
     @Resource
     private IBomService bomService;
 
-    @Resource
-    private BomConvert bomConvert;
+    private final BomConvert bomConvert;
 
-    @Override
-    protected IBomService getService() {
-        return bomService;
+    /**
+     * 注册标准BOM数据导入导出业务。
+     *
+     * @param bomService 业务持久化服务
+     * @param bomConvert 业务对象转换器
+     */
+    public BomExcelService(IBomService bomService, BomConvert bomConvert) {
+        super(bomService, "bom", "标准BOM数据", bomConvert::toDto);
+        this.bomService = bomService;
+        this.bomConvert = bomConvert;
     }
 
-    @Override
-    public String getBusinessType() {
-        return "bom";
-    }
-
-    @Override
-    public String getSheetName() {
-        return "标准BOM数据";
-    }
-
-    @Override
-    public Class<BomExcel> getEntityClass() {
-        return BomExcel.class;
-    }
-
+    /**
+     * 按业务查询及数据权限获取待导出的数据。
+     *
+     * @param query 导出查询条件
+     * @return 待导出的持久化数据集合
+     */
     @Override
     protected List<Bom> selectPersistenceData(Bom query) {
         return bomConvert.toEntityListFromVoList(bomService.selectBomList(bomConvert.toDto(query)));
     }
 
-    @Override
-    protected Bom convertToPersistence(BomExcel source) {
-        return ExcelModelMapper.map(source, Bom.class);
-    }
-
-    @Override
-    protected BomExcel convertToExcel(Bom source) {
-        return ExcelModelMapper.map(source, BomExcel.class);
-    }
-
-    @Override
-    protected Class<Bom> getPersistenceClass() {
-        return Bom.class;
-    }
-
     /**
-     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param dataList 导入实体集合
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人
-     * @return 本次导入独享的业务校验数据
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected ImportValidationContext<Bom> prepareValidation(List<Bom> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<Bom> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+    protected void prepareValidation(ImportValidationContext<Bom> context) {
+        List<Bom> dataList = context.dataList();
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
         Set<String> materials = new LinkedHashSet<>();
         Set<String> parents = new LinkedHashSet<>();
         for (Bom row : dataList) {
@@ -100,7 +78,6 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom> {
                     .in(Bom::getParentMaterialCode, parents)).forEach(row ->
                     existing.put(key(row.getMaterialCode(), row.getParentMaterialCode(), row.getVersion()), String.valueOf(row.getId())));
         }
-        return validationData;
     }
 
     /**
@@ -126,29 +103,6 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom> {
     @Override
     protected String getBatchUniqueLabel() {
         return "物料编码、父件编码和版本号";
-    }
-
-    /**
-     * 校验已有数据的唯一性，支持更新时回填主键。
-     *
-     * @param item 当前导入实体
-     * @param context 当前批次校验上下文
-     * @param errors 当前行错误集合
-     */
-    @Override
-    protected void validateUniqueness(Bom item, ImportValidationContext<Bom> context, List<String> errors) {
-        if (item == null) {
-            return;
-        }
-        String id = context.getCache(EXISTING, String.class).get(key(item.getMaterialCode(), item.getParentMaterialCode(), item.getVersion()));
-        if (id == null) {
-            return;
-        }
-        if (context.updateSupport()) {
-            item.setId(Long.valueOf(id));
-        } else {
-            errors.add("物料编码、父件编码和版本号已存在");
-        }
     }
 
     /**

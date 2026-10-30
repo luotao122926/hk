@@ -7,13 +7,11 @@ import com.hk.basicdata.domain.ItemSpecification;
 import com.hk.basicdata.domain.excel.ItemSpecificationExcel;
 import com.hk.basicdata.service.IItemService;
 import com.hk.basicdata.service.IItemSpecificationService;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
@@ -22,7 +20,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 物料规格 Excel 服务。
  *
  * @author hk
- * @date 2026-09-09 11:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class ItemSpecificationExcelService
@@ -31,65 +29,44 @@ public class ItemSpecificationExcelService
     @Resource
     private IItemSpecificationService itemSpecificationService;
 
-    @Resource
-    private ItemSpecificationConvert itemSpecificationConvert;
+    private final ItemSpecificationConvert itemSpecificationConvert;
 
     @Resource
     private IItemService itemService;
 
-    @Override
-    protected IItemSpecificationService getService() {
-        return itemSpecificationService;
+    /**
+     * 注册物料规格导入导出业务。
+     *
+     * @param itemSpecificationService 业务持久化服务
+     * @param itemSpecificationConvert 业务对象转换器
+     */
+    public ItemSpecificationExcelService(IItemSpecificationService itemSpecificationService, ItemSpecificationConvert itemSpecificationConvert) {
+        super(itemSpecificationService, "itemSpecification", "物料规格", itemSpecificationConvert::toDto);
+        this.itemSpecificationService = itemSpecificationService;
+        this.itemSpecificationConvert = itemSpecificationConvert;
     }
 
-    @Override
-    public String getBusinessType() {
-        return "itemSpecification";
-    }
-
-    @Override
-    public String getSheetName() {
-        return "物料规格";
-    }
-
-    @Override
-    public Class<ItemSpecificationExcel> getEntityClass() {
-        return ItemSpecificationExcel.class;
-    }
-
+    /**
+     * 按业务查询及数据权限获取待导出的数据。
+     *
+     * @param query 导出查询条件
+     * @return 待导出的持久化数据集合
+     */
     @Override
     protected List<ItemSpecification> selectPersistenceData(ItemSpecification query) {
         return itemSpecificationConvert.toEntityListFromVoList(
                 itemSpecificationService.selectItemSpecificationList(itemSpecificationConvert.toDto(query)));
     }
 
-    @Override
-    protected ItemSpecification convertToPersistence(ItemSpecificationExcel source) {
-        return ExcelModelMapper.map(source, ItemSpecification.class);
-    }
-
-    @Override
-    protected ItemSpecificationExcel convertToExcel(ItemSpecification source) {
-        return ExcelModelMapper.map(source, ItemSpecificationExcel.class);
-    }
-
-    @Override
-    protected Class<ItemSpecification> getPersistenceClass() {
-        return ItemSpecification.class;
-    }
-
     /**
-     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param dataList 导入实体集合
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人
-     * @return 本次导入独享的业务校验数据
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected ImportValidationContext<ItemSpecification> prepareValidation(List<ItemSpecification> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<ItemSpecification> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
-        Map<String, String> itemIds = validationData.getCache(SOURCES, String.class);
+    protected void prepareValidation(ImportValidationContext<ItemSpecification> context) {
+        List<ItemSpecification> dataList = context.dataList();
+        Map<String, String> itemIds = context.getCache(SOURCES, String.class);
         List<String> codes = dataList.stream().map(ItemSpecification::getItemCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
@@ -97,7 +74,6 @@ public class ItemSpecificationExcelService
                 itemIds.put(item.getItemCode(), String.valueOf(item.getId()));
             }
         }
-        return validationData;
     }
 
     /**

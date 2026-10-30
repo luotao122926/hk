@@ -7,8 +7,6 @@ import com.hk.basicdata.domain.PlanUnit;
 import com.hk.basicdata.domain.excel.PlanParameterExcel;
 import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.service.IPlanParameterService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -16,7 +14,6 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +25,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 计划参数导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 12:51:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class PlanParameterExcelService extends AbstractExcelService<PlanParameterExcel, PlanParameter> {
@@ -36,60 +33,21 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
     @Resource
     private IPlanParameterService planParameterService;
 
-    @Resource
-    private PlanParameterConvert planParameterConvert;
+    private final PlanParameterConvert planParameterConvert;
 
     @Resource
     private PlanUnitMapper planUnitMapper;
 
     /**
-     * 获取持久化业务服务。
+     * 注册计划参数导入导出业务。
      *
-     * @return 计划参数业务服务
+     * @param planParameterService 业务持久化服务
+     * @param planParameterConvert 业务对象转换器
      */
-    @Override
-    protected IPlanParameterService getService() {
-        return planParameterService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "planParameter";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "计划参数";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<PlanParameterExcel> getEntityClass() {
-        return PlanParameterExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<PlanParameter> getPersistenceClass() {
-        return PlanParameter.class;
+    public PlanParameterExcelService(IPlanParameterService planParameterService, PlanParameterConvert planParameterConvert) {
+        super(planParameterService, "planParameter", "计划参数", planParameterConvert::toDto);
+        this.planParameterService = planParameterService;
+        this.planParameterConvert = planParameterConvert;
     }
 
     /**
@@ -105,46 +63,21 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected PlanParameter convertToPersistence(PlanParameterExcel source) {
-        return ExcelModelMapper.map(source, PlanParameter.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected PlanParameterExcel convertToExcel(PlanParameter source) {
-        return ExcelModelMapper.map(source, PlanParameterExcel.class);
-    }
-
-    /**
-     * 汇总预加载已有记录和关联数据，逐行校验不访问数据库。
-     *
-     * @param dataList 导入数据
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<PlanParameter> prepareValidation(List<PlanParameter> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<PlanParameter> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<PlanParameter> context) {
+        List<PlanParameter> dataList = context.dataList();
         Set<Long> unitIds = new LinkedHashSet<>();
         for (PlanParameter row : dataList) {
             if (row.getPlanUnitId() != null) {
                 unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<String, PlanUnit> units = validationData.getCache(SOURCES, PlanUnit.class);
-        Map<String, PlanParameter> existing = validationData.getCache(EXISTING, PlanParameter.class);
+        Map<String, PlanUnit> units = context.getCache(SOURCES, PlanUnit.class);
+        Map<String, PlanParameter> existing = context.getCache(EXISTING, PlanParameter.class);
         List<Long> codes = new ArrayList<>(unitIds);
         BatchQueryUtils.query(codes, batch -> planUnitMapper.selectList(
                 Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getId, batch)))
@@ -152,22 +85,6 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
         BatchQueryUtils.query(codes, batch -> planParameterService.list(
                 Wrappers.<PlanParameter>lambdaQuery().in(PlanParameter::getPlanUnitId, batch)))
                 .forEach(row -> existing.put(String.valueOf(row.getPlanUnitId()), row));
-        return validationData;
-    }
-
-    /**
-     * 校验字段长度、枚举、数量和跨字段规则。
-     *
-     * @param item 导入实体
-     * @param context 校验上下文
-     * @param errors 当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(PlanParameter item, ImportValidationContext<PlanParameter> context, List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(planParameterConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**

@@ -7,8 +7,6 @@ import com.hk.basicdata.domain.PlanUnit;
 import com.hk.basicdata.domain.excel.InTransitInventoryExcel;
 import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.service.IInTransitInventoryService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.exception.ServiceException;
@@ -23,7 +21,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 在途库存导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 12:51:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class InTransitInventoryExcelService extends AbstractExcelService<InTransitInventoryExcel, InTransitInventory> {
@@ -31,60 +29,21 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
     @Resource
     private IInTransitInventoryService inTransitInventoryService;
 
-    @Resource
-    private InTransitInventoryConvert inTransitInventoryConvert;
+    private final InTransitInventoryConvert inTransitInventoryConvert;
 
     @Resource
     private PlanUnitMapper planUnitMapper;
 
     /**
-     * 获取持久化业务服务。
+     * 注册在途库存导入导出业务。
      *
-     * @return 在途库存业务服务
+     * @param inTransitInventoryService 业务持久化服务
+     * @param inTransitInventoryConvert 业务对象转换器
      */
-    @Override
-    protected IInTransitInventoryService getService() {
-        return inTransitInventoryService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "inTransitInventory";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "在途库存";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<InTransitInventoryExcel> getEntityClass() {
-        return InTransitInventoryExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<InTransitInventory> getPersistenceClass() {
-        return InTransitInventory.class;
+    public InTransitInventoryExcelService(IInTransitInventoryService inTransitInventoryService, InTransitInventoryConvert inTransitInventoryConvert) {
+        super(inTransitInventoryService, "inTransitInventory", "在途库存", inTransitInventoryConvert::toDto);
+        this.inTransitInventoryService = inTransitInventoryService;
+        this.inTransitInventoryConvert = inTransitInventoryConvert;
     }
 
     /**
@@ -100,47 +59,22 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected InTransitInventory convertToPersistence(InTransitInventoryExcel source) {
-        return ExcelModelMapper.map(source, InTransitInventory.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected InTransitInventoryExcel convertToExcel(InTransitInventory source) {
-        return ExcelModelMapper.map(source, InTransitInventoryExcel.class);
-    }
-
-    /**
-     * 汇总预加载已有记录和关联数据，逐行校验不访问数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<InTransitInventory> prepareValidation(List<InTransitInventory> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<InTransitInventory> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<InTransitInventory> context) {
+        List<InTransitInventory> dataList = context.dataList();
         Set<Long> unitIds = new LinkedHashSet<>();
         for (InTransitInventory row : dataList) {
             if (row.getPlanUnitId() != null) {
                 unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<String, PlanUnit> units = validationData.getCache(SOURCES, PlanUnit.class);
+        Map<String, PlanUnit> units = context.getCache(SOURCES, PlanUnit.class);
         List<Long> codes = new ArrayList<>(unitIds);
-        if (updateSupport) {
+        if (context.updateSupport()) {
             throw new ServiceException("该业务没有唯一业务行编号，仅支持新增导入，请通过编辑修改已有记录");
         }
         BatchQueryUtils.query(codes, batch -> planUnitMapper.selectList(
@@ -148,7 +82,7 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
                 .forEach(row -> units.put(String.valueOf(row.getId()), row));
 
         for (InTransitInventory row : dataList) {
-            PlanUnit unit = validationData.getCache(SOURCES, PlanUnit.class).get(String.valueOf(row.getPlanUnitId()));
+            PlanUnit unit = context.getCache(SOURCES, PlanUnit.class).get(String.valueOf(row.getPlanUnitId()));
             if (unit != null) {
                 row.setPlanUnitId(unit.getId());
                 row.setItemId(unit.getItemId());
@@ -159,22 +93,6 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
                 row.setPlanLocationName(unit.getPlanLocationName());
             }
         }
-        return validationData;
-    }
-
-    /**
-     * 校验字段长度、枚举、数量和跨字段规则。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(InTransitInventory item, ImportValidationContext<InTransitInventory> context, List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(inTransitInventoryConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -190,16 +108,6 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
         if (source == null) {
             errors.add("计划单元标识不存在");
         }
-    }
-
-    /**
-     * 统一业务编码大小写及尾部空格。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

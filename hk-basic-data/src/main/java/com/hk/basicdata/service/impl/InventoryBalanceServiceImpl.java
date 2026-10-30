@@ -14,7 +14,6 @@ import com.hk.basicdata.service.IInventoryBalanceService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.security.utils.DictUtils;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
@@ -133,9 +132,6 @@ public class InventoryBalanceServiceImpl extends BaseServiceImpl<InventoryBalanc
                 .eq(InventoryBalance::getLotNo, entity.getLotNo())
                 .ne(original != null, InventoryBalance::getId, entity.getId())) > 0) {
             throw new ServiceException("同计划单元、仓库和批次的库存余额已存在");
-        }
-        if (!DictUtils.getRequiredDictValues(InventoryBalance.INVENTORY_TYPE_DICT).contains(entity.getInventoryType())) {
-            throw new ServiceException("库存类型不在启用的数据字典中");
         }
         var violations = validator.validate(inventoryBalanceConvert.toDto(entity));
         if (!violations.isEmpty()) {

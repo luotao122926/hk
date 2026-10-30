@@ -43,7 +43,7 @@ public class AsyncLogService {
         entity.setOperParam(operLog.getOperParam());
         entity.setJsonResult(operLog.getJsonResult());
         String status = operLog.getStatus();
-        entity.setStatus(status == null || status.isBlank() ? null : Integer.valueOf(status));
+        entity.setStatus(status == null || status.isBlank() ? null : status);
         entity.setErrorMsg(operLog.getErrorMsg());
         entity.setOperTime(operLog.getOperTime());
         entity.setCostTime(operLog.getCostTime());

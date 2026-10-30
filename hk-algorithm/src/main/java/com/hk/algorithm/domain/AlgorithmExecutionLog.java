@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName("algorithm_execution_log")
+@TableName(value = "algorithm_execution_log", excludeProperty = {"status"})
 public class AlgorithmExecutionLog extends BaseEntity {
 
     /**

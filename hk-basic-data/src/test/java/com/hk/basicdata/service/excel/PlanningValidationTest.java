@@ -1,8 +1,8 @@
 package com.hk.basicdata.service.excel;
 
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.AbstractWrapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.AbstractWrapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.hk.basicdata.convert.PlanParameterConvert;
 import com.hk.basicdata.domain.PlanParameter;
@@ -22,12 +22,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-
-import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
-import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 计划参数约束及批量导入关联校验测试。
@@ -83,27 +82,26 @@ class PlanningValidationTest {
         existing.setPlanUnitId(8L);
         when(mapper.selectList(any())).thenReturn(List.of(unit));
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(existing));
-        PlanParameterExcelService service = new PlanParameterExcelService();
+        PlanParameterExcelService service = new PlanParameterExcelService(persistence, Mappers.getMapper(PlanParameterConvert.class));
         ReflectionTestUtils.setField(service, "planUnitMapper", mapper);
-        ReflectionTestUtils.setField(service, "planParameterService", persistence);
-        ReflectionTestUtils.setField(service, "planParameterConvert", Mappers.getMapper(PlanParameterConvert.class));
         PlanParameter row = new PlanParameter();
         row.setPlanUnitId(8L);
         List<PlanParameter> rows = List.of(row);
 
-        var validationData = service.prepareValidation(rows, true, "admin");
+        var validationData = new ImportValidationContext<>(0, true, "admin", rows);
+        service.prepareValidation(validationData);
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
         service.validateForeignKey(row, context, errors);
-        service.validateUniqueness(row, context, errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, context, errors);
         assertTrue(errors.isEmpty());
         assertEquals(8L, row.getPlanUnitId());
         assertEquals(3L, row.getId());
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
         assertFalse(errors.isEmpty());
         errors.clear();
-        service.validateUniqueness(row, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
+        ReflectionTestUtils.invokeMethod(service, "validateUniqueness", row, new ImportValidationContext<>(2, false, "admin", rows, validationData), errors);
         assertTrue(errors.contains("计划单元标识已存在"));
         verify(mapper, times(1)).selectList(any());
         verify(persistence, times(1)).list(any(Wrapper.class));
@@ -139,16 +137,16 @@ class PlanningValidationTest {
                 return parameter;
             }).toList();
         });
-        PlanParameterExcelService service = new PlanParameterExcelService();
+        PlanParameterExcelService service = new PlanParameterExcelService(persistence, Mappers.getMapper(PlanParameterConvert.class));
         ReflectionTestUtils.setField(service, "planUnitMapper", mapper);
-        ReflectionTestUtils.setField(service, "planParameterService", persistence);
         List<PlanParameter> rows = IntStream.rangeClosed(1, 1201).mapToObj(id -> {
             PlanParameter row = new PlanParameter();
             row.setPlanUnitId((long) id);
             return row;
         }).toList();
 
-        var validationData = service.prepareValidation(rows, true, "admin");
+        var validationData = new ImportValidationContext<>(0, true, "admin", rows);
+        service.prepareValidation(validationData);
         assertEquals(1201, validationData.getCache(SOURCES, PlanUnit.class).size());
         assertEquals(1201, validationData.getCache(EXISTING, PlanParameter.class).size());
         assertEquals(11201L, validationData.getCache(EXISTING, PlanParameter.class).get("1201").getId());

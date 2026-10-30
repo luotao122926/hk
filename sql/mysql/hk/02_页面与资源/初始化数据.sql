@@ -14225,8 +14225,8 @@ INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_n
 SELECT 1086,
        2107,
        0,
-       'operName',
-       '操作人',
+       'createBy',
+       '创建人',
        'STRING',
        NULL,
        NULL,
@@ -19047,8 +19047,8 @@ SELECT @page_id,
        0,
        'inventoryType',
        '库存类型',
-       'API',
-       '/system/dict/data/options/inventory_type',
+       'ENUM',
+       'InventoryType',
        14,
        '0',
        'admin',
@@ -19742,13 +19742,6 @@ SELECT @page_id,
        '0',
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
-INSERT INTO sys_dict_type (dict_name, dict_type, status, create_by, create_time, remark)
-SELECT '库存类型',
-       'inventory_type',
-       '0',
-       'admin',
-       NOW(),
-       '按业务维护选项后刷新字典缓存' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type = 'inventory_type');
 
 -- 2026-10-26：按物料主数据字段设计同步页面、按钮、列和历史权限字段快照。
 -- 保留同义字段的列标识及既有授权，不为新字段自动授予角色。
@@ -21525,16 +21518,16 @@ SELECT @page_id,
        0,
        'customerGrade',
        '客户等级',
-       'API',
-       '/system/dict/data/options/customer_grade',
+       'STRING',
+       NULL,
        3,
        '0',
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerGrade');
 UPDATE sys_column
 SET column_name = '客户等级',
-    data_type   = 'API',
-    data_source = '/system/dict/data/options/customer_grade',
+    data_type   = 'STRING',
+    data_source = NULL,
     order_num   = 3,
     update_by   = 'admin',
     update_time = NOW()
@@ -22609,13 +22602,6 @@ SET column_name = '备注',
 WHERE page_id = @page_id
   AND column_code = 'remark';
 
-INSERT INTO sys_dict_type (dict_name, dict_type, status, create_by, create_time, remark)
-SELECT '客户等级',
-       'customer_grade',
-       '0',
-       'admin',
-       NOW(),
-       '按业务需要维护等级选项' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type = 'customer_grade');
 UPDATE sys_data_scope_column d JOIN sys_column c
 ON c.id = d.column_id
     SET d.field_code = c.column_code, d.column_label = c.column_name, d.page_name = c.page_name, d.data_type = c.data_type, d.data_source = c.data_source
@@ -24686,3 +24672,79 @@ SET rule.field_code = 'id'
 WHERE col.id = 1153 AND rule.field_code = 'configId';
 UPDATE sys_column SET column_code = 'id'
 WHERE id = 1153 AND column_code = 'configId';
+
+
+-- 2026-10-30：客户等级改为普通文本，库存类型改为业务枚举，并同步数据权限字段快照。
+UPDATE sys_column c JOIN sys_page p ON p.id = c.page_id
+SET c.data_type = 'STRING', c.data_source = NULL, c.update_by = 'admin', c.update_time = NOW()
+WHERE p.component = 'hk-demand/customers/index' AND c.column_code = 'customerGrade';
+
+UPDATE sys_column c JOIN sys_page p ON p.id = c.page_id
+SET c.data_type = 'ENUM', c.data_source = 'InventoryType', c.update_by = 'admin', c.update_time = NOW()
+WHERE p.component = 'hk-basic-data/inventory-balances/index' AND c.column_code = 'inventoryType';
+
+UPDATE sys_data_scope_column d
+JOIN sys_column c ON c.id = d.column_id
+JOIN sys_page p ON p.id = c.page_id
+SET d.data_type = c.data_type, d.data_source = c.data_source
+WHERE (p.component = 'hk-demand/customers/index' AND c.column_code = 'customerGrade')
+   OR (p.component = 'hk-basic-data/inventory-balances/index' AND c.column_code = 'inventoryType');
+
+-- 2026-10-30：补齐定时任务基础列权限，并将文件日志操作人统一为创建人。
+-- 在 hk 数据库执行，可重复执行；保留既有角色授权，不新增默认授权。
+START TRANSACTION;
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type,
+                        order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, fields.column_code, fields.column_name, fields.data_type,
+       fields.order_num, '0', 'system', NOW()
+FROM sys_page p
+CROSS JOIN (
+    SELECT 'createTime' AS column_code, '创建时间' AS column_name, 'DATETIME' AS data_type, 15 AS order_num
+    UNION ALL
+    SELECT 'remark', '备注', 'STRING', 16
+) fields
+WHERE p.component = 'hk-job/jobs/index'
+  AND NOT EXISTS (
+    SELECT 1 FROM sys_column c
+    WHERE c.page_id = p.id AND c.column_code = fields.column_code
+);
+
+-- 尚无创建人列时沿用原列记录，保留其已有角色授权。
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+LEFT JOIN sys_column current_column
+    ON current_column.page_id = c.page_id AND current_column.column_code = 'createBy'
+SET c.column_code = 'createBy', c.column_name = '创建人',
+    c.update_by = 'system', c.update_time = NOW()
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND c.column_code = 'operName'
+  AND current_column.id IS NULL;
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type,
+                        order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'createBy', '创建人', 'STRING', 12, '0', 'system', NOW()
+FROM sys_page p
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND NOT EXISTS (
+    SELECT 1 FROM sys_column c
+    WHERE c.page_id = p.id AND c.column_code = 'createBy'
+);
+
+-- 同步已改名列的数据权限字段快照。
+UPDATE sys_data_scope_column d
+JOIN sys_column c ON c.id = d.column_id
+JOIN sys_page p ON p.id = c.page_id
+SET d.field_code = 'createBy', d.column_label = '创建人',
+    d.update_by = 'system', d.update_time = NOW()
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND c.column_code = 'createBy' AND d.field_code = 'operName';
+
+-- 已同时存在新旧列时停用旧列，避免动态查询继续使用已删除的属性。
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+SET c.status = '1', c.update_by = 'system', c.update_time = NOW()
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND c.column_code = 'operName' AND c.status <> '1';
+
+COMMIT;

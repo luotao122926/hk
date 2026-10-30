@@ -9,8 +9,6 @@ import com.hk.basicdata.domain.excel.PlanUnitExcel;
 import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.PlanLocationMapper;
 import com.hk.basicdata.service.IPlanUnitService;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -26,7 +24,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 计划单元导入导出服务。
  *
  * @author hk
- * @date 2026-10-28 12:51:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, PlanUnit> {
@@ -34,8 +32,7 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
     @Resource
     private IPlanUnitService planUnitService;
 
-    @Resource
-    private PlanUnitConvert planUnitConvert;
+    private final PlanUnitConvert planUnitConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -44,53 +41,15 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
     private PlanLocationMapper planLocationMapper;
 
     /**
-     * 获取持久化业务服务。
+     * 注册计划单元导入导出业务。
      *
-     * @return 计划单元业务服务
+     * @param planUnitService 业务持久化服务
+     * @param planUnitConvert 业务对象转换器
      */
-    @Override
-    protected IPlanUnitService getService() {
-        return planUnitService;
-    }
-
-    /**
-     * 获取导入导出业务编码。
-     *
-     * @return 业务编码
-     */
-    @Override
-    public String getBusinessType() {
-        return "planUnit";
-    }
-
-    /**
-     * 获取工作表名称。
-     *
-     * @return 工作表名称
-     */
-    @Override
-    public String getSheetName() {
-        return "计划单元";
-    }
-
-    /**
-     * 获取独立导入导出模型。
-     *
-     * @return 模型类型
-     */
-    @Override
-    public Class<PlanUnitExcel> getEntityClass() {
-        return PlanUnitExcel.class;
-    }
-
-    /**
-     * 获取持久化实体类型。
-     *
-     * @return 实体类型
-     */
-    @Override
-    protected Class<PlanUnit> getPersistenceClass() {
-        return PlanUnit.class;
+    public PlanUnitExcelService(IPlanUnitService planUnitService, PlanUnitConvert planUnitConvert) {
+        super(planUnitService, "planUnit", "计划单元", planUnitConvert::toDto);
+        this.planUnitService = planUnitService;
+        this.planUnitConvert = planUnitConvert;
     }
 
     /**
@@ -106,38 +65,13 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
     }
 
     /**
-     * 转换独立导入模型。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param source 导入模型
-     * @return 数据库实体
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected PlanUnit convertToPersistence(PlanUnitExcel source) {
-        return ExcelModelMapper.map(source, PlanUnit.class);
-    }
-
-    /**
-     * 转换独立导出模型。
-     *
-     * @param source 数据库实体
-     * @return 导出模型
-     */
-    @Override
-    protected PlanUnitExcel convertToExcel(PlanUnit source) {
-        return ExcelModelMapper.map(source, PlanUnitExcel.class);
-    }
-
-    /**
-     * 汇总预加载已有记录和关联数据，逐行校验不访问数据库。
-     *
-     * @param dataList       导入数据
-     * @param updateSupport  是否支持更新
-     * @param operName       操作人员
-     * @return 本次导入独享的业务校验数据
-     */
-    @Override
-    protected ImportValidationContext<PlanUnit> prepareValidation(List<PlanUnit> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<PlanUnit> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<PlanUnit> context) {
+        List<PlanUnit> dataList = context.dataList();
         Set<String> itemCodes = new LinkedHashSet<>();
         Set<String> locationCodes = new LinkedHashSet<>();
         for (PlanUnit row : dataList) {
@@ -148,8 +82,8 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
                 locationCodes.add(row.getPlanLocationCode());
             }
         }
-        Map<String, Item> items = validationData.getCache(SOURCES, Item.class);
-        Map<String, PlanUnit> existing = validationData.getCache(EXISTING, PlanUnit.class);
+        Map<String, Item> items = context.getCache(SOURCES, Item.class);
+        Map<String, PlanUnit> existing = context.getCache(EXISTING, PlanUnit.class);
         List<String> codes = new ArrayList<>(itemCodes);
         BatchQueryUtils.query(codes, batch -> itemMapper.selectList(
                 Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)))
@@ -157,27 +91,11 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
         BatchQueryUtils.query(codes, batch -> planUnitService.list(
                 Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getItemCode, batch)))
                 .forEach(row -> existing.put(key(row), row));
-        Map<String, PlanLocation> locations = validationData.getCache(REFERENCES, PlanLocation.class);
+        Map<String, PlanLocation> locations = context.getCache(REFERENCES, PlanLocation.class);
         codes = new ArrayList<>(locationCodes);
         BatchQueryUtils.query(codes, batch -> planLocationMapper.selectList(
                 Wrappers.<PlanLocation>lambdaQuery().in(PlanLocation::getPlanLocationCode, batch)))
                 .forEach(row -> locations.put(normalize(row.getPlanLocationCode()), row));
-        return validationData;
-    }
-
-    /**
-     * 校验字段长度、枚举、数量和跨字段规则。
-     *
-     * @param item    导入实体
-     * @param context 校验上下文
-     * @param errors  当前行错误
-     */
-    @Override
-    protected void validateFieldLegal(PlanUnit item, ImportValidationContext<PlanUnit> context, List<String> errors) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus(CommonStatus.ENABLED.getCode());
-        }
-        validator.validate(planUnitConvert.toDto(item)).forEach(error -> errors.add(error.getMessage()));
     }
 
     /**
@@ -259,16 +177,6 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
      */
     private String key(PlanUnit item) {
         return normalize(item.getItemCode()) + "\u0001" + normalize(item.getPlanLocationCode());
-    }
-
-    /**
-     * 统一业务编码大小写及尾部空格。
-     *
-     * @param value 原始编码
-     * @return 规范化编码
-     */
-    private String normalize(String value) {
-        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
 }

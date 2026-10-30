@@ -3,6 +3,7 @@ package com.hk.basicdata.service.excel;
 import com.hk.basicdata.convert.ProductFamilyConvert;
 import com.hk.basicdata.domain.ProductFamily;
 import com.hk.basicdata.domain.dto.ProductFamilyDTO;
+import com.hk.basicdata.service.IProductFamilyService;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 /**
  * 产品组页面和导入字段约束测试。
@@ -61,20 +63,19 @@ class ProductFamilyValidationTest {
     @Test
     void validatesImportedFieldsWithSameContract() {
         try (var factory = Validation.buildDefaultValidatorFactory()) {
-            ProductFamilyExcelService service = new ProductFamilyExcelService();
-            ReflectionTestUtils.setField(service, "productFamilyValidator", factory.getValidator());
-            ReflectionTestUtils.setField(service, "productFamilyConvert", Mappers.getMapper(ProductFamilyConvert.class));
+            ProductFamilyExcelService service = new ProductFamilyExcelService(mock(IProductFamilyService.class), Mappers.getMapper(ProductFamilyConvert.class));
+            ReflectionTestUtils.setField(service, "validator", factory.getValidator());
             ProductFamily item = new ProductFamily();
             item.setProductFamilyCode("F01");
             item.setProductFamilyName("产品组");
             item.setAggLevel(1);
             item.setStatus("0");
             var errors = new ArrayList<String>();
-            service.validateFieldLegal(item, null, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", item, null, errors);
             assertTrue(errors.isEmpty());
             item.setAggLevel(100);
             item.setStatus("YES");
-            service.validateFieldLegal(item, null, errors);
+            ReflectionTestUtils.invokeMethod(service, "validateFieldLegal", item, null, errors);
             assertTrue(errors.size() >= 2);
         }
     }

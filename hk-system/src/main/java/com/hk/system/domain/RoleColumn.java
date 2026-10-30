@@ -13,7 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName(value = "sys_role_column", excludeProperty = {"id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
+@TableName(value = "sys_role_column", excludeProperty = {"status", "id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
 public class RoleColumn extends BaseEntity {
 
     /**

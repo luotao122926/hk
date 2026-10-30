@@ -7,7 +7,6 @@ import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
 import com.hk.system.enums.NoticeType;
@@ -49,13 +48,6 @@ public class Notice extends BaseEntity {
      */
     @Excel(name = "公告内容")
     private String noticeContent;
-
-    /**
-     * 公告状态
-     */
-    @Excel(name = "公告状态", converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    private String status;
 
     /**
      * 通知来源类型，空值表示人工发布的系统公告。
@@ -110,5 +102,15 @@ public class Notice extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

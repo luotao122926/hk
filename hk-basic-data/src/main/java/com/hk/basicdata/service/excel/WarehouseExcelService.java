@@ -7,7 +7,6 @@ import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.excel.WarehouseExcel;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.basicdata.service.IWarehouseService;
-import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
@@ -24,7 +23,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 仓库信息 Excel 服务。
  *
  * @author hk
- * @date 2026-09-09 11:00:00
+ * @date 2026-10-30 10:30:00
  */
 @Service
 public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, Warehouse> {
@@ -32,64 +31,43 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
     @Resource
     private IWarehouseService warehouseService;
 
-    @Resource
-    private WarehouseConvert warehouseConvert;
+    private final WarehouseConvert warehouseConvert;
 
     @Resource
     private IOrganizationService organizationService;
 
-    @Override
-    protected IWarehouseService getService() {
-        return warehouseService;
+    /**
+     * 注册仓库数据导入导出业务。
+     *
+     * @param warehouseService 业务持久化服务
+     * @param warehouseConvert 业务对象转换器
+     */
+    public WarehouseExcelService(IWarehouseService warehouseService, WarehouseConvert warehouseConvert) {
+        super(warehouseService, "warehouse", "仓库数据", warehouseConvert::toDto);
+        this.warehouseService = warehouseService;
+        this.warehouseConvert = warehouseConvert;
     }
 
-    @Override
-    public String getBusinessType() {
-        return "warehouse";
-    }
-
-    @Override
-    public String getSheetName() {
-        return "仓库数据";
-    }
-
-    @Override
-    public Class<WarehouseExcel> getEntityClass() {
-        return WarehouseExcel.class;
-    }
-
+    /**
+     * 按业务查询及数据权限获取待导出的数据。
+     *
+     * @param query 导出查询条件
+     * @return 待导出的持久化数据集合
+     */
     @Override
     protected List<Warehouse> selectPersistenceData(Warehouse query) {
         return warehouseConvert.toEntityListFromVoList(
                 warehouseService.selectWarehouseList(warehouseConvert.toDto(query)));
     }
 
-    @Override
-    protected Warehouse convertToPersistence(WarehouseExcel source) {
-        return ExcelModelMapper.map(source, Warehouse.class);
-    }
-
-    @Override
-    protected WarehouseExcel convertToExcel(Warehouse source) {
-        return ExcelModelMapper.map(source, WarehouseExcel.class);
-    }
-
-    @Override
-    protected Class<Warehouse> getPersistenceClass() {
-        return Warehouse.class;
-    }
-
     /**
-     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
      *
-     * @param dataList 导入实体集合
-     * @param updateSupport 是否支持更新
-     * @param operName 操作人
-     * @return 本次导入独享的业务校验数据
+     * @param context 父类创建的当前导入批次上下文
      */
     @Override
-    protected ImportValidationContext<Warehouse> prepareValidation(List<Warehouse> dataList, boolean updateSupport, String operName) {
-        ImportValidationContext<Warehouse> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    protected void prepareValidation(ImportValidationContext<Warehouse> context) {
+        List<Warehouse> dataList = context.dataList();
         Set<String> orgCodes = new LinkedHashSet<>();
         Set<String> warehouseCodes = new LinkedHashSet<>();
         for (Warehouse row : dataList) {
@@ -100,18 +78,17 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
                 warehouseCodes.add(row.getWarehouseCode());
             }
         }
-        Map<String, Organization> organizations = validationData.getCache(SOURCES, Organization.class);
+        Map<String, Organization> organizations = context.getCache(SOURCES, Organization.class);
         if (!orgCodes.isEmpty()) {
             organizationService.list(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, orgCodes))
                     .forEach(org -> organizations.put(org.getOrgCode(), org));
         }
-        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+        Map<String, String> existing = context.getCache(EXISTING, String.class);
         if (!warehouseCodes.isEmpty() && !orgCodes.isEmpty()) {
             warehouseService.list(Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, warehouseCodes)
                             .in(Warehouse::getOrgCode, orgCodes))
                     .forEach(row -> existing.put(key(row.getWarehouseCode(), row.getOrgCode()), String.valueOf(row.getId())));
         }
-        return validationData;
     }
 
     /**
@@ -159,30 +136,6 @@ public class WarehouseExcelService extends AbstractExcelService<WarehouseExcel, 
     @Override
     protected String getBatchUniqueLabel() {
         return "仓库编码和组织编码";
-    }
-
-    /**
-     * 校验已有数据的唯一性，支持更新时回填主键。
-     *
-     * @param item 当前导入实体
-     * @param context 当前批次校验上下文
-     * @param errors 当前行错误集合
-     */
-    @Override
-    protected void validateUniqueness(Warehouse item, ImportValidationContext<Warehouse> context,
-                                      List<String> errors) {
-        if (item == null) {
-            return;
-        }
-        String id = context.getCache(EXISTING, String.class).get(key(item.getWarehouseCode(), item.getOrgCode()));
-        if (id == null) {
-            return;
-        }
-        if (context.updateSupport()) {
-            item.setId(Long.valueOf(id));
-        } else {
-            errors.add("仓库编码和组织编码已存在");
-        }
     }
 
     /**

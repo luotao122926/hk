@@ -2,6 +2,7 @@ package com.hk.basicdata.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.hk.basicdata.enums.InventoryType;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
@@ -136,6 +137,7 @@ public class InventoryBalanceDTO extends BaseDTO {
      * 库存类型。
      */
     @NotBlank(message = "库存类型不能为空")
+    @EnumValue(value = InventoryType.class, useCode = true, message = "库存类型只能为良品、待检或冻结")
     @Size(max = 20, message = "库存类型不能超过20个字符")
     private String inventoryType;
 

@@ -475,16 +475,16 @@ SELECT @page_id,
        0,
        'customerGrade',
        '客户等级',
-       'API',
-       '/system/dict/data/options/customer_grade',
+       'STRING',
+       NULL,
        3,
        '0',
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerGrade');
 UPDATE sys_column
 SET column_name = '客户等级',
-    data_type   = 'API',
-    data_source = '/system/dict/data/options/customer_grade',
+    data_type   = 'STRING',
+    data_source = NULL,
     order_num   = 3,
     update_by   = 'admin',
     update_time = NOW()
@@ -1559,13 +1559,6 @@ SET column_name = '备注',
 WHERE page_id = @page_id
   AND column_code = 'remark';
 
-INSERT INTO sys_dict_type (dict_name, dict_type, status, create_by, create_time, remark)
-SELECT '客户等级',
-       'customer_grade',
-       '0',
-       'admin',
-       NOW(),
-       '按业务需要维护等级选项' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type = 'customer_grade');
 UPDATE sys_data_scope_column d JOIN sys_column c
 ON c.id = d.column_id
     SET d.field_code = c.column_code, d.column_label = c.column_name, d.page_name = c.page_name, d.data_type = c.data_type, d.data_source = c.data_source

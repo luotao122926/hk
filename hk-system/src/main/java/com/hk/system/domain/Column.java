@@ -86,14 +86,18 @@ public class Column extends BaseEntity {
     private Integer orderNum;
 
     /**
-     * 状态。
-     */
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    private String status;
-
-    /**
      * 页面名称快照。
      */
     private String pageName;
 
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

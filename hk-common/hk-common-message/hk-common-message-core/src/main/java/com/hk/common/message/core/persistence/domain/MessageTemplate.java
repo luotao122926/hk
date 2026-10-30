@@ -41,8 +41,4 @@ public class MessageTemplate extends BaseEntity {
      */
     private Integer version;
 
-    /**
-     * 启用状态。
-     */
-    private String status;
 }

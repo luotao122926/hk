@@ -96,11 +96,6 @@ public class IntegrationLogRecord extends BaseEntity {
     private Long totalCount;
 
     /**
-     * 日志执行状态。
-     */
-    private IntegrationStatus status;
-
-    /**
      * 鉴权状态。
      */
     private IntegrationStatus authStatus;

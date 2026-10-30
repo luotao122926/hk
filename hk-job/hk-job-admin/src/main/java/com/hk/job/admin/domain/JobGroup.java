@@ -7,7 +7,6 @@ import com.hk.common.core.utils.StringUtils;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -18,7 +17,7 @@ import java.util.List;
  */
 @Getter
 @Setter
-@TableName(value = "job_group", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+@TableName("job_group")
 public class JobGroup extends BaseEntity {
 
     /**
@@ -46,11 +45,6 @@ public class JobGroup extends BaseEntity {
      * 执行器访问令牌。
      */
     private String accessToken;
-
-    /**
-     * 更新时间。
-     */
-    private Date updateTime;
 
     /**
      * 解析后的执行器地址集合。

@@ -30,6 +30,8 @@ export interface JobInfoRow {
     triggerStatus: number
     triggerLastTime?: number
     triggerNextTime?: number
+    createTime?: string
+    remark?: string
 }
 
 export interface JobLogRow {

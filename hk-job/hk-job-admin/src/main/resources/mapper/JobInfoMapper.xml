@@ -10,8 +10,12 @@
         <result property="jobGroupName" column="job_group_name"/>
         <result column="name" property="name"/>
 
-        <result column="add_time" property="addTime"/>
+        <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+        <result column="status" property="status"/>
 
         <result column="author" property="author"/>
         <result column="alarm_email" property="alarmEmail"/>
@@ -48,8 +52,12 @@
         ,
 		t.job_group,
 		t.name,
-		t.add_time,
+		t.create_time,
 		t.update_time,
+		t.create_by,
+		t.update_by,
+		t.remark,
+		t.status,
 		t.author,
 		t.alarm_email,
 		t.schedule_type,
@@ -91,6 +99,12 @@
             <if test="author != null and author != ''">
                 AND t.author like CONCAT(CONCAT('%', #{author}), '%')
             </if>
+            <if test="createTime != null">
+                AND t.create_time = #{createTime}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND t.remark like CONCAT(CONCAT('%', #{remark}), '%')
+            </if>
         </trim>
         ORDER BY id DESC
         LIMIT #{offset}, #{pagesize}
@@ -115,14 +129,21 @@
             <if test="author != null and author != ''">
                 AND t.author like CONCAT(CONCAT('%', #{author}), '%')
             </if>
+            <if test="createTime != null">
+                AND t.create_time = #{createTime}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND t.remark like CONCAT(CONCAT('%', #{remark}), '%')
+            </if>
         </trim>
     </select>
 
     <insert id="save" parameterType="com.hk.job.admin.domain.JobInfo" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO job_info (job_group,
                               name,
-                              add_time,
+                              create_time,
                               update_time,
+                              remark,
                               author,
                               alarm_email,
                               schedule_type,
@@ -144,8 +165,9 @@
                               trigger_next_time, job_group_appname, job_group_name)
         VALUES (#{jobGroup},
                 #{name},
-                #{addTime},
+                #{createTime},
                 #{updateTime},
+                #{remark},
                 #{author},
                 #{alarmEmail},
                 #{scheduleType},
@@ -199,7 +221,8 @@
             child_jobid               = #{childJobId},
             trigger_status            = #{triggerStatus},
             trigger_last_time         = #{triggerLastTime},
-            trigger_next_time         = #{triggerNextTime}
+            trigger_next_time         = #{triggerNextTime},
+            remark                    = #{remark}
         WHERE id = #{id}
     </update>
 

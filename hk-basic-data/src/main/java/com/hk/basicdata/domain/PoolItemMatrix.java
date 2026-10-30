@@ -68,9 +68,4 @@ public class PoolItemMatrix extends BaseEntity {
      */
     private BigDecimal changeoverCost;
 
-    /**
-     * 启停状态。
-     */
-    private String status;
-
 }

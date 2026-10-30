@@ -1,7 +1,6 @@
 <script lang="ts" setup>
-import {computed, reactive, ref, shallowRef, watch} from 'vue'
-import {createEmptyCustomer, type CustomerRow, getCommonApiOptions, type LabelValue} from '@hk/core'
-import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
+import {reactive, watch} from 'vue'
+import {createEmptyCustomer, type CustomerRow} from '@hk/core'
 import BasicDataFormDialog from '../../../basic-data/src/components/BasicDataFormDialog.vue'
 import BasicDataStatusSwitch from '../../../basic-data/src/components/BasicDataStatusSwitch.vue'
 
@@ -15,44 +14,10 @@ watch(() => props.modelValue, value => {
   Object.assign(model, createEmptyCustomer(), value)
 }, {immediate: true, deep: true})
 
-const options = ref<LabelValue[]>([])
-const pageNum = shallowRef(0)
-const hasMore = shallowRef(true)
-const loadingOptions = shallowRef(false)
-const optionError = shallowRef('')
-const selectedOptions = computed(() => model.customerGrade && !options.value.some(option => option.value === model.customerGrade)
-    ? [{value: model.customerGrade, label: model.customerGrade}, ...options.value] : options.value)
-
-async function loadOptions() {
-  if (loadingOptions.value || !hasMore.value) {
-    return
-  }
-  loadingOptions.value = true
-  optionError.value = ''
-  try {
-    const response = await getCommonApiOptions('/system/dict/data/options/customer_grade', pageNum.value + 1, {}, false)
-    options.value.push(...response.rows)
-    pageNum.value = response.pageNum
-    hasMore.value = response.hasMore
-  } catch (error) {
-    optionError.value = error instanceof Error ? error.message : '加载选项失败'
-  } finally {
-    loadingOptions.value = false
-  }
-}
-
-watch(() => props.open, open => {
-  if (open) {
-    options.value = []
-    pageNum.value = 0
-    hasMore.value = true
-    void loadOptions()
-  }
-}, {immediate: true})
 </script>
 
 <template>
-  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open"
+  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open"
                        :title="title" eyebrow="客户信息"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
@@ -64,8 +29,7 @@ watch(() => props.open, open => {
       </label>
       <label class="system-dialog-field" data-column-code="customerGrade">
         <span>客户等级</span>
-        <SystemPagedSelectField v-model="model.customerGrade" :has-more="hasMore" :loading-more="loadingOptions"
-                                :options="selectedOptions" placeholder="请选择客户等级" @load-more="loadOptions"/>
+        <input v-model.trim="model.customerGrade" maxlength="10" placeholder="请输入客户等级"/>
       </label>
       <label class="system-dialog-field" data-column-code="contactPhone">
         <span>联系方式</span><input v-model.trim="model.contactPhone" maxlength="32"/>

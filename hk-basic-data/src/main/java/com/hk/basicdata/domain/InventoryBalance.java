@@ -21,11 +21,6 @@ import java.time.LocalDate;
 public class InventoryBalance extends BaseEntity {
 
     /**
-     * 业务字典类型编码。
-     */
-    public static final String INVENTORY_TYPE_DICT = "inventory_type";
-
-    /**
      * 计划单元标识。
      */
     private Long planUnitId;
@@ -120,11 +115,6 @@ public class InventoryBalance extends BaseEntity {
      * 库存上限。
      */
     private BigDecimal inventoryUpperLimit;
-
-    /**
-     * 启停状态。
-     */
-    private String status;
 
 }
 
