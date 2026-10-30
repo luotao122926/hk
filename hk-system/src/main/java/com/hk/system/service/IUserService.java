@@ -90,28 +90,28 @@ public interface IUserService extends IService<User> {
     String selectUserPostGroup(String userName);
 
     /**
-     * 校验用户名称是否唯一
+     * 仅根据登录账号校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param userName 登录账号
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkUserNameUnique(User user);
+    boolean checkUserNameUnique(String userName);
 
     /**
-     * 校验手机号码是否唯一
+     * 仅根据手机号码校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param phonenumber 手机号码
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkPhoneUnique(User user);
+    boolean checkPhoneUnique(String phonenumber);
 
     /**
-     * 校验email是否唯一
+     * 仅根据邮箱校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param email 邮箱
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkEmailUnique(User user);
+    boolean checkEmailUnique(String email);
 
     /**
      * 校验用户是否允许操作，超级管理员账号仅允许超级管理员修改。

@@ -49,6 +49,7 @@ class DataScopeTenantRoutingTest {
         try (Connection connection = primary.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute("create table sys_data_scope(id bigint, role_id bigint, scope_name varchar(100), "
                     + "data_scope varchar(1), dept_ids varchar(100), include_children boolean, status varchar(1), "
+                    + "role_key varchar(100), role_name varchar(100), "
                     + "create_by varchar(64), create_time timestamp, update_by varchar(64), update_time timestamp, remark varchar(500))");
         }
         DynamicRoutingDataSource routing = new DynamicRoutingDataSource(List.of());
@@ -61,7 +62,7 @@ class DataScopeTenantRoutingTest {
         configuration.addMapper(DataScopeMapper.class);
         SqlSessionFactory factory = new MybatisSqlSessionFactoryBuilder().build(configuration);
         UserVO user = new UserVO();
-        user.setUserId(99L);
+        user.setId(99L);
         DataScopeServiceImpl target = new DataScopeServiceImpl();
         ReflectionTestUtils.setField(target, "baseMapper", new SqlSessionTemplate(factory).getMapper(DataScopeMapper.class));
         ProxyFactory proxyFactory = new ProxyFactory(target);

@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.ItemSubstituteMapper">
     <resultMap id="ItemSubstituteResult" type="com.hk.basicdata.domain.ItemSubstitute">
         <id property="id" column="id"/>
-        <result property="itemId" column="item_id"/>
-        <result property="itemCode" column="item_code"/>
-        <result property="itemName" column="item_name"/>
-        <result property="substituteItemId" column="substitute_item_id"/>
+        <result property="primaryItemCode" column="primary_item_code"/>
+        <result property="primaryItemId" column="primary_item_id"/>
+        <result property="primaryItemName" column="primary_item_name"/>
         <result property="substituteItemCode" column="substitute_item_code"/>
+        <result property="substituteItemId" column="substitute_item_id"/>
         <result property="substituteItemName" column="substitute_item_name"/>
-        <result property="effectiveTime" column="effective_time"/>
+        <result property="altPriority" column="alt_priority"/>
+        <result property="drawQty" column="draw_qty"/>
+        <result property="dmdUsageRule" column="dmd_usage_rule"/>
+        <result property="effectiveFrom" column="effective_from"/>
+        <result property="effectiveTo" column="effective_to"/>
+        <result property="subExtraCost" column="sub_extra_cost"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -21,55 +24,34 @@
     </resultMap>
     <resultMap id="ItemSubstituteVOResult" type="com.hk.basicdata.domain.vo.ItemSubstituteVO"
                extends="ItemSubstituteResult"/>
-
     <sql id="itemSubstituteColumns">
         id
-        ,
-               item_id,
-               item_code,
-               item_name,
-               substitute_item_id,
-               substitute_item_code,
-               substitute_item_name,
-               effective_time,
-               status,
-               create_by,
-               create_time,
-               update_by,
-               update_time,
-               remark
+        , primary_item_code, substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, sub_extra_cost, status, create_by, create_time, update_by, update_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
     </sql>
-    <sql id="ItemSubstituteVOColumns">
+    <sql id="itemSubstituteVoColumns">
         <include refid="itemSubstituteColumns"/>
     </sql>
-
     <sql id="batchInsertColumns">
-        item_id
-        , item_code, item_name, substitute_item_id, substitute_item_code, substitute_item_name, effective_time, status, create_by, create_time, remark
+        primary_item_code
+        , substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, sub_extra_cost, status, create_by, create_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
     </sql>
-
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.substituteItemId}, #{item.substituteItemCode},
-            #{item.substituteItemName}, #{item.effectiveTime}, #{item.status}, #{item.createBy}, current_timestamp,
-            #{item.remark})
+            (#{item.primaryItemCode}, #{item.substituteItemCode}, #{item.altPriority}, #{item.drawQty},
+            #{item.dmdUsageRule}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.subExtraCost},
+            #{item.status}, #{item.createBy}, current_timestamp, #{item.remark}, #{item.primaryItemId},
+            #{item.primaryItemName}, #{item.substituteItemId}, #{item.substituteItemName})
         </foreach>
     </sql>
-
     <sql id="batchUpdateSet">
-        item_id = case id
+        primary_item_id = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.itemId}
+            when #{item.id} then #{item.primaryItemId}
         </foreach>
         end,
-        item_code = case id
+        primary_item_name = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.itemCode}
-        </foreach>
-        end,
-        item_name = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.itemName}
+            when #{item.id} then #{item.primaryItemName}
         </foreach>
         end,
         substitute_item_id = case id
@@ -77,19 +59,49 @@
             when #{item.id} then #{item.substituteItemId}
         </foreach>
         end,
-        substitute_item_code = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.substituteItemCode}
-        </foreach>
-        end,
         substitute_item_name = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.substituteItemName}
         </foreach>
         end,
-        effective_time = case id
+        primary_item_code = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.effectiveTime}
+            when #{item.id} then #{item.primaryItemCode}
+        </foreach>
+        end,
+        substitute_item_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.substituteItemCode}
+        </foreach>
+        end,
+        alt_priority = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.altPriority}
+        </foreach>
+        end,
+        draw_qty = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.drawQty}
+        </foreach>
+        end,
+        dmd_usage_rule = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dmdUsageRule}
+        </foreach>
+        end,
+        effective_from = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.effectiveFrom}
+        </foreach>
+        end,
+        effective_to = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.effectiveTo}
+        </foreach>
+        end,
+        sub_extra_cost = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.subExtraCost}
         </foreach>
         end,
         status = case id
@@ -102,49 +114,44 @@
             when #{item.id} then #{item.updateBy}
         </foreach>
         end,
-        update_time = current_timestamp,
         remark = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.remark}
         </foreach>
-        end
+        end,
+        update_time = current_timestamp
     </sql>
-
-    <select id="selectItemSubstituteList" parameterType="com.hk.basicdata.domain.dto.ItemSubstituteDTO"
-            resultMap="ItemSubstituteVOResult">
+    <select id="selectItemSubstituteList" resultMap="ItemSubstituteVOResult">
         select
-        <include refid="itemSubstituteColumns"/>
+        <include refid="itemSubstituteVoColumns"/>
         from item_substitute
         <where>
             <if test="id != null">
                 and id = #{id}
             </if>
-            <if test="itemId != null">
-                and item_id = #{itemId}
-            </if>
-            <if test="itemCode != null and itemCode != ''">
-                and item_code like concat('%', #{itemCode}, '%')
-            </if>
-            <if test="itemName != null and itemName != ''">
-                and item_name like concat('%', #{itemName}, '%')
-            </if>
-            <if test="substituteItemId != null">
-                and substitute_item_id = #{substituteItemId}
+            <if test="primaryItemCode != null and primaryItemCode != ''">
+                and primary_item_code = #{primaryItemCode}
             </if>
             <if test="substituteItemCode != null and substituteItemCode != ''">
-                and substitute_item_code like concat('%', #{substituteItemCode}, '%')
+                and substitute_item_code = #{substituteItemCode}
             </if>
-            <if test="substituteItemName != null and substituteItemName != ''">
-                and substitute_item_name like concat('%', #{substituteItemName}, '%')
+            <if test="altPriority != null">
+                and alt_priority = #{altPriority}
             </if>
-            <if test="effectiveTime != null">
-                and effective_time = #{effectiveTime}
+            <if test="drawQty != null">
+                and draw_qty = #{drawQty}
             </if>
-            <if test="effectiveTimeStart != null">
-                and effective_time &gt;= #{effectiveTimeStart}
+            <if test="dmdUsageRule != null and dmdUsageRule != ''">
+                and dmd_usage_rule = #{dmdUsageRule}
             </if>
-            <if test="effectiveTimeEnd != null">
-                and effective_time &lt;= #{effectiveTimeEnd}
+            <if test="effectiveFrom != null">
+                and effective_from = #{effectiveFrom}
+            </if>
+            <if test="effectiveTo != null">
+                and effective_to = #{effectiveTo}
+            </if>
+            <if test="subExtraCost != null">
+                and sub_extra_cost = #{subExtraCost}
             </if>
             <if test="status != null and status != ''">
                 and status = #{status}
@@ -152,28 +159,46 @@
             <if test="remark != null and remark != ''">
                 and remark like concat('%', #{remark}, '%')
             </if>
+            <if test="effectiveFromStart != null">
+                and effective_from &gt;= #{effectiveFromStart}
+            </if>
+            <if test="effectiveFromEnd != null">
+                and effective_from &lt;= #{effectiveFromEnd}
+            </if>
+            <if test="effectiveToStart != null">
+                and effective_to &gt;= #{effectiveToStart}
+            </if>
+            <if test="effectiveToEnd != null">
+                and effective_to &lt;= #{effectiveToEnd}
+            </if>
+            <if test="primaryItemId != null">
+                and primary_item_id = #{primaryItemId}
+            </if>
+            <if test="primaryItemName != null and primaryItemName != ''">
+                and primary_item_name like concat('%', #{primaryItemName}, '%')
+            </if>
+            <if test="substituteItemId != null">
+                and substitute_item_id = #{substituteItemId}
+            </if>
+            <if test="substituteItemName != null and substituteItemName != ''">
+                and substitute_item_name like concat('%', #{substituteItemName}, '%')
+            </if>
         </where>
     </select>
-
     <select id="selectByRelation" resultMap="ItemSubstituteVOResult">
         select
         <include refid="itemSubstituteColumns"/>
         from item_substitute
-        where item_id = #{itemId}
-        and substitute_item_id = #{substituteItemId}
-        and effective_time = #{effectiveTime}
+        where primary_item_code = #{primaryItemCode} and substitute_item_code = #{substituteItemCode}
         limit 1
     </select>
-
     <insert id="executeBatchInsert">
         insert into item_substitute (<include refid="batchInsertColumns"/>)
         values
         <include refid="batchInsertValues"/>
     </insert>
-
     <update id="executeBatchUpdate">
-        update item_substitute
-        set
+        update item_substitute set
         <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">

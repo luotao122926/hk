@@ -64,7 +64,7 @@ public class AlgorithmMessageService {
     public void send(AlgorithmExecutionLog execution, AlgorithmMessage message) {
         AlgorithmExecutionConfig config = executionConfigService.getRequired(execution);
         messagePublisher.publish(MessageCommand.builder()
-                .messageId("algorithm:" + execution.getExecutionId() + ":" + message.getScene().name())
+                .messageId("algorithm:" + execution.getId() + ":" + message.getScene().name())
                 .businessType(AlgorithmMessageConstants.BUSINESS_TYPE)
                 .topic(AlgorithmMessageConstants.TOPIC)
                 .payload(message)
@@ -99,7 +99,7 @@ public class AlgorithmMessageService {
                     ? (success ? AlgorithmMessagePromptType.SUCCESS : AlgorithmMessagePromptType.ERROR)
                     : configured;
             AlgorithmNotifyPayload payload = new AlgorithmNotifyPayload();
-            payload.setExecutionId(execution.getExecutionId());
+            payload.setExecutionId(execution.getId());
             payload.setAlgorithmCode(execution.getAlgorithmCode());
             payload.setAlgorithmResultCode(message.getResultCode());
             payload.setParseResult(success ? "SUCCESS" : "FAILED");
@@ -108,7 +108,7 @@ public class AlgorithmMessageService {
             payload.setMessage(parseResult.message());
             payload.setCompletedAt(LocalDateTime.now());
             MessageOutboxDTO outbox = new MessageOutboxDTO();
-            outbox.setMessageId("algorithm-notify:" + execution.getExecutionId());
+            outbox.setMessageId("algorithm-notify:" + execution.getId());
             outbox.setBusinessType(AlgorithmMessageConstants.NOTIFY_BUSINESS_TYPE);
             outbox.setTopic(AlgorithmMessageConstants.NOTIFY_TOPIC);
             outbox.setChannel(config.getMessageChannel());
@@ -121,7 +121,7 @@ public class AlgorithmMessageService {
                 throw new IllegalStateException(result == null ? "System服务未返回结果" : result.getMsg());
             }
         } catch (Exception exception) {
-            log.warn("写入算法结果系统提示消息失败，executionId={}", execution.getExecutionId(), exception);
+            log.warn("写入算法结果系统提示消息失败，executionId={}", execution.getId(), exception);
         }
     }
 

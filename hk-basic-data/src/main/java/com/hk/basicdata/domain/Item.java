@@ -1,20 +1,23 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
- * 物料主数据信息实体。
+ * 物料主数据实体。
  *
  * @author hk
- * @date 2026-08-18 16:58:43
+ * @date 2026-10-26 17:00:00
  */
 @Getter
 @Setter
@@ -22,105 +25,110 @@ import java.time.LocalDateTime;
 public class Item extends BaseEntity {
 
     /**
-     * 物料标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
-
-    /**
      * 物料代码。
      */
-    private String materialCode;
+    private String itemCode;
 
     /**
      * 物料名称。
      */
-    private String materialName;
+    private String itemName;
 
     /**
      * 产品组标识。
      */
-    private Long productGroupId;
+    private String productFamilyId;
 
     /**
-     * 产品组代码。
+     * 产品组编码快照。
      */
-    private String productGroupCode;
+    private String productFamilyCode;
 
     /**
-     * 产品组名称。
+     * 产品组名称快照。
      */
-    private String productGroupName;
-
-    /**
-     * 是否具有制造属性，0表示否，1表示是。
-     */
-    private String manufacturingEnabled;
-
-    /**
-     * 是否具有采购属性，0表示否，1表示是。
-     */
-    private String purchasingEnabled;
+    private String productFamilyName;
 
     /**
      * 物料类别。
      */
-    private String materialCategory;
+    private MaterialCategory itemCategory;
 
     /**
-     * 计量单位。
+     * 计量单位编码。
      */
-    private String unit;
+    private String uom;
 
     /**
-     * 物料等级。
+     * 获取方式。
      */
-    private Integer grade;
+    private ItemMakeOrBuy makeOrBuy;
 
     /**
-     * 包装类型。
+     * 制造周期（天）。
      */
-    private String packagingType;
+    private Integer mfgLeadTimeDays;
 
     /**
-     * 制造周期。
+     * 采购周期（天）。
      */
-    private Integer manufacturingCycle;
+    private Integer purLeadTimeDays;
 
     /**
-     * 采购周期。
+     * 维护有效期起。
      */
-    private Integer purchasingCycle;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate maintainValidFrom;
 
     /**
-     * 是否为关键物料，0表示否，1表示是。
+     * 维护有效期止。
      */
-    private String keyMaterial;
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate maintainValidTo;
 
     /**
-     * 是否启用自定义规格，0表示否，1表示是。
+     * 替代标识。
      */
-    private String customSpecEnabled;
+    private String substituteFlag;
 
     /**
-     * 物料优先级，数值越小优先级越高。
+     * 保质期。
      */
-    private Integer priority;
+    private String shelfLife;
 
     /**
-     * 有效期开始时间。
+     * 虚拟件。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime validStartTime;
+    private Boolean phantomFlag;
 
     /**
-     * 有效期结束时间。
+     * 包装类型标识。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime validEndTime;
+    private Boolean packagingFlag;
 
     /**
-     * 启用状态，0表示启用，1表示停用。
+     * 关键物料。
      */
-    private String status;
+    private Boolean criticalItemFlag;
+
+    /**
+     * 过期成本率（元/件·天）。
+     */
+    private BigDecimal expiryCostRate;
+
+    /**
+     * 单位生产成本（元/件）。
+     */
+    private BigDecimal unitCost;
+
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

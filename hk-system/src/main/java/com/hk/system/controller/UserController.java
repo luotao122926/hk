@@ -35,10 +35,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -126,7 +123,7 @@ public class UserController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<UserVO> list = userService.selectUserList(query);
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getNickName() + "（" + item.getUserName() + "）", item.getUserId())));
+                new LabelValue<>(item.getNickName() + "（" + item.getUserName() + "）", item.getId())));
     }
 
     /**
@@ -153,8 +150,8 @@ public class UserController extends BaseController {
         long permissionMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - permissionStartNanos);
 
         long tenantStartNanos = System.nanoTime();
-        List<Tenant> tenants = tenantService.selectAccessibleTenants(sysUser.getUserId());
-        List<Long> tenantIds = tenants.stream().map(Tenant::getTenantId).toList();
+        List<Tenant> tenants = tenantService.selectAccessibleTenants(sysUser.getId());
+        List<Long> tenantIds = tenants.stream().map(Tenant::getId).toList();
         sysUserVo.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));
         sysUserVo.setTenantDataSourceKeys(buildTenantDataSourceKeys(tenants));
         long tenantMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tenantStartNanos);
@@ -176,7 +173,7 @@ public class UserController extends BaseController {
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser")))) {
             return AjaxResult.fail("当前系统没有开启注册功能！");
         }
-        if (!userService.checkUserNameUnique(sysUser)) {
+        if (!userService.checkUserNameUnique(sysUser.getUserName())) {
             return AjaxResult.fail("保存用户'" + username + "'失败，注册账号已存在");
         }
         return AjaxResult.ok(userService.registerUser(sysUser));
@@ -209,8 +206,8 @@ public class UserController extends BaseController {
         PermissionResource permissionResource = loginUser.getPermissionResource();
         Set<String> roles = loginUser.getRoles();
         AjaxResult<?> ajax = AjaxResult.success();
-        List<Tenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getUserId());
-        List<Long> tenantIds = tenants.stream().map(Tenant::getTenantId).toList();
+        List<Tenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getId());
+        List<Long> tenantIds = tenants.stream().map(Tenant::getId).toList();
         loginUser.setDefaultTenantId(tenantIds.isEmpty() ? null : tenantIds.get(0));
         loginUser.setTenantDataSourceKeys(buildTenantDataSourceKeys(tenants));
         tokenService.setLoginUser(loginUser);
@@ -271,7 +268,7 @@ public class UserController extends BaseController {
      */
     private Map<String, String> buildTenantDataSourceKeys(List<Tenant> tenants) {
         return tenants.stream().collect(Collectors.toMap(
-                tenant -> String.valueOf(tenant.getTenantId()), Tenant::getDataSourceKey));
+                tenant -> String.valueOf(tenant.getId()), Tenant::getDataSourceKey));
     }
 
     /**
@@ -309,11 +306,11 @@ public class UserController extends BaseController {
         roleService.checkRoleDataScope(user.getRoleIds());
         if (!StringUtils.equalsAny(user.getUserType(), "00", "01")) {
             return error("新增用户失败，用户类型只能为系统平台或业务平台");
-        } else if (!userService.checkUserNameUnique(entity)) {
+        } else if (!userService.checkUserNameUnique(entity.getUserName())) {
             return error("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity.getPhonenumber())) {
             return error("新增用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity.getEmail())) {
             return error("新增用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setCreateBy(SecurityUtils.getUsername());
@@ -329,14 +326,22 @@ public class UserController extends BaseController {
     public AjaxResult<?> edit(@Validated @RequestBody UserDTO user) {
         User entity = userConvert.toEntity(user);
         userService.checkUserAllowed(entity);
-        userService.checkUserDataScope(user.getUserId());
+        userService.checkUserDataScope(user.getId());
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
-        if (!userService.checkUserNameUnique(entity)) {
+        User original = entity.getId() == null ? null
+                : userService.getById(entity.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getUserName(), entity.getUserName())
+                && !userService.checkUserNameUnique(entity.getUserName())) {
             return error("修改用户'" + user.getUserName() + "'失败，登录账号已存在");
-        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getPhonenumber()) && !Objects.equals(original.getPhonenumber(), entity.getPhonenumber())
+                && !userService.checkPhoneUnique(entity.getPhonenumber())) {
             return error("修改用户'" + user.getUserName() + "'失败，手机号码已存在");
-        } else if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(entity)) {
+        } else if (StringUtils.isNotEmpty(user.getEmail()) && !Objects.equals(original.getEmail(), entity.getEmail())
+                && !userService.checkEmailUnique(entity.getEmail())) {
             return error("修改用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setUpdateBy(SecurityUtils.getUsername());
@@ -363,7 +368,7 @@ public class UserController extends BaseController {
     public AjaxResult<?> resetPwd(@RequestBody UserDTO request) {
         User user = userConvert.toEntity(request);
         userService.checkUserAllowed(user);
-        userService.checkUserDataScope(user.getUserId());
+        userService.checkUserDataScope(user.getId());
         user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
         user.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(userService.resetPwd(user));
@@ -377,7 +382,7 @@ public class UserController extends BaseController {
     public AjaxResult<?> changeStatus(@RequestBody UserDTO request) {
         User user = userConvert.toEntity(request);
         userService.checkUserAllowed(user);
-        userService.checkUserDataScope(user.getUserId());
+        userService.checkUserDataScope(user.getId());
         user.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(userService.updateUserStatus(user));
     }
@@ -394,7 +399,7 @@ public class UserController extends BaseController {
         view.setPassword(null);
         ajax.put("user", view);
         List<RoleDTO> selectableRoles = SecurityUtils.isAdmin(userId) ? roles : roles.stream()
-                .filter(r -> !Role.isAdmin(r.getRoleId())).collect(Collectors.toList());
+                .filter(r -> !Role.isAdmin(r.getId())).collect(Collectors.toList());
         ajax.put("roles", roleConvert.toVoListFromDtoList(selectableRoles));
         return ajax;
     }

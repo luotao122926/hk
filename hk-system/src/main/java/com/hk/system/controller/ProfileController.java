@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 个人信息业务处理
@@ -69,10 +70,17 @@ public class ProfileController extends BaseController {
         currentUser.setEmail(user.getEmail());
         currentUser.setPhonenumber(user.getPhonenumber());
         currentUser.setSex(user.getSex());
-        if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser)) {
+        User original = currentUser.getId() == null ? null
+                : userService.getById(currentUser.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (StringUtils.isNotEmpty(user.getPhonenumber()) && !Objects.equals(original.getPhonenumber(), currentUser.getPhonenumber())
+                && !userService.checkPhoneUnique(currentUser.getPhonenumber())) {
             return error("修改用户'" + loginUser.getUsername() + "'失败，手机号已存在");
         }
-        if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(currentUser)) {
+        if (StringUtils.isNotEmpty(user.getEmail()) && !Objects.equals(original.getEmail(), currentUser.getEmail())
+                && !userService.checkEmailUnique(currentUser.getEmail())) {
             return error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
         }
         if (userService.updateUserProfile(currentUser)) {

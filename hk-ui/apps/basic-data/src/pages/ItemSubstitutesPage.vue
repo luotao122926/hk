@@ -74,11 +74,16 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
         <table class="substitute-table">
           <thead>
           <tr>
-            <th data-column-code="itemCode">物料代码</th>
-            <th data-column-code="itemName">物料名称</th>
+            <th data-column-code="primaryItemCode">物料代码</th>
+            <th data-column-code="primaryItemName">物料名称</th>
             <th data-column-code="substituteItemCode">替代料代码</th>
             <th data-column-code="substituteItemName">替代料名称</th>
-            <th data-column-code="effectiveTime">生效时间</th>
+            <th data-column-code="effectiveFrom">生效时间</th>
+            <th data-column-code="effectiveTo">失效日期</th>
+            <th data-column-code="altPriority">优先序</th>
+            <th data-column-code="drawQty">用量比例</th>
+            <th data-column-code="dmdUsageRule">需求用法</th>
+            <th data-column-code="subExtraCost">替代附加成本</th>
             <th data-column-code="status">状态</th>
             <th data-column-code="createTime">创建时间</th>
             <th class="substitute-table__operation system-table-operation-column">操作</th>
@@ -86,11 +91,16 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.itemCode }}</td>
-            <td>{{ row.itemName }}</td>
+            <td>{{ row.primaryItemCode }}</td>
+            <td>{{ row.primaryItemName || row.primaryItemCode }}</td>
             <td>{{ row.substituteItemCode }}</td>
             <td>{{ row.substituteItemName }}</td>
-            <td>{{ formatDisplayTime(row.effectiveTime) || '-' }}</td>
+            <td>{{ formatDisplayTime(row.effectiveFrom) || '-' }}</td>
+            <td>{{ formatDisplayTime(row.effectiveTo) || '-' }}</td>
+            <td>{{ row.altPriority }}</td>
+            <td>{{ row.drawQty }}</td>
+            <td>{{ row.dmdUsageRule || '-' }}</td>
+            <td>{{ row.subExtraCost ?? '-' }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="substitute-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
@@ -99,7 +109,8 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
                 </SystemButton>
                 <SystemButton data-button-name="删除" variant="danger"
-                              @click="handleDelete(row.id || 0, row.itemName, row.substituteItemName)">删除
+                              @click="handleDelete(row.id || 0, row.primaryItemName || row.primaryItemCode, row.substituteItemName || row.substituteItemCode)">
+                  删除
                 </SystemButton>
               </SystemRowActions>
             </td>

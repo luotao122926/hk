@@ -1,11 +1,12 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.enums.YesNoFlag;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
@@ -25,12 +26,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_dict_data")
 public class DictData extends BaseEntity {
-    /**
-     * 字典编码
-     */
-    @TableId(value = "dict_code", type = IdType.AUTO)
-    @Excel(name = "字典编码", converter = NumericExcelConverter.class)
-    private Long dictCode;
 
     /**
      * 字典排序
@@ -55,12 +50,22 @@ public class DictData extends BaseEntity {
     private String dictValue;
 
     /**
+     * 字典类型标识快照。
+     */
+    private Long dictTypeId;
+
+    /**
      * 字典类型
      */
     @Excel(name = "字典类型")
     @NotBlank(message = "字典类型不能为空")
     @Size(min = 0, max = 100, message = "字典类型长度不能超过100个字符")
     private String dictType;
+
+    /**
+     * 字典类型名称快照。
+     */
+    private String dictTypeName;
 
     /**
      * 样式属性
@@ -76,14 +81,8 @@ public class DictData extends BaseEntity {
     /**
      * 是否默认
      */
-    @Excel(name = "是否默认", converter = ExpressionExcelConverter.class, args = {"Y=是,N=否"})
+    @Excel(name = "是否默认", converter = EnumExcelConverter.class, enumClass = YesNoFlag.class)
     private String isDefault;
-
-    /**
-     * 状态
-     */
-    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
-    private String status;
 
     public boolean getDefault() {
         return UserConstants.YES.equals(this.isDefault);
@@ -92,7 +91,7 @@ public class DictData extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("dictCode", getDictCode())
+                .append("id", getId())
                 .append("dictSort", getDictSort())
                 .append("dictLabel", getDictLabel())
                 .append("dictValue", getDictValue())
@@ -107,5 +106,16 @@ public class DictData extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

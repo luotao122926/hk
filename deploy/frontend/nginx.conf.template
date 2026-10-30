@@ -51,13 +51,13 @@ server {
     }
     location ^~ /hk/workflow/assets/ { try_files $uri =404; }
     location ^~ /hk/workflow/ { try_files $uri $uri/ /hk/workflow/index.html; }
-    location = /hk/demand { return 301 /hk/demand/; }
-    location = /hk/demand/index.html {
+    location = /hk/mps { return 301 /hk/mps/; }
+    location = /hk/mps/index.html {
         add_header Cache-Control "no-cache";
         try_files $uri =404;
     }
-    location ^~ /hk/demand/assets/ { try_files $uri =404; }
-    location ^~ /hk/demand/ { try_files $uri $uri/ /hk/demand/index.html; }
+    location ^~ /hk/mps/assets/ { try_files $uri =404; }
+    location ^~ /hk/mps/ { try_files $uri $uri/ /hk/mps/index.html; }
     location = /hk/index.html {
         add_header Cache-Control "no-cache";
         try_files $uri =404;

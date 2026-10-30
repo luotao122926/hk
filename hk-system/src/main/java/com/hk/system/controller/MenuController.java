@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 菜单信息
@@ -99,7 +100,7 @@ public class MenuController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Menu> list = menuService.selectMenuList(query);
         return success(getLabelValuePage(list, currentPage,
-                item -> new LabelValue<>(item.getMenuName(), item.getMenuId())));
+                item -> new LabelValue<>(item.getMenuName(), item.getId())));
     }
 
     /**
@@ -124,11 +125,11 @@ public class MenuController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody MenuDTO menu) {
         Menu entity = menuConvert.toEntity(menu);
-        if (!menuService.checkMenuNameUnique(entity)) {
+        if (!menuService.checkMenuNameUnique(entity.getMenuName(), entity.getParentId())) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
         } else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StringUtils.ishttp(menu.getPath())) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，地址必须以 http(s):// 开头");
-        } else if (!menuService.checkRoutePathUnique(entity)) {
+        } else if (!menuService.checkRoutePathUnique(entity.getPath(), entity.getParentId())) {
             return error("新增菜单'" + menu.getMenuName() + "'失败，路由地址已存在");
         }
         return toAjax(menuService.insertMenu(menu, SecurityUtils.getUsername()));
@@ -144,13 +145,22 @@ public class MenuController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody MenuDTO menu) {
         Menu entity = menuConvert.toEntity(menu);
-        if (!menuService.checkMenuNameUnique(entity)) {
+        Menu original = entity.getId() == null ? null
+                : menuService.getById(entity.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if ((!Objects.equals(original.getMenuName(), entity.getMenuName()) || !Objects.equals(original.getParentId(), entity.getParentId()))
+                && !menuService.checkMenuNameUnique(entity.getMenuName(), entity.getParentId())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
         } else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StringUtils.ishttp(menu.getPath())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，地址必须以 http(s):// 开头");
-        } else if (menu.getMenuId().equals(menu.getParentId())) {
+        } else if (menu.getId().equals(menu.getParentId())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，上级菜单不能选择自己");
-        } else if (!menuService.checkRoutePathUnique(entity)) {
+        } else if ((!Objects.equals(original.getPath(), entity.getPath())
+                || !Objects.equals(original.getParentId(), entity.getParentId()))
+                && !menuService.checkRoutePathUnique(entity.getPath(), entity.getParentId(),
+                original.getPath(), original.getParentId())) {
             return error("修改菜单'" + menu.getMenuName() + "'失败，路由地址已存在");
         }
         return toAjax(menuService.updateMenu(menu, SecurityUtils.getUsername()));

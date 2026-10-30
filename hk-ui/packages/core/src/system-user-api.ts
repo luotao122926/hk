@@ -10,7 +10,7 @@ export interface UserListQuery {
 }
 
 export interface UserRow extends SystemAuditFields {
-    userId: number | string
+    id: number | string
     userName: string
     userType?: '00' | '01'
     nickName?: string
@@ -37,7 +37,7 @@ export interface ProfileUser extends UserRow {
 }
 
 export interface RoleOption {
-    roleId: number | string
+    id: number | string
     roleName: string
     roleKey?: string
     status?: number | string
@@ -46,7 +46,7 @@ export interface RoleOption {
 }
 
 export interface PostOption {
-    postId: number | string
+    id: number | string
     postName: string
     status?: number | string
 }
@@ -64,7 +64,7 @@ export interface UserListResponse {
 }
 
 export interface UserFormPayload {
-    userId?: number | string
+    id?: number | string
     deptId?: number | string
     userName?: string
     userType?: '00' | '01'
@@ -133,7 +133,7 @@ export function changeUserStatus(userId: string | number, status: string) {
     return request<unknown>({
         path: '/system/user/changeStatus',
         method: 'PUT',
-        body: JSON.stringify({userId, status})
+        body: JSON.stringify({id: userId, status})
     })
 }
 
@@ -182,7 +182,7 @@ export function resetUserPassword(userId: string | number, password: string) {
     return request<unknown>({
         path: '/system/user/resetPwd',
         method: 'PUT',
-        body: JSON.stringify({userId, password})
+        body: JSON.stringify({id: userId, password})
     })
 }
 

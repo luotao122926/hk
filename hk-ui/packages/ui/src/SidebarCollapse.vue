@@ -1,7 +1,7 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onBeforeUnmount} from 'vue'
 
-defineProps<{open: boolean}>()
+defineProps<{ open: boolean }>()
 
 const animations = new Map<HTMLElement, Animation>()
 
@@ -76,10 +76,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Transition :css="false" @before-enter="beforeEnter" @enter="enter" @leave="leave"
+  <Transition :css="false" @enter="enter" @leave="leave" @before-enter="beforeEnter"
               @enter-cancelled="interrupted" @leave-cancelled="interrupted">
     <div v-show="open" :inert="!open" class="sidebar-collapse">
-      <div class="sidebar-collapse__content"><slot/></div>
+      <div class="sidebar-collapse__content">
+        <slot/>
+      </div>
     </div>
   </Transition>
 </template>

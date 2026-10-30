@@ -21,7 +21,7 @@ const panelStyle = ref<Record<string, string>>({})
 let positionFrame: number | null = null
 
 const options = computed(() => props.tenants.map((tenant) => ({
-  value: tenant.tenantId,
+  value: tenant.id,
   label: `${tenant.tenantName} (${tenant.tenantCode})`
 })))
 const selectedOption = computed(() => options.value.find(

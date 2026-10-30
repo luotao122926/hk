@@ -11,6 +11,7 @@ import java.util.Map;
  * @date 2026-07-27 00:00:00
  */
 public class IntegrationInboundContext {
+
     /**
      * 接口定义信息。
      */

@@ -31,12 +31,12 @@ public interface IOrganizationService extends IService<Organization> {
     List<OrganizationVO> selectOrganizationOptions();
 
     /**
-     * 校验组织代码是否唯一。
+     * 仅根据组织代码校验唯一性，不排除当前记录。
      *
-     * @param dto 组织信息
-     * @return 唯一时返回 true
+     * @param orgCode 组织代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkOrgCodeUnique(OrganizationDTO dto);
+    boolean checkOrgCodeUnique(String orgCode);
 
     /**
      * 校验组织层级关系是否合法。

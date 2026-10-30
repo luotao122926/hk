@@ -1,7 +1,5 @@
 package com.hk.common.core.excel.importer.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 
@@ -11,14 +9,8 @@ import com.hk.common.core.web.domain.BaseEntity;
  * @author hk
  * @date 2026-08-31 10:00:00
  */
-@TableName("sys_import_log")
+@TableName(value = "sys_import_log", excludeProperty = {"status"})
 public class ImportLog extends BaseEntity {
-
-    /**
-     * 导入日志主键。
-     */
-    @TableId(value = "import_log_id", type = IdType.AUTO)
-    private Long importLogId;
 
     /**
      * 导入业务类型。
@@ -44,14 +36,6 @@ public class ImportLog extends BaseEntity {
      * 导入错误明细。
      */
     private String errorLog;
-
-    public Long getImportLogId() {
-        return importLogId;
-    }
-
-    public void setImportLogId(Long importLogId) {
-        this.importLogId = importLogId;
-    }
 
     public String getBusinessType() {
         return businessType;

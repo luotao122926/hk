@@ -1,9 +1,9 @@
 package com.hk.integration.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.integration.domain.vo.IntegrationAuthDefinitionVO;
 import com.hk.integration.domain.IntegrationAuthDefinition;
 import com.hk.integration.domain.dto.IntegrationAuthDefinitionDTO;
+import com.hk.integration.domain.vo.IntegrationAuthDefinitionVO;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.mapper.IntegrationAuthDefinitionMapper;
 import com.hk.integration.service.IntegrationAuthDefinitionService;

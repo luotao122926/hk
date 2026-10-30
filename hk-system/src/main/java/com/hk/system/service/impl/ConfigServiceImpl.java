@@ -1,14 +1,16 @@
 package com.hk.system.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.ConfigVO;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.redis.service.RedisService;
 import com.hk.system.domain.Config;
+import com.hk.system.domain.vo.ConfigVO;
 import com.hk.system.mapper.ConfigMapper;
 import com.hk.system.service.IConfigService;
 import jakarta.annotation.PostConstruct;
@@ -16,6 +18,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -83,7 +86,7 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
 
     @Override
     public boolean updateById(Config config) {
-        Config temp = getById(config.getConfigId());
+        Config temp = getById(config.getId());
         if (temp != null && !StringUtils.equals(temp.getConfigKey(), config.getConfigKey())) {
             redisService.deleteObject(getCacheKey(temp.getConfigKey()));
         }
@@ -102,15 +105,15 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
      */
     @Override
     public void deleteConfigByIds(Long[] configIds) {
-        for (Long configId : configIds) {
-            Config config = getById(configId);
-            if (config != null && StringUtils.equals(UserConstants.YES, config.getConfigType())) {
+        List<Config> configs = BatchQueryUtils.query(Arrays.asList(configIds), batch -> configMapper.selectList(
+                Wrappers.<Config>lambdaQuery().in(Config::getId, batch)));
+        for (Config config : configs) {
+            if (StringUtils.equals(UserConstants.YES, config.getConfigType())) {
                 throw new ServiceException(String.format("内置参数【%s】不能删除 ", config.getConfigKey()));
             }
-            if (config != null) {
-                removeById(configId);
-                redisService.deleteObject(getCacheKey(config.getConfigKey()));
-            }
+        }
+        if (removeBatchByIds(Arrays.asList(configIds))) {
+            redisService.deleteObject(configs.stream().map(config -> getCacheKey(config.getConfigKey())).toList());
         }
     }
 
@@ -144,19 +147,14 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
     }
 
     /**
-     * 校验参数键名是否唯一
+     * 仅根据配置键校验唯一性，不排除当前记录。
      *
-     * @param config 参数配置信息
-     * @return 结果
+     * @param configKey 配置键
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkConfigKeyUnique(Config config) {
-        Long configId = StringUtils.isNull(config.getConfigId()) ? -1L : config.getConfigId();
-        Config info = configMapper.checkConfigKeyUnique(config.getConfigKey());
-        if (StringUtils.isNotNull(info) && info.getConfigId().longValue() != configId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkConfigKeyUnique(String configKey) {
+        return configMapper.checkConfigKeyUnique(configKey) == null;
     }
 
     /**

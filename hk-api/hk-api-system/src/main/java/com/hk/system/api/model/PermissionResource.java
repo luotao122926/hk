@@ -82,6 +82,7 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class MenuResource implements Serializable {
+
         /**
          * 菜单标识。
          */
@@ -132,6 +133,7 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class PageResource implements Serializable {
+
         /**
          * 页面标识。
          */
@@ -202,6 +204,7 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class BtnResource implements Serializable {
+
         /**
          * 按钮标识。
          */
@@ -227,6 +230,7 @@ public class PermissionResource implements Serializable {
     @Getter
     @Setter
     public static class ColumnResource implements Serializable {
+
         /**
          * 页面列标识。
          */

@@ -4,9 +4,10 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.MenuMapper">
     <resultMap type="com.hk.system.domain.Menu" id="SysMenuResult">
-        <id property="menuId" column="menu_id"/>
+        <id property="id" column="id"/>
         <result property="menuName" column="menu_name"/>
         <result property="parentId" column="parent_id"/>
+        <result property="parentMenuName" column="parent_menu_name"/>
         <result property="orderNum" column="order_num"/>
         <result property="path" column="path"/>
         <result property="isFrame" column="is_frame"/>
@@ -27,6 +28,7 @@
     <resultMap type="com.hk.system.domain.vo.RouteNode" id="RouteNodeResult">
         <id property="nodeId" column="node_id"/>
         <result property="parentId" column="parent_id"/>
+        <result property="parentMenuName" column="parent_menu_name"/>
         <result property="title" column="title"/>
         <result property="path" column="path"/>
         <result property="component" column="component"/>
@@ -41,7 +43,7 @@
     </resultMap>
 
     <sql id="menuColumns">
-        menu_id
+        id
         ,
                menu_name,
                parent_id,
@@ -57,84 +59,89 @@
                create_time,
                update_by,
                update_time,
-               remark
+               remark, parent_menu_name
     </sql>
     <sql id="MenuVOColumns">
         <include refid="menuColumns"/>
     </sql>
     <sql id="batchInsertColumns">
         menu_name
-        , parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark
+        , parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark, parent_menu_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.menuName}, #{item.parentId}, #{item.orderNum}, #{item.path}, #{item.isFrame}, #{item.isCache},
             #{item.visible}, #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp,
-            #{item.remark})
+            #{item.remark}, #{item.parentMenuName})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        menu_name = case menu_id
+        parent_menu_name = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.menuName}
+            when #{item.id} then #{item.parentMenuName}
         </foreach>
         end,
-        parent_id = case menu_id
+        menu_name = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.parentId}
+            when #{item.id} then #{item.menuName}
         </foreach>
         end,
-        order_num = case menu_id
+        parent_id = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.orderNum}
+            when #{item.id} then #{item.parentId}
         </foreach>
         end,
-        path = case menu_id
+        order_num = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.path}
+            when #{item.id} then #{item.orderNum}
         </foreach>
         end,
-        is_frame = case menu_id
+        path = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.isFrame}
+            when #{item.id} then #{item.path}
         </foreach>
         end,
-        is_cache = case menu_id
+        is_frame = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.isCache}
+            when #{item.id} then #{item.isFrame}
         </foreach>
         end,
-        visible = case menu_id
+        is_cache = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.visible}
+            when #{item.id} then #{item.isCache}
         </foreach>
         end,
-        status = case menu_id
+        visible = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.status}
+            when #{item.id} then #{item.visible}
         </foreach>
         end,
-        perms = case menu_id
+        status = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.perms}
+            when #{item.id} then #{item.status}
         </foreach>
         end,
-        icon = case menu_id
+        perms = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.icon}
+            when #{item.id} then #{item.perms}
+        </foreach>
+        end,
+        icon = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.icon}
         </foreach>
         end,
         update_time = current_timestamp,
-        update_by = case menu_id
+        update_by = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.updateBy}
+            when #{item.id} then #{item.updateBy}
         </foreach>
         end,
-        remark = case menu_id
+        remark = case id
         <foreach collection="list" item="item">
-            when #{item.menuId} then #{item.remark}
+            when #{item.id} then #{item.remark}
         </foreach>
         end
     </sql>
@@ -144,8 +151,8 @@
         <include refid="menuColumns"/>
         from sys_menu
         <where>
-            <if test="menuId != null">
-                and menu_id = #{menuId}
+            <if test="id != null">
+                and id = #{id}
             </if>
             <if test="parentId != null">
                 and parent_id = #{parentId}
@@ -180,15 +187,18 @@
             <if test="systemId != null">
                 and exists (select 1
                 from sys_system_menu scoped_relation
-                where scoped_relation.menu_id = sys_menu.menu_id
+                where scoped_relation.menu_id = sys_menu.id
                 and scoped_relation.system_id = #{systemId})
+            </if>
+            <if test="parentMenuName != null and parentMenuName != ''">
+                and parent_menu_name like concat('%', #{parentMenuName}, '%')
             </if>
         </where>
     </select>
 
     <select id="selectRouteTreeAll" resultMap="RouteNodeResult">
         select routes.*
-        from (select distinct m.menu_id   node_id,
+        from (select distinct m.id   node_id,
                               m.parent_id,
                               m.menu_name title,
                               m.path,
@@ -204,11 +214,11 @@
                               m.order_num,
                               m.create_time
               from sys_menu m
-                       join sys_system_menu sm on sm.menu_id = m.menu_id
+                       join sys_system_menu sm on sm.menu_id = m.id
               where m.status = '0'
                 and sm.system_id = #{systemId}
               union
-              select distinct p.page_id                                                      node_id,
+              select distinct p.id                                                      node_id,
                               case when p.parent_id = 0 then mp.menu_id else p.parent_id end parent_id,
                               p.page_name                                                    title,
                               p.path,
@@ -224,7 +234,7 @@
                               p.order_num,
                               p.create_time
               from sys_page p
-                       join sys_menu_page mp on mp.page_id = p.page_id
+                       join sys_menu_page mp on mp.page_id = p.id
                        join sys_system_menu sm on sm.menu_id = mp.menu_id
               where p.status = '0'
                 and sm.system_id = #{systemId}) routes
@@ -237,13 +247,13 @@
         from sys_menu
         where exists (select 1
         from sys_system_menu sm
-        where sm.menu_id = sys_menu.menu_id
+        where sm.menu_id = sys_menu.id
         and sm.system_id = #{systemId})
     </select>
 
     <select id="selectRouteTreeByUserId" parameterType="java.lang.Long" resultMap="RouteNodeResult">
         select routes.*
-        from (select distinct m.menu_id   node_id,
+        from (select distinct m.id   node_id,
                               m.parent_id,
                               m.menu_name title,
                               m.path,
@@ -259,17 +269,17 @@
                               m.order_num,
                               m.create_time
               from sys_menu m
-                       join sys_role_menu rm on rm.menu_id = m.menu_id and rm.system_id = #{systemId}
+                       join sys_role_menu rm on rm.menu_id = m.id and rm.system_id = #{systemId}
                        join sys_user_role ur on ur.role_id = rm.role_id
-                       join sys_role r on r.role_id = rm.role_id and r.status = '0'
+                       join sys_role r on r.id = rm.role_id and r.status = '0'
               where ur.user_id = #{userId}
                 and m.status = '0'
                 and exists (select 1
                             from sys_system_menu sm
                             where sm.system_id = #{systemId}
-                              and sm.menu_id = m.menu_id)
+                              and sm.menu_id = m.id)
               union
-              select distinct p.page_id                                                      node_id,
+              select distinct p.id                                                      node_id,
                               case when p.parent_id = 0 then rp.menu_id else p.parent_id end parent_id,
                               p.page_name                                                    title,
                               p.path,
@@ -285,15 +295,15 @@
                               p.order_num,
                               p.create_time
               from sys_page p
-                       join sys_role_page rp on rp.page_id = p.page_id and rp.system_id = #{systemId}
+                       join sys_role_page rp on rp.page_id = p.id and rp.system_id = #{systemId}
                        join sys_user_role ur on ur.role_id = rp.role_id
-                       join sys_role r on r.role_id = rp.role_id and r.status = '0'
+                       join sys_role r on r.id = rp.role_id and r.status = '0'
               where ur.user_id = #{userId}
                 and p.status = '0'
                 and exists (select 1
                             from sys_menu_page mp
                             where mp.menu_id = rp.menu_id
-                              and mp.page_id = p.page_id)) routes
+                              and mp.page_id = p.id)) routes
         order by routes.parent_id, routes.order_num, routes.node_id
     </select>
 
@@ -331,7 +341,7 @@
     <update id="updateMenuSort" parameterType="com.hk.system.domain.Menu">
         update sys_menu
         set order_num = #{orderNum}
-        where menu_id = #{menuId}
+        where id = #{id}
     </update>
 
     <insert id="executeBatchInsert">
@@ -344,9 +354,9 @@
         update sys_menu
         set
         <include refid="batchUpdateSet"/>
-        where menu_id in
+        where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.menuId}
+            #{item.id}
         </foreach>
     </update>
 </mapper>

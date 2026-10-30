@@ -18,7 +18,7 @@ public class RoleVO extends BaseVO {
     /**
      * 角色标识。
      */
-    private Long roleId;
+    private Long id;
 
     /**
      * 角色名称。

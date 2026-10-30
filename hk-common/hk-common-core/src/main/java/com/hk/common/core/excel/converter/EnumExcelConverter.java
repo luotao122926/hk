@@ -10,7 +10,7 @@ import java.util.Locale;
 /**
  * Excel基础枚举转换器。
  *
- * <p>枚举类型通过Excel注解args的第一个参数指定完整类名，导出显示枚举值，
+ * <p>枚举类型通过 Excel 注解的 enumClass 指定，导出显示枚举值，
  * 导入支持编码、值名称和枚举常量名。</p>
  *
  * @author hk
@@ -62,7 +62,11 @@ public class EnumExcelConverter implements ExcelConverter {
         if (Long.class == field.getType() || Long.TYPE == field.getType()) {
             return Long.valueOf(enumValue.getCode());
         }
-        return enumValue.getCode();
+        if (Boolean.class == field.getType() || Boolean.TYPE == field.getType()) {
+            return Boolean.valueOf(enumValue.getCode());
+        }
+        return excel.enumValue() == ExcelEnumValue.VALUE
+                ? enumValue.getValue() : enumValue.getCode();
     }
 
     /**
@@ -72,17 +76,15 @@ public class EnumExcelConverter implements ExcelConverter {
      * @param excel Excel注解
      * @return 枚举类型
      */
-    @SuppressWarnings("unchecked")
     private Class<? extends BaseCodeEnum> resolveEnumType(Field field, Excel excel) {
-        if (excel.args().length > 0 && !excel.args()[0].isBlank()) {
-            try {
-                return (Class<? extends BaseCodeEnum>) Class.forName(excel.args()[0]);
-            } catch (ClassNotFoundException ex) {
-                throw new ServiceException("Excel枚举类不存在: " + excel.args()[0]);
+        if (excel.enumClass() != BaseCodeEnum.class) {
+            if (!excel.enumClass().isEnum()) {
+                throw new ServiceException("Excel映射类型必须为枚举: " + excel.enumClass().getName());
             }
+            return excel.enumClass();
         }
-        if (BaseCodeEnum.class.isAssignableFrom(field.getType())) {
-            return (Class<? extends BaseCodeEnum>) field.getType();
+        if (field.getType().isEnum() && BaseCodeEnum.class.isAssignableFrom(field.getType())) {
+            return field.getType().asSubclass(BaseCodeEnum.class);
         }
         throw new ServiceException("Excel枚举字段未配置枚举类: " + field.getName());
     }

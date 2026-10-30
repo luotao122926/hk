@@ -1,5 +1,7 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
@@ -80,4 +82,20 @@ public class DataScopeColumnDTO extends BaseDTO {
      * 条件排序号。
      */
     private Integer orderNum;
+
+    /**
+     * 数据权限规则名称快照。
+     */
+    private String scopeName;
+
+    /**
+     * 获取通用启停状态，空值由业务默认值或必填约束处理。
+     *
+     * @return 启停状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

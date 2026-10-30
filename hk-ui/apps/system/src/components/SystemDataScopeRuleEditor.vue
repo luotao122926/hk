@@ -15,10 +15,10 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: DataScopeRule] }>()
 const initialPage = props.modelValue.columns[0]?.pageId
-const selectedPage = shallowRef<string | null>(props.metadata.pages.some(page => String(page.pageId) === String(initialPage))
+const selectedPage = shallowRef<string | null>(props.metadata.pages.some(page => String(page.id) === String(initialPage))
     ? String(initialPage) : null)
 const pageOptions = computed(() => props.metadata.pages.map(item => ({
-  value: String(item.pageId),
+  value: String(item.id),
   label: item.pageName
 })))
 const canAddCondition = computed(() => props.metadata.columns.some(item => String(item.pageId) === String(selectedPage.value)))

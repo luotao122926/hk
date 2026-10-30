@@ -1,7 +1,5 @@
 package com.hk.algorithm.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.file.enums.FileStorageType;
@@ -18,14 +16,8 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName("algorithm_execution_log")
+@TableName(value = "algorithm_execution_log", excludeProperty = {"status"})
 public class AlgorithmExecutionLog extends BaseEntity {
-
-    /**
-     * 执行日志主键。
-     */
-    @TableId(value = "execution_id", type = IdType.ASSIGN_ID)
-    private Long executionId;
 
     /**
      * 本次执行选中的算法配置主键。
@@ -36,6 +28,7 @@ public class AlgorithmExecutionLog extends BaseEntity {
      * 算法编码。
      */
     private String algorithmCode;
+
     /**
      * 业务类型。
      */
@@ -55,18 +48,22 @@ public class AlgorithmExecutionLog extends BaseEntity {
      * 执行生命周期状态。
      */
     private String executionStatus;
+
     /**
      * 算法执行进度百分比。
      */
     private Integer progress;
+
     /**
      * 执行节点标识。
      */
     private String workerId;
+
     /**
      * 算法进程标识。
      */
     private Long pid;
+
     /**
      * 执行租约到期时间。
      */
@@ -91,10 +88,12 @@ public class AlgorithmExecutionLog extends BaseEntity {
      * 单次执行最大持续秒数。
      */
     private Long timeoutSeconds;
+
     /**
      * 最终执行归档文件标识。
      */
     private String archiveFileKey;
+
     /**
      * 执行结果或异常说明。
      */

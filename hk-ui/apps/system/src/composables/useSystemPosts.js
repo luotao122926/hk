@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { createPost, deletePost, getPost, listPosts, updatePost } from '@hk/core';
 function createEmptyPost() {
     return {
-        postId: undefined,
+        id: undefined,
         postCode: '',
         postName: '',
         postSort: 0,
@@ -69,7 +69,7 @@ export function useSystemPosts() {
             if (payload.postSort === undefined || payload.postSort === null) {
                 throw new Error('请输入岗位顺序');
             }
-            if (payload.postId) {
+            if (payload.id) {
                 await updatePost(payload);
             }
             else {

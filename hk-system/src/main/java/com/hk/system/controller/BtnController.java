@@ -32,8 +32,8 @@ public class BtnController extends BaseController {
         return getDataTable(list, btnConvert.toVoList(list));
     }
 
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         return success(btnConvert.toVoList(btnService.selectBtnAll()));
     }
 
@@ -48,7 +48,7 @@ public class BtnController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         var list = btnService.selectBtnList(new Btn());
         return success(getLabelValuePage(list, currentPage,
-                item -> new LabelValue<>(item.getBtnName(), item.getBtnId())));
+                item -> new LabelValue<>(item.getBtnName(), item.getId())));
     }
 
     @GetMapping("/getInfo/{btnId}")

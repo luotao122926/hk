@@ -19,10 +19,10 @@ const emit = defineEmits<{
 
 const targetSystemId = ref<string | number>('')
 const sourceSystemName = computed(() => props.systems.find(
-    (system) => String(system.systemId) === String(props.sourceSystemId)
+    (system) => String(system.id) === String(props.sourceSystemId)
 )?.systemName || '-')
 const targetSystems = computed(() => props.systems.filter(
-    (system) => String(system.systemId) !== String(props.sourceSystemId)
+    (system) => String(system.id) !== String(props.sourceSystemId)
 ))
 
 watch(() => props.open, (open) => {
@@ -66,7 +66,7 @@ function handleSubmit() {
               :clearable="true"
               :options="targetSystems"
               option-label="systemName"
-              option-value="systemId"
+              option-value="id"
               placeholder="请选择目标系统"
           />
         </label>

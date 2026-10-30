@@ -1,8 +1,10 @@
-/// <reference types="C:/project/hk/hk-ui/node_modules/.vue-global-types/vue_3.5_0.d.ts" />
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
 import {ref, shallowRef, useTemplateRef, watch} from 'vue';
 import {useWorkspaceTheme} from './workspace-theme';
 import {useWorkspaceFloatingMenu} from './useWorkspaceFloatingMenu';
 
+const {defineProps,} = {};
 const props = defineProps();
 const userIdRef = ref(props.userId);
 const triggerRef = useTemplateRef('trigger');
@@ -33,16 +35,28 @@ watch(open, (visible) => {
         resetPreview();
     }
 });
-debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
-    ...{},
 };
-let __VLS_elements;
 let __VLS_components;
+let __VLS_intrinsics;
 let __VLS_directives;
+void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
+// @ts-ignore
+__VLS_withDotValue(open, {});
+// @ts-ignore
+__VLS_withDotValue(theme, {});
+// @ts-ignore
+__VLS_withDotValue(loading, {});
+// @ts-ignore
+__VLS_withDotValue(saveFailed, {});
+// @ts-ignore
+__VLS_withDotValue(changed, {});
+// @ts-ignore
+__VLS_withDotValue(saving, {});
+void {};
 /** @type {__VLS_StyleScopedClasses['hk-header-tool']} */
 ;
 /** @type {__VLS_StyleScopedClasses['hk-header-tool']} */
@@ -73,234 +87,206 @@ let __VLS_directives;
 ;
 /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__save']} */
 ;
-__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ...{class: "hk-appearance-menu"},
 });
-__VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
-    ...{onClick: (__VLS_ctx.toggle)},
+/** @type {__VLS_StyleScopedClasses['hk-appearance-menu']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
+    ...{onClick: (__VLS_unwrap(toggle, {}))},
     ref: "trigger",
-    'aria-expanded': (__VLS_ctx.open),
+    'aria-expanded': (open.value),
     'aria-haspopup': "dialog",
     ...{class: "hk-header-tool"},
     type: "button",
 });
-/** @type {typeof __VLS_ctx.trigger} */
+/** @type {__VLS_StyleScopedClasses['hk-header-tool']} */
 ;
-// @ts-ignore
-[toggle, open, trigger,];
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
     'aria-hidden': "true",
     ...{class: "hk-header-tool__icon"},
 });
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-const __VLS_0 = {}.Teleport;
-/** @type {[typeof __VLS_components.Teleport, typeof __VLS_components.Teleport, ]} */
+/** @type {__VLS_StyleScopedClasses['hk-header-tool__icon']} */
 ;
-// @ts-ignore
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+let __VLS_0;
+/** @ts-ignore @type { | typeof __VLS_components.Teleport | typeof __VLS_components.Teleport} */
 Teleport;
 // @ts-ignore
-const __VLS_1 = __VLS_asFunctionalComponent(__VLS_0, new __VLS_0({
+const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
+    // @ts-ignore
     to: "body",
 }));
 const __VLS_2 = __VLS_1({
     to: "body",
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const {default: __VLS_4} = __VLS_3.slots;
-if (__VLS_ctx.open) {
-    // @ts-ignore
-    [open,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+const {default: __VLS_5} = __VLS_nonNull(__VLS_3.slots);
+if (open.value) {
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ref: "panel",
-        ...{style: (__VLS_ctx.panelStyle)},
+        ...{style: (__VLS_unwrap(panelStyle, {}))},
         'aria-label': "个性化设置",
         ...{class: "hk-appearance-panel"},
         role: "dialog",
     });
-    /** @type {typeof __VLS_ctx.panel} */
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel']} */
     ;
-    // @ts-ignore
-    [panelStyle, panel,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{class: "hk-appearance-panel__header"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({});
-    __VLS_asFunctionalElement(__VLS_elements.p, __VLS_elements.p)({
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__header']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({});
+    __VLS_asFunctionalElement1(__VLS_intrinsics.p, __VLS_intrinsics.p)({
         ...{class: "hk-appearance-panel__eyebrow"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.h2, __VLS_elements.h2)({});
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
-        ...{onClick: (__VLS_ctx.close)},
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__eyebrow']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.h2, __VLS_intrinsics.h2)({});
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
+        ...{onClick: (__VLS_unwrap(close, {}))},
         'aria-label': "关闭个性化设置",
         ...{class: "hk-appearance-panel__close"},
         type: "button",
     });
-    // @ts-ignore
-    [close,];
-    __VLS_asFunctionalElement(__VLS_elements.p, __VLS_elements.p)({
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__close']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.p, __VLS_intrinsics.p)({
         ...{class: "hk-appearance-panel__hint"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__hint']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{class: "hk-appearance-panel__section"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.p, __VLS_elements.p)({
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__section']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.p, __VLS_intrinsics.p)({
         ...{class: "hk-appearance-panel__label"},
     });
-    for (const [item] of __VLS_getVForSourceType((__VLS_ctx.themes))) {
-        // @ts-ignore
-        [themes,];
-        __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__label']} */
+    ;
+    const __VLS_6 = __VLS_tryAsConstant((__VLS_unwrap(themes, {})));
+    for (const [item] of __VLS_vFor(__VLS_nonNull(__VLS_6))) {
+        __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
             ...{
-                onClick: (...[$event]) => {
-                    if (!(__VLS_ctx.open))
-                        return;
-                    __VLS_ctx.chooseTheme(item);
-                    // @ts-ignore
-                    [chooseTheme,];
-                }
+                onClick: // @ts-ignore
+                    (...[$event]) => {
+                        void $event;
+                        if (!(open.value))
+                            throw 0;
+                        return (chooseTheme(item));
+                        // @ts-ignore
+                        [toggle, open, open, panelStyle, close, themes,];
+                    }
             },
             key: (item.id),
-            ...{class: ({'is-selected': item.id === __VLS_ctx.theme.id})},
-            disabled: (__VLS_ctx.loading || __VLS_ctx.saving),
+            ...{class: ({'is-selected': item.id === theme.value.id})},
+            disabled: (loading.value || saving.value),
             ...{class: "hk-theme-option"},
             type: "button",
         });
-        // @ts-ignore
-        [theme, loading, saving,];
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+        /** @type {__VLS_StyleScopedClasses['is-selected']} */
+        ;
+        /** @type {__VLS_StyleScopedClasses['hk-theme-option']} */
+        ;
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
             ...{class: "hk-theme-option__preview"},
         });
-        __VLS_asFunctionalElement(__VLS_elements.i)({
+        /** @type {__VLS_StyleScopedClasses['hk-theme-option__preview']} */
+        ;
+        __VLS_asFunctionalElement1(__VLS_intrinsics.i)({
             ...{style: ({background: item.menuBackground})},
         });
-        __VLS_asFunctionalElement(__VLS_elements.i)({
+        __VLS_asFunctionalElement1(__VLS_intrinsics.i)({
             ...{style: ({background: item.pageBackground})},
         });
-        __VLS_asFunctionalElement(__VLS_elements.i)({
+        __VLS_asFunctionalElement1(__VLS_intrinsics.i)({
             ...{style: ({background: item.buttonBackground})},
         });
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
             ...{class: "hk-theme-option__name"},
         });
+        /** @type {__VLS_StyleScopedClasses['hk-theme-option__name']} */
+        ;
         (item.name);
-        if (item.id === __VLS_ctx.theme.id) {
-            // @ts-ignore
-            [theme,];
-            __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+        if (item.id === theme.value.id) {
+            __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
                 'aria-hidden': "true",
                 ...{class: "hk-theme-option__check"},
             });
+            /** @type {__VLS_StyleScopedClasses['hk-theme-option__check']} */
+            ;
         }
+        // @ts-ignore
+        [theme, theme, loading, saving,];
     }
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{class: "hk-appearance-panel__section hk-appearance-panel__tokens"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.p, __VLS_elements.p)({
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__section']} */
+    ;
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__tokens']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.p, __VLS_intrinsics.p)({
         ...{class: "hk-appearance-panel__label"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__label']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{class: "hk-theme-token"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-    __VLS_asFunctionalElement(__VLS_elements.code, __VLS_elements.code)({});
-    (__VLS_ctx.theme.pageBackground);
-    // @ts-ignore
-    [theme,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    /** @type {__VLS_StyleScopedClasses['hk-theme-token']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+    __VLS_asFunctionalElement1(__VLS_intrinsics.code, __VLS_intrinsics.code)({});
+    (theme.value.pageBackground);
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{class: "hk-theme-token"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-    __VLS_asFunctionalElement(__VLS_elements.code, __VLS_elements.code)({});
-    (__VLS_ctx.theme.menuBackground);
-    // @ts-ignore
-    [theme,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    /** @type {__VLS_StyleScopedClasses['hk-theme-token']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+    __VLS_asFunctionalElement1(__VLS_intrinsics.code, __VLS_intrinsics.code)({});
+    (theme.value.menuBackground);
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{class: "hk-theme-token"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-    __VLS_asFunctionalElement(__VLS_elements.code, __VLS_elements.code)({
-        ...{style: ({backgroundColor: __VLS_ctx.theme.buttonBackground, color: __VLS_ctx.theme.buttonText})},
+    /** @type {__VLS_StyleScopedClasses['hk-theme-token']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+    __VLS_asFunctionalElement1(__VLS_intrinsics.code, __VLS_intrinsics.code)({
+        ...{style: ({backgroundColor: theme.value.buttonBackground, color: theme.value.buttonText})},
     });
-    // @ts-ignore
-    [theme, theme,];
-    (__VLS_ctx.theme.buttonBackground);
-    // @ts-ignore
-    [theme,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    (theme.value.buttonBackground);
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{class: "hk-appearance-panel__footer"},
     });
-    if (__VLS_ctx.saveFailed) {
-        // @ts-ignore
-        [saveFailed,];
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-    } else if (__VLS_ctx.loading) {
-        // @ts-ignore
-        [loading,];
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__footer']} */
+    ;
+    if (saveFailed.value) {
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+    } else if (loading.value) {
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
     } else {
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-        (__VLS_ctx.changed ? '当前修改尚未保存' : '当前设置已保存');
-        // @ts-ignore
-        [changed,];
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+        (changed.value ? '当前修改尚未保存' : '当前设置已保存');
     }
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
-        ...{onClick: (__VLS_ctx.save)},
-        disabled: (!__VLS_ctx.changed || __VLS_ctx.loading || __VLS_ctx.saving),
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
+        ...{onClick: (save)},
+        disabled: (!changed.value || loading.value || saving.value),
         ...{class: "hk-appearance-panel__save"},
         type: "button",
     });
-    // @ts-ignore
-    [loading, saving, changed, save,];
-    (__VLS_ctx.saving ? '保存中...' : '保存设置');
-    // @ts-ignore
-    [saving,];
+    /** @type {__VLS_StyleScopedClasses['hk-appearance-panel__save']} */
+    ;
+    (saving.value ? '保存中...' : '保存设置');
 }
+// @ts-ignore
+[theme, theme, theme, theme, theme, loading, loading, saving, saving, saveFailed, changed, changed,];
 var __VLS_3;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-menu']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-header-tool']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-header-tool__icon']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__header']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__eyebrow']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__close']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__hint']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__section']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__label']} */
-;
-/** @type {__VLS_StyleScopedClasses['is-selected']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-theme-option']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-theme-option__preview']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-theme-option__name']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-theme-option__check']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__section']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__tokens']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__label']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-theme-token']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-theme-token']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-theme-token']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__footer']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-appearance-panel__save']} */
-;
+// @ts-ignore
+[];
 const __VLS_export = (await import('vue')).defineComponent({
     __typeProps: {},
 });

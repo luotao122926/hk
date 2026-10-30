@@ -14,8 +14,8 @@ for name in "${selected[@]}"; do
   if [[ "$known" != true ]]; then echo "未知前端模块：$name" >&2; exit 1; fi
   if [[ -f "apps/$name/package.json" ]]; then
     npm run build --workspace "@hk/$name" -- --mode "${UI_MODE:-prod}"
-  elif [[ "$name" == demand && -f apps/demand/dist/index.html ]]; then
-    echo "demand 无源码，使用现有预构建 dist；环境配置必须由产物提供方确认"
+  elif [[ "$name" == mps && -f apps/mps/dist/index.html ]]; then
+    echo "mps 无源码，使用现有预构建 dist；环境配置必须由产物提供方确认"
   else
     echo "$name 缺少源码和可用产物" >&2; exit 1
   fi

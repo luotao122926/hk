@@ -166,10 +166,10 @@ public class IntegrationExecutor {
             IntegrationHandleResult result = executeInboundHandler(
                     handler, definition, requestBody, headers, callerIp);
             fillInboundResult(logRecord, result);
-            logRecord.setStatus(resolveStatus(result));
+            logRecord.setStatus(resolveStatus(result).name());
             return result;
         } catch (RuntimeException exception) {
-            logRecord.setStatus(IntegrationStatus.FAILED);
+            logRecord.setStatus(IntegrationStatus.FAILED.name());
             logRecord.setErrorMsg(exception.getClass().getSimpleName());
             throw exception;
         } finally {
@@ -683,10 +683,10 @@ public class IntegrationExecutor {
             logRecord.setRequestCount(result.getRequestCount());
             logRecord.setSuccessCount(result.getSuccessCount());
             logRecord.setFailCount(result.getFailCount());
-            logRecord.setStatus(result.isSuccess() ? IntegrationStatus.SUCCESS : IntegrationStatus.FAILED);
+            logRecord.setStatus((result.isSuccess() ? IntegrationStatus.SUCCESS : IntegrationStatus.FAILED).name());
             return result;
         } catch (RuntimeException exception) {
-            logRecord.setStatus(IntegrationStatus.FAILED);
+            logRecord.setStatus(IntegrationStatus.FAILED.name());
             logRecord.setErrorMsg(exception.getClass().getSimpleName());
             throw exception;
         } finally {
@@ -1023,10 +1023,10 @@ public class IntegrationExecutor {
             logRecord.setAuthStatus(resolveAuthStatus(context.getAuthDefinition()));
             IntegrationPageResult<?> result = handler.pull(context);
             fillResult(logRecord, result);
-            logRecord.setStatus(IntegrationStatus.SUCCESS);
+            logRecord.setStatus(IntegrationStatus.SUCCESS.name());
             return result;
         } catch (RuntimeException exception) {
-            logRecord.setStatus(IntegrationStatus.FAILED);
+            logRecord.setStatus(IntegrationStatus.FAILED.name());
             logRecord.setErrorMsg(exception.getClass().getSimpleName());
             throw exception;
         } finally {

@@ -13,6 +13,7 @@ import lombok.Setter;
 @Setter
 @Getter
 public class FileOperationContext {
+
     /**
      * 业务类型编码。
      */

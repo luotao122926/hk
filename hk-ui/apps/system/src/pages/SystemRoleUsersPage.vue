@@ -117,10 +117,10 @@ function toggleSelected(
 
 function toggleAll(
     list: typeof selectedAllocatedIds | typeof selectedCandidateIds,
-    rows: Array<{ userId: string | number }>,
+    rows: Array<{ id: string | number }>,
     checked: boolean
 ) {
-  list.value = checked ? rows.map((item) => item.userId) : []
+  list.value = checked ? rows.map((item) => item.id) : []
 }
 
 onMounted(fetchAll)
@@ -184,12 +184,12 @@ onMounted(fetchAll)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in allocatedRows" :key="row.userId">
+            <tr v-for="row in allocatedRows" :key="row.id">
               <td>
                 <input
-                    :checked="selectedAllocatedIds.includes(row.userId)"
+                    :checked="selectedAllocatedIds.includes(row.id)"
                     type="checkbox"
-                    @change="toggleSelected(selectedAllocatedIds, row.userId, ($event.target as HTMLInputElement).checked)"
+                    @change="toggleSelected(selectedAllocatedIds, row.id, ($event.target as HTMLInputElement).checked)"
                 />
               </td>
               <td>{{ row.userName }}</td>
@@ -203,7 +203,7 @@ onMounted(fetchAll)
               </td>
               <SystemAuditTableColumns :fields="['createTime']" :row="row" mode="cells"/>
               <td>
-                <SystemButton data-button-name="移除" variant="danger" @click="handleRemoveUser(row.userId)">移除
+                <SystemButton data-button-name="移除" variant="danger" @click="handleRemoveUser(row.id)">移除
                 </SystemButton>
               </td>
             </tr>
@@ -258,12 +258,12 @@ onMounted(fetchAll)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in candidateRows" :key="row.userId">
+            <tr v-for="row in candidateRows" :key="row.id">
               <td>
                 <input
-                    :checked="selectedCandidateIds.includes(row.userId)"
+                    :checked="selectedCandidateIds.includes(row.id)"
                     type="checkbox"
-                    @change="toggleSelected(selectedCandidateIds, row.userId, ($event.target as HTMLInputElement).checked)"
+                    @change="toggleSelected(selectedCandidateIds, row.id, ($event.target as HTMLInputElement).checked)"
                 />
               </td>
               <td>{{ row.userName }}</td>

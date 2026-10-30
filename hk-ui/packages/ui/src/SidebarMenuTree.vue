@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import type {PermissionMenu} from '@hk/core'
 import type {PermissionSidebarMenuEntry} from './permission-sidebar'
 import SidebarCollapse from './SidebarCollapse.vue'
@@ -11,14 +11,18 @@ defineProps<{
 </script>
 
 <template>
-  <section class="sidebar-menu" :style="{'--sidebar-menu-depth': entry.depth}">
-    <slot name="trigger" :entry="entry"/>
+  <section :style="{'--sidebar-menu-depth': entry.depth}" class="sidebar-menu">
+    <slot :entry="entry" name="trigger"/>
     <SidebarCollapse :open="!collapsed && !isMenuCollapsed(entry.menu)">
-      <slot name="pages" :entry="entry"/>
-      <SidebarMenuTree v-for="child in entry.children" :key="child.menu.menuId" :entry="child"
-                       :collapsed="collapsed" :is-menu-collapsed="isMenuCollapsed">
-        <template #trigger="scope"><slot name="trigger" v-bind="scope"/></template>
-        <template #pages="scope"><slot name="pages" v-bind="scope"/></template>
+      <slot :entry="entry" name="pages"/>
+      <SidebarMenuTree v-for="child in entry.children" :key="child.menu.menuId" :collapsed="collapsed"
+                       :entry="child" :is-menu-collapsed="isMenuCollapsed">
+        <template #trigger="scope">
+          <slot name="trigger" v-bind="scope"/>
+        </template>
+        <template #pages="scope">
+          <slot name="pages" v-bind="scope"/>
+        </template>
       </SidebarMenuTree>
     </SidebarCollapse>
   </section>

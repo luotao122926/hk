@@ -12,7 +12,7 @@ let loadPromise: Promise<void> | null = null
 
 export function useTenantContext() {
     const currentTenant = computed(() => tenants.value.find(
-        (tenant) => String(tenant.tenantId) === String(currentTenantId.value)
+        (tenant) => String(tenant.id) === String(currentTenantId.value)
     ) || null)
 
     async function loadTenants() {
@@ -30,9 +30,9 @@ export function useTenantContext() {
                 const response = await listAccessibleTenants()
                 tenants.value = response.data || []
                 const storedTenant = tenants.value.find(
-                    (tenant) => String(tenant.tenantId) === String(currentTenantId.value)
+                    (tenant) => String(tenant.id) === String(currentTenantId.value)
                 )
-                const nextTenantId = storedTenant?.tenantId ?? tenants.value[0]?.tenantId ?? null
+                const nextTenantId = storedTenant?.id ?? tenants.value[0]?.id ?? null
                 currentTenantId.value = nextTenantId
                 if (nextTenantId == null) {
                     clearCurrentTenantId()
@@ -52,12 +52,12 @@ export function useTenantContext() {
     }
 
     function selectTenant(tenantId: string | number) {
-        const tenant = tenants.value.find((item) => String(item.tenantId) === String(tenantId))
-        if (!tenant || String(currentTenantId.value) === String(tenant.tenantId)) {
+        const tenant = tenants.value.find((item) => String(item.id) === String(tenantId))
+        if (!tenant || String(currentTenantId.value) === String(tenant.id)) {
             return false
         }
-        currentTenantId.value = tenant.tenantId
-        setCurrentTenantId(tenant.tenantId)
+        currentTenantId.value = tenant.id
+        setCurrentTenantId(tenant.id)
         return true
     }
 

@@ -11,7 +11,7 @@ export interface NoticeListQuery {
 }
 
 export interface NoticeRow extends SystemAuditFields {
-    noticeId?: number | string
+    id?: number | string
     noticeTitle: string
     noticeType?: string
     noticeContent?: string

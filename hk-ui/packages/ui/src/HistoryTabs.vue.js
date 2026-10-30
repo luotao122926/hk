@@ -1,5 +1,8 @@
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
 import {computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch} from 'vue';
 
+const {defineProps, defineEmits, withDefaults,} = {};
 const props = withDefaults(defineProps(), {homeLabel: '返回首页'});
 const emit = defineEmits();
 const list = useTemplateRef('list');
@@ -51,18 +54,23 @@ onBeforeUnmount(() => {
     document.removeEventListener('click', closeMenu);
     window.removeEventListener('keydown', escape);
 });
-debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {homeLabel: '返回首页'};
+void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
     ...{},
-    ...{},
 };
-let __VLS_elements;
 let __VLS_components;
+let __VLS_intrinsics;
 let __VLS_directives;
+void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
+// @ts-ignore
+__VLS_withDotValue(menu, {});
+// @ts-ignore
+__VLS_withDotValue(context, {});
+void {};
 /** @type {__VLS_StyleScopedClasses['hk-history-tabs__list']} */
 ;
 /** @type {__VLS_StyleScopedClasses['hk-history-tabs__item']} */
@@ -105,100 +113,112 @@ let __VLS_directives;
 ;
 /** @type {__VLS_StyleScopedClasses['hk-history-tabs__close']} */
 ;
-__VLS_asFunctionalElement(__VLS_elements.nav, __VLS_elements.nav)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.nav, __VLS_intrinsics.nav)({
     'aria-label': "访问历史页面",
     ...{class: "hk-history-tabs"},
 });
-__VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+/** @type {__VLS_StyleScopedClasses['hk-history-tabs']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
     ...{
-        onClick: (...[$event]) => {
-            __VLS_ctx.emit('home');
-            // @ts-ignore
-            [emit,];
-        }
+        onClick: // @ts-ignore
+            (...[$event]) => {
+                void $event;
+                return (__VLS_unwrap(emit, {})('home'));
+                // @ts-ignore
+                [emit,];
+            }
     },
     'aria-label': (__VLS_ctx.homeLabel),
     ...{class: "hk-history-tabs__home"},
     type: "button",
 });
-// @ts-ignore
-[homeLabel,];
-__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+/** @type {__VLS_StyleScopedClasses['hk-history-tabs__home']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ref: "list",
     ...{class: "hk-history-tabs__list"},
     role: "tablist",
 });
-/** @type {typeof __VLS_ctx.list} */
+/** @type {__VLS_StyleScopedClasses['hk-history-tabs__list']} */
 ;
-// @ts-ignore
-[list,];
-for (const [tab] of __VLS_getVForSourceType((__VLS_ctx.tabs))) {
-    // @ts-ignore
-    [tabs,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+const __VLS_0 = __VLS_tryAsConstant((__VLS_ctx.tabs));
+for (const [tab] of __VLS_vFor(__VLS_nonNull(__VLS_0))) {
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{
-            onContextmenu: (...[$event]) => {
-                __VLS_ctx.openMenu($event, tab);
-                // @ts-ignore
-                [openMenu,];
-            }
+            onContextmenu: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    return (openMenu($event, tab));
+                    // @ts-ignore
+                    [homeLabel, tabs,];
+                }
         },
         key: (tab.id),
         ...{class: ({'is-active': tab.id === __VLS_ctx.activeId})},
         'data-tab-id': (tab.id),
         ...{class: "hk-history-tabs__item"},
     });
-    // @ts-ignore
-    [activeId,];
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+    /** @type {__VLS_StyleScopedClasses['is-active']} */
+    ;
+    /** @type {__VLS_StyleScopedClasses['hk-history-tabs__item']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
         ...{
-            onClick: (...[$event]) => {
-                __VLS_ctx.emit('select', tab);
-                // @ts-ignore
-                [emit,];
-            }
+            onClick: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    return (__VLS_unwrap(emit, {})('select', tab));
+                    // @ts-ignore
+                    [emit, activeId,];
+                }
         },
         'aria-selected': (tab.id === __VLS_ctx.activeId),
         ...{class: "hk-history-tabs__tab"},
         role: "tab",
         type: "button",
     });
-    // @ts-ignore
-    [activeId,];
-    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+    /** @type {__VLS_StyleScopedClasses['hk-history-tabs__tab']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
         ...{class: "hk-history-tabs__title"},
     });
+    /** @type {__VLS_StyleScopedClasses['hk-history-tabs__title']} */
+    ;
     (tab.title);
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
         ...{
-            onClick: (...[$event]) => {
-                __VLS_ctx.emit('close', tab);
-                // @ts-ignore
-                [emit,];
-            }
+            onClick: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    return (__VLS_unwrap(emit, {})('close', tab));
+                    // @ts-ignore
+                    [emit, activeId,];
+                }
         },
         'aria-label': (`关闭${tab.title}`),
         ...{class: "hk-history-tabs__close"},
         type: "button",
     });
+    /** @type {__VLS_StyleScopedClasses['hk-history-tabs__close']} */
+    ;
+    // @ts-ignore
+    [];
 }
-const __VLS_0 = {}.Teleport;
-/** @type {[typeof __VLS_components.Teleport, typeof __VLS_components.Teleport, ]} */
-;
-// @ts-ignore
+let __VLS_1;
+/** @ts-ignore @type { | typeof __VLS_components.Teleport | typeof __VLS_components.Teleport} */
 Teleport;
 // @ts-ignore
-const __VLS_1 = __VLS_asFunctionalComponent(__VLS_0, new __VLS_0({
+const __VLS_2 = __VLS_asFunctionalComponent1(__VLS_1, new __VLS_1({
+    // @ts-ignore
     to: "body",
 }));
-const __VLS_2 = __VLS_1({
+const __VLS_3 = __VLS_2({
     to: "body",
-}, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const {default: __VLS_4} = __VLS_3.slots;
-if (__VLS_ctx.menu) {
-    // @ts-ignore
-    [menu,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+}, ...__VLS_functionalComponentArgsRest(__VLS_2));
+const {default: __VLS_6} = __VLS_nonNull(__VLS_4.slots);
+if (menu.value) {
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
         ...{
             onClick: () => {
             }
@@ -207,82 +227,74 @@ if (__VLS_ctx.menu) {
             onContextmenu: () => {
             }
         },
-        ...{style: ({left: `${__VLS_ctx.context.x}px`, top: `${__VLS_ctx.context.y}px`})},
+        ...{style: ({left: `${context.value.x}px`, top: `${context.value.y}px`})},
         ...{class: "hk-history-tabs__menu"},
     });
-    // @ts-ignore
-    [context, context,];
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+    /** @type {__VLS_StyleScopedClasses['hk-history-tabs__menu']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
         ...{
-            onClick: (...[$event]) => {
-                if (!(__VLS_ctx.menu))
-                    return;
-                __VLS_ctx.run('refresh');
-                // @ts-ignore
-                [run,];
-            }
+            onClick: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    if (!(menu.value))
+                        throw 0;
+                    return (run('refresh'));
+                    // @ts-ignore
+                    [menu, context, context,];
+                }
         },
         type: "button",
     });
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
         ...{
-            onClick: (...[$event]) => {
-                if (!(__VLS_ctx.menu))
-                    return;
-                __VLS_ctx.run('close-current');
-                // @ts-ignore
-                [run,];
-            }
+            onClick: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    if (!(menu.value))
+                        throw 0;
+                    return (run('close-current'));
+                    // @ts-ignore
+                    [];
+                }
         },
         type: "button",
     });
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
         ...{
-            onClick: (...[$event]) => {
-                if (!(__VLS_ctx.menu))
-                    return;
-                __VLS_ctx.run('close-others');
-                // @ts-ignore
-                [run,];
-            }
+            onClick: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    if (!(menu.value))
+                        throw 0;
+                    return (run('close-others'));
+                    // @ts-ignore
+                    [];
+                }
         },
         disabled: (__VLS_ctx.tabs.length <= 1),
         type: "button",
     });
-    // @ts-ignore
-    [tabs,];
-    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
         ...{
-            onClick: (...[$event]) => {
-                if (!(__VLS_ctx.menu))
-                    return;
-                __VLS_ctx.run('close-all');
-                // @ts-ignore
-                [run,];
-            }
+            onClick: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    if (!(menu.value))
+                        throw 0;
+                    return (run('close-all'));
+                    // @ts-ignore
+                    [tabs,];
+                }
         },
         type: "button",
     });
 }
-var __VLS_3;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs__home']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs__list']} */
-;
-/** @type {__VLS_StyleScopedClasses['is-active']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs__item']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs__tab']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs__title']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs__close']} */
-;
-/** @type {__VLS_StyleScopedClasses['hk-history-tabs__menu']} */
-;
+// @ts-ignore
+[];
+var __VLS_4;
+// @ts-ignore
+[];
 const __VLS_export = (await import('vue')).defineComponent({
     __typeEmits: {},
     __typeProps: {},

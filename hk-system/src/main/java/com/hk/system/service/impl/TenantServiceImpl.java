@@ -2,13 +2,14 @@ package com.hk.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.TenantVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.DataSourceConfig;
 import com.hk.system.domain.Tenant;
 import com.hk.system.domain.User;
+import com.hk.system.domain.vo.TenantVO;
 import com.hk.system.mapper.DataSourceConfigMapper;
 import com.hk.system.mapper.TenantMapper;
 import com.hk.system.service.ITenantService;
@@ -76,29 +77,25 @@ public class TenantServiceImpl extends BaseServiceImpl<TenantMapper, Tenant, Ten
     }
 
     /**
-     * 校验租户编码唯一性。
+     * 仅根据租户编码校验唯一性，不排除当前记录。
      *
-     * @param tenant 租户信息
-     * @return 唯一时返回 true
+     * @param tenantCode 租户编码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkTenantCodeUnique(Tenant tenant) {
-        Tenant existing = tenantMapper.selectByTenantCode(tenant.getTenantCode());
-        Long tenantId = tenant.getTenantId() == null ? -1L : tenant.getTenantId();
-        return existing == null || existing.getTenantId().longValue() == tenantId.longValue();
+    public boolean checkTenantCodeUnique(String tenantCode) {
+        return tenantMapper.selectByTenantCode(tenantCode) == null;
     }
 
     /**
-     * 校验数据源键唯一性。
+     * 仅根据数据源键校验唯一性，不排除当前记录。
      *
-     * @param tenant 租户信息
-     * @return 唯一时返回 true
+     * @param dataSourceKey 数据源键
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkDataSourceKeyUnique(Tenant tenant) {
-        Tenant existing = tenantMapper.selectByDataSourceKey(tenant.getDataSourceKey());
-        Long tenantId = tenant.getTenantId() == null ? -1L : tenant.getTenantId();
-        return existing == null || existing.getTenantId().longValue() == tenantId.longValue();
+    public boolean checkDataSourceKeyUnique(String dataSourceKey) {
+        return tenantMapper.selectByDataSourceKey(dataSourceKey) == null;
     }
 
     /**
@@ -153,8 +150,10 @@ public class TenantServiceImpl extends BaseServiceImpl<TenantMapper, Tenant, Ten
         if (config == null) {
             throw new ServiceException("关联的数据源键不存在");
         }
-        if (!StringUtils.equals(UserConstants.NORMAL, config.getStatus())) {
+        if (!StringUtils.equals(CommonStatus.ENABLED.getCode(), config.getStatus())) {
             throw new ServiceException("关联的数据源键已停用");
         }
     }
+
+
 }

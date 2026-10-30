@@ -52,7 +52,7 @@ const form = reactive<PageRow>({
 
 const parentPageOptions = computed<ParentPageOption[]>(() => {
   const excludedIds = new Set<string>()
-  const currentId = form.pageId == null ? '' : String(form.pageId)
+  const currentId = form.id == null ? '' : String(form.id)
 
   function excludeDescendants(pageId: string) {
     if (!pageId || excludedIds.has(pageId)) {
@@ -61,16 +61,16 @@ const parentPageOptions = computed<ParentPageOption[]>(() => {
     excludedIds.add(pageId)
     props.pages
         .filter((page) => String(page.parentId ?? 0) === pageId)
-        .forEach((page) => excludeDescendants(String(page.pageId ?? '')))
+        .forEach((page) => excludeDescendants(String(page.id ?? '')))
   }
 
   excludeDescendants(currentId)
-  const availablePages = props.pages.filter((page) => !excludedIds.has(String(page.pageId ?? '')))
+  const availablePages = props.pages.filter((page) => !excludedIds.has(String(page.id ?? '')))
   if (!availablePages.length) {
     return []
   }
 
-  const availableIds = new Set(availablePages.map((page) => String(page.pageId ?? '')))
+  const availableIds = new Set(availablePages.map((page) => String(page.id ?? '')))
   const childrenByParent = new Map<string, PageRow[]>()
   availablePages.forEach((page) => {
     const parentId = String(page.parentId ?? 0)
@@ -83,14 +83,14 @@ const parentPageOptions = computed<ParentPageOption[]>(() => {
   const result: ParentPageOption[] = [{pageId: 0, pageName: '顶级页面'}]
 
   function append(page: PageRow, level: number) {
-    if (page.pageId == null) {
+    if (page.id == null) {
       return
     }
     result.push({
-      pageId: page.pageId,
+      pageId: page.id,
       pageName: `${level > 0 ? `${'\u00a0\u00a0'.repeat(level)}- ` : ''}${page.pageName}`
     })
-    ;(childrenByParent.get(String(page.pageId)) || []).forEach((child) => append(child, level + 1))
+    ;(childrenByParent.get(String(page.id)) || []).forEach((child) => append(child, level + 1))
   }
 
   availablePages
@@ -149,12 +149,12 @@ function handleSubmit() {
   <SystemDialog :loading="loading" :open="open" :title="title" eyebrow="页面管理" width="min(980px, 100%)"
                 @close="emit('close')" @submit="handleSubmit">
     <div class="system-dialog-grid">
-      <label v-if="form.pageId == null" class="system-dialog-field">
+      <label v-if="form.id == null" class="system-dialog-field">
         <span>所属系统</span>
         <SystemSelectField v-model="form.systemId" :options="systems" disabled option-label="systemName"
-                           option-value="systemId" placeholder="请选择"/>
+                           option-value="id" placeholder="请选择"/>
       </label>
-      <label v-if="form.pageId == null" class="system-dialog-field">
+      <label v-if="form.id == null" class="system-dialog-field">
         <span>所属菜单</span>
         <SystemSelectField v-model="form.menuId" :disabled="menus.length === 0" :options="menus"
                            :placeholder="menus.length ? '请选择' : '当前系统暂无菜单'"
@@ -164,7 +164,7 @@ function handleSubmit() {
       <label v-if="parentPageOptions.length" class="system-dialog-field">
         <span>父页面</span>
         <SystemSelectField v-model="form.parentId" :options="parentPageOptions" option-label="pageName"
-                           option-value="pageId" placeholder="请选择"/>
+                           option-value="id" placeholder="请选择"/>
       </label>
       <label class="system-dialog-field">
         <span>页面名称</span>

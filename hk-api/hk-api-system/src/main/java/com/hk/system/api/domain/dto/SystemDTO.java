@@ -1,5 +1,7 @@
 package com.hk.system.api.domain.dto;
 
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,10 +17,11 @@ import java.util.Date;
 @Getter
 @Setter
 public class SystemDTO extends BaseDTO {
+
     /**
      * 系统标识。
      */
-    private Long systemId;
+    private Long id;
 
     /**
      * 系统编码。
@@ -75,4 +78,14 @@ public class SystemDTO extends BaseDTO {
      */
     private Date updateTime;
 
+    /**
+     * 获取通用启停状态，空值由业务默认值或必填约束处理。
+     *
+     * @return 启停状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

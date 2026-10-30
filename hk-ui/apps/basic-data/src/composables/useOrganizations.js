@@ -1,7 +1,7 @@
 import { computed, reactive, ref, shallowRef } from 'vue';
 import { createOrganization, deleteOrganization, getOrganization, listOrganizationOptions, listOrganizations, updateOrganization } from '@hk/core';
 function createEmptyOrganization() {
-    return { orgCode: '', orgName: '', parentId: 0, status: '0', remark: '' };
+    return { orgCode: '', orgName: '', parentOrgCode: '', orgLevel: 1, status: '0', remark: '' };
 }
 export function useOrganizations() {
     const loading = shallowRef(false);
@@ -40,9 +40,9 @@ export function useOrganizations() {
             listError.value = error instanceof Error ? error.message : '获取组织选项失败';
         }
     }
-    function openCreateForm(parentId = 0) {
-        formTitle.value = parentId === 0 ? '新增组织' : '新增子组织';
-        formModel.value = { ...createEmptyOrganization(), parentId };
+    function openCreateForm(parentOrgCode = '') {
+        formTitle.value = !parentOrgCode ? '新增组织' : '新增子组织';
+        formModel.value = { ...createEmptyOrganization(), parentOrgCode };
         dialogError.value = '';
         formOpen.value = true;
     }
@@ -67,6 +67,15 @@ export function useOrganizations() {
             }
             if (!payload.orgName.trim()) {
                 throw new Error('请输入组织名称');
+            }
+            if (payload.orgCode.length > 20 || payload.orgName.length > 50) {
+                throw new Error('组织编码最多20字符，名称最多50字符');
+            }
+            if (!Number.isInteger(payload.orgLevel) || payload.orgLevel < 1 || payload.orgLevel > 99) {
+                throw new Error('组织层级必须为1至99的整数');
+            }
+            if (payload.parentOrgCode && payload.parentOrgCode.toLowerCase() === payload.orgCode.toLowerCase()) {
+                throw new Error('上级组织不能选择当前组织');
             }
             if (payload.id) {
                 await updateOrganization(payload);

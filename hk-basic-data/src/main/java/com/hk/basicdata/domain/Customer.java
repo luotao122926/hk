@@ -1,8 +1,8 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,18 +11,12 @@ import lombok.Setter;
  * 客户信息实体。
  *
  * @author hk
- * @date 2026-08-20 00:00:00
+ * @date 2026-10-28 15:00:00
  */
 @Getter
 @Setter
 @TableName("customer")
 public class Customer extends BaseEntity {
-
-    /**
-     * 客户标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 客户编码。
@@ -37,10 +31,10 @@ public class Customer extends BaseEntity {
     /**
      * 客户等级。
      */
-    private String customerLevel;
+    private String customerGrade;
 
     /**
-     * 联系方式，支持区号和手机号。
+     * 联系方式。
      */
     private String contactPhone;
 
@@ -50,7 +44,13 @@ public class Customer extends BaseEntity {
     private String address;
 
     /**
-     * 启用状态，0表示启用，1表示停用。
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
      */
-    private String status;
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

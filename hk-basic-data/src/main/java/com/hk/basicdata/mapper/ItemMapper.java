@@ -28,10 +28,10 @@ public interface ItemMapper extends BatchMapper<Item> {
     /**
      * 根据物料代码查询物料主数据。
      *
-     * @param materialCode 物料代码
+     * @param itemCode 物料代码
      * @return 物料主数据，不存在时返回空
      */
-    ItemVO selectByMaterialCode(String materialCode);
+    ItemVO selectByItemCode(String itemCode);
 
     /**
      * 查询全部可选物料。

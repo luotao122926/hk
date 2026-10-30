@@ -76,8 +76,8 @@ export function useSystemFavorites() {
         }
         mutatingKey.value = favoriteKey(context);
         try {
-            await deleteFavoritePage(favorite.favoriteId);
-            favorites.value = favorites.value.filter(item => item.favoriteId !== favorite.favoriteId);
+            await deleteFavoritePage(favorite.id);
+            favorites.value = favorites.value.filter(item => item.id !== favorite.id);
         }
         finally {
             mutatingKey.value = '';

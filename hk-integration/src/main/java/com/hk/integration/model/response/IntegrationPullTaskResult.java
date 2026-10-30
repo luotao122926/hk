@@ -15,6 +15,7 @@ import java.util.List;
  */
 @Data
 public class IntegrationPullTaskResult {
+
     /**
      * 异步拉取任务标识。
      */
@@ -98,6 +99,7 @@ public class IntegrationPullTaskResult {
      */
     @Data
     public static class IntegrationPullApiResult {
+
         /**
          * 第三方接口编码。
          */

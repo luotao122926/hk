@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.mapper.PlanParameterMapper">
+    <resultMap id="PlanParameterResult" type="com.hk.basicdata.domain.PlanParameter">
+        <id property="id" column="id"/>
+        <result property="planUnitId" column="plan_unit_id"/>
+        <result property="lotSizeRule" column="lot_size_rule"/>
+        <result property="lotSizeBase" column="lot_size_base"/>
+        <result property="lotSizeMax" column="lot_size_max"/>
+        <result property="safetyStockLevel" column="safety_stock_level"/>
+        <result property="safetyCoverageDays" column="safety_coverage_days"/>
+        <result property="frozenDays" column="frozen_days"/>
+        <result property="slushyDays" column="slushy_days"/>
+        <result property="planBucketGranularity" column="plan_bucket_granularity"/>
+        <result property="inventoryTarget" column="inventory_target"/>
+        <result property="holdingCostRate" column="holding_cost_rate"/>
+        <result property="maxInventory" column="max_inventory"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="planParameterColumns">
+        id
+        , plan_unit_id, lot_size_rule, lot_size_base, lot_size_max, safety_stock_level, safety_coverage_days, frozen_days, slushy_days, plan_bucket_granularity, inventory_target, holding_cost_rate, max_inventory, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+
+    <resultMap id="PlanParameterVOResult" type="com.hk.basicdata.domain.vo.PlanParameterVO"
+               extends="PlanParameterResult"/>
+
+    <sql id="batchInsertColumns">
+        <include refid="planParameterColumns"/>
+    </sql>
+
+    <sql id="batchInsertValues">
+        #{item.id}
+        ,
+        #{item.planUnitId},
+        #{item.lotSizeRule},
+        #{item.lotSizeBase},
+        #{item.lotSizeMax},
+        #{item.safetyStockLevel},
+        #{item.safetyCoverageDays},
+        #{item.frozenDays},
+        #{item.slushyDays},
+        #{item.planBucketGranularity},
+        #{item.inventoryTarget},
+        #{item.holdingCostRate},
+        #{item.maxInventory},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
+
+    <sql id="batchUpdateColumns">
+        plan_unit_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.planUnitId}
+        </foreach>
+        else plan_unit_id end,
+        lot_size_rule = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.lotSizeRule}
+        </foreach>
+        else lot_size_rule end,
+        lot_size_base = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.lotSizeBase}
+        </foreach>
+        else lot_size_base end,
+        lot_size_max = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.lotSizeMax}
+        </foreach>
+        else lot_size_max end,
+        safety_stock_level = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.safetyStockLevel}
+        </foreach>
+        else safety_stock_level end,
+        safety_coverage_days = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.safetyCoverageDays}
+        </foreach>
+        else safety_coverage_days end,
+        frozen_days = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.frozenDays}
+        </foreach>
+        else frozen_days end,
+        slushy_days = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.slushyDays}
+        </foreach>
+        else slushy_days end,
+        plan_bucket_granularity = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.planBucketGranularity}
+        </foreach>
+        else plan_bucket_granularity end,
+        inventory_target = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.inventoryTarget}
+        </foreach>
+        else inventory_target end,
+        holding_cost_rate = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.holdingCostRate}
+        </foreach>
+        else holding_cost_rate end,
+        max_inventory = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.maxInventory}
+        </foreach>
+        else max_inventory end,
+        status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        else status end,
+        update_by = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
+        else update_by end,
+        update_time = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateTime}
+        </foreach>
+        else update_time end,
+        remark = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
+        else remark end
+    </sql>
+
+    <select id="selectPlanParameterList" resultMap="PlanParameterVOResult">
+        select
+        <include refid="planParameterColumns"/>
+        from plan_parameter
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="planUnitId != null">
+                and plan_unit_id = #{planUnitId}
+            </if>
+            <if test="lotSizeRule != null and lotSizeRule != ''">
+                and lot_size_rule = #{lotSizeRule}
+            </if>
+            <if test="lotSizeBase != null">
+                and lot_size_base = #{lotSizeBase}
+            </if>
+            <if test="lotSizeMax != null">
+                and lot_size_max = #{lotSizeMax}
+            </if>
+            <if test="safetyStockLevel != null">
+                and safety_stock_level = #{safetyStockLevel}
+            </if>
+            <if test="safetyCoverageDays != null">
+                and safety_coverage_days = #{safetyCoverageDays}
+            </if>
+            <if test="frozenDays != null">
+                and frozen_days = #{frozenDays}
+            </if>
+            <if test="slushyDays != null">
+                and slushy_days = #{slushyDays}
+            </if>
+            <if test="planBucketGranularity != null and planBucketGranularity != ''">
+                and plan_bucket_granularity = #{planBucketGranularity}
+            </if>
+            <if test="inventoryTarget != null">
+                and inventory_target = #{inventoryTarget}
+            </if>
+            <if test="holdingCostRate != null">
+                and holding_cost_rate = #{holdingCostRate}
+            </if>
+            <if test="maxInventory != null">
+                and max_inventory = #{maxInventory}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="createBy != null and createBy != ''">
+                and create_by = #{createBy}
+            </if>
+            <if test="createTime != null">
+                and create_time = #{createTime}
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                and update_by = #{updateBy}
+            </if>
+            <if test="updateTime != null">
+                and update_time = #{updateTime}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark = #{remark}
+            </if>
+            <if test="createTimeStart != null">
+                and create_time &gt;= #{createTimeStart}
+            </if>
+            <if test="createTimeEnd != null">
+                and create_time &lt;= #{createTimeEnd}
+            </if>
+            <if test="updateTimeStart != null">
+                and update_time &gt;= #{updateTimeStart}
+            </if>
+            <if test="updateTimeEnd != null">
+                and update_time &lt;= #{updateTimeEnd}
+            </if>
+        </where>
+    </select>
+
+    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        insert into plan_parameter (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update plan_parameter set
+        <include refid="batchUpdateColumns"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>
+

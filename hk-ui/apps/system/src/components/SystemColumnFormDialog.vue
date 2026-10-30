@@ -143,17 +143,17 @@ function submit() {
 
 const parentOptions = computed(() => {
   const excludedIds = new Set<string>()
-  if (form.columnId !== undefined && form.columnId !== null && form.columnId !== '') {
-    excludedIds.add(String(form.columnId))
+  if (form.id !== undefined && form.id !== null && form.id !== '') {
+    excludedIds.add(String(form.id))
     let changed = true
     while (changed) {
       changed = false
       for (const column of props.columns) {
-        if (column.columnId === undefined || column.columnId === null) {
+        if (column.id === undefined || column.id === null) {
           continue
         }
-        if (excludedIds.has(String(column.parentId || 0)) && !excludedIds.has(String(column.columnId))) {
-          excludedIds.add(String(column.columnId))
+        if (excludedIds.has(String(column.parentId || 0)) && !excludedIds.has(String(column.id))) {
+          excludedIds.add(String(column.id))
           changed = true
         }
       }
@@ -163,9 +163,9 @@ const parentOptions = computed(() => {
     {value: 0, label: '顶层节点'},
     ...props.columns
         .filter((column) => String(column.pageId || '') === String(form.pageId || ''))
-        .filter((column) => !excludedIds.has(String(column.columnId)))
+        .filter((column) => !excludedIds.has(String(column.id)))
         .map((column) => ({
-          value: column.columnId,
+          value: column.id,
           label: `${column.columnName}（${column.columnCode}）`
         }))
   ]
@@ -177,7 +177,7 @@ watch(
       if (!form.parentId) {
         return
       }
-      const parent = props.columns.find((column) => String(column.columnId) === String(form.parentId))
+      const parent = props.columns.find((column) => String(column.id) === String(form.parentId))
       if (!parent || String(parent.pageId || '') !== String(pageId || '')) {
         form.parentId = 0
       }
@@ -193,7 +193,7 @@ watch(
         <span>绑定页面</span>
         <SystemPagedSelectField v-model="form.pageId" :has-more="pagesHasMore" :loading-more="pagesLoadingMore"
                                 :options="pages"
-                                option-label="pageName" option-value="pageId" placeholder="请选择"
+                                option-label="pageName" option-value="id" placeholder="请选择"
                                 @load-more="emit('load-more-pages')"/>
       </label>
       <label class="system-dialog-field system-dialog-field--full">

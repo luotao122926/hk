@@ -18,7 +18,7 @@ type SystemModulePageQuery = SystemModuleListQuery & {
 
 function createEmptySystemModule(): SystemModuleRow {
     return {
-        systemId: undefined,
+        id: undefined,
         systemCode: '',
         systemName: '',
         systemType: '1',
@@ -116,7 +116,7 @@ export function useSystemModules() {
             if (!payload.systemName.trim()) {
                 throw new Error('请输入系统名称')
             }
-            if (payload.systemId) {
+            if (payload.id) {
                 await updateSystemModule(payload)
             } else {
                 await createSystemModule(payload)

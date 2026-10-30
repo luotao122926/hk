@@ -1,51 +1,52 @@
 import {reactive, watch} from 'vue';
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue';
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue';
 import BasicDataFormDialog from './BasicDataFormDialog.vue';
 
+const {defineProps, defineEmits,} = {};
 const props = defineProps();
 const emit = defineEmits();
 const localModel = reactive({
     materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-    quantity: 1, virtualPart: '0', version: '', status: '0', remark: ''
+    quantity: 1, version: '', status: '0', remark: ''
 });
 watch(() => props.modelValue, value => Object.assign(localModel, {
     id: undefined, materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-    quantity: 1, virtualPart: '0', version: '', status: '0', remark: '', ...value
+    quantity: 1, version: '', status: '0', remark: '', ...value
 }), {immediate: true, deep: true});
 
 function handleSubmit() {
     emit('submit', {...localModel});
 }
 
-debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
     ...{},
-    ...{},
 };
-let __VLS_elements;
 let __VLS_components;
+let __VLS_intrinsics;
 let __VLS_directives;
+void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
+// @ts-ignore
+__VLS_withDotValue(localModel, {});
+void {};
 /** @type {__VLS_StyleScopedClasses['bom-dialog__grid']} */
 ;
 /** @type {__VLS_StyleScopedClasses['bom-dialog__full']} */
 ;
-/** @type {[typeof BasicDataFormDialog, typeof BasicDataFormDialog, ]} */
-;
+const __VLS_0 = BasicDataFormDialog || BasicDataFormDialog;
 // @ts-ignore
-const __VLS_0 = __VLS_asFunctionalComponent(BasicDataFormDialog, new BasicDataFormDialog({
-    ...{'onClose': {}},
-    ...{'onSubmit': {}},
+const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
+    // @ts-ignore
+    ...{'onClose': {}}, ...{'onSubmit': {}},
     errorMessage: (__VLS_ctx.errorMessage),
     loading: (__VLS_ctx.loading),
     open: (__VLS_ctx.open),
     title: (__VLS_ctx.title),
     eyebrow: "标准BOM数据",
 }));
-const __VLS_1 = __VLS_0({
+const __VLS_2 = __VLS_1({
     ...{'onClose': {}},
     ...{'onSubmit': {}},
     errorMessage: (__VLS_ctx.errorMessage),
@@ -53,136 +54,104 @@ const __VLS_1 = __VLS_0({
     open: (__VLS_ctx.open),
     title: (__VLS_ctx.title),
     eyebrow: "标准BOM数据",
-}, ...__VLS_functionalComponentArgsRest(__VLS_0));
-let __VLS_3;
-let __VLS_4;
-const __VLS_5 = ({close: {}},
-    {
-        onClose: (...[$event]) => {
-            __VLS_ctx.emit('close');
+}, ...__VLS_functionalComponentArgsRest(__VLS_1));
+let __VLS_5;
+const __VLS_6 = {
+    /** @type {typeof __VLS_5.close} */
+    onClose: // @ts-ignore
+        (...[$event]) => {
+            void $event;
+            return (__VLS_unwrap(emit, {})('close'));
             // @ts-ignore
             [errorMessage, loading, open, title, emit,];
-        }
-    });
-const __VLS_6 = ({submit: {}},
-    {onSubmit: (__VLS_ctx.handleSubmit)});
-var __VLS_7 = {};
-const {default: __VLS_8} = __VLS_2.slots;
-// @ts-ignore
-[handleSubmit,];
-__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+        },
+};
+void __VLS_6;
+const __VLS_7 = {
+    /** @type {typeof __VLS_5.submit} */
+    onSubmit: (handleSubmit),
+};
+void __VLS_7;
+const {default: __VLS_8} = __VLS_nonNull(__VLS_3.slots);
+__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ...{class: "bom-dialog__grid system-dialog-grid"},
 });
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-__VLS_asFunctionalElement(__VLS_elements.input)({
+/** @type {__VLS_StyleScopedClasses['bom-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-dialog-grid']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
     maxlength: "64",
     placeholder: "请输入父件编码",
 });
-(__VLS_ctx.localModel.parentMaterialCode);
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-__VLS_asFunctionalElement(__VLS_elements.input)({
+(localModel.value.parentMaterialCode);
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
     maxlength: "100",
     placeholder: "请输入父件名称",
 });
-(__VLS_ctx.localModel.parentMaterialName);
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-__VLS_asFunctionalElement(__VLS_elements.input)({
+(localModel.value.parentMaterialName);
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
     maxlength: "64",
     placeholder: "请输入物料编码",
 });
-(__VLS_ctx.localModel.materialCode);
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-__VLS_asFunctionalElement(__VLS_elements.input)({
+(localModel.value.materialCode);
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
     maxlength: "100",
     placeholder: "请输入物料名称",
 });
-(__VLS_ctx.localModel.materialName);
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-__VLS_asFunctionalElement(__VLS_elements.input)({
+(localModel.value.materialName);
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
     min: "0.000001",
     step: "0.000001",
     type: "number",
 });
-(__VLS_ctx.localModel.quantity);
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-__VLS_asFunctionalElement(__VLS_elements.input)({
+(localModel.value.quantity);
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
     maxlength: "64",
     placeholder: "请输入版本号",
 });
-(__VLS_ctx.localModel.version);
+(localModel.value.version);
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+const __VLS_9 = BasicDataStatusSwitch;
 // @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-/** @type {[typeof SystemBooleanSwitch, ]} */
-;
-// @ts-ignore
-const __VLS_9 = __VLS_asFunctionalComponent(SystemBooleanSwitch, new SystemBooleanSwitch({
-    modelValue: (__VLS_ctx.localModel.virtualPart),
-    activeLabel: "是",
-    activeValue: "1",
-    'aria-label': "是否虚拟件",
-    inactiveLabel: "否",
-    inactiveValue: "0",
+const __VLS_10 = __VLS_asFunctionalComponent1(__VLS_9, new __VLS_9({
+    // @ts-ignore
+    modelValue: (localModel.value.status),
 }));
-const __VLS_10 = __VLS_9({
-    modelValue: (__VLS_ctx.localModel.virtualPart),
-    activeLabel: "是",
-    activeValue: "1",
-    'aria-label': "是否虚拟件",
-    inactiveLabel: "否",
-    inactiveValue: "0",
-}, ...__VLS_functionalComponentArgsRest(__VLS_9));
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-/** @type {[typeof BasicDataStatusSwitch, ]} */
-;
-// @ts-ignore
-const __VLS_13 = __VLS_asFunctionalComponent(BasicDataStatusSwitch, new BasicDataStatusSwitch({
-    modelValue: (__VLS_ctx.localModel.status),
-}));
-const __VLS_14 = __VLS_13({
-    modelValue: (__VLS_ctx.localModel.status),
-}, ...__VLS_functionalComponentArgsRest(__VLS_13));
-// @ts-ignore
-[localModel,];
-__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({
+const __VLS_11 = __VLS_10({
+    modelValue: (localModel.value.status),
+}, ...__VLS_functionalComponentArgsRest(__VLS_10));
+__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({
     ...{class: "bom-dialog__full"},
 });
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
-__VLS_asFunctionalElement(__VLS_elements.textarea)({
-    value: (__VLS_ctx.localModel.remark),
+/** @type {__VLS_StyleScopedClasses['bom-dialog__full']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
+__VLS_asFunctionalElement1(__VLS_intrinsics.textarea)({
+    value: (localModel.value.remark),
     maxlength: "500",
     placeholder: "请输入备注",
     rows: "3",
 });
 // @ts-ignore
-[localModel,];
-var __VLS_2;
-/** @type {__VLS_StyleScopedClasses['bom-dialog__grid']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-dialog-grid']} */
-;
-/** @type {__VLS_StyleScopedClasses['bom-dialog__full']} */
-;
+[localModel, localModel, localModel, localModel, localModel, localModel, localModel, localModel,];
+var __VLS_3;
+var __VLS_4;
+// @ts-ignore
+[];
 const __VLS_export = (await import('vue')).defineComponent({
     __typeEmits: {},
     __typeProps: {},

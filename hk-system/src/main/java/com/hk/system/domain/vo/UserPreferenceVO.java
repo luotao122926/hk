@@ -17,7 +17,7 @@ public class UserPreferenceVO extends BaseVO {
     /**
      * 配置标识。
      */
-    private Long preferenceId;
+    private Long id;
 
     /**
      * 配置键。
@@ -28,4 +28,15 @@ public class UserPreferenceVO extends BaseVO {
      * 配置值。
      */
     private String preferenceValue;
+
+    /**
+     * 用户账号快照。
+     */
+    private String userName;
+
+    /**
+     * 用户名称快照。
+     */
+    private String nickName;
+
 }

@@ -1,8 +1,8 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,12 +24,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class Menu extends BaseEntity {
 
     /**
-     * 菜单标识。
-     */
-    @TableId(value = "menu_id", type = IdType.AUTO)
-    private Long menuId;
-
-    /**
      * 菜单名称。
      */
     @NotBlank(message = "Menu name must not be blank")
@@ -40,6 +34,11 @@ public class Menu extends BaseEntity {
      * 父菜单标识。
      */
     private Long parentId;
+
+    /**
+     * 上级菜单名称快照。
+     */
+    private String parentMenuName;
 
     /**
      * 显示顺序。
@@ -69,11 +68,6 @@ public class Menu extends BaseEntity {
     private String visible;
 
     /**
-     * 启用状态。
-     */
-    private String status;
-
-    /**
      * 权限标识。
      */
     private String perms;
@@ -86,7 +80,7 @@ public class Menu extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("menuId", getMenuId())
+                .append("id", getId())
                 .append("menuName", getMenuName())
                 .append("parentId", getParentId())
                 .append("orderNum", getOrderNum())
@@ -103,5 +97,16 @@ public class Menu extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

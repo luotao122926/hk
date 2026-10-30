@@ -7,6 +7,7 @@ import {
     type LabelValue
 } from '@hk/core'
 import {computed, onBeforeUnmount, ref, shallowRef, watch} from 'vue'
+import {runtimeEnv} from '@hk/config/runtime'
 import {parseSystemApiDataSourceParams, resolveSystemApiDataSourceParams} from './systemApiDataSource'
 
 export function useDataScopeConditionOptions(props: {
@@ -14,7 +15,7 @@ export function useDataScopeConditionOptions(props: {
     readonly metadata: DataScopeMetadata
 }) {
     const column = computed(() => props.metadata.columns.find(item => String(item.pageId) === String(props.modelValue.pageId)
-        && String(item.columnId) === String(props.modelValue.columnId)))
+        && String(item.id) === String(props.modelValue.columnId)))
     const dataType = computed(() => column.value?.dataType || props.modelValue.dataType || DataType.STRING)
     const options = ref<LabelValue[]>([])
     const loading = shallowRef(false)
@@ -73,8 +74,11 @@ export function useDataScopeConditionOptions(props: {
         } else if (dataType.value === DataType.ENUM && column.value?.dataSource) {
             loading.value = true
             try {
-                const resource = props.metadata.resources[String(props.modelValue.pageId)]
-                const result = await getCommonEnumOptions(column.value.dataSource, resource === 'user' ? '/system' : '/basic-data', false)
+                const page = props.metadata.pages.find(item => String(item.id) === String(props.modelValue.pageId))
+                const module = page?.component?.split('/')[0]?.replace(/^hk-/, '').replace(/-/g, '').toLowerCase()
+                const servicePrefix = Object.entries(runtimeEnv.prefixes)
+                    .find(([key]) => key.toLowerCase() === module)?.[1] || runtimeEnv.prefixes.system
+                const result = await getCommonEnumOptions(column.value.dataSource, servicePrefix, false)
                 if (current === generation) {
                     const merged = new Map(options.value.map(item => [String(item.value), item]))
                     result.forEach(item => merged.set(String(item.value), item))

@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import {reactive, watch} from 'vue'
 import type {BomRow} from '@hk/core'
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
 
@@ -15,14 +14,14 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; submit: [payload: BomRow] }>()
 const localModel = reactive<BomRow>({
   materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-  quantity: 1, virtualPart: '0', version: '', status: '0', remark: ''
+  quantity: 1, version: '', status: '0', remark: ''
 })
 
 watch(
     () => props.modelValue,
     value => Object.assign(localModel, {
       id: undefined, materialCode: '', materialName: '', parentMaterialCode: '', parentMaterialName: '',
-      quantity: 1, virtualPart: '0', version: '', status: '0', remark: '', ...value
+      quantity: 1, version: '', status: '0', remark: '', ...value
     }),
     {immediate: true, deep: true}
 )
@@ -48,11 +47,6 @@ function handleSubmit() {
                                      type="number"/></label>
       <label><span>版本号</span><input v-model.trim="localModel.version" maxlength="64"
                                        placeholder="请输入版本号"/></label>
-      <label><span>虚拟件</span>
-        <SystemBooleanSwitch v-model="localModel.virtualPart" active-label="是"
-                             active-value="1" aria-label="是否虚拟件"
-                             inactive-label="否" inactive-value="0"/>
-      </label>
       <label><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>
       </label>

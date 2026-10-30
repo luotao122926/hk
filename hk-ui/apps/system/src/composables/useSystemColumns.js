@@ -1,6 +1,5 @@
-import { DataType } from '@hk/core';
+import { createColumn, DataType, deleteColumn, getColumn, listColumnOptions, listColumns, listCommonEnumTypes, listPageOptions, updateColumn } from '@hk/core';
 import { computed, reactive, ref, shallowRef } from 'vue';
-import { createColumn, deleteColumn, getColumn, listColumnOptions, listColumns, listCommonEnumTypes, listPageOptions, updateColumn } from '@hk/core';
 import { runtimeEnv } from '@hk/config/runtime';
 const emptyColumn = () => ({
     pageId: '',
@@ -131,7 +130,7 @@ export function useSystemColumns() {
                 parentId: data.parentId || 0,
                 pageId: data.pageId || undefined
             };
-            payload.columnId ? await updateColumn(payload) : await createColumn(payload);
+            payload.id ? await updateColumn(payload) : await createColumn(payload);
             formOpen.value = false;
             await Promise.all([fetchColumns(), refreshColumnOptions()]);
         }

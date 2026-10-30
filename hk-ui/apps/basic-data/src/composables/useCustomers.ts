@@ -1,126 +1,127 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
-    createCustomer,
-    type CustomerQuery,
+    createEmptyCustomer,
     type CustomerRow,
     deleteCustomer,
     getCustomer,
     listCustomers,
-    updateCustomer
+    saveCustomer,
+    showError
 } from '@hk/core'
-
-const CONTACT_PHONE_PATTERN = /^(?:\+?[0-9]{1,4}[- ]?)?[0-9]{6,15}$/
-
-function createEmptyCustomer(): CustomerRow {
-    return {
-        customerCode: '', customerName: '', customerLevel: '', contactPhone: '',
-        address: '', status: '0', remark: ''
-    }
-}
 
 export function useCustomers() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
-    const listError = shallowRef('')
+    const detailLoading = shallowRef(false)
     const dialogError = shallowRef('')
     const rows = ref<CustomerRow[]>([])
     const total = shallowRef(0)
+    const query = reactive<Record<string, unknown> & { pageNum: number; pageSize: number }>({pageNum: 1, pageSize: 10})
     const formOpen = shallowRef(false)
-    const formTitle = shallowRef('新增客户')
-    const formModel = ref<CustomerRow>(createEmptyCustomer())
-    const query = reactive<CustomerQuery>({
-        pageNum: 1, pageSize: 10, customerCode: '', customerName: '',
-        customerLevel: '', contactPhone: '', status: ''
-    })
+    const formModel = ref(createEmptyCustomer())
+    const formTitle = shallowRef('新增客户信息')
     const hasRows = computed(() => rows.value.length > 0)
 
-    async function fetchCustomers() {
+    async function fetchRows() {
         loading.value = true
-        listError.value = ''
         try {
             const response = await listCustomers(query)
             rows.value = response.rows || []
             total.value = response.total || 0
         } catch (error) {
-            listError.value = error instanceof Error ? error.message : '获取客户列表失败'
+            void showError(error instanceof Error ? error.message : '加载客户信息失败')
         } finally {
             loading.value = false
         }
     }
 
-    function openCreateForm() {
-        formTitle.value = '新增客户'
+    function openCreate() {
+        formTitle.value = '新增客户信息'
         formModel.value = createEmptyCustomer()
         dialogError.value = ''
         formOpen.value = true
     }
 
-    async function openEditForm(id: string | number) {
-        formTitle.value = '编辑客户'
+    async function openEdit(id?: number) {
+        if (!id) {
+            return
+        }
+        formTitle.value = '编辑客户信息'
+        formModel.value = {...createEmptyCustomer(), id}
         dialogError.value = ''
+        detailLoading.value = true
         formOpen.value = true
         try {
             const response = await getCustomer(id)
-            formModel.value = {...createEmptyCustomer(), ...response.data}
+            if (!response.data) {
+                throw new Error('数据不存在或无权查看')
+            }
+            formModel.value = response.data
         } catch (error) {
-            dialogError.value = error instanceof Error ? error.message : '获取客户详情失败'
+            dialogError.value = error instanceof Error ? error.message : '加载详情失败'
+        } finally {
+            detailLoading.value = false
         }
     }
 
     async function submitForm(payload: CustomerRow) {
-        saving.value = true
         dialogError.value = ''
+        saving.value = true
         try {
-            if (!payload.customerCode.trim()) {
-                throw new Error('请输入客户编码')
+            if (payload.customerCode === null || payload.customerCode === undefined || !String(payload.customerCode).trim()) {
+                throw new Error('客户编码不能为空')
             }
-            if (!payload.customerName.trim()) {
-                throw new Error('请输入客户名称')
+            if (String(payload.customerCode || '').length > 20) {
+                throw new Error('客户编码长度不能超过20个字符')
             }
-            if (!payload.customerLevel.trim()) {
-                throw new Error('请输入客户等级')
+            if (payload.customerName === null || payload.customerName === undefined || !String(payload.customerName).trim()) {
+                throw new Error('客户名称不能为空')
             }
-            if (!CONTACT_PHONE_PATTERN.test(payload.contactPhone.trim())) {
-                throw new Error('联系方式格式不正确，请输入区号和手机号，例如+86-13800138000')
+            if (String(payload.customerName || '').length > 50) {
+                throw new Error('客户名称长度不能超过50个字符')
             }
-            if (payload.id) {
-                await updateCustomer(payload)
-            } else {
-                await createCustomer(payload)
+            if (String(payload.customerGrade || '').length > 10) {
+                throw new Error('客户等级长度不能超过10个字符')
             }
+            if (String(payload.contactPhone || '').length > 32) {
+                throw new Error('联系方式长度不能超过32个字符')
+            }
+            if (String(payload.address || '').length > 500) {
+                throw new Error('客户地址长度不能超过500个字符')
+            }
+            if (payload.contactPhone && !/^(?:\\+?[0-9]{1,4}[- ]?)?[0-9]{6,15}$/.test(payload.contactPhone)) {
+                throw new Error('联系方式格式不正确')
+            }
+            await saveCustomer(payload)
             formOpen.value = false
-            await fetchCustomers()
+            await fetchRows()
         } catch (error) {
-            dialogError.value = error instanceof Error ? error.message : '保存客户失败'
+            dialogError.value = error instanceof Error ? error.message : '保存客户信息失败'
         } finally {
             saving.value = false
         }
     }
 
-    async function removeCustomer(id: string | number) {
-        listError.value = ''
+    async function removeRow(id?: number) {
+        if (!id) {
+            return
+        }
         try {
             await deleteCustomer(id)
-            await fetchCustomers()
+            await fetchRows()
         } catch (error) {
-            listError.value = error instanceof Error ? error.message : '删除客户失败'
+            void showError(error instanceof Error ? error.message : '删除客户信息失败')
         }
     }
 
-    function closeForm() {
-        formOpen.value = false
-        dialogError.value = ''
-    }
-
-    function resetFilters() {
-        Object.assign(query, {
-            pageNum: 1, pageSize: 10, customerCode: '', customerName: '',
-            customerLevel: '', contactPhone: '', status: ''
-        })
+    async function resetQuery() {
+        Object.keys(query).forEach(key => delete query[key])
+        Object.assign(query, {pageNum: 1, pageSize: 10})
+        await fetchRows()
     }
 
     return {
-        loading, saving, listError, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
-        fetchCustomers, openCreateForm, openEditForm, submitForm, removeCustomer, closeForm, resetFilters
+        loading, saving, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
+        fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery
     }
 }

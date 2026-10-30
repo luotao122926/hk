@@ -5,57 +5,90 @@ import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
- * 物料替代料关系响应对象。
+ * 替代料响应对象。
  *
  * @author hk
- * @date 2026-08-18 17:18:38
+ * @date 2026-10-27 14:30:00
  */
 @Getter
 @Setter
 public class ItemSubstituteVO extends BaseVO {
 
     /**
-     * 替代关系标识。
+     * 替代关系技术主键。
      */
     private Long id;
 
     /**
-     * 原物料标识。
+     * 主物料标识快照。
      */
-    private Long itemId;
+    private Long primaryItemId;
 
     /**
-     * 原物料代码。
+     * 主物料代码。
      */
-    private String itemCode;
+    private String primaryItemCode;
 
     /**
-     * 原物料名称。
+     * 主物料名称。
      */
-    private String itemName;
+    private String primaryItemName;
 
     /**
-     * 原物料。
-     */
-    private ItemVO item;
-
-    /**
-     * 替代料标识。
+     * 替代物料标识快照。
      */
     private Long substituteItemId;
 
     /**
-     * 替代料代码。
+     * 替代物料代码。
      */
     private String substituteItemCode;
 
     /**
-     * 替代料名称。
+     * 替代物料名称。
      */
     private String substituteItemName;
+
+    /**
+     * 优先序，数值越小越优先。
+     */
+    private Integer altPriority;
+
+    /**
+     * 用量比例，必须大于零。
+     */
+    private BigDecimal drawQty;
+
+    /**
+     * 需求用法字典编码。
+     */
+    private String dmdUsageRule;
+
+    /**
+     * 生效日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveFrom;
+
+    /**
+     * 失效日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveTo;
+
+    /**
+     * 替代附加成本，允许为空。
+     */
+    private BigDecimal subExtraCost;
+
+    /**
+     * 主物料。
+     */
+    private ItemVO item;
 
     /**
      * 替代物料。
@@ -63,13 +96,8 @@ public class ItemSubstituteVO extends BaseVO {
     private ItemVO substituteItem;
 
     /**
-     * 替代关系生效时间。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime effectiveTime;
-
-    /**
-     * 启用状态，0表示启用，1表示停用。
+     * 数据状态。
      */
     private String status;
+
 }

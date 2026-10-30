@@ -12,7 +12,7 @@ import {
 
 function createEmptyConfig(): ConfigRow {
     return {
-        configId: undefined,
+        id: undefined,
         configName: '',
         configKey: '',
         configValue: '',
@@ -89,7 +89,7 @@ export function useSystemConfigs() {
                 throw new Error('请输入参数键值')
             }
 
-            if (payload.configId) {
+            if (payload.id) {
                 await updateConfig(payload)
             } else {
                 await createConfig(payload)

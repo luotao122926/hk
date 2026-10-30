@@ -13,6 +13,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserPostDTO extends BaseDTO {
+
     /**
      * 用户标识。
      */

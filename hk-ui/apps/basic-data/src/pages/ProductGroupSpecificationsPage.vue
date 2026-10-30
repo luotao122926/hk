@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted, ref} from 'vue'
-import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
+import {formatDisplayTime, listProductFamilyOptions, type ProductFamilyRow, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import ProductGroupSpecificationFormDialog from '../components/ProductGroupSpecificationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -9,7 +9,7 @@ import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQ
 import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue'
 import {useProductGroupSpecifications} from '../composables/useProductGroupSpecifications'
 
-const productGroupOptions = ref<ProductGroupRow[]>([])
+const productFamilyOptions = ref<ProductFamilyRow[]>([])
 const {
   loading, saving, listError, dialogError, rows, total, formOpen, formTitle, formModel, query, hasRows,
   fetchRows, openCreateForm, openEditForm, submitForm, removeRow, closeForm, resetFilters
@@ -17,12 +17,12 @@ const {
 
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
-async function fetchProductGroupOptions() {
+async function fetchProductFamilyOptions() {
   try {
-    const response = await listProductGroupOptions()
-    productGroupOptions.value = response.data || []
+    const response = await listProductFamilyOptions()
+    productFamilyOptions.value = response.data || []
   } catch {
-    productGroupOptions.value = []
+    productFamilyOptions.value = []
   }
 }
 
@@ -42,7 +42,7 @@ async function handleDelete(id: number, productGroupName: string, specification:
   }
 }
 
-onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
+onMounted(() => Promise.all([fetchRows(), fetchProductFamilyOptions()]))
 </script>
 
 <template>
@@ -63,7 +63,8 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
         <template #moreActions>
           <SystemExcelActions :has-rows="hasRows" :query="query" business-type="productGroupSpecification"
                               embedded
-                              filename="产品组规格.xlsx" service-name="basic-data" update-support @imported="fetchRows"/>
+                              filename="产品组规格.xlsx" service-name="basic-data" update-support
+                              @imported="fetchRows"/>
         </template>
       </SystemDynamicQueryBar>
     </section>
@@ -112,7 +113,7 @@ onMounted(() => Promise.all([fetchRows(), fetchProductGroupOptions()]))
 
     <ProductGroupSpecificationFormDialog :error-message="dialogError" :loading="saving"
                                          :model-value="formModel" :open="formOpen"
-                                         :product-groups="productGroupOptions" :title="formTitle"
+                                         :product-families="productFamilyOptions" :title="formTitle"
                                          @close="closeForm" @submit="submitForm"/>
   </main>
 </template>

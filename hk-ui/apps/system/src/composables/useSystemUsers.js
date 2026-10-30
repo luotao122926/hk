@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { changeUserStatus, createUser, deleteUser, getUserAuthRoles, getUserForm, listDeptTree, listUsers, resetUserPassword, updateUser, updateUserAuthRoles } from '@hk/core';
 function createEmptyForm() {
     return {
-        userId: undefined,
+        id: undefined,
         deptId: undefined,
         userName: '',
         userType: '00',
@@ -86,7 +86,7 @@ export function useSystemUsers() {
     }
     async function toggleStatus(row) {
         const nextStatus = row.status === '0' ? '1' : '0';
-        await changeUserStatus(row.userId, nextStatus);
+        await changeUserStatus(row.id, nextStatus);
         row.status = nextStatus;
     }
     async function openCreateForm() {
@@ -147,10 +147,10 @@ export function useSystemUsers() {
             if (!payload.userName?.trim()) {
                 throw new Error('请输入用户名');
             }
-            if (!payload.userId && !payload.password) {
+            if (!payload.id && !payload.password) {
                 throw new Error('请输入初始密码');
             }
-            if (payload.userId) {
+            if (payload.id) {
                 await updateUser(payload);
             }
             else {
@@ -169,7 +169,7 @@ export function useSystemUsers() {
         }
         passwordSaving.value = true;
         try {
-            await resetUserPassword(passwordTarget.value.userId, password);
+            await resetUserPassword(passwordTarget.value.id, password);
             passwordOpen.value = false;
         }
         finally {
@@ -177,12 +177,12 @@ export function useSystemUsers() {
         }
     }
     async function submitRoleAssignment(roleIds) {
-        if (!roleTargetUser.value?.userId) {
+        if (!roleTargetUser.value?.id) {
             return;
         }
         roleSaving.value = true;
         try {
-            await updateUserAuthRoles(roleTargetUser.value.userId, roleIds);
+            await updateUserAuthRoles(roleTargetUser.value.id, roleIds);
             roleOpen.value = false;
             await fetchUsers();
         }

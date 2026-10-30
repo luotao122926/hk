@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { createNotice, deleteNotice, getNotice, listNotices, updateNotice } from '@hk/core';
 function createEmptyNotice() {
     return {
-        noticeId: undefined,
+        id: undefined,
         noticeTitle: '',
         noticeType: '1',
         noticeContent: '',
@@ -65,7 +65,7 @@ export function useSystemNotices() {
             if (!payload.noticeType?.trim()) {
                 throw new Error('请选择公告类型');
             }
-            if (payload.noticeId) {
+            if (payload.id) {
                 await updateNotice(payload);
             }
             else {

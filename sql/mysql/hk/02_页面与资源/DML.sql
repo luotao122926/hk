@@ -1,0 +1,25501 @@
+-- hk / 02_页面与资源：初始化数据与历史数据修正。
+-- 后续数据变更直接追加带日期的幂等区段；不新增日期 SQL 文件。
+SET NAMES utf8mb4;
+USE `hk`;
+
+SET NAMES utf8mb4;
+USE
+`hk`;
+
+-- 按主键跳过已存在记录，不覆盖既有数据。
+START TRANSACTION;
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1000,
+       100,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1000);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1001,
+       100,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1001);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1002,
+       100,
+       '编辑',
+       8,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1002);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1003,
+       100,
+       '删除',
+       9,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1003);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1006,
+       100,
+       '重置密码',
+       10,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1006);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1007,
+       101,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1007);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1008,
+       101,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1008);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1009,
+       101,
+       '编辑',
+       4,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1009);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1010,
+       101,
+       '删除',
+       5,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1010);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1012,
+       102,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1012);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1013,
+       102,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1013);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1014,
+       102,
+       '编辑',
+       6,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1014);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1015,
+       102,
+       '删除',
+       7,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1015);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1016,
+       103,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1016);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1017,
+       103,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1017);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1018,
+       103,
+       '编辑',
+       5,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1018);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1019,
+       103,
+       '删除',
+       7,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1019);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1020,
+       104,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1020);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1021,
+       104,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1021);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1022,
+       104,
+       '编辑',
+       4,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1022);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1023,
+       104,
+       '删除',
+       5,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1023);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1025,
+       105,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1025);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1026,
+       105,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1026);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1027,
+       105,
+       '编辑',
+       6,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1027);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1028,
+       105,
+       '删除',
+       7,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1028);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1029,
+       105,
+       '导出',
+       4,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1029);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1030,
+       106,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1030);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1031,
+       106,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1031);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1032,
+       106,
+       '编辑',
+       6,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1032);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1033,
+       106,
+       '删除',
+       7,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1033);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1034,
+       106,
+       '导出',
+       4,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1034);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1035,
+       107,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1035);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1036,
+       107,
+       '新增',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1036);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1037,
+       107,
+       '编辑',
+       5,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1037);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1038,
+       107,
+       '删除',
+       6,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1038);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1039,
+       500,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1039);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1040,
+       500,
+       '删除',
+       7,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1040);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1041,
+       500,
+       '导出',
+       4,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1041);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1042,
+       501,
+       '查询',
+       1,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1042);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1043,
+       501,
+       '删除',
+       7,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1043);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1044,
+       501,
+       '导出',
+       4,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1044);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1045,
+       501,
+       '解锁用户',
+       6,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1045);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1049,
+       110,
+       '查询',
+       2,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1049);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1051,
+       110,
+       '编辑',
+       4,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1051);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 1052,
+       110,
+       '删除',
+       8,
+       '0',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 1052);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2000,
+       2000,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '页面查询权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2000);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2001,
+       2000,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '页面新增权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2001);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2002,
+       2000,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '页面修改权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2002);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2003,
+       2000,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '页面删除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2003);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2005,
+       2001,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '按钮查询权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2005);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2006,
+       2001,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '按钮新增权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2006);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2007,
+       2001,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '按钮修改权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2007);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2008,
+       2001,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '按钮删除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2008);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2010,
+       2002,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '列查询权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2010);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2011,
+       2002,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '列新增权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2011);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2012,
+       2002,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '列修改权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2012);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2013,
+       2002,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-07-20 14:09:04',
+       'system',
+       '2026-08-13 14:39:59',
+       '列删除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2013);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2017,
+       2003,
+       '编辑',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:06:10',
+       'system',
+       '2026-08-13 14:39:59',
+       '字典修改权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2017);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2018,
+       2003,
+       '删除',
+       6,
+       '0',
+       'system',
+       '2026-08-12 10:06:10',
+       'system',
+       '2026-08-13 14:39:59',
+       '字典删除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2018);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2019,
+       2003,
+       '导出',
+       4,
+       '0',
+       'system',
+       '2026-08-12 10:06:10',
+       'system',
+       '2026-08-13 14:39:59',
+       '字典导出权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2019);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2020,
+       2003,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-08-12 10:06:10',
+       'system',
+       '2026-08-13 14:39:59',
+       '字典新增权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2020);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2021,
+       2003,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-08-12 10:06:10',
+       'system',
+       '2026-08-13 14:39:59',
+       '字典查询权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2021);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2022,
+       100,
+       '个人中心',
+       4,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '个人中心权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2022);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2023,
+       100,
+       '停用',
+       6,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '停用权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2023);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2024,
+       100,
+       '分配角色',
+       11,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '分配角色权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2024);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2025,
+       100,
+       '启用',
+       7,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '启用权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2025);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2026,
+       100,
+       '详情',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '详情权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2026);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2027,
+       100,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2027);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2028,
+       101,
+       '保存权限',
+       12,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '保存权限权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2028);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2029,
+       101,
+       '停用',
+       6,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '停用权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2029);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2030,
+       101,
+       '分配用户',
+       10,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '分配用户权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2030);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2031,
+       101,
+       '启用',
+       7,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '启用权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2031);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2032,
+       101,
+       '批量分配',
+       15,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '批量分配权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2032);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2033,
+       101,
+       '批量移除',
+       13,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '批量移除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2033);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2034,
+       101,
+       '数据权限',
+       8,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '数据权限权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2034);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2035,
+       101,
+       '移除',
+       14,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '移除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2035);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2036,
+       101,
+       '编辑角色',
+       11,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '编辑角色权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2036);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2037,
+       101,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2037);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2038,
+       102,
+       '保存排序',
+       4,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '保存排序权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2038);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2039,
+       102,
+       '新增下级',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '新增下级权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2039);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2040,
+       102,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2040);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2041,
+       103,
+       '保存排序',
+       4,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '保存排序权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2041);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2042,
+       103,
+       '新增子部门',
+       6,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '新增子部门权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2042);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2043,
+       103,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2043);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2044,
+       104,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2044);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2045,
+       105,
+       '刷新缓存',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '刷新缓存权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2045);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2046,
+       105,
+       '数据项',
+       8,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '数据项权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2046);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2047,
+       105,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2047);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2048,
+       106,
+       '刷新缓存',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '刷新缓存权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2048);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2049,
+       106,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2049);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2050,
+       107,
+       '导出',
+       4,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '导出权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2050);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2051,
+       107,
+       '已读用户',
+       7,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '已读用户权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2051);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2052,
+       107,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2052);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2056,
+       110,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2056);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2057,
+       116,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '删除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2057);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2058,
+       116,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '新增权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2058);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2059,
+       116,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '查询权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2059);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2060,
+       116,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '编辑权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2060);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2061,
+       116,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2061);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2062,
+       500,
+       '删除选中',
+       2,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '删除选中权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2062);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2063,
+       500,
+       '清空日志',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '清空日志权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2063);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2064,
+       500,
+       '详情',
+       6,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '详情权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2064);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2065,
+       500,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2065);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2066,
+       501,
+       '删除选中',
+       2,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '删除选中权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2066);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2067,
+       501,
+       '清空日志',
+       5,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '清空日志权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2067);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2068,
+       501,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2068);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2069,
+       2000,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2069);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2070,
+       2001,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2070);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2071,
+       2002,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2071);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2072,
+       2003,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-12 10:35:19',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2072);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2085,
+       2005,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '查询权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2085);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2086,
+       2005,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '新增租户权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2086);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2087,
+       2005,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2087);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2088,
+       2005,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '编辑权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2088);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2089,
+       2005,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '删除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2089);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2090,
+       2006,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '查询权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2090);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2091,
+       2006,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '新增数据源权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2091);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2092,
+       2006,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '重置权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2092);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2093,
+       2006,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '编辑权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2093);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2094,
+       2006,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:59',
+       '删除权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2094);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2100,
+       101,
+       '租户权限',
+       9,
+       '0',
+       'system',
+       '2026-08-13 14:39:59',
+       'system',
+       '2026-08-13 14:39:59',
+       '租户权限权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2100);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2101,
+       2007,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2101);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2102,
+       2007,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2102);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2103,
+       2007,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2103);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2104,
+       2007,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2104);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2105,
+       2007,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2105);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2108,
+       2008,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2108);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2109,
+       2008,
+       '新增客户',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理新增客户按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2109);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2110,
+       2008,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2110);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2111,
+       2008,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2111);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2112,
+       2008,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2112);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2113,
+       2009,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2113);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2114,
+       2009,
+       '新增设备',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理新增设备按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2114);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2115,
+       2009,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2115);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2116,
+       2009,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2116);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2117,
+       2009,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2117);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2118,
+       2010,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2118);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2119,
+       2010,
+       '新增物料规格',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格新增物料规格按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2119);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2120,
+       2010,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2120);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2121,
+       2010,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2121);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2122,
+       2010,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2122);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2123,
+       2011,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2123);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2124,
+       2011,
+       '新增替代关系',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料新增替代关系按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2124);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2125,
+       2011,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2125);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2126,
+       2011,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2126);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2127,
+       2011,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2127);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2128,
+       2012,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2128);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2129,
+       2012,
+       '新增物料',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据新增物料按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2129);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2130,
+       2012,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2130);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2131,
+       2012,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2131);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2132,
+       2012,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2132);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2133,
+       2013,
+       '删除',
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2133);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2134,
+       2013,
+       '新增子组织',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理新增子组织按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2134);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2135,
+       2013,
+       '新增组织',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理新增组织按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2135);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2136,
+       2013,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2136);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2137,
+       2013,
+       '编辑',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2137);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2138,
+       2013,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2138);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2139,
+       2014,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2139);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2140,
+       2014,
+       '新增产品组规格',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格新增产品组规格按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2140);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2141,
+       2014,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2141);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2142,
+       2014,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2142);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2143,
+       2014,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2143);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2144,
+       2015,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2144);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2145,
+       2015,
+       '新增产品组',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理新增产品组按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2145);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2146,
+       2015,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2146);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2147,
+       2015,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2147);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2148,
+       2015,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2148);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2149,
+       2016,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2149);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2150,
+       2016,
+       '新增产线',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理新增产线按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2150);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2151,
+       2016,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2151);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2152,
+       2016,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2152);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2153,
+       2016,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2153);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2154,
+       2017,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2154);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2155,
+       2017,
+       '新增工具',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理新增工具按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2155);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2156,
+       2017,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2156);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2157,
+       2017,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2157);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2158,
+       2017,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2158);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2159,
+       2018,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2159);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2160,
+       2018,
+       '新增仓库',
+       1,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理新增仓库按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2160);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2161,
+       2018,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2161);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2162,
+       2018,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2162);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2163,
+       2018,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2163);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2171,
+       2038,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2171);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2172,
+       2038,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2172);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2173,
+       2038,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2173);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2174,
+       2038,
+       '导出',
+       4,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理导出按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2174);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2175,
+       2038,
+       '编辑',
+       5,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2175);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2176,
+       2038,
+       '删除',
+       6,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2176);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2178,
+       2102,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2178);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2179,
+       2102,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2179);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2180,
+       2102,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2180);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2181,
+       2102,
+       '导出',
+       4,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理导出按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2181);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2182,
+       2102,
+       '编辑',
+       5,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2182);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2183,
+       2102,
+       '删除',
+       6,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2183);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2185,
+       2046,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2185);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2186,
+       2046,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2186);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2187,
+       2046,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2187);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2188,
+       2046,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2188);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2189,
+       2046,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2189);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2190,
+       2052,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2190);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2191,
+       2052,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2191);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2192,
+       2052,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2192);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2193,
+       2052,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2193);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2194,
+       2052,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2194);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2195,
+       2059,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料主数据删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2195);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2196,
+       2059,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料主数据新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2196);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2197,
+       2059,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料主数据查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2197);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2198,
+       2059,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料主数据编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2198);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2199,
+       2059,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料主数据重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2199);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2200,
+       2075,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2200);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2201,
+       2075,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2201);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2202,
+       2075,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2202);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2203,
+       2075,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2203);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2204,
+       2075,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2204);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2205,
+       2076,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2205);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2206,
+       2076,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2206);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2207,
+       2076,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2207);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2208,
+       2076,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2208);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2209,
+       2076,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2209);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2210,
+       2077,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2210);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2211,
+       2077,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2211);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2212,
+       2077,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2212);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2213,
+       2077,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2213);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2214,
+       2077,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2214);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2215,
+       2080,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2215);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2216,
+       2080,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2216);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2217,
+       2080,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2217);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2218,
+       2080,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2218);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2219,
+       2080,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2219);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2220,
+       2085,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2220);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2221,
+       2085,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2221);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2222,
+       2085,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2222);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2223,
+       2085,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2223);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2224,
+       2085,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2224);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2225,
+       2088,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2225);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2226,
+       2088,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2226);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2227,
+       2088,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2227);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2228,
+       2088,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2228);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2229,
+       2088,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2229);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2230,
+       2103,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2230);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2231,
+       2103,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2231);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2232,
+       2103,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2232);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2233,
+       2103,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2233);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2234,
+       2103,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2234);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2235,
+       2104,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2235);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2236,
+       2104,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2236);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2237,
+       2104,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2237);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2238,
+       2104,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2238);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2239,
+       2104,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2239);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2248,
+       2079,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-08-26 15:30:57',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2248);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2249,
+       2079,
+       '查询',
+       2,
+       '0',
+       'system',
+       '2026-08-26 15:30:57',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2249);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2250,
+       2079,
+       '重置',
+       3,
+       '0',
+       'system',
+       '2026-08-26 15:30:57',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据重置按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2250);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2251,
+       2079,
+       '编辑',
+       4,
+       '0',
+       'system',
+       '2026-08-26 15:30:57',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2251);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2252,
+       2079,
+       '删除',
+       5,
+       '0',
+       'system',
+       '2026-08-26 15:30:57',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2252);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2255,
+       2108,
+       '删除',
+       3,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理删除按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2255);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2256,
+       2108,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2256);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2257,
+       2108,
+       '编辑',
+       2,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2257);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2258,
+       110,
+       '停止',
+       7,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务停止按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2258);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2259,
+       110,
+       '启动',
+       6,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务启动按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2259);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2260,
+       110,
+       '执行',
+       5,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务执行按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2260);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2261,
+       110,
+       '新增',
+       1,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2261);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2262,
+       2109,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2262);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2263,
+       2109,
+       '终止',
+       2,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志终止按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2263);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2270,
+       2111,
+       '查看详情',
+       2,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '我的申请查看详情按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2270);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2271,
+       2111,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '我的申请查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2271);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2272,
+       2112,
+       '编辑',
+       3,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 12:08:26',
+       '流程定义编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2272);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2273,
+       2112,
+       '停用',
+       5,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '流程定义停用按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2273);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2274,
+       2112,
+       '启用',
+       4,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '流程定义启用按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2274);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2275,
+       2112,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '流程定义新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2275);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2277,
+       2112,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '流程定义查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2277);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2283,
+       2114,
+       '人工重投',
+       2,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '事件投递人工重投按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2283);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2284,
+       2114,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '事件投递查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2284);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2285,
+       2115,
+       '保存草稿',
+       2,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '流程设计保存草稿按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2285);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2286,
+       2115,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '流程设计查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2286);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2287,
+       2115,
+       '发布',
+       3,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 12:08:26',
+       '流程设计发布按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2287);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2288,
+       2116,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '发起流程查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2288);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2289,
+       2117,
+       '同意',
+       2,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '任务中心同意按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2289);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2290,
+       2117,
+       '委派',
+       6,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '任务中心委派按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2290);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2291,
+       2117,
+       '拒绝',
+       3,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '任务中心拒绝按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2291);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2292,
+       2117,
+       '查询',
+       1,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '任务中心查询按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2292);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2293,
+       2117,
+       '转办',
+       5,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '任务中心转办按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2293);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2294,
+       2117,
+       '退回',
+       4,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       '',
+       NULL,
+       '任务中心退回按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2294);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2303,
+       2115,
+       '新增',
+       2,
+       '0',
+       'system',
+       '2026-10-08 10:32:50',
+       '',
+       NULL,
+       '流程设计新增按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2303);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2304,
+       2115,
+       '编辑',
+       3,
+       '0',
+       'system',
+       '2026-10-08 10:32:50',
+       '',
+       NULL,
+       '流程设计编辑按钮' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2304);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2315,
+       2116,
+       '提交申请',
+       2,
+       '0',
+       'admin',
+       '2026-10-09 11:44:36',
+       '',
+       NULL,
+       '工作流页面实际操作资源' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2315);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2316,
+       2117,
+       '详情',
+       8,
+       '0',
+       'admin',
+       '2026-10-09 11:44:36',
+       '',
+       NULL,
+       '工作流页面实际操作资源' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2316);
+
+INSERT INTO `sys_btn` (`id`, `page_id`, `btn_name`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                       `update_time`, `remark`)
+SELECT 2317,
+       2117,
+       '重置',
+       7,
+       '0',
+       'admin',
+       '2026-10-09 11:44:36',
+       '',
+       NULL,
+       '工作流页面实际操作资源' WHERE NOT EXISTS (SELECT 1 FROM `sys_btn` WHERE `id` <=> 2317);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 228,
+       2001,
+       0,
+       'id',
+       '按钮编号',
+       'API',
+       '/system/btn/options',
+       '[{"name":"pageId","source":"QUERY_FIELD","sourceField":"pageId","required":true}]',
+       11,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_btn.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 228);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 229,
+       2001,
+       0,
+       'btnName',
+       '按钮名称',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_btn.btn_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 229);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 230,
+       2001,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_btn.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 230);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 231,
+       2001,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_btn.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 231);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 232,
+       2001,
+       0,
+       'orderNum',
+       '排序',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_btn.order_num 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 232);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 233,
+       2001,
+       0,
+       'pageId',
+       '绑定页面',
+       'API',
+       '/system/page/options',
+       '[{"name":"systemId","source":"CONTEXT","sourceField":"systemId","required":true}]',
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-21 09:11:43',
+       '依据系统页面、接口返回对象及 sys_btn.page_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 233);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 234,
+       2001,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_btn.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 234);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 235,
+       2001,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_btn.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 235);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 236,
+       2001,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_btn.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 236);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 237,
+       2001,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_btn.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 237);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 238,
+       2002,
+       0,
+       'columnCode',
+       '列编码',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.column_code 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 238);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 239,
+       2002,
+       0,
+       'id',
+       '列编号',
+       'API',
+       '/system/column/options',
+       '[{"name":"pageId","source":"QUERY_FIELD","sourceField":"pageId","required":true}]',
+       11,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_column.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 239);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 240,
+       2002,
+       0,
+       'columnName',
+       '列名称',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.column_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 240);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 241,
+       2002,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 241);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 242,
+       2002,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 242);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 243,
+       2002,
+       0,
+       'orderNum',
+       '排序',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.order_num 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 243);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 244,
+       2002,
+       0,
+       'pageId',
+       '绑定页面',
+       'API',
+       '/system/page/options',
+       '[{"name":"systemId","source":"CONTEXT","sourceField":"systemId","required":true}]',
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-21 09:11:43',
+       '依据系统页面、接口返回对象及 sys_column.page_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 244);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 245,
+       2002,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 245);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 246,
+       2002,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_column.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 246);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 247,
+       2002,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 247);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 248,
+       2002,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_column.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 248);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 249,
+       2006,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 249);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 250,
+       2006,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 250);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 251,
+       2006,
+       0,
+       'dataSourceKey',
+       '数据源键',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.data_source_key 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 251);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 252,
+       2006,
+       0,
+       'driverClassName',
+       '驱动类名',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.driver_class_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 252);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 253,
+       2006,
+       0,
+       'id',
+       '配置ID',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_data_source_config.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 253);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 254,
+       2006,
+       0,
+       'maxActive',
+       '最大活动连接',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.max_active 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 254);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 255,
+       2006,
+       0,
+       'maxWait',
+       '最大等待时间',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.max_wait 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 255);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 256,
+       2006,
+       0,
+       'minIdle',
+       '最小空闲连接',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.min_idle 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 256);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 257,
+       2006,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       16,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 257);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 258,
+       2006,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_data_source_config.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 258);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 259,
+       2006,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 259);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 260,
+       2006,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 260);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 261,
+       2006,
+       0,
+       'url',
+       'JDBC连接地址',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.url 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 261);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 262,
+       2006,
+       0,
+       'username',
+       '用户名',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_data_source_config.username 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 262);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 263,
+       103,
+       0,
+       'ancestors',
+       '祖级列表',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.ancestors 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 263);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 264,
+       103,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 264);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 265,
+       103,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 265);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 266,
+       103,
+       0,
+       'id',
+       '部门编号',
+       'API',
+       '/system/dept/options',
+       NULL,
+       11,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_dept.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 266);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 267,
+       103,
+       0,
+       'deptName',
+       '部门名称',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.dept_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 267);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 268,
+       103,
+       0,
+       'email',
+       '邮箱',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.email 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 268);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 269,
+       103,
+       0,
+       'leader',
+       '负责人',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.leader 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 269);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 270,
+       103,
+       0,
+       'orderNum',
+       '排序',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.order_num 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 270);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 271,
+       103,
+       0,
+       'parentId',
+       '上级部门',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_dept.parent_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 271);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 272,
+       103,
+       0,
+       'phone',
+       '电话',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.phone 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 272);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 273,
+       103,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_dept.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 273);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 274,
+       2003,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 274);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 275,
+       2003,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 275);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 276,
+       2003,
+       0,
+       'cssClass',
+       '样式属性',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.css_class 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 276);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 277,
+       2003,
+       0,
+       'id',
+       '字典编码',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_dict_data.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 277);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 278,
+       2003,
+       0,
+       'dictLabel',
+       '数据标签',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.dict_label 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 278);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 279,
+       2003,
+       0,
+       'dictSort',
+       '排序',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.dict_sort 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 279);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 280,
+       2003,
+       0,
+       'dictType',
+       '字典类型',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.dict_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 280);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 281,
+       2003,
+       0,
+       'dictValue',
+       '数据键值',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.dict_value 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 281);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 282,
+       2003,
+       0,
+       'isDefault',
+       '默认值',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.is_default 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 282);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 283,
+       2003,
+       0,
+       'listClass',
+       '回显样式',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.list_class 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 283);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 284,
+       2003,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_data.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 284);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 285,
+       2003,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_dict_data.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 285);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 286,
+       105,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_type.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 286);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 287,
+       105,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_type.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 287);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 288,
+       105,
+       0,
+       'id',
+       '字典编号',
+       'API',
+       '/system/dict/type/options',
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_dict_type.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 288);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 289,
+       105,
+       0,
+       'dictName',
+       '字典名称',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_type.dict_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 289);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 290,
+       105,
+       0,
+       'dictType',
+       '字典类型',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_type.dict_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 290);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 291,
+       105,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dict_type.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 291);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 292,
+       105,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_dict_type.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 292);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 293,
+       116,
+       0,
+       'apiCode',
+       '接口编码',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.api_code 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 293);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 294,
+       116,
+       0,
+       'apiName',
+       '接口名称',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.api_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 294);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 295,
+       116,
+       0,
+       'baseUrl',
+       '基础地址',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.base_url 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 295);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 296,
+       116,
+       0,
+       'batchEnabled',
+       '分批',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.batch_enabled 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 296);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 297,
+       116,
+       0,
+       'batchNoParam',
+       '批次序号参数',
+       'STRING',
+       NULL,
+       NULL,
+       16,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.batch_no_param 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 297);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 298,
+       116,
+       0,
+       'batchParamPosition',
+       '批次参数位置',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.batch_param_position 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 298);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 299,
+       116,
+       0,
+       'batchSize',
+       '单批数量',
+       'STRING',
+       NULL,
+       NULL,
+       19,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.batch_size 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 299);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 300,
+       116,
+       0,
+       'batchSizeParam',
+       '批次数量参数',
+       'STRING',
+       NULL,
+       NULL,
+       17,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.batch_size_param 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 300);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 301,
+       116,
+       0,
+       'batchStartNo',
+       '起始批次',
+       'STRING',
+       NULL,
+       NULL,
+       18,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.batch_start_no 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 301);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 302,
+       116,
+       0,
+       'channelCode',
+       '系统编码',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.channel_code 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 302);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 303,
+       116,
+       0,
+       'channelName',
+       '系统名称',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.channel_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 303);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 304,
+       116,
+       0,
+       'connectTimeout',
+       '连接超时',
+       'STRING',
+       NULL,
+       NULL,
+       21,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.connect_timeout 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 304);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 305,
+       116,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       24,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 305);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 306,
+       116,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       25,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 306);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 307,
+       116,
+       0,
+       'direction',
+       '方向',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.direction 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 307);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 308,
+       116,
+       0,
+       'enabled',
+       '状态',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.enabled 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 308);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 309,
+       116,
+       0,
+       'id',
+       '配置编号',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:54:53',
+       '依据系统页面、接口返回对象及 sys_integration_api.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 309);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 310,
+       116,
+       0,
+       'maxBatchCount',
+       '最大批次数',
+       'STRING',
+       NULL,
+       NULL,
+       20,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.max_batch_count 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 310);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 311,
+       116,
+       0,
+       'operationType',
+       '类型',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.operation_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 311);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 312,
+       116,
+       0,
+       'readTimeout',
+       '读取超时',
+       'STRING',
+       NULL,
+       NULL,
+       22,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.read_timeout 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 312);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 313,
+       116,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       28,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 313);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 314,
+       116,
+       0,
+       'requestMethod',
+       '方式',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.request_method 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 314);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 315,
+       116,
+       0,
+       'requestPath',
+       '请求路径',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.request_path 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 315);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 316,
+       116,
+       0,
+       'sortOrder',
+       '执行顺序',
+       'STRING',
+       NULL,
+       NULL,
+       23,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.sort_order 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 316);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 317,
+       116,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       26,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 317);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 318,
+       116,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       27,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_integration_api.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 318);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 324,
+       110,
+       0,
+       'jobGroup',
+       '执行器',
+       'API',
+       '/job/jobgroup/options',
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 324);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 332,
+       501,
+       0,
+       'accessTime',
+       '访问时间',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_logininfor.access_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 332);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 333,
+       501,
+       0,
+       'id',
+       '访问编号',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_logininfor.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 333);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 334,
+       501,
+       0,
+       'ipaddr',
+       '地址',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_logininfor.ipaddr 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 334);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 335,
+       501,
+       0,
+       'msg',
+       '描述',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_logininfor.msg 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 335);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 336,
+       501,
+       0,
+       'status',
+       '登录状态',
+       'ENUM',
+       'BusinessStatus',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_logininfor.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 336);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 337,
+       501,
+       0,
+       'userName',
+       '用户名称',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_logininfor.user_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 337);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 338,
+       102,
+       0,
+       'component',
+       '组件路径',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.component 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 338);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 339,
+       102,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       21,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 339);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 340,
+       102,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       22,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 340);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 341,
+       102,
+       0,
+       'icon',
+       '图标',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.icon 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 341);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 342,
+       102,
+       0,
+       'isCache',
+       '缓存',
+       'STRING',
+       NULL,
+       NULL,
+       19,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.is_cache 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 342);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 343,
+       102,
+       0,
+       'isFrame',
+       '外链',
+       'STRING',
+       NULL,
+       NULL,
+       18,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.is_frame 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 343);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 344,
+       102,
+       0,
+       'id',
+       '菜单编号',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_menu.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 344);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 345,
+       102,
+       0,
+       'menuName',
+       '菜单名称',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.menu_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 345);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 346,
+       102,
+       0,
+       'menuType',
+       '菜单类型',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.menu_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 346);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 347,
+       102,
+       0,
+       'orderNum',
+       '排序',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.order_num 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 347);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 348,
+       102,
+       0,
+       'parentId',
+       '上级菜单',
+       'API',
+       '/system/menu/options',
+       '',
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-21 09:11:43',
+       '依据系统页面、接口返回对象及 sys_menu.parent_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 348);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 349,
+       102,
+       0,
+       'path',
+       '路由地址',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.path 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 349);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 350,
+       102,
+       0,
+       'query',
+       '路由参数',
+       'STRING',
+       NULL,
+       NULL,
+       16,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.query 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 350);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 351,
+       102,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       25,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 351);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 352,
+       102,
+       0,
+       'routeName',
+       '路由名称',
+       'STRING',
+       NULL,
+       NULL,
+       17,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.route_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 352);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 353,
+       102,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_menu.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 353);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 354,
+       102,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       23,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 354);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 355,
+       102,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       24,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 355);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 356,
+       102,
+       0,
+       'visible',
+       '显示',
+       'STRING',
+       NULL,
+       NULL,
+       20,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_menu.visible 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 356);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 357,
+       107,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 357);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 358,
+       107,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 358);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 359,
+       107,
+       0,
+       'noticeContent',
+       '内容摘要',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.notice_content 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 359);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 360,
+       107,
+       0,
+       'id',
+       '公告编号',
+       'API',
+       '/system/notice/options',
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_notice.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 360);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 361,
+       107,
+       0,
+       'noticeTitle',
+       '公告标题',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.notice_title 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 361);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 362,
+       107,
+       0,
+       'noticeType',
+       '类型',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.notice_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 362);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 363,
+       107,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 363);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 364,
+       107,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_notice.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 364);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 365,
+       107,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 365);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 366,
+       107,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_notice.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 366);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 367,
+       500,
+       0,
+       'businessType',
+       '业务类型',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.business_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 367);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 368,
+       500,
+       0,
+       'costTime',
+       '耗时',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.cost_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 368);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 369,
+       500,
+       0,
+       'deptName',
+       '部门名称',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.dept_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 369);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 370,
+       500,
+       0,
+       'errorMsg',
+       '错误消息',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.error_msg 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 370);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 371,
+       500,
+       0,
+       'method',
+       '方法名称',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.method 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 371);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 372,
+       500,
+       0,
+       'operatorType',
+       '操作类别',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.operator_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 372);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 373,
+       500,
+       0,
+       'id',
+       '日志编号',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_oper_log.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 373);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 374,
+       500,
+       0,
+       'operIp',
+       '地址',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.oper_ip 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 374);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 375,
+       500,
+       0,
+       'operName',
+       '操作人员',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.oper_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 375);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 376,
+       500,
+       0,
+       'operTime',
+       '操作时间',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.oper_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 376);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 377,
+       500,
+       0,
+       'operUrl',
+       '请求地址',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.oper_url 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 377);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 378,
+       500,
+       0,
+       'requestMethod',
+       '请求方式',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.request_method 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 378);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 379,
+       500,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'BusinessStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_oper_log.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 379);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 380,
+       500,
+       0,
+       'title',
+       '系统模块',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_oper_log.title 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 380);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 381,
+       2000,
+       0,
+       'component',
+       '组件路径',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.component 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 381);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 382,
+       2000,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       21,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 382);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 383,
+       2000,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       22,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 383);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 384,
+       2000,
+       0,
+       'icon',
+       '图标',
+       'STRING',
+       NULL,
+       NULL,
+       20,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.icon 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 384);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 385,
+       2000,
+       0,
+       'isCache',
+       '缓存',
+       'STRING',
+       NULL,
+       NULL,
+       18,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.is_cache 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 385);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 386,
+       2000,
+       0,
+       'isFrame',
+       '外链',
+       'STRING',
+       NULL,
+       NULL,
+       17,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.is_frame 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 386);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 387,
+       2000,
+       0,
+       'menuId',
+       '菜单编号',
+       'API',
+       '/system/menu/options',
+       '[{"name":"systemId","source":"CONTEXT","sourceField":"systemId","required":true}]',
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-21 09:11:43',
+       '依据系统页面、接口返回对象及 sys_menu_page.menu_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 387);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 388,
+       2000,
+       0,
+       'orderNum',
+       '排序',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.order_num 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 388);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 389,
+       2000,
+       0,
+       'id',
+       '页面编号',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_page.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 389);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 390,
+       2000,
+       0,
+       'pageName',
+       '页面名称',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.page_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 390);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 391,
+       2000,
+       0,
+       'parentId',
+       '父页面',
+       'API',
+       '/system/page/options',
+       '[{"name":"systemId","source":"CONTEXT","sourceField":"systemId","required":true}]',
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-21 09:11:43',
+       '依据系统页面、接口返回对象及 sys_page.parent_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 391);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 392,
+       2000,
+       0,
+       'path',
+       '路由地址',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.path 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 392);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 393,
+       2000,
+       0,
+       'query',
+       '路由参数',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.query 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 393);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 394,
+       2000,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       25,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 394);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 395,
+       2000,
+       0,
+       'routeName',
+       '路由名称',
+       'STRING',
+       NULL,
+       NULL,
+       16,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.route_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 395);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 396,
+       2000,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_page.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 396);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 397,
+       2000,
+       0,
+       'systemId',
+       '系统编号',
+       'API',
+       '/system/system/options',
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 16:11:17',
+       '依据系统页面、接口返回对象及 sys_menu_page.system_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 397);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 398,
+       2000,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       23,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 398);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 399,
+       2000,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       24,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 399);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 400,
+       2000,
+       0,
+       'visible',
+       '显示',
+       'STRING',
+       NULL,
+       NULL,
+       19,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_page.visible 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 400);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 401,
+       104,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_post.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 401);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 402,
+       104,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_post.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 402);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 403,
+       104,
+       0,
+       'postCode',
+       '岗位编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_post.post_code 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 403);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 404,
+       104,
+       0,
+       'id',
+       '岗位编号',
+       'API',
+       '/system/post/options',
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_post.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 404);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 405,
+       104,
+       0,
+       'postName',
+       '岗位名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_post.post_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 405);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 406,
+       104,
+       0,
+       'postSort',
+       '岗位顺序',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_post.post_sort 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 406);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 407,
+       104,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_post.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 407);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 408,
+       104,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_post.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 408);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 409,
+       101,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 409);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 410,
+       101,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       16,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 410);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 411,
+       101,
+       0,
+       'dataScope',
+       '数据范围',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.data_scope 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 411);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 412,
+       101,
+       0,
+       'deptCheckStrictly',
+       '部门级联',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.dept_check_strictly 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 412);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 413,
+       101,
+       0,
+       'menuCheckStrictly',
+       '菜单级联',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.menu_check_strictly 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 413);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 414,
+       101,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       19,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 414);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 415,
+       101,
+       0,
+       'id',
+       '角色编号',
+       'API',
+       '/system/role/options',
+       NULL,
+       11,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_role.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 415);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 416,
+       101,
+       0,
+       'roleKey',
+       '权限字符',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.role_key 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 416);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 417,
+       101,
+       0,
+       'roleName',
+       '角色名称',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.role_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 417);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 418,
+       101,
+       0,
+       'roleSort',
+       '显示顺序',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.role_sort 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 418);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 419,
+       101,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_role.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 419);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 420,
+       101,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       17,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 420);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 421,
+       101,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       18,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_role.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 421);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 422,
+       2005,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 422);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 423,
+       2005,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 423);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 424,
+       2005,
+       0,
+       'dataSourceKey',
+       '数据源键',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.data_source_key 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 424);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 425,
+       2005,
+       0,
+       'orderNum',
+       '显示顺序',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.order_num 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 425);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 426,
+       2005,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 426);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 427,
+       2005,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_tenant.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 427);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 428,
+       2005,
+       0,
+       'tenantCode',
+       '租户编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.tenant_code 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 428);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 429,
+       2005,
+       0,
+       'id',
+       '租户ID',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_tenant.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 429);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 430,
+       2005,
+       0,
+       'tenantName',
+       '租户名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.tenant_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 430);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 431,
+       2005,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 431);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 432,
+       2005,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_tenant.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 432);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 433,
+       100,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       18,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.create_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 433);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 434,
+       100,
+       0,
+       'createTime',
+       '创建时间',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.create_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 434);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 435,
+       100,
+       0,
+       'deptId',
+       '部门编号',
+       'API',
+       '/system/dept/options',
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 16:11:17',
+       '依据系统页面、接口返回对象及 sys_user.dept_id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 435);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 436,
+       100,
+       0,
+       'deptName',
+       '部门',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_dept.dept_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 436);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 437,
+       100,
+       0,
+       'email',
+       '邮箱',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.email 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 437);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 438,
+       100,
+       0,
+       'loginDate',
+       '最后登录时间',
+       'STRING',
+       NULL,
+       NULL,
+       16,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.login_date 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 438);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 439,
+       100,
+       0,
+       'loginIp',
+       '最后登录IP',
+       'STRING',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.login_ip 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 439);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 440,
+       100,
+       0,
+       'nickName',
+       '昵称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.nick_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 440);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 441,
+       100,
+       0,
+       'phonenumber',
+       '手机号码',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.phonenumber 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 441);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 442,
+       100,
+       0,
+       'pwdUpdateDate',
+       '密码更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       17,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.pwd_update_date 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 442);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 443,
+       100,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       21,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.remark 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 443);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 444,
+       100,
+       0,
+       'sex',
+       '性别',
+       'ENUM',
+       'UserSex',
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_user.sex 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 444);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 445,
+       100,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-20 14:43:18',
+       '依据系统页面、接口返回对象及 sys_user.status 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 445);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 446,
+       100,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       19,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.update_by 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 446);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 447,
+       100,
+       0,
+       'updateTime',
+       '更新时间',
+       'STRING',
+       NULL,
+       NULL,
+       20,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.update_time 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 447);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 448,
+       100,
+       0,
+       'id',
+       '用户编号',
+       'API',
+       '/system/user/options',
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-10-16 10:52:13',
+       '依据系统页面、接口返回对象及 sys_user.id 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 448);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 449,
+       100,
+       0,
+       'userName',
+       '用户名',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.user_name 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 449);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 450,
+       100,
+       0,
+       'userType',
+       '用户类型',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-17 11:07:50',
+       'system',
+       '2026-08-17 11:07:50',
+       '依据系统页面、接口返回对象及 sys_user.user_type 同步' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 450);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 483,
+       2007,
+       0,
+       'ruleCode',
+       '规则编码',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 483);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 484,
+       2007,
+       0,
+       'ruleName',
+       '规则名称',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 484);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 485,
+       2007,
+       0,
+       'expression',
+       '公式',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 485);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 486,
+       2007,
+       0,
+       'resultType',
+       '返回类型',
+       'ENUM',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 486);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 487,
+       2007,
+       0,
+       'inputDefinitions',
+       '参数数量',
+       'NUMBER',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 487);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 488,
+       2007,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-20 14:43:18',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 488);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 489,
+       2007,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 489);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 490,
+       2007,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 490);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 491,
+       2007,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 491);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 492,
+       2007,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 492);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 493,
+       2007,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 493);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 498,
+       2007,
+       0,
+       'decimalScale',
+       '小数位数',
+       'NUMBER',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-19 15:32:02',
+       'system',
+       '2026-08-19 15:44:05',
+       '数字结果保留的小数位数' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 498);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 499,
+       2008,
+       0,
+       'address',
+       '地址',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 499);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 500,
+       2008,
+       0,
+       'contactPhone',
+       '联系方式',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 500);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 501,
+       2008,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 501);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 502,
+       2008,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 502);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 503,
+       2008,
+       0,
+       'customerCode',
+       '客户编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 503);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 504,
+       2008,
+       0,
+       'customerLevel',
+       '客户等级',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 504);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 505,
+       2008,
+       0,
+       'customerName',
+       '客户名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 505);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 506,
+       2008,
+       0,
+       'id',
+       '客户标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 506);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 507,
+       2008,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 507);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 508,
+       2008,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 508);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 509,
+       2008,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 509);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 510,
+       2008,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 510);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 511,
+       2009,
+       0,
+       'arrivalTime',
+       '到货时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 511);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 512,
+       2009,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 512);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 513,
+       2009,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 513);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 514,
+       2009,
+       0,
+       'equipmentCode',
+       '设备代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 514);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 515,
+       2009,
+       0,
+       'equipmentName',
+       '设备名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 515);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 516,
+       2009,
+       0,
+       'id',
+       '设备标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 516);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 517,
+       2009,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 517);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 518,
+       2009,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 518);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 519,
+       2009,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 519);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 520,
+       2009,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 520);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 521,
+       2010,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 521);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 522,
+       2010,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 522);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 523,
+       2010,
+       0,
+       'id',
+       '物料规格标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 523);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 524,
+       2010,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 524);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 525,
+       2010,
+       0,
+       'itemId',
+       '物料标识',
+       'API',
+       '/basic-data/item/options/label-value',
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 525);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 526,
+       2010,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 526);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 527,
+       2010,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 527);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 528,
+       2010,
+       0,
+       'specification',
+       '规格',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 528);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 529,
+       2010,
+       0,
+       'specificationData',
+       '规格数据',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 529);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 530,
+       2010,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 530);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 531,
+       2010,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 531);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 532,
+       2010,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 532);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 533,
+       2011,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 533);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 534,
+       2011,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 534);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 535,
+       2011,
+       0,
+       'effectiveTime',
+       '生效时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 535);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 536,
+       2011,
+       0,
+       'id',
+       '替代关系标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 536);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 537,
+       2011,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 537);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 538,
+       2011,
+       0,
+       'itemId',
+       '物料标识',
+       'API',
+       '/basic-data/item/options/label-value',
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 538);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 539,
+       2011,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 539);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 540,
+       2011,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 540);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 541,
+       2011,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 541);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 542,
+       2011,
+       0,
+       'substituteItemCode',
+       '替代料代码',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 542);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 543,
+       2011,
+       0,
+       'substituteItemId',
+       '替代料标识',
+       'API',
+       '/basic-data/item/options/label-value',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 543);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 544,
+       2011,
+       0,
+       'substituteItemName',
+       '替代料名称',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 544);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 545,
+       2011,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 545);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 546,
+       2011,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 546);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 547,
+       2012,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       18,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 547);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 548,
+       2012,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       19,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 548);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 549,
+       2012,
+       0,
+       'customSpecEnabled',
+       '自定义规格',
+       'BOOLEAN',
+       NULL,
+       NULL,
+       16,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 549);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 550,
+       2012,
+       0,
+       'grade',
+       '等级',
+       'NUMBER',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 550);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 551,
+       2012,
+       0,
+       'id',
+       '物料标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 551);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 552,
+       2012,
+       0,
+       'keyMaterial',
+       '关键物料',
+       'BOOLEAN',
+       NULL,
+       NULL,
+       15,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 552);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 553,
+       2012,
+       0,
+       'manufacturingCycle',
+       '制造周期',
+       'NUMBER',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 553);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 554,
+       2012,
+       0,
+       'manufacturingEnabled',
+       '制造属性',
+       'BOOLEAN',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 554);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 555,
+       2012,
+       0,
+       'materialCategory',
+       '物料类别',
+       'ENUM',
+       'MaterialCategory',
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:32:11',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 555);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 556,
+       2012,
+       0,
+       'materialCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 556);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 557,
+       2012,
+       0,
+       'materialName',
+       '物料名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 557);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 558,
+       2012,
+       0,
+       'packagingType',
+       '包装类型',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 558);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 559,
+       2012,
+       0,
+       'productGroupCode',
+       '产品组代码',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 559);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 560,
+       2012,
+       0,
+       'productGroupId',
+       '产品组标识',
+       'API',
+       '/basic-data/productGroup/options/label-value',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 560);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 561,
+       2012,
+       0,
+       'productGroupName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 561);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 562,
+       2012,
+       0,
+       'purchasingCycle',
+       '采购周期',
+       'NUMBER',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 562);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 563,
+       2012,
+       0,
+       'purchasingEnabled',
+       '采购属性',
+       'BOOLEAN',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 563);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 564,
+       2012,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       22,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 564);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 565,
+       2012,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       17,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 565);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 566,
+       2012,
+       0,
+       'unit',
+       '计量单位',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 566);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 567,
+       2012,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       20,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 567);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 568,
+       2012,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       21,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 568);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 569,
+       2013,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 569);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 570,
+       2013,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 570);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 571,
+       2013,
+       0,
+       'id',
+       '组织标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 571);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 572,
+       2013,
+       0,
+       'orgCode',
+       '组织代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 572);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 573,
+       2013,
+       0,
+       'orgName',
+       '组织名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 573);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 574,
+       2013,
+       0,
+       'parentId',
+       '上级组织',
+       'API',
+       '/basic-data/organization/options/label-value',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 574);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 575,
+       2013,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 575);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 576,
+       2013,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 576);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 577,
+       2013,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 577);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 578,
+       2013,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 578);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 579,
+       2014,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 579);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 580,
+       2014,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 580);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 581,
+       2014,
+       0,
+       'id',
+       '产品组规格标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 581);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 582,
+       2014,
+       0,
+       'productGroupCode',
+       '产品组代码',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 582);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 583,
+       2014,
+       0,
+       'productGroupId',
+       '产品组标识',
+       'API',
+       '/basic-data/productGroup/options/label-value',
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 583);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 584,
+       2014,
+       0,
+       'productGroupName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 584);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 585,
+       2014,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 585);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 586,
+       2014,
+       0,
+       'specification',
+       '规格',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 586);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 587,
+       2014,
+       0,
+       'specificationData',
+       '规格数据',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 587);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 588,
+       2014,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 588);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 589,
+       2014,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 589);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 590,
+       2014,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 590);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 591,
+       2015,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 591);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 592,
+       2015,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 592);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 593,
+       2015,
+       0,
+       'customSpecEnabled',
+       '自定义规格',
+       'BOOLEAN',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 593);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 594,
+       2015,
+       0,
+       'id',
+       '产品组标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 594);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 595,
+       2015,
+       0,
+       'productGroupCode',
+       '产品组代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 595);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 596,
+       2015,
+       0,
+       'productGroupName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 596);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 597,
+       2015,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 597);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 598,
+       2015,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 598);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 599,
+       2015,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 599);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 600,
+       2015,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 600);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 601,
+       2016,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 601);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 602,
+       2016,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 602);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 603,
+       2016,
+       0,
+       'id',
+       '产线标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 603);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 604,
+       2016,
+       0,
+       'lineCode',
+       '产线编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 604);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 605,
+       2016,
+       0,
+       'lineName',
+       '产线名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 605);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 606,
+       2016,
+       0,
+       'orgId',
+       '组织标识',
+       'API',
+       '/basic-data/organization/options/label-value',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 606);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 607,
+       2016,
+       0,
+       'orgName',
+       '组织名称',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 607);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 608,
+       2016,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 608);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 609,
+       2016,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 609);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 610,
+       2016,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 610);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 611,
+       2016,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 611);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 612,
+       2017,
+       0,
+       'arrivalTime',
+       '到货时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 612);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 613,
+       2017,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 613);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 614,
+       2017,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 614);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 615,
+       2017,
+       0,
+       'id',
+       '工具标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 615);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 616,
+       2017,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 616);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 617,
+       2017,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 617);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 618,
+       2017,
+       0,
+       'toolCode',
+       '工具代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 618);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 619,
+       2017,
+       0,
+       'toolName',
+       '工具名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 619);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 620,
+       2017,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 620);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 621,
+       2017,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 621);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 622,
+       2018,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 622);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 623,
+       2018,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 623);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 624,
+       2018,
+       0,
+       'id',
+       '仓库标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-10-16 10:54:53',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 624);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 625,
+       2018,
+       0,
+       'orgCode',
+       '组织代码',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 625);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 626,
+       2018,
+       0,
+       'orgId',
+       '组织标识',
+       'API',
+       '/basic-data/organization/options/label-value',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 15:42:48',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 626);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 627,
+       2018,
+       0,
+       'orgName',
+       '组织名称',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 627);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 628,
+       2018,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 628);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 629,
+       2018,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 14:43:18',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 629);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 630,
+       2018,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 630);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 631,
+       2018,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 631);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 632,
+       2018,
+       0,
+       'warehouseAddress',
+       '仓库地址',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 632);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 633,
+       2018,
+       0,
+       'warehouseCode',
+       '仓库代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 633);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 634,
+       2018,
+       0,
+       'warehouseName',
+       '仓库名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 13:20:41',
+       'system',
+       '2026-08-20 13:20:41',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 634);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 754,
+       2038,
+       0,
+       'id',
+       '系统编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-10-16 10:54:53',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 754);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 755,
+       2038,
+       0,
+       'systemCode',
+       '系统编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 755);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 756,
+       2038,
+       0,
+       'systemName',
+       '系统名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 756);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 757,
+       2038,
+       0,
+       'systemType',
+       '系统类型',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 757);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 758,
+       2038,
+       0,
+       'icon',
+       '图标',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 758);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 759,
+       2038,
+       0,
+       'path',
+       '路由路径',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 759);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 760,
+       2038,
+       0,
+       'orderNum',
+       '显示顺序',
+       'NUMBER',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 760);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 761,
+       2038,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 761);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 762,
+       2038,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 762);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 763,
+       2038,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 763);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 764,
+       2038,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 764);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 765,
+       2038,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 765);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 766,
+       2038,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-20 17:22:48',
+       'system',
+       '2026-08-20 17:22:48',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 766);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 769,
+       2102,
+       0,
+       'id',
+       '系统编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-10-16 10:52:13',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 769);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 770,
+       2102,
+       0,
+       'systemCode',
+       '系统编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 770);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 771,
+       2102,
+       0,
+       'systemName',
+       '系统名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 771);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 772,
+       2102,
+       0,
+       'systemType',
+       '系统类型',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 772);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 773,
+       2102,
+       0,
+       'icon',
+       '图标',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 773);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 774,
+       2102,
+       0,
+       'path',
+       '路由路径',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 774);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 775,
+       2102,
+       0,
+       'orderNum',
+       '显示顺序',
+       'NUMBER',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 775);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 776,
+       2102,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 776);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 777,
+       2102,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 777);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 778,
+       2102,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 778);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 779,
+       2102,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 779);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 780,
+       2102,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 780);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 781,
+       2102,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '系统模块管理页面字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 781);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 784,
+       2046,
+       0,
+       'address',
+       '地址',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 784);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 785,
+       2046,
+       0,
+       'contactPhone',
+       '联系方式',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 785);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 786,
+       2046,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 786);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 787,
+       2046,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 787);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 788,
+       2046,
+       0,
+       'customerCode',
+       '客户编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 788);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 789,
+       2046,
+       0,
+       'customerLevel',
+       '客户等级',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 789);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 790,
+       2046,
+       0,
+       'customerName',
+       '客户名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 790);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 791,
+       2046,
+       0,
+       'id',
+       '客户标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 791);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 792,
+       2046,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 792);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 793,
+       2046,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 793);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 794,
+       2046,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 794);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 795,
+       2046,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 795);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 796,
+       2052,
+       0,
+       'arrivalTime',
+       '到货时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 796);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 797,
+       2052,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 797);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 798,
+       2052,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 798);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 799,
+       2052,
+       0,
+       'equipmentCode',
+       '设备代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 799);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 800,
+       2052,
+       0,
+       'equipmentName',
+       '设备名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 800);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 801,
+       2052,
+       0,
+       'id',
+       '设备标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 801);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 802,
+       2052,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 802);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 803,
+       2052,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 803);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 804,
+       2052,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 804);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 805,
+       2052,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 805);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 806,
+       2059,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       91,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='createBy');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 807,
+       2059,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       92,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='createTime');
+
+
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 810,
+       2059,
+       0,
+       'id',
+       '物料标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '物料主数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 810);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 811,
+       2059,
+       0,
+       'criticalItemFlag',
+       '关键物料',
+       'BOOLEAN',
+       NULL,
+       16,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='criticalItemFlag');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 812,
+       2059,
+       0,
+       'mfgLeadTimeDays',
+       '制造周期（天）',
+       'NUMBER',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='mfgLeadTimeDays');
+
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 814,
+       2059,
+       0,
+       'itemCategory',
+       '物料类别',
+       'ENUM',
+       'MaterialCategory',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemCategory');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 815,
+       2059,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemCode');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 816,
+       2059,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='itemName');
+
+
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 819,
+       2059,
+       0,
+       'productFamilyId',
+       '产品组',
+       'API',
+       '/basic-data/productGroup/labelValueOptions',
+       3,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='productFamilyId');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 820,
+       2059,
+       0,
+       'productFamilyName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='productFamilyName');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 821,
+       2059,
+       0,
+       'purLeadTimeDays',
+       '采购周期（天）',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='purLeadTimeDays');
+
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 823,
+       2059,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       95,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='remark');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 824,
+       2059,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       90,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='status');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 825,
+       2059,
+       0,
+       'uom',
+       '计量单位',
+       'API',
+       '/system/dict/data/options/item_uom',
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='uom');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 826,
+       2059,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       93,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='updateBy');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 827,
+       2059,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       94,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='updateTime');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 828,
+       2075,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 828);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 829,
+       2075,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 829);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 830,
+       2075,
+       0,
+       'customSpecEnabled',
+       '自定义规格',
+       'BOOLEAN',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 830);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 831,
+       2075,
+       0,
+       'id',
+       '产品组标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 831);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 832,
+       2075,
+       0,
+       'productGroupCode',
+       '产品组代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 832);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 833,
+       2075,
+       0,
+       'productGroupName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 833);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 834,
+       2075,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 834);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 835,
+       2075,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 835);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 836,
+       2075,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 836);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 837,
+       2075,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 837);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 838,
+       2076,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 838);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 839,
+       2076,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 839);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 840,
+       2076,
+       0,
+       'id',
+       '产线标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 840);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 841,
+       2076,
+       0,
+       'lineCode',
+       '产线编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 841);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 842,
+       2076,
+       0,
+       'lineName',
+       '产线名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 842);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 843,
+       2076,
+       0,
+       'orgId',
+       '组织标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       4,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 843);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 844,
+       2076,
+       0,
+       'orgName',
+       '组织名称',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 844);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 845,
+       2076,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 845);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 846,
+       2076,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 846);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 847,
+       2076,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 847);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 848,
+       2076,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 848);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 849,
+       2077,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 849);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 850,
+       2077,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 850);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 851,
+       2077,
+       0,
+       'id',
+       '组织标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 851);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 852,
+       2077,
+       0,
+       'orgCode',
+       '组织代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 852);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 853,
+       2077,
+       0,
+       'orgName',
+       '组织名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 853);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 854,
+       2077,
+       0,
+       'parentId',
+       '上级组织',
+       'NUMBER',
+       NULL,
+       NULL,
+       4,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 854);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 855,
+       2077,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 855);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 856,
+       2077,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 856);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 857,
+       2077,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 857);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 858,
+       2077,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 858);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 859,
+       2080,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 859);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 860,
+       2080,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 860);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 861,
+       2080,
+       0,
+       'effectiveTime',
+       '生效时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 861);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 862,
+       2080,
+       0,
+       'id',
+       '替代关系标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 862);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 863,
+       2080,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 863);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 864,
+       2080,
+       0,
+       'itemId',
+       '物料标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       2,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 864);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 865,
+       2080,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 865);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 866,
+       2080,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 866);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 867,
+       2080,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 867);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 868,
+       2080,
+       0,
+       'substituteItemCode',
+       '替代料代码',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 868);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 869,
+       2080,
+       0,
+       'substituteItemId',
+       '替代料标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       5,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 869);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 870,
+       2080,
+       0,
+       'substituteItemName',
+       '替代料名称',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 870);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 871,
+       2080,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 871);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 872,
+       2080,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代料页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 872);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 873,
+       2085,
+       0,
+       'arrivalTime',
+       '到货时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 873);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 874,
+       2085,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 874);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 875,
+       2085,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 875);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 876,
+       2085,
+       0,
+       'id',
+       '工具标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 876);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 877,
+       2085,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 877);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 878,
+       2085,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 878);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 879,
+       2085,
+       0,
+       'toolCode',
+       '工具代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 879);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 880,
+       2085,
+       0,
+       'toolName',
+       '工具名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 880);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 881,
+       2085,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 881);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 882,
+       2085,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 882);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 883,
+       2088,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 883);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 884,
+       2088,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 884);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 885,
+       2088,
+       0,
+       'id',
+       '仓库标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 885);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 886,
+       2088,
+       0,
+       'orgCode',
+       '组织代码',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 886);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 887,
+       2088,
+       0,
+       'orgId',
+       '组织标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       4,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 887);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 888,
+       2088,
+       0,
+       'orgName',
+       '组织名称',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 888);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 889,
+       2088,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 889);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 890,
+       2088,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 890);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 891,
+       2088,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 891);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 892,
+       2088,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 892);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 893,
+       2088,
+       0,
+       'warehouseAddress',
+       '仓库地址',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 893);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 894,
+       2088,
+       0,
+       'warehouseCode',
+       '仓库代码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 894);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 895,
+       2088,
+       0,
+       'warehouseName',
+       '仓库名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 895);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 896,
+       2103,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 896);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 897,
+       2103,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 897);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 898,
+       2103,
+       0,
+       'id',
+       '物料规格标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 898);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 899,
+       2103,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 899);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 900,
+       2103,
+       0,
+       'itemId',
+       '物料标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       2,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 900);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 901,
+       2103,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 901);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 902,
+       2103,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 902);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 903,
+       2103,
+       0,
+       'specification',
+       '规格',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 903);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 904,
+       2103,
+       0,
+       'specificationData',
+       '规格数据',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 904);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 905,
+       2103,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 905);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 906,
+       2103,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 906);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 907,
+       2103,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 907);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 908,
+       2104,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 908);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 909,
+       2104,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 909);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 910,
+       2104,
+       0,
+       'id',
+       '产品组规格标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 910);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 911,
+       2104,
+       0,
+       'productGroupCode',
+       '产品组代码',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 911);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 912,
+       2104,
+       0,
+       'productGroupId',
+       '产品组标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       2,
+       '1',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-10-16 10:52:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 912);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 913,
+       2104,
+       0,
+       'productGroupName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 913);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 914,
+       2104,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 914);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 915,
+       2104,
+       0,
+       'specification',
+       '规格',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 915);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 916,
+       2104,
+       0,
+       'specificationData',
+       '规格数据',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 916);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 917,
+       2104,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 917);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 918,
+       2104,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 918);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 919,
+       2104,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 919);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1039,
+       2103,
+       0,
+       'materialSource',
+       '物料来源',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 14:43:23',
+       '',
+       NULL,
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1039);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1040,
+       2103,
+       0,
+       'materialType',
+       '物料类型',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 14:43:23',
+       '',
+       NULL,
+       '物料规格页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1040);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 1042,
+       2059,
+       0,
+       'maintainValidTo',
+       '维护有效期止',
+       'DATE',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='maintainValidTo');
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `order_num`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 1043,
+       2059,
+       0,
+       'maintainValidFrom',
+       '维护有效期起',
+       'DATE',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `page_id`=2059 AND `column_code`='maintainValidFrom');
+
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1045,
+       2079,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1045);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1046,
+       2079,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1046);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1047,
+       2079,
+       0,
+       'id',
+       'BOM标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-10-16 10:52:13',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1047);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1048,
+       2079,
+       0,
+       'materialCode',
+       '物料编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1048);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1049,
+       2079,
+       0,
+       'materialName',
+       '物料名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1049);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1050,
+       2079,
+       0,
+       'parentMaterialCode',
+       '父件编码',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1050);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1051,
+       2079,
+       0,
+       'parentMaterialName',
+       '父件名称',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1051);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1052,
+       2079,
+       0,
+       'quantity',
+       '数量',
+       'NUMBER',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1052);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1053,
+       2079,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1053);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1054,
+       2079,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1054);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1055,
+       2079,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1055);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1056,
+       2079,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1056);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1057,
+       2079,
+       0,
+       'version',
+       '版本号',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-08-26 15:30:58',
+       'system',
+       '2026-08-26 15:30:58',
+       '标准BOM数据页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1057);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1060,
+       2106,
+       0,
+       'id',
+       '发件箱ID',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-03 15:48:43',
+       'system',
+       '2026-10-16 10:52:13',
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1060);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1061,
+       2106,
+       0,
+       'messageId',
+       '消息ID',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '1',
+       'system',
+       '2026-09-03 15:48:43',
+       'system',
+       '2026-10-16 10:52:13',
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1061);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1062,
+       2106,
+       0,
+       'businessType',
+       '业务类型',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1062);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1063,
+       2106,
+       0,
+       'topic',
+       '主题',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1063);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1064,
+       2106,
+       0,
+       'channel',
+       '通道',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1064);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1065,
+       2106,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1065);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1066,
+       2106,
+       0,
+       'retryCount',
+       '重发次数',
+       'NUMBER',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1066);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1067,
+       2106,
+       0,
+       'errorMessage',
+       '错误信息',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1067);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1068,
+       2106,
+       0,
+       'consumedTime',
+       '消费时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1068);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1069,
+       2106,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '消息日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1069);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1075,
+       2107,
+       0,
+       'id',
+       '日志编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-03 15:48:43',
+       'system',
+       '2026-10-16 10:52:13',
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1075);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1076,
+       2107,
+       0,
+       'businessType',
+       '业务类型',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1076);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1077,
+       2107,
+       0,
+       'operationType',
+       '操作类型',
+       'ENUM',
+       'FileOperationType',
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1077);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1078,
+       2107,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'FileOperationStatus',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1078);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1079,
+       2107,
+       0,
+       'storageType',
+       '存储方式',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1079);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1080,
+       2107,
+       0,
+       'fileName',
+       '文件名称',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1080);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1081,
+       2107,
+       0,
+       'fileKey',
+       '文件标识',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1081);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1082,
+       2107,
+       0,
+       'fileSize',
+       '文件大小',
+       'NUMBER',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1082);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1083,
+       2107,
+       0,
+       'totalCount',
+       '总数量',
+       'NUMBER',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1083);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1084,
+       2107,
+       0,
+       'successCount',
+       '成功数量',
+       'NUMBER',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1084);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1085,
+       2107,
+       0,
+       'errorCount',
+       '失败数量',
+       'NUMBER',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1085);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1086,
+       2107,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1086);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1087,
+       2107,
+       0,
+       'costTime',
+       '耗时',
+       'NUMBER',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1087);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1088,
+       2107,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '上传文件日志返回字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1088);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1090,
+       102,
+       0,
+       'systemId',
+       '所属系统',
+       'API',
+       '/system/system/options',
+       NULL,
+       26,
+       '0',
+       'system',
+       '2026-09-11 14:33:03',
+       'system',
+       '2026-09-11 14:33:03',
+       '菜单管理系统筛选字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1090);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1091,
+       2108,
+       0,
+       'accessToken',
+       '访问令牌',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1091);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1092,
+       2108,
+       0,
+       'addressList',
+       '地址列表',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1092);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1093,
+       2108,
+       0,
+       'addressType',
+       '注册方式',
+       'NUMBER',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1093);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1094,
+       2108,
+       0,
+       'appname',
+       'AppName',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1094);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1095,
+       2108,
+       0,
+       'id',
+       '执行器编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-10-16 10:52:13',
+       '执行器管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1095);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1096,
+       2108,
+       0,
+       'name',
+       '执行器名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1096);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1097,
+       2108,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '执行器管理页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1097);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1098,
+       110,
+       0,
+       'author',
+       '负责人',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1098);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1099,
+       110,
+       0,
+       'executorBlockStrategy',
+       '阻塞策略',
+       'ENUM',
+       'ExecutorBlockStrategyEnum',
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:12',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1099);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1100,
+       110,
+       0,
+       'executorFailRetryCount',
+       '失败重试次数',
+       'NUMBER',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1100);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1101,
+       110,
+       0,
+       'executorHandler',
+       'JobHandler',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1101);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1102,
+       110,
+       0,
+       'executorParam',
+       '任务参数',
+       'STRING',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1102);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1103,
+       110,
+       0,
+       'executorRouteStrategy',
+       '路由策略',
+       'ENUM',
+       'ExecutorRouteStrategyEnum',
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:12',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1103);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1104,
+       110,
+       0,
+       'executorTimeout',
+       '任务超时',
+       'NUMBER',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1104);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1105,
+       110,
+       0,
+       'id',
+       '任务编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-10-16 10:52:13',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1105);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1106,
+       110,
+       0,
+       'name',
+       '任务名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1106);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1107,
+       110,
+       0,
+       'scheduleConf',
+       '调度配置',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1107);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1108,
+       110,
+       0,
+       'scheduleType',
+       '调度类型',
+       'ENUM',
+       'ScheduleTypeEnum',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:12',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1108);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1109,
+       110,
+       0,
+       'triggerNextTime',
+       '下次执行时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       14,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1109);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1110,
+       110,
+       0,
+       'triggerStatus',
+       '运行状态',
+       'NUMBER',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1110);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1111,
+       2109,
+       0,
+       'filterTime',
+       '时间范围',
+       'DATA_INTERVAL',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1111);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1112,
+       2109,
+       0,
+       'handleCode',
+       '处理结果',
+       'NUMBER',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1112);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1113,
+       2109,
+       0,
+       'handleTime',
+       '处理时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1113);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1114,
+       2109,
+       0,
+       'id',
+       '日志编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-10-16 10:52:13',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1114);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1115,
+       2109,
+       0,
+       'jobGroup',
+       '执行器',
+       'API',
+       '/job/jobgroup/options',
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1115);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1116,
+       2109,
+       0,
+       'jobId',
+       '任务编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       3,
+       '1',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-10-16 10:52:13',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1116);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1117,
+       2109,
+       0,
+       'logStatus',
+       '日志状态',
+       'NUMBER',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1117);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1118,
+       2109,
+       0,
+       'triggerCode',
+       '触发结果',
+       'NUMBER',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1118);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1119,
+       2109,
+       0,
+       'triggerTime',
+       '触发时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '运行日志页面列权限' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1119);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1122,
+       2111,
+       0,
+       'businessId',
+       '业务标识',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '1',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1122);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1123,
+       2111,
+       0,
+       'businessType',
+       '业务类型',
+       'ENUM',
+       'WorkflowBusinessTypeEnum',
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-09 17:06:53',
+       '工作流业务类型后端枚举下拉' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1123);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1124,
+       2111,
+       0,
+       'status',
+       '申请状态',
+       'ENUM',
+       'WorkflowApplicationStatusEnum',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-09 17:06:53',
+       '工作流我的申请列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1124);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1125,
+       2111,
+       0,
+       'submittedAt',
+       '提交时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流我的申请列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1125);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1126,
+       2111,
+       0,
+       'title',
+       '申请标题',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流我的申请列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1126);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1127,
+       2112,
+       0,
+       'definitionName',
+       '定义名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流流程定义列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1127);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1128,
+       2112,
+       0,
+       'businessType',
+       '业务类型',
+       'ENUM',
+       'WorkflowBusinessTypeEnum',
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-09 17:06:53',
+       '工作流业务类型后端枚举下拉' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1128);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1131,
+       2112,
+       0,
+       'extensionService',
+       '扩展服务',
+       'ENUM',
+       'WorkflowExtensionService',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流流程定义列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1131);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1132,
+       2112,
+       0,
+       'status',
+       '状态',
+       'ARRAY',
+       '[{"label":"启用","value":"0"},{"label":"停用","value":"1"}]',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流流程定义列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1132);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1133,
+       2114,
+       0,
+       'applicationId',
+       '申请标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       2,
+       '1',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1133);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1134,
+       2114,
+       0,
+       'eventType',
+       '事件类型',
+       'ENUM',
+       'WorkflowEventType',
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1134);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1135,
+       2114,
+       0,
+       'lastError',
+       '最近错误',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1135);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1136,
+       2114,
+       0,
+       'retryCount',
+       '重试次数',
+       'NUMBER',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1136);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1137,
+       2114,
+       0,
+       'status',
+       '投递状态',
+       'ENUM',
+       'WorkflowOutboxStatus',
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-09 17:06:53',
+       '工作流事件投递列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1137);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1138,
+       2114,
+       0,
+       'targetService',
+       '目标服务',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1138);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1139,
+       2117,
+       0,
+       'applicantName',
+       '申请人',
+       'STRING',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流任务中心列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1139);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1140,
+       2117,
+       0,
+       'businessType',
+       '业务类型',
+       'ENUM',
+       'WorkflowBusinessTypeEnum',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-09 17:06:53',
+       '工作流业务类型后端枚举下拉' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1140);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1141,
+       2117,
+       0,
+       'status',
+       '流程状态',
+       'ENUM',
+       'WorkflowApplicationStatusEnum',
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-09 17:06:53',
+       '工作流任务中心列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1141);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1142,
+       2117,
+       0,
+       'taskName',
+       '当前节点',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流任务中心列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1142);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1143,
+       2117,
+       0,
+       'title',
+       '申请标题',
+       'STRING',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流任务中心列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1143);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1153,
+       106,
+       0,
+       'id',
+       '参数编号',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-10-16 10:52:13',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1153);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1154,
+       106,
+       0,
+       'configName',
+       '参数名称',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1154);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1155,
+       106,
+       0,
+       'configKey',
+       '参数键名',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1155);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1156,
+       106,
+       0,
+       'configValue',
+       '参数键值',
+       'STRING',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1156);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1157,
+       106,
+       0,
+       'configType',
+       '系统内置',
+       'ENUM',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1157);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1158,
+       106,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1158);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1159,
+       106,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1159);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1160,
+       106,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1160);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1161,
+       106,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1161);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1162,
+       106,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-09-29 10:34:37',
+       'system',
+       '2026-09-29 10:58:20',
+       '参数设置页面列权限元数据修复' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1162);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1168,
+       2111,
+       0,
+       'applicantName',
+       '申请人',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流我的申请关联字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1168);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1169,
+       2111,
+       0,
+       'applicationId',
+       '申请标识',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1169);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1170,
+       2111,
+       0,
+       'finishedAt',
+       '完成时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       8,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流我的申请列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1170);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1171,
+       2111,
+       0,
+       'version',
+       '数据版本',
+       'NUMBER',
+       NULL,
+       NULL,
+       9,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-09 17:06:53',
+       'wf_application.version：申请数据乐观锁版本，不是表单或流程设计版本' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1171);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1178,
+       2112,
+       0,
+       'definitionCode',
+       '定义编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流流程定义列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1178);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1188,
+       2114,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递关联字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1188);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1189,
+       2114,
+       0,
+       'deliveredAt',
+       '投递完成时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递关联字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1189);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1190,
+       2114,
+       0,
+       'eventId',
+       '事件标识',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '1',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1190);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1191,
+       2114,
+       0,
+       'eventVersion',
+       '事件版本',
+       'NUMBER',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递关联字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1191);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1192,
+       2114,
+       0,
+       'id',
+       '发件箱标识',
+       'NUMBER',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1192);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1193,
+       2114,
+       0,
+       'seq',
+       '事件序号',
+       'NUMBER',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流事件投递列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1193);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1195,
+       2115,
+       0,
+       'businessType',
+       '业务类型',
+       'ENUM',
+       'WorkflowBusinessTypeEnum',
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-09 17:06:53',
+       '流程设计列表业务类型枚举下拉' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1195);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1197,
+       2115,
+       0,
+       'definitionCode',
+       '定义编码',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-08 14:37:00',
+       '工作流流程设计列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1197);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1198,
+       2115,
+       0,
+       'definitionName',
+       '定义名称',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-08 14:37:00',
+       '工作流流程设计列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1198);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1199,
+       2115,
+       0,
+       'versionStatus',
+       '版本状态',
+       'ENUM',
+       '[{"label":"草稿","value":"DRAFT"},{"label":"已发布","value":"PUBLISHED"},{"label":"已替代","value":"SUPERSEDED"}]',
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-09 17:06:53',
+       '流程设计列表状态查询选项' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1199);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1200,
+       2116,
+       0,
+       'definitionName',
+       '流程定义',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流发起流程列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1200);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1201,
+       2116,
+       0,
+       'businessType',
+       '业务类型',
+       'ENUM',
+       'WorkflowBusinessTypeEnum',
+       NULL,
+       2,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-09 17:06:53',
+       '工作流业务类型后端枚举下拉' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1201);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1202,
+       2116,
+       0,
+       'formVersionNo',
+       '表单版本',
+       'NUMBER',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流发起流程列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1202);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1203,
+       2116,
+       0,
+       'versionNo',
+       '流程版本',
+       'NUMBER',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流发起流程列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1203);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1204,
+       2116,
+       0,
+       'extensionService',
+       '扩展服务',
+       'STRING',
+       NULL,
+       NULL,
+       5,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-08 12:08:26',
+       '工作流发起流程列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1204);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1206,
+       2117,
+       0,
+       'applicationId',
+       '申请标识',
+       'STRING',
+       NULL,
+       NULL,
+       2,
+       '1',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1206);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1207,
+       2117,
+       0,
+       'applicationVersion',
+       '数据版本',
+       'NUMBER',
+       NULL,
+       NULL,
+       13,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-09 17:06:53',
+       'wf_application.version：申请数据乐观锁版本，不是表单或流程设计版本' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1207);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1208,
+       2117,
+       0,
+       'assignee',
+       '办理人',
+       'STRING',
+       NULL,
+       NULL,
+       10,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流任务中心关联字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1208);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1209,
+       2117,
+       0,
+       'businessId',
+       '业务标识',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '1',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1209);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1210,
+       2117,
+       0,
+       'completedAt',
+       '完成时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       12,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流任务中心列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1210);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1211,
+       2117,
+       0,
+       'nodeCode',
+       '节点编码',
+       'STRING',
+       NULL,
+       NULL,
+       3,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流任务中心列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1211);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1212,
+       2117,
+       0,
+       'startedAt',
+       '开始时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       11,
+       '0',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-09-30 13:47:15',
+       '工作流任务中心列表列' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1212);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1213,
+       2117,
+       0,
+       'taskId',
+       '任务标识',
+       'STRING',
+       NULL,
+       NULL,
+       1,
+       '1',
+       'system',
+       '2026-09-30 13:47:15',
+       'system',
+       '2026-10-10 09:26:41',
+       '技术标识仅用于后台关联，不作为展示或查询字段' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1213);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1231,
+       2115,
+       0,
+       'versionNo',
+       '流程版本',
+       'NUMBER',
+       NULL,
+       NULL,
+       4,
+       '0',
+       'system',
+       '2026-10-08 14:37:00',
+       'system',
+       '2026-10-08 14:37:00',
+       '流程设计版本列表资源' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1231);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1232,
+       2115,
+       0,
+       'formVersionNo',
+       '表单版本',
+       'NUMBER',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-10-08 14:37:00',
+       'system',
+       '2026-10-08 14:37:00',
+       '流程设计版本列表资源' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1232);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1233,
+       2115,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       NULL,
+       7,
+       '0',
+       'system',
+       '2026-10-08 14:37:00',
+       'system',
+       '2026-10-08 14:37:00',
+       '流程设计版本列表资源' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1233);
+
+INSERT INTO `sys_column` (`id`, `page_id`, `parent_id`, `column_code`, `column_name`, `data_type`, `data_source`,
+                          `data_source_params`, `order_num`, `status`, `create_by`, `create_time`, `update_by`,
+                          `update_time`, `remark`)
+SELECT 1234,
+       2112,
+       0,
+       'icon',
+       '流程图标',
+       'STRING',
+       NULL,
+       NULL,
+       6,
+       '0',
+       'system',
+       '2026-10-09 09:23:22',
+       '',
+       NULL,
+       '发起流程入口图标配置' WHERE NOT EXISTS (SELECT 1 FROM `sys_column` WHERE `id` <=> 1234);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 1,
+       '系统管理',
+       0,
+       1,
+       'system',
+       1,
+       0,
+       '0',
+       '0',
+       '',
+       'system',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '系统管理目录' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 1);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 3,
+       '系统工具',
+       0,
+       3,
+       'tool',
+       1,
+       0,
+       '0',
+       '0',
+       '',
+       'tool',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '系统工具目录' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 3);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 108,
+       '日志管理',
+       0,
+       4,
+       'log',
+       1,
+       0,
+       '0',
+       '0',
+       '',
+       'log',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '日志管理菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 108);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2071,
+       '算法运算管理',
+       0,
+       4,
+       'ibp-algorithm-operation',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'calculator',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 算法运算管理一级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2071);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2072,
+       '基础数据管理',
+       0,
+       1,
+       'ibp-basic-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'database',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 基础数据管理一级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2072);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2073,
+       '需求数据管理',
+       0,
+       2,
+       'ibp-demand-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'clipboard-list',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 需求数据管理一级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2073);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2074,
+       '计划数据管理',
+       0,
+       5,
+       'ibp-planning-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'chart-gantt',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 计划数据管理一级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2074);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2075,
+       '计划多版本对比',
+       0,
+       6,
+       'ibp-planning-version',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'git-compare',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 计划多版本对比一级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2075);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2076,
+       '计划数据预警',
+       0,
+       7,
+       'ibp-planning-warning',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'triangle-alert',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 计划数据预警一级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2076);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2077,
+       '供应数据管理',
+       0,
+       3,
+       'ibp-supply-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'truck',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 供应数据管理一级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2077);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2078,
+       '标准工艺数据',
+       2072,
+       6,
+       'ibp-standard-process-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'workflow',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 标准工艺数据二级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2078);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2079,
+       '物料/设备/工具关系',
+       2072,
+       10,
+       'ibp-resource-relation',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'share-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料/设备/工具关系二级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2079);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2080,
+       '物料主数据',
+       2072,
+       4,
+       'ibp-material-master-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'package',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料主数据二级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2080);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2081,
+       '财务信息',
+       2072,
+       11,
+       'ibp-financial-information',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'circle-dollar-sign',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 财务信息二级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2081);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2082,
+       '设备和工具信息',
+       2072,
+       9,
+       'ibp-equipment-tool-information',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'wrench',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 设备和工具信息二级菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2082);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2085,
+       '任务管理',
+       0,
+       8,
+       'job-management',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'calendar-clock',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '任务调度管理目录' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2085);
+
+INSERT INTO `sys_menu` (`id`, `menu_name`, `parent_id`, `order_num`, `path`, `is_frame`, `is_cache`, `visible`,
+                        `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 2086,
+       '工作流管理',
+       0,
+       1,
+       'workflow-management',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'workflow',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-09-28 17:04:17',
+       '工作流管理目录' WHERE NOT EXISTS (SELECT 1 FROM `sys_menu` WHERE `id` <=> 2086);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       100 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 100);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       101 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 101);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       102 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 102);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       103 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 103);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       104 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 104);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       105 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 105);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       106 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 106);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       107 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 107);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       2000 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 2000);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       2001 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 2001);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       2002 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 2002);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       2003 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 2003);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       2005 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 2005);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       2038 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 2038);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 1,
+       2102 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 1 AND `page_id` <=> 2102);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 3,
+       116 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 3 AND `page_id` <=> 116);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 3,
+       2006 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 3 AND `page_id` <=> 2006);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 3,
+       2007 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 3 AND `page_id` <=> 2007);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 108,
+       500 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 108 AND `page_id` <=> 500);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 108,
+       501 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 108 AND `page_id` <=> 501);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 108,
+       2106 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 108 AND `page_id` <=> 2106);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 108,
+       2107 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 108 AND `page_id` <=> 2107);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2071,
+       2039 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2071 AND `page_id` <=> 2039);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2071,
+       2042 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2071 AND `page_id` <=> 2042);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2071,
+       2071 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2071 AND `page_id` <=> 2071);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2072,
+       2046 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2072 AND `page_id` <=> 2046);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2072,
+       2063 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2072 AND `page_id` <=> 2063);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2072,
+       2066 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2072 AND `page_id` <=> 2066);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2072,
+       2077 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2072 AND `page_id` <=> 2077);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2072,
+       2079 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2072 AND `page_id` <=> 2079);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2072,
+       2088 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2072 AND `page_id` <=> 2088);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2073,
+       2048 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2073 AND `page_id` <=> 2048);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2073,
+       2049 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2073 AND `page_id` <=> 2049);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2073,
+       2055 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2073 AND `page_id` <=> 2055);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2073,
+       2068 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2073 AND `page_id` <=> 2068);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2073,
+       2070 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2073 AND `page_id` <=> 2070);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2041 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2041);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2044 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2044);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2051 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2051);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2056 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2056);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2057 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2057);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2060 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2060);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2067 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2067);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2069 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2069);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2083 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2083);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2074,
+       2086 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2074 AND `page_id` <=> 2086);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2075,
+       2072 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2075 AND `page_id` <=> 2072);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2075,
+       2087 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2075 AND `page_id` <=> 2087);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2076,
+       2047 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2076 AND `page_id` <=> 2047);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2076,
+       2053 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2076 AND `page_id` <=> 2053);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2076,
+       2058 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2076 AND `page_id` <=> 2058);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2076,
+       2064 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2076 AND `page_id` <=> 2064);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2076,
+       2084 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2076 AND `page_id` <=> 2084);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2076,
+       2089 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2076 AND `page_id` <=> 2089);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2077,
+       2040 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2077 AND `page_id` <=> 2040);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2077,
+       2050 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2077 AND `page_id` <=> 2050);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2077,
+       2062 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2077 AND `page_id` <=> 2062);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2077,
+       2081 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2077 AND `page_id` <=> 2081);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2077,
+       2082 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2077 AND `page_id` <=> 2082);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2078,
+       2073 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2078 AND `page_id` <=> 2073);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2078,
+       2074 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2078 AND `page_id` <=> 2074);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2078,
+       2076 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2078 AND `page_id` <=> 2076);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2079,
+       2054 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2079 AND `page_id` <=> 2054);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2079,
+       2061 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2079 AND `page_id` <=> 2061);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2079,
+       2065 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2079 AND `page_id` <=> 2065);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2080,
+       2059 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2080 AND `page_id` <=> 2059);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2080,
+       2075 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2080 AND `page_id` <=> 2075);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2080,
+       2080 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2080 AND `page_id` <=> 2080);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2081,
+       2043 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2081 AND `page_id` <=> 2043);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2081,
+       2045 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2081 AND `page_id` <=> 2045);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2081,
+       2078 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2081 AND `page_id` <=> 2078);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2082,
+       2052 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2082 AND `page_id` <=> 2052);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2082,
+       2085 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2082 AND `page_id` <=> 2085);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2085,
+       110 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2085 AND `page_id` <=> 110);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2085,
+       2108 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2085 AND `page_id` <=> 2108);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2085,
+       2109 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2085 AND `page_id` <=> 2109);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2086,
+       2111 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2086 AND `page_id` <=> 2111);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2086,
+       2112 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2086 AND `page_id` <=> 2112);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2086,
+       2114 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2086 AND `page_id` <=> 2114);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2086,
+       2115 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2086 AND `page_id` <=> 2115);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2086,
+       2116 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2086 AND `page_id` <=> 2116);
+
+INSERT INTO `sys_menu_page` (`menu_id`, `page_id`)
+SELECT 2086,
+       2117 WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_page` WHERE `menu_id` <=> 2086 AND `page_id` <=> 2117);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 100,
+       0,
+       '用户管理',
+       1,
+       'user',
+       'system/user/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:user:list',
+       'user',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '用户管理菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 100);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 101,
+       0,
+       '角色管理',
+       2,
+       'role',
+       'system/role/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:role:list',
+       'peoples',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '角色管理菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 101);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 102,
+       0,
+       '菜单管理',
+       3,
+       'menu',
+       'system/menu/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:menu:list',
+       'tree-table',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '菜单管理菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 102);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 103,
+       0,
+       '部门管理',
+       4,
+       'dept',
+       'system/dept/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:dept:list',
+       'tree',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '部门管理菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 103);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 104,
+       0,
+       '岗位管理',
+       5,
+       'post',
+       'system/post/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:post:list',
+       'post',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '岗位管理菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 104);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 105,
+       0,
+       '字典管理',
+       6,
+       'dict',
+       'system/dict/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:dict:list',
+       'dict',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '字典管理菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 105);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 106,
+       0,
+       '参数设置',
+       7,
+       'config',
+       'system/config/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:config:list',
+       'edit',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '参数设置菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 106);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 107,
+       0,
+       '通知公告',
+       8,
+       'notice',
+       'system/notice/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:notice:list',
+       'message',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '通知公告菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 107);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 110,
+       0,
+       '定时任务',
+       1,
+       'job/tasks',
+       'hk-job/jobs/index',
+       '',
+       'jobs',
+       1,
+       0,
+       '0',
+       '0',
+       'monitor:job:list',
+       'timer',
+       'admin',
+       '2026-07-09 15:34:49',
+       'system',
+       '2026-09-17 17:26:01',
+       '定时任务调度管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 110);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 116,
+       0,
+       '系统接口',
+       2,
+       'http://localhost:8080/swagger-ui/index.html',
+       '',
+       '',
+       '',
+       0,
+       0,
+       '0',
+       '0',
+       'tool:swagger:list',
+       'swagger',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '系统接口菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 116);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 500,
+       0,
+       '操作日志',
+       1,
+       'operlog',
+       'system/operlog/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:operlog:list',
+       'form',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '操作日志菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 500);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 501,
+       0,
+       '登录日志',
+       2,
+       'logininfor',
+       'system/logininfor/index',
+       '',
+       '',
+       1,
+       0,
+       '0',
+       '0',
+       'system:logininfor:list',
+       'logininfor',
+       'admin',
+       '2026-07-09 15:34:49',
+       '',
+       NULL,
+       '登录日志菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 501);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2000,
+       0,
+       '页面管理',
+       20,
+       'pages',
+       'hk-system/page/index',
+       NULL,
+       'SystemPages',
+       1,
+       0,
+       '0',
+       '0',
+       'system:page:list',
+       'tree-table',
+       'system',
+       '2026-07-20 14:09:04',
+       '',
+       NULL,
+       '页面管理' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2000);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2001,
+       0,
+       '按钮管理',
+       21,
+       'buttons',
+       'hk-system/btn/index',
+       NULL,
+       'SystemButtons',
+       1,
+       0,
+       '0',
+       '0',
+       'system:btn:list',
+       'button',
+       'system',
+       '2026-07-20 14:09:04',
+       '',
+       NULL,
+       '按钮管理' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2001);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2002,
+       0,
+       '列管理',
+       22,
+       'columns',
+       'hk-system/column/index',
+       NULL,
+       'SystemColumns',
+       1,
+       0,
+       '0',
+       '0',
+       'system:column:list',
+       'list',
+       'system',
+       '2026-07-20 14:09:04',
+       '',
+       NULL,
+       '列管理' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2002);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2003,
+       105,
+       '字典数据',
+       1,
+       'dict-data',
+       'system/dict/data',
+       NULL,
+       'dict-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'fluent-mdl2:dictionary',
+       'system',
+       '2026-08-10 10:35:58',
+       '',
+       NULL,
+       '字典管理下级数据项页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2003);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2004,
+       0,
+       '执行日志',
+       0,
+       'execute',
+       'algorithm/index',
+       NULL,
+       'execute',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       '',
+       'admin',
+       '2026-08-10 16:38:27',
+       '',
+       NULL,
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2004);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2005,
+       0,
+       '租户管理',
+       6,
+       'tenants',
+       'hk-system/tenants/index',
+       '',
+       'tenants',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'tenant',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:49',
+       '租户信息管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2005);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2006,
+       0,
+       '数据源配置',
+       8,
+       'data-source-configs',
+       'hk-system/data-source-configs/index',
+       '',
+       'data-source-configs',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'database',
+       'system',
+       '2026-08-13 14:39:49',
+       'system',
+       '2026-08-13 14:39:49',
+       '租户业务数据源配置页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2006);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2007,
+       0,
+       '计算规则',
+       9,
+       'calculation-rules',
+       'hk-system/calculation-rules/index',
+       '',
+       'calculation-rules',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'calculator',
+       'system',
+       '2026-08-19 13:51:19',
+       'system',
+       '2026-08-19 15:44:05',
+       '计算规则配置与在线测试页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2007);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2039,
+       0,
+       '算法运算监控',
+       3,
+       'ibp/algorithm-monitoring',
+       'hk-mps/ibp/algorithm-monitoring/index',
+       '',
+       'ibp-algorithm-monitoring',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'activity',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 算法运算监控页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2039);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2040,
+       0,
+       '产能信息',
+       2,
+       'ibp/capacity-information',
+       'hk-mps/ibp/capacity-information/index',
+       '',
+       'ibp-capacity-information',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'gauge',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 产能信息页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2040);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2041,
+       0,
+       '产能计划报表',
+       5,
+       'ibp/capacity-plan-report',
+       'hk-mps/ibp/capacity-plan-report/index',
+       '',
+       'ibp-capacity-plan-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 产能计划报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2041);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2042,
+       0,
+       '约束与目标配置',
+       2,
+       'ibp/constraint-target',
+       'hk-mps/ibp/constraint-target/index',
+       '',
+       'ibp-constraint-target',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'settings-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 约束与目标配置页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2042);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2043,
+       0,
+       '成本信息',
+       3,
+       'ibp/cost-information',
+       'hk-mps/ibp/cost-information/index',
+       '',
+       'ibp-cost-information',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'circle-dollar-sign',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 成本信息页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2043);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2044,
+       0,
+       '成本信息报表',
+       10,
+       'ibp/cost-information-report',
+       'hk-mps/ibp/cost-information-report/index',
+       '',
+       'ibp-cost-information-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 成本信息报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2044);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2045,
+       0,
+       '币种转换',
+       2,
+       'ibp/currency-conversion',
+       'hk-mps/ibp/currency-conversion/index',
+       '',
+       'ibp-currency-conversion',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'arrow-left-right',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 币种转换页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2045);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2046,
+       0,
+       '客户管理',
+       11,
+       'customers',
+       'hk-basic-data/customers/index',
+       '',
+       'customers',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'users',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '客户基础资料管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2046);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2047,
+       0,
+       '交付延期预警',
+       5,
+       'ibp/delivery-delay-warning',
+       'hk-mps/ibp/delivery-delay-warning/index',
+       '',
+       'ibp-delivery-delay-warning',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'clock-alert',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 交付延期预警页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2047);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2048,
+       0,
+       '需求优先级管理',
+       4,
+       'ibp/demand-priority',
+       'hk-mps/ibp/demand-priority/index',
+       '',
+       'ibp-demand-priority',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'list-ordered',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 需求优先级管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2048);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2049,
+       0,
+       '需求数据版本管理',
+       5,
+       'ibp/demand-version',
+       'hk-mps/ibp/demand-version/index',
+       '',
+       'ibp-demand-version',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'history',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 需求数据版本管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2049);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2050,
+       0,
+       '设备日历',
+       3,
+       'ibp/equipment-calendar',
+       'hk-mps/ibp/equipment-calendar/index',
+       '',
+       'ibp-equipment-calendar',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'calendar-days',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 设备日历页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2050);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2051,
+       0,
+       '设备需求计划报表',
+       7,
+       'ibp/equipment-demand-report',
+       'hk-mps/ibp/equipment-demand-report/index',
+       '',
+       'ibp-equipment-demand-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 设备需求计划报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2051);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2052,
+       0,
+       '设备管理',
+       9,
+       'equipments',
+       'hk-basic-data/equipments/index',
+       '',
+       'equipments',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'monitor-cog',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '设备基础资料管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2052);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2053,
+       0,
+       '设备短缺预警',
+       3,
+       'ibp/equipment-shortage-warning',
+       'hk-mps/ibp/equipment-shortage-warning/index',
+       '',
+       'ibp-equipment-shortage-warning',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'monitor-x',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 设备短缺预警页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2053);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2054,
+       0,
+       '设备-工具关系',
+       3,
+       'ibp/equipment-tool-relation',
+       'hk-mps/ibp/equipment-tool-relation/index',
+       '',
+       'ibp-equipment-tool-relation',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'link',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 设备-工具关系页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2054);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2055,
+       0,
+       '预测需求',
+       1,
+       'ibp/forecast-demand',
+       'hk-mps/ibp/forecast-demand/index',
+       '',
+       'ibp-forecast-demand',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'chart-no-axes-combined',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 预测需求页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2055);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2056,
+       0,
+       '甘特图',
+       1,
+       'ibp/gantt-chart',
+       'hk-mps/ibp/gantt-chart/index',
+       '',
+       'ibp-gantt-chart',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'chart-gantt',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 甘特图页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2056);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2057,
+       0,
+       '库存计划报表',
+       9,
+       'ibp/inventory-plan-report',
+       'hk-mps/ibp/inventory-plan-report/index',
+       '',
+       'ibp-inventory-plan-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 库存计划报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2057);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2058,
+       0,
+       '库存呆滞预警',
+       6,
+       'ibp/inventory-stagnation-warning',
+       'hk-mps/ibp/inventory-stagnation-warning/index',
+       '',
+       'ibp-inventory-stagnation-warning',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'archive-x',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 库存呆滞预警页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2058);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2059,
+       0,
+       '物料主数据',
+       5,
+       'items',
+       'hk-basic-data/items/index',
+       '',
+       'items',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'package',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料主数据管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2059);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2060,
+       0,
+       '物料需求计划报表',
+       6,
+       'ibp/material-demand-report',
+       'hk-mps/ibp/material-demand-report/index',
+       '',
+       'ibp-material-demand-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料需求计划报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2060);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2061,
+       0,
+       '物料-设备关系',
+       1,
+       'ibp/material-equipment-relation',
+       'hk-mps/ibp/material-equipment-relation/index',
+       '',
+       'ibp-material-equipment-relation',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'link',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料-设备关系页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2061);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2062,
+       0,
+       '物料库存信息',
+       1,
+       'ibp/material-inventory',
+       'hk-mps/ibp/material-inventory/index',
+       '',
+       'ibp-material-inventory',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'boxes',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料库存信息页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2062);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2063,
+       0,
+       '物料和工艺关系',
+       7,
+       'ibp/material-process-relation',
+       'hk-mps/ibp/material-process-relation/index',
+       '',
+       'ibp-material-process-relation',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'git-merge',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料和工艺关系页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2063);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2064,
+       0,
+       '物料短缺预警',
+       2,
+       'ibp/material-shortage-warning',
+       'hk-mps/ibp/material-shortage-warning/index',
+       '',
+       'ibp-material-shortage-warning',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'package-x',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料短缺预警页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2064);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2065,
+       0,
+       '物料-工具关系',
+       2,
+       'ibp/material-tool-relation',
+       'hk-mps/ibp/material-tool-relation/index',
+       '',
+       'ibp-material-tool-relation',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'link',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料-工具关系页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2065);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2066,
+       0,
+       '物料仓库关系',
+       3,
+       'ibp/material-warehouse-relation',
+       'hk-mps/ibp/material-warehouse-relation/index',
+       '',
+       'ibp-material-warehouse-relation',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'link',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 物料仓库关系页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2066);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2067,
+       0,
+       '主生产计划报表',
+       2,
+       'ibp/mps-report',
+       'hk-mps/ibp/mps-report/index',
+       '',
+       'ibp-mps-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 主生产计划报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2067);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2068,
+       0,
+       '净需求数据',
+       3,
+       'ibp/net-demand-data',
+       'hk-mps/ibp/net-demand-data/index',
+       '',
+       'ibp-net-demand-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'list-filter',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 净需求数据页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2068);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2069,
+       0,
+       '订单交期报表',
+       3,
+       'ibp/order-delivery-report',
+       'hk-mps/ibp/order-delivery-report/index',
+       '',
+       'ibp-order-delivery-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 订单交期报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2069);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2070,
+       0,
+       '订单信息',
+       2,
+       'ibp/order-information',
+       'hk-basic-data/ibp/order-information/index',
+       '',
+       'ibp-order-information',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'file-text',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 订单信息页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2070);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2071,
+       0,
+       '计划周期管理',
+       1,
+       'ibp/planning-cycle',
+       'hk-mps/ibp/planning-cycle/index',
+       '',
+       'ibp-planning-cycle',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'calendar-range',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 计划周期管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2071);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2072,
+       0,
+       '计划数据版本管理',
+       1,
+       'ibp/planning-data-version',
+       'hk-mps/ibp/planning-data-version/index',
+       '',
+       'ibp-planning-data-version',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'history',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 计划数据版本管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2072);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2073,
+       0,
+       '工序信息',
+       3,
+       'ibp/process-information',
+       'hk-mps/ibp/process-information/index',
+       '',
+       'ibp-process-information',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'workflow',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 工序信息页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2073);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2074,
+       0,
+       '工艺路径',
+       2,
+       'ibp/process-route',
+       'hk-mps/ibp/process-route/index',
+       '',
+       'ibp-process-route',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'route',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 工艺路径页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2074);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2075,
+       0,
+       '产品组管理',
+       4,
+       'product-groups',
+       'hk-basic-data/product-groups/index',
+       '',
+       'product-groups',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'boxes',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组基础资料管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2075);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2076,
+       0,
+       '产线管理',
+       1,
+       'production-lines',
+       'hk-basic-data/production-lines/index',
+       '',
+       'production-lines',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'git-branch',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '产线基础资料管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2076);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2077,
+       0,
+       '组织管理',
+       2,
+       'organizations',
+       'hk-basic-data/organizations/index',
+       '',
+       'organizations',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'network',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '组织层级管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2077);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2078,
+       0,
+       '销售单价',
+       1,
+       'ibp/sales-unit-price',
+       'hk-mps/ibp/sales-unit-price/index',
+       '',
+       'ibp-sales-unit-price',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'badge-dollar-sign',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 销售单价页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2078);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2079,
+       0,
+       '标准BOM数据',
+       5,
+       'ibp/standard-bom-data',
+       'hk-basic-data/standard-bom-data/index',
+       '',
+       'ibp-standard-bom-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'list-tree',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 15:30:57',
+       '标准BOM数据管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2079);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2080,
+       0,
+       '物料替代料',
+       6,
+       'item-substitutes',
+       'hk-basic-data/item-substitutes/index',
+       '',
+       'item-substitutes',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'replace',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料替代关系管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2080);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2081,
+       0,
+       '供应数据版本管理',
+       5,
+       'ibp/supply-version',
+       'hk-mps/ibp/supply-version/index',
+       '',
+       'ibp-supply-version',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'history',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 供应数据版本管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2081);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2082,
+       0,
+       '班组排班',
+       4,
+       'ibp/team-scheduling',
+       'hk-mps/ibp/team-scheduling/index',
+       '',
+       'ibp-team-scheduling',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'calendar-clock',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 班组排班页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2082);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2083,
+       0,
+       '工/装/模具需求计划报表',
+       8,
+       'ibp/tool-demand-report',
+       'hk-mps/ibp/tool-demand-report/index',
+       '',
+       'ibp-tool-demand-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 工/装/模具需求计划报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2083);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2084,
+       0,
+       '工/装/模具短缺预警',
+       4,
+       'ibp/tool-shortage-warning',
+       'hk-mps/ibp/tool-shortage-warning/index',
+       '',
+       'ibp-tool-shortage-warning',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'wrench',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 工/装/模具短缺预警页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2084);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2085,
+       0,
+       '工具管理',
+       10,
+       'tools',
+       'hk-basic-data/tools/index',
+       '',
+       'tools',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'wrench',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '工具基础资料管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2085);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2086,
+       0,
+       '转/发运计划报表',
+       4,
+       'ibp/transfer-shipping-report',
+       'hk-mps/ibp/transfer-shipping-report/index',
+       '',
+       'ibp-transfer-shipping-report',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'table-2',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 转/发运计划报表页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2086);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2087,
+       0,
+       '版本差异对比',
+       2,
+       'ibp/version-difference',
+       'hk-mps/ibp/version-difference/index',
+       '',
+       'ibp-version-difference',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'git-compare',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 版本差异对比页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2087);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2088,
+       0,
+       '仓库管理',
+       3,
+       'warehouses',
+       'hk-basic-data/warehouses/index',
+       '',
+       'warehouses',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'warehouse',
+       'system',
+       '2026-08-20 17:41:37',
+       'system',
+       '2026-08-26 09:38:13',
+       '仓库基础资料管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2088);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2089,
+       0,
+       '预警数据管理',
+       1,
+       'ibp/warning-data',
+       'hk-mps/ibp/warning-data/index',
+       '',
+       'ibp-warning-data',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'triangle-alert',
+       'system',
+       '2026-08-20 17:41:37',
+       '',
+       NULL,
+       'IBP 预警数据管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2089);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2102,
+       0,
+       '系统模块管理',
+       23,
+       'systems',
+       'hk-system/systems/index',
+       '',
+       'systems',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'blocks',
+       'system',
+       '2026-08-21 12:07:32',
+       'system',
+       '2026-08-21 12:07:32',
+       '维护 sys_system 系统模块数据' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2102);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2103,
+       0,
+       '物料规格',
+       7,
+       'item-specifications',
+       'hk-basic-data/item-specifications/index',
+       '',
+       'item-specifications',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'list-tree',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '物料规格管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2103);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2104,
+       0,
+       '产品组规格',
+       8,
+       'product-group-specifications',
+       'hk-basic-data/product-group-specifications/index',
+       '',
+       'product-group-specifications',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'list-checks',
+       'system',
+       '2026-08-26 09:37:27',
+       'system',
+       '2026-08-26 09:38:13',
+       '产品组规格管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2104);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2106,
+       0,
+       '消息日志',
+       3,
+       'messages',
+       'hk-system/messages/index',
+       '',
+       'messages',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'message',
+       'system',
+       '2026-09-03 15:48:43',
+       'system',
+       '2026-09-03 15:48:43',
+       '消息发送与消费日志' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2106);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2107,
+       0,
+       '上传文件日志',
+       4,
+       'file-operation-logs',
+       'hk-system/file-operation-logs/index',
+       '',
+       'file-operation-logs',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'upload',
+       'system',
+       '2026-09-03 15:48:43',
+       '',
+       NULL,
+       '文件上传、下载及存储操作日志' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2107);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2108,
+       0,
+       '执行器管理',
+       2,
+       'job/executors',
+       'hk-job/executors/index',
+       '',
+       'executors',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'server-cog',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '任务执行器管理页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2108);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2109,
+       0,
+       '运行日志',
+       3,
+       'job/logs',
+       'hk-job/logs/index',
+       '',
+       'logs',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'scroll-text',
+       'system',
+       '2026-09-16 12:37:44',
+       'system',
+       '2026-09-17 17:26:01',
+       '任务运行日志页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2109);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2111,
+       0,
+       '我的申请',
+       5,
+       'workflow/applications',
+       'hk-workflow/applications/index',
+       '',
+       'workflow-applications',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'files',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 10:32:50',
+       '我的申请页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2111);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2112,
+       0,
+       '流程定义',
+       1,
+       'workflow/business-types',
+       'hk-workflow/business-types/index',
+       '',
+       'workflow-business-types',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'workflow',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 10:32:50',
+       '流程定义页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2112);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2114,
+       0,
+       '事件投递',
+       8,
+       'workflow/outbox',
+       'hk-workflow/outbox/index',
+       '',
+       'workflow-outbox',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'send',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 10:32:50',
+       '事件投递页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2114);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2115,
+       0,
+       '流程设计',
+       3,
+       'workflow/processes',
+       'hk-workflow/processes/index',
+       '',
+       'workflow-processes',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'git-branch',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 10:32:50',
+       '流程设计页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2115);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2116,
+       0,
+       '发起流程',
+       4,
+       'workflow/start',
+       'hk-workflow/start/index',
+       '',
+       'workflow-start',
+       1,
+       0,
+       '1',
+       '0',
+       NULL,
+       'circle-play',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-13 17:09:29',
+       '发起流程页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2116);
+
+INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
+                        `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
+                        `update_by`, `update_time`, `remark`)
+SELECT 2117,
+       0,
+       '任务中心',
+       6,
+       'workflow/tasks',
+       'hk-workflow/tasks/index',
+       '',
+       'workflow-tasks',
+       1,
+       0,
+       '0',
+       '0',
+       NULL,
+       'list-checks',
+       'system',
+       '2026-09-28 14:55:28',
+       'system',
+       '2026-10-08 10:32:50',
+       '任务中心页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2117);
+
+INSERT INTO `sys_system` (`id`, `system_code`, `system_name`, `system_type`, `icon`, `path`, `order_num`,
+                          `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 100,
+       'IBP',
+       'IBP',
+       '1',
+       '',
+       '',
+       1,
+       '0',
+       'system',
+       '2026-07-19 18:15:10',
+       'admin',
+       '2026-07-19 18:15:10',
+       NULL WHERE NOT EXISTS (SELECT 1 FROM `sys_system` WHERE `id` <=> 100);
+
+INSERT INTO `sys_system` (`id`, `system_code`, `system_name`, `system_type`, `icon`, `path`, `order_num`,
+                          `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 101,
+       'MP',
+       'MP',
+       '1',
+       '',
+       '',
+       2,
+       '0',
+       'system',
+       '2026-07-19 18:15:10',
+       'system',
+       '2026-07-19 18:15:10',
+       NULL WHERE NOT EXISTS (SELECT 1 FROM `sys_system` WHERE `id` <=> 101);
+
+INSERT INTO `sys_system` (`id`, `system_code`, `system_name`, `system_type`, `icon`, `path`, `order_num`,
+                          `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 102,
+       'MRP',
+       'MRP',
+       '1',
+       '',
+       '',
+       3,
+       '0',
+       'system',
+       '2026-07-19 18:15:10',
+       'system',
+       '2026-07-19 18:15:10',
+       NULL WHERE NOT EXISTS (SELECT 1 FROM `sys_system` WHERE `id` <=> 102);
+
+INSERT INTO `sys_system` (`id`, `system_code`, `system_name`, `system_type`, `icon`, `path`, `order_num`,
+                          `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 103,
+       'SC',
+       'SC',
+       '1',
+       '',
+       '',
+       4,
+       '0',
+       'system',
+       '2026-07-19 18:15:10',
+       'system',
+       '2026-07-19 18:15:10',
+       NULL WHERE NOT EXISTS (SELECT 1 FROM `sys_system` WHERE `id` <=> 103);
+
+INSERT INTO `sys_system` (`id`, `system_code`, `system_name`, `system_type`, `icon`, `path`, `order_num`,
+                          `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+SELECT 105,
+       'system',
+       '系统管理平台',
+       '0',
+       'system',
+       '/system',
+       0,
+       '0',
+       'system',
+       '2026-07-23 22:54:19',
+       'admin',
+       '2026-07-23 22:54:19',
+       '系统管理平台' WHERE NOT EXISTS (SELECT 1 FROM `sys_system` WHERE `id` <=> 105);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       108 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 108);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2071 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2071);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2072 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2072);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2073 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2073);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2074 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2074);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2075 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2075);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2076 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2076);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2077 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2077);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2078 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2078);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2079 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2079);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2080 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2080);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2081 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2081);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2082 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2082);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 100,
+       2086 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 100 AND `menu_id` <=> 2086);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 105,
+       1 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 105 AND `menu_id` <=> 1);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 105,
+       3 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 105 AND `menu_id` <=> 3);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 105,
+       108 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 105 AND `menu_id` <=> 108);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 105,
+       2085 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 105 AND `menu_id` <=> 2085);
+
+INSERT INTO `sys_system_menu` (`system_id`, `menu_id`)
+SELECT 105,
+       2086 WHERE NOT EXISTS (SELECT 1 FROM `sys_system_menu` WHERE `system_id` <=> 105 AND `menu_id` <=> 2086);
+
+-- 2026-10-20：BOM 删除虚拟件字段，同步清理历史列配置、角色列授权与字段过滤规则。
+DELETE
+rule FROM sys_data_scope_column rule
+INNER JOIN sys_page page ON page.id = rule.page_id
+WHERE page.path = 'ibp/standard-bom-data' AND rule.field_code = 'virtualPart';
+
+DELETE
+relation FROM sys_role_column relation
+INNER JOIN sys_column col ON col.id = relation.column_id
+INNER JOIN sys_page page ON page.id = col.page_id
+WHERE page.path = 'ibp/standard-bom-data' AND col.column_code = 'virtualPart';
+
+DELETE
+col FROM sys_column col
+INNER JOIN sys_page page ON page.id = col.page_id
+WHERE page.path = 'ibp/standard-bom-data' AND col.column_code = 'virtualPart';
+
+COMMIT;
+
+USE
+`hk`;
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '库存余额',
+       1,
+       'inventory-balances',
+       'hk-basic-data/inventory-balances/index',
+       'InventoryBalances',
+       '0',
+       '0',
+       'database',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/inventory-balances/index');
+SET
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/inventory-balances/index' ORDER BY id LIMIT 1);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '导出当前',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '导出全部',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       '导出模板',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'planUnitId',
+       '计划单元',
+       'API',
+       '/basic-data/planUnit/labelValueOptions',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'itemCode',
+       '物料编码',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'planLocationCode',
+       '计划地点代码',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'planLocationName',
+       '计划地点名称',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'warehouseCode',
+       '仓库代码',
+       'STRING',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'warehouseCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'warehouseName',
+       '仓库名称',
+       'STRING',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'warehouseName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'orgCode',
+       '所属组织编码',
+       'STRING',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'orgCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'orgName',
+       '所属组织名称',
+       'STRING',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'orgName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'lotNo',
+       '批次号',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'lotNo');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'shelfLifeUntil',
+       '保质期至',
+       'DATA_INTERVAL',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'shelfLifeUntil');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'onHandQty',
+       '库存数量',
+       'NUMBER',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'onHandQty');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'allocatedQty',
+       '已分配量',
+       'NUMBER',
+       NULL,
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'allocatedQty');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'inventoryType',
+       '库存类型',
+       'ENUM',
+       'InventoryType',
+       14,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'inventoryType');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'inventoryUpperLimit',
+       '库存上限',
+       'NUMBER',
+       NULL,
+       15,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'inventoryUpperLimit');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'status',
+       '启停状态',
+       'ENUM',
+       'CommonStatus',
+       16,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       17,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       18,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       19,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       20,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '库存余额',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       21,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+-- 兼容旧版在途供应页面，更新原页面而不重建权限关联。
+USE
+`hk`;
+UPDATE sys_page
+SET page_name  = '在途库存',
+    path       = 'in-transit-inventories',
+    component  = 'hk-basic-data/in-transit-inventories/index',
+    route_name = 'InTransitInventories'
+WHERE component = 'hk-basic-data/scheduled-receipts/index';
+UPDATE sys_btn b JOIN sys_page p
+ON b.page_id = p.id SET b.page_name = '在途库存'
+WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+UPDATE sys_column co JOIN sys_page p
+ON co.page_id = p.id SET co.page_name = '在途库存', co.data_source = CASE WHEN co.data_source = 'ReceiptDocType' THEN 'InTransitInventoryDocType' ELSE co.data_source END
+WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+UPDATE sys_user_favorite_page f JOIN sys_page p
+ON f.page_id = p.id SET f.page_name = '在途库存'
+WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+UPDATE sys_data_scope_column d JOIN sys_page p
+ON d.page_id = p.id SET d.page_name = '在途库存'
+WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '在途库存',
+       1,
+       'in-transit-inventories',
+       'hk-basic-data/in-transit-inventories/index',
+       'InTransitInventories',
+       '0',
+       '0',
+       'database',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/in-transit-inventories/index');
+SET
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/in-transit-inventories/index' ORDER BY id LIMIT 1);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '导出当前',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '导出全部',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       '导出模板',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'planUnitId',
+       '计划单元',
+       'API',
+       '/basic-data/planUnit/labelValueOptions',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'itemCode',
+       '物料编码',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'planLocationCode',
+       '计划地点代码',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'planLocationName',
+       '计划地点名称',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'docType',
+       '单据类型',
+       'ENUM',
+       'InTransitInventoryDocType',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'docType');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'docNo',
+       '单据号',
+       'STRING',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'docNo');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'receiptQty',
+       '供应数量',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'receiptQty');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'expectedDate',
+       '预计到期日',
+       'DATA_INTERVAL',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'expectedDate');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'receiptStatus',
+       '供应状态',
+       'ENUM',
+       'InTransitInventoryReceiptStatus',
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'receiptStatus');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'status',
+       '启停状态',
+       'ENUM',
+       'CommonStatus',
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       15,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在途库存',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       16,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '在制库存',
+       1,
+       'wip-inventories',
+       'hk-basic-data/wip-inventories/index',
+       'WipInventories',
+       '0',
+       '0',
+       'database',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/wip-inventories/index');
+SET
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/wip-inventories/index' ORDER BY id LIMIT 1);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '导出当前',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '导出全部',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       '导出模板',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'planUnitId',
+       '计划单元',
+       'API',
+       '/basic-data/planUnit/labelValueOptions',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'itemCode',
+       '物料编码',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'planLocationCode',
+       '计划地点代码',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'planLocationName',
+       '计划地点名称',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'wipQty',
+       '在制数量',
+       'NUMBER',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'wipQty');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'expectedCompletionDate',
+       '预计完工日期',
+       'DATA_INTERVAL',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'expectedCompletionDate');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'wipStatus',
+       '在制状态',
+       'ENUM',
+       'WipStatus',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'wipStatus');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'sourceProdOrderNo',
+       '来源生产订单号',
+       'STRING',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'sourceProdOrderNo');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'status',
+       '启停状态',
+       'ENUM',
+       'CommonStatus',
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '在制库存',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       15,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+
+-- 2026-10-26：按物料主数据字段设计同步页面、按钮、列和历史权限字段快照。
+-- 保留同义字段的列标识及既有授权，不为新字段自动授予角色。
+START TRANSACTION;
+SET
+@item_page_id = (SELECT id FROM sys_page WHERE path = 'items' ORDER BY id LIMIT 1);
+UPDATE sys_page
+SET page_name='物料主数据',
+    update_by='admin',
+    update_time=NOW()
+WHERE id = @item_page_id;
+UPDATE sys_column
+SET column_code='itemCode',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'materialCode';
+UPDATE sys_column
+SET column_code='itemName',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'materialName';
+UPDATE sys_column
+SET column_code='productFamilyId',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productGroupId';
+UPDATE sys_column
+SET column_code='productFamilyName',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productGroupName';
+UPDATE sys_column
+SET column_code='itemCategory',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'materialCategory';
+UPDATE sys_column
+SET column_code='uom',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'unit';
+UPDATE sys_column
+SET column_code='mfgLeadTimeDays',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'manufacturingCycle';
+UPDATE sys_column
+SET column_code='purLeadTimeDays',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'purchasingCycle';
+UPDATE sys_column
+SET column_code='criticalItemFlag',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'keyMaterial';
+UPDATE sys_column
+SET column_code='maintainValidFrom',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'validStartTime';
+UPDATE sys_column
+SET column_code='maintainValidTo',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'validEndTime';
+DELETE
+d FROM sys_data_scope_column d INNER JOIN sys_column c ON c.id=d.column_id
+ WHERE c.page_id=@item_page_id AND c.column_code IN ('manufacturingEnabled','purchasingEnabled','packagingType','customSpecEnabled','grade','priority','productGroupCode');
+DELETE
+r FROM sys_role_column r INNER JOIN sys_column c ON c.id=r.column_id
+ WHERE c.page_id=@item_page_id AND c.column_code IN ('manufacturingEnabled','purchasingEnabled','packagingType','customSpecEnabled','grade','priority','productGroupCode');
+DELETE
+FROM sys_column
+WHERE page_id = @item_page_id
+  AND column_code IN
+      ('manufacturingEnabled', 'purchasingEnabled', 'packagingType', 'customSpecEnabled', 'grade', 'priority',
+       'productGroupCode');
+UPDATE sys_column
+SET column_name='物料代码',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=1,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'itemCode';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemCode');
+UPDATE sys_column
+SET column_name='物料名称',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=2,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'itemName';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemName');
+UPDATE sys_column
+SET column_name='产品组',
+    data_type='API',
+    data_source='/basic-data/productGroup/labelValueOptions',
+    data_source_params=NULL,
+    order_num=3,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productFamilyId';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'productFamilyId',
+       '产品组',
+       'API',
+       '/basic-data/productGroup/labelValueOptions',
+       3,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='productFamilyId');
+UPDATE sys_column
+SET column_name='物料类别',
+    data_type='ENUM',
+    data_source='MaterialCategory',
+    data_source_params=NULL,
+    order_num=4,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'itemCategory';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'itemCategory',
+       '物料类别',
+       'ENUM',
+       'MaterialCategory',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='itemCategory');
+UPDATE sys_column
+SET column_name='计量单位',
+    data_type='API',
+    data_source='/system/dict/data/options/item_uom',
+    data_source_params=NULL,
+    order_num=5,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'uom';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'uom',
+       '计量单位',
+       'API',
+       '/system/dict/data/options/item_uom',
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='uom');
+UPDATE sys_column
+SET column_name='获取方式',
+    data_type='ENUM',
+    data_source='ItemMakeOrBuy',
+    data_source_params=NULL,
+    order_num=6,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'makeOrBuy';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'makeOrBuy',
+       '获取方式',
+       'ENUM',
+       'ItemMakeOrBuy',
+       6,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='makeOrBuy');
+UPDATE sys_column
+SET column_name='制造周期（天）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=7,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'mfgLeadTimeDays';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'mfgLeadTimeDays',
+       '制造周期（天）',
+       'NUMBER',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='mfgLeadTimeDays');
+UPDATE sys_column
+SET column_name='采购周期（天）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=8,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'purLeadTimeDays';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'purLeadTimeDays',
+       '采购周期（天）',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='purLeadTimeDays');
+UPDATE sys_column
+SET column_name='维护有效期起',
+    data_type='DATE',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=9,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'maintainValidFrom';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'maintainValidFrom',
+       '维护有效期起',
+       'DATE',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='maintainValidFrom');
+UPDATE sys_column
+SET column_name='维护有效期止',
+    data_type='DATE',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=10,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'maintainValidTo';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'maintainValidTo',
+       '维护有效期止',
+       'DATE',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='maintainValidTo');
+UPDATE sys_column
+SET column_name='替代标识',
+    data_type='ENUM',
+    data_source='YesNo',
+    data_source_params=NULL,
+    order_num=11,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'substituteFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'substituteFlag',
+       '替代标识',
+       'ENUM',
+       'YesNo',
+       11,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='substituteFlag');
+UPDATE sys_column
+SET column_name='保质期',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=12,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'shelfLife';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'shelfLife',
+       '保质期',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='shelfLife');
+UPDATE sys_column
+SET column_name='虚拟件',
+    data_type='BOOLEAN',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=14,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'phantomFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'phantomFlag',
+       '虚拟件',
+       'BOOLEAN',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='phantomFlag');
+UPDATE sys_column
+SET column_name='包装类型标识',
+    data_type='BOOLEAN',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=15,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'packagingFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'packagingFlag',
+       '包装类型标识',
+       'BOOLEAN',
+       NULL,
+       15,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='packagingFlag');
+UPDATE sys_column
+SET column_name='关键物料',
+    data_type='BOOLEAN',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=16,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'criticalItemFlag';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'criticalItemFlag',
+       '关键物料',
+       'BOOLEAN',
+       NULL,
+       16,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='criticalItemFlag');
+UPDATE sys_column
+SET column_name='过期成本率（元/件·天）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=17,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'expiryCostRate';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'expiryCostRate',
+       '过期成本率（元/件·天）',
+       'NUMBER',
+       NULL,
+       17,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='expiryCostRate');
+UPDATE sys_column
+SET column_name='单位生产成本（元/件）',
+    data_type='NUMBER',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=18,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'unitCost';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'unitCost',
+       '单位生产成本（元/件）',
+       'NUMBER',
+       NULL,
+       18,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='unitCost');
+UPDATE sys_column
+SET column_name='产品组名称',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=4,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'productFamilyName';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'productFamilyName',
+       '产品组名称',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='productFamilyName');
+UPDATE sys_column
+SET column_name='状态',
+    data_type='ENUM',
+    data_source='CommonStatus',
+    data_source_params=NULL,
+    order_num=90,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'status';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       90,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='status');
+UPDATE sys_column
+SET column_name='创建人',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=91,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'createBy';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       91,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='createBy');
+UPDATE sys_column
+SET column_name='创建时间',
+    data_type='DATETIME',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=92,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'createTime';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       92,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='createTime');
+UPDATE sys_column
+SET column_name='更新人',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=93,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'updateBy';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       93,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='updateBy');
+UPDATE sys_column
+SET column_name='更新时间',
+    data_type='DATETIME',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=94,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'updateTime';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       94,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='updateTime');
+UPDATE sys_column
+SET column_name='备注',
+    data_type='STRING',
+    data_source=NULL,
+    data_source_params=NULL,
+    order_num=95,
+    status='0',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @item_page_id
+  AND column_code = 'remark';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                        create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       95,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '2026-10-26物料字段调整' WHERE @item_page_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@item_page_id AND column_code='remark');
+UPDATE sys_column
+SET status='1'
+WHERE page_id = @item_page_id
+  AND column_code = 'id';
+UPDATE sys_data_scope_column d INNER JOIN sys_column c
+ON c.id=d.column_id
+    SET d.field_code= c.column_code, d.column_label= c.column_name, d.data_type= c.data_type, d.data_source= c.data_source, d.update_by='admin', d.update_time=NOW()
+WHERE c.page_id=@item_page_id;
+UPDATE sys_data_scope_column
+SET value_content=REPLACE(REPLACE(REPLACE(value_content, '"FINISHED"', '"成品"'), '"SEMI_FINISHED"', '"半成品"'),
+                          '"RAW_MATERIAL"', '"原材料"')
+WHERE page_id = @item_page_id
+  AND field_code = 'itemCategory';
+UPDATE sys_data_scope_column
+SET value_content=REPLACE(REPLACE(value_content, '"1"', '"true"'), '"0"', '"false"')
+WHERE page_id = @item_page_id
+  AND field_code = 'criticalItemFlag';
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='查询');
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='新增');
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='编辑');
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='删除');
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导入',
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导入');
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导出当前',
+       6,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导出当前');
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导出全部',
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导出全部');
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT @item_page_id,
+       '导出模板',
+       8,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '物料主数据业务按钮' WHERE @item_page_id IS NOT NULL
+ AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@item_page_id AND btn_name='导出模板');
+COMMIT;
+
+-- 2026-10-27：维护有效期字段统一命名，保留原列标识及角色授权关系。
+START TRANSACTION;
+UPDATE sys_column c
+    INNER JOIN sys_page p
+ON p.id= c.page_id
+    SET c.column_code= CASE c.column_code
+        WHEN 'maintValidFrom' THEN 'maintainValidFrom'
+        WHEN 'maintValidTo' THEN 'maintainValidTo'
+END
+,c.update_by='admin',c.update_time=NOW()
+WHERE p.path='items' AND c.column_code IN ('maintValidFrom','maintValidTo');
+UPDATE sys_data_scope_column d
+    INNER JOIN sys_page p
+ON p.id=d.page_id
+    SET d.field_code= CASE d.field_code
+        WHEN 'maintValidFrom' THEN 'maintainValidFrom'
+        WHEN 'maintValidTo' THEN 'maintainValidTo'
+END
+,d.update_by='admin',d.update_time=NOW()
+WHERE p.path='items' AND d.field_code IN ('maintValidFrom','maintValidTo');
+COMMIT;
+
+-- 2026-10-27：补齐既有上传文件日志列的公共枚举数据源，保留原有列及授权关系。
+START TRANSACTION;
+UPDATE sys_column c
+    INNER JOIN sys_page p
+ON p.id = c.page_id
+    SET c.data_type = 'ENUM', c.data_source = CASE c.column_code
+        WHEN 'operationType' THEN 'FileOperationType'
+        WHEN 'status' THEN 'FileOperationStatus'
+END
+,
+    c.data_source_params = NULL,
+    c.update_by = 'system',
+    c.update_time = NOW()
+WHERE (p.component = 'hk-system/file-operation-logs/index' OR p.path = 'file-operation-logs')
+  AND c.column_code IN ('operationType', 'status')
+  AND (NOT (c.data_type <=> 'ENUM')
+       OR NOT (c.data_source <=> CASE c.column_code
+           WHEN 'operationType' THEN 'FileOperationType'
+           WHEN 'status' THEN 'FileOperationStatus'
+       END)
+       OR c.data_source_params IS NOT NULL);
+COMMIT;
+
+-- 2026-10-27：物料类别统一使用基础数据业务枚举，保留列标识及既有授权。
+UPDATE sys_column
+SET data_source = 'MaterialCategory',
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE column_code = 'itemCategory'
+  AND data_source = 'ItemCategory';
+
+-- 2026-10-27 产品组字段、页面资源调整；保留原页面、按钮和列ID及授权关系。
+SET
+@product_family_page_id = (SELECT id FROM sys_page
+    WHERE component IN ('hk-basic-data/product-groups/index','hk-basic-data/product-families/index')
+    ORDER BY page_id LIMIT 1);
+UPDATE sys_page
+SET path='product-families',
+    component='hk-basic-data/product-families/index',
+    route_name='product-families',
+    update_by='admin',
+    update_time=NOW()
+WHERE id = @product_family_page_id;
+UPDATE sys_column
+SET column_code='productFamilyCode',
+    column_name='产品组编码',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @product_family_page_id
+  AND column_code = 'productGroupCode';
+UPDATE sys_column
+SET column_code='productFamilyName',
+    column_name='产品组名称',
+    update_by='admin',
+    update_time=NOW()
+WHERE page_id = @product_family_page_id
+  AND column_code = 'productGroupName';
+UPDATE sys_column
+SET data_source='/basic-data/productFamily/labelValueOptions',
+    update_by='admin',
+    update_time=NOW()
+WHERE data_source LIKE '/basic-data/productGroup/%';
+INSERT INTO sys_column (page_id, parent_id, column_code, column_name, data_type, order_num, status, create_by,
+                        create_time, update_by, update_time, remark)
+SELECT @product_family_page_id,
+       0,
+       'aggLevel',
+       '聚合层级',
+       'NUMBER',
+       4,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '产品组聚合层级' WHERE @product_family_page_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@product_family_page_id AND column_code='aggLevel');
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.id=d.column_id
+    SET d.field_code= c.column_code, d.column_label= c.column_name
+WHERE d.page_id=@product_family_page_id AND d.field_code IN ('productGroupCode', 'productGroupName');
+-- 原按钮资源及sys_role_btn、sys_role_column授权关系直接沿用，不重复生成。
+
+-- 2026-10-27 补齐产品组现有Excel策略对应的按钮资源，不自动授予角色。
+INSERT INTO sys_btn (page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time, remark)
+SELECT p.id,
+       b.btn_name,
+       b.order_num,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW(),
+       '产品组导入导出按钮'
+FROM sys_page p
+         CROSS JOIN (SELECT '导入' AS btn_name, 6 AS order_num
+                     UNION ALL
+                     SELECT '导出当前', 7
+                     UNION ALL
+                     SELECT '导出全部', 8
+                     UNION ALL
+                     SELECT '导出模板', 9) b
+WHERE p.component = 'hk-basic-data/product-families/index'
+  AND NOT EXISTS (SELECT 1 FROM sys_btn t WHERE t.page_id = p.id AND t.btn_name = b.btn_name);
+
+-- 2026-10-27 替代料字段和页面资源调整，保留已有页面和列授权。
+SET
+@sub_page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/item-substitutes/index' LIMIT 1);
+UPDATE sys_column
+SET column_code='primaryItemCode',
+    column_name='主物料代码',
+    data_type='STRING',
+    data_source=NULL
+WHERE page_id = @sub_page_id
+  AND column_code = 'itemCode';
+UPDATE sys_column
+SET column_code='primaryItemName',
+    column_name='主物料名称'
+WHERE page_id = @sub_page_id
+  AND column_code = 'itemName';
+UPDATE sys_column
+SET column_code='effectiveFrom',
+    column_name='生效日期',
+    data_type='DATE'
+WHERE page_id = @sub_page_id
+  AND column_code = 'effectiveTime';
+DELETE
+r FROM sys_role_column r JOIN sys_column c ON c.id=r.column_id
+ WHERE c.page_id=@sub_page_id AND c.column_code IN ('itemId','substituteItemId');
+DELETE
+d FROM sys_data_scope_column d JOIN sys_column c ON c.id=d.column_id
+ WHERE c.page_id=@sub_page_id AND c.column_code IN ('itemId','substituteItemId');
+DELETE
+FROM sys_column
+WHERE page_id = @sub_page_id
+  AND column_code IN ('itemId', 'substituteItemId');
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.id=d.column_id
+    SET d.field_code= c.column_code, d.column_label= c.column_name
+WHERE d.page_id=@sub_page_id AND d.field_code IN ('itemCode', 'itemName', 'effectiveTime');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'altPriority',
+       '优先序',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='altPriority');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'drawQty',
+       '用量比例',
+       'NUMBER',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='drawQty');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'dmdUsageRule',
+       '需求用法编码',
+       'STRING',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='dmdUsageRule');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'effectiveTo',
+       '失效日期',
+       'DATE',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='effectiveTo');
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       0,
+       'subExtraCost',
+       '替代附加成本',
+       'NUMBER',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW() WHERE @sub_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@sub_page_id AND column_code='subExtraCost');
+INSERT INTO sys_btn(page_id, btn_name, order_num, status, create_by, create_time, update_by, update_time)
+SELECT @sub_page_id,
+       b.n,
+       b.o,
+       '0',
+       'admin',
+       NOW(),
+       'admin',
+       NOW()
+FROM (SELECT '导入' n, 6 o
+      UNION ALL
+      SELECT '导出当前', 7
+      UNION ALL
+      SELECT '导出全部', 8
+      UNION ALL
+      SELECT '导出模板', 9) b
+WHERE @sub_page_id IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM sys_btn t WHERE t.page_id = @sub_page_id AND t.btn_name = b.n);
+
+-- 2026-10-27 生产组织字段调整，保留页面、按钮及列授权关系。
+SET
+@org_page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/organizations/index' LIMIT 1);
+UPDATE sys_page
+SET page_name='生产组织',
+    update_by='system',
+    update_time=NOW()
+WHERE id = @org_page_id;
+UPDATE sys_column
+SET column_code='parentOrgCode',
+    column_name='上级组织编码',
+    data_type='STRING',
+    data_source=NULL,
+    status='0',
+    update_time=NOW()
+WHERE page_id = @org_page_id
+  AND column_code = 'parentId';
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.id=d.column_id SET d.field_code= c.column_code, d.column_label= c.column_name
+WHERE d.page_id=@org_page_id AND d.field_code='parentId';
+INSERT INTO sys_column(page_id, parent_id, column_code, column_name, data_type, data_source, order_num, status,
+                       create_by, create_time)
+SELECT @org_page_id,
+       0,
+       'orgLevel',
+       '层级',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'system',
+       NOW()
+FROM DUAL
+WHERE @org_page_id IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id = @org_page_id AND column_code = 'orgLevel');
+-- 原有业务按钮保留，不新增菜单或角色授权。
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_btn` a JOIN `sys_page` b
+ON a.`page_id`=b.`id` SET a.`page_name`=b.`page_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_column` a JOIN `sys_column` b
+ON a.`parent_id`=b.`id` SET a.`parent_column_code`=b.`column_code`, a.`parent_column_name`=b.`column_name`;
+UPDATE `sys_column` a JOIN `sys_page` b
+ON a.`page_id`=b.`id` SET a.`page_name`=b.`page_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_menu` a JOIN `sys_menu` b
+ON a.`parent_id`=b.`id` SET a.`parent_menu_name`=b.`menu_name`;
+
+-- 2026-10-27：补齐业务关联标识、编码、名称快照。
+UPDATE `sys_page` a JOIN `sys_page` b
+ON a.`parent_id`=b.`id` SET a.`parent_page_name`=b.`page_name`;
+
+
+-- 2026-10-28：物料仓库关系页面资源。
+-- 物料仓库关系页面、按钮、列；不创建菜单或绑定关系，不自动授予角色。
+SET NAMES utf8mb4;
+USE
+`hk`;
+START TRANSACTION;
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '物料仓库关系',
+       40,
+       'item-warehouses',
+       'hk-basic-data/item-warehouses/index',
+       'ItemWarehouses',
+       '0',
+       '0',
+       'warehouse',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/item-warehouses/index');
+SET
+@iw_page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/item-warehouses/index' ORDER BY id LIMIT 1);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @iw_page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @iw_page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @iw_page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @iw_page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @iw_page_id AND btn_name = '重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @iw_page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       '导出',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @iw_page_id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'itemCode',
+       '物料代码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'itemCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'itemName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'warehouseCode',
+       '仓库代码',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'warehouseCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'warehouseName',
+       '仓库名称',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'warehouseName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'orgCode',
+       '组织编码',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'orgCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'orgName',
+       '组织名称',
+       'STRING',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'orgName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @iw_page_id,
+       '物料仓库关系',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @iw_page_id AND column_code = 'remark');
+
+COMMIT;
+
+-- 计划地点页面、按钮、列；不绑定菜单，不默认授权角色。
+SET NAMES utf8mb4;
+USE
+`hk`;
+START TRANSACTION;
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '计划地点',
+       41,
+       'plan-locations',
+       'hk-basic-data/plan-locations/index',
+       'PlanLocations',
+       '0',
+       '0',
+       'location',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/plan-locations/index');
+SET
+@pl_page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/plan-locations/index' ORDER BY id LIMIT 1);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @pl_page_id AND btn_name = '查询');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @pl_page_id AND btn_name = '新增');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @pl_page_id AND btn_name = '编辑');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @pl_page_id AND btn_name = '删除');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @pl_page_id AND btn_name = '重置');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @pl_page_id AND btn_name = '导入');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       '导出',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @pl_page_id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'planLocationCode',
+       '计划地点代码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'planLocationCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'locationName',
+       '地点名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'locationName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'locationType',
+       '地点类型',
+       'ENUM',
+       'PlanLocationType',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'locationType');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'orgCode',
+       '所属组织编码',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'orgCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'orgName',
+       '所属组织名称',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'orgName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'status',
+       '数据状态',
+       'ENUM',
+       'CommonStatus',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @pl_page_id,
+       '计划地点',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @pl_page_id AND column_code = 'remark');
+
+COMMIT;
+-- 复用既有客户和订单页面身份，不默认授权角色、不新增菜单绑定。
+SET NAMES utf8mb4;
+USE
+`hk`;
+START TRANSACTION;
+
+SET
+@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/customers/index', 'hk-basic-data/ibp/customer-information/index', 'hk-basic-data/customers/index') ORDER BY page_id LIMIT 1);
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '客户信息',
+       45,
+       'customers',
+       'hk-basic-data/customers/index',
+       'Customers',
+       '0',
+       '0',
+       'list',
+       'admin',
+       NOW() WHERE @page_id IS NULL;
+SET
+@page_id = COALESCE(@page_id, LAST_INSERT_ID());
+UPDATE sys_page
+SET page_name   = '客户信息',
+    component   = 'hk-basic-data/customers/index',
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE id = @page_id;
+UPDATE sys_btn
+SET page_name = '客户信息'
+WHERE page_id = @page_id;
+UPDATE sys_column
+SET page_name = '客户信息'
+WHERE page_id = @page_id;
+UPDATE sys_column
+SET column_code = 'customerGrade',
+    column_name = '客户等级'
+WHERE page_id = @page_id
+  AND column_code = 'customerLevel'
+  AND NOT EXISTS (SELECT 1
+                  FROM (SELECT id
+                        FROM sys_column
+                        WHERE page_id = @page_id AND column_code = 'customerGrade') existing);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '导入',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '导出当前',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '导出全部',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       '导出模板',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'customerCode',
+       '客户编码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerCode');
+UPDATE sys_column
+SET column_name = '客户编码',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 1,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'customerCode';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'customerName',
+       '客户名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerName');
+UPDATE sys_column
+SET column_name = '客户名称',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 2,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'customerName';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'customerGrade',
+       '客户等级',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerGrade');
+UPDATE sys_column
+SET column_name = '客户等级',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 3,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'customerGrade';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'contactPhone',
+       '联系方式',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'contactPhone');
+UPDATE sys_column
+SET column_name = '联系方式',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 5,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'contactPhone';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'address',
+       '客户地址',
+       'STRING',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'address');
+UPDATE sys_column
+SET column_name = '客户地址',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 6,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'address';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'status',
+       '数据状态',
+       'ENUM',
+       'CommonStatus',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+UPDATE sys_column
+SET column_name = '数据状态',
+    data_type   = 'ENUM',
+    data_source = 'CommonStatus',
+    order_num   = 7,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'status';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+UPDATE sys_column
+SET column_name = '创建人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 8,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+UPDATE sys_column
+SET column_name = '创建时间',
+    data_type   = 'DATETIME',
+    data_source = NULL,
+    order_num   = 9,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+UPDATE sys_column
+SET column_name = '更新人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 10,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+UPDATE sys_column
+SET column_name = '更新时间',
+    data_type   = 'DATETIME',
+    data_source = NULL,
+    order_num   = 11,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户信息',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+UPDATE sys_column
+SET column_name = '备注',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 12,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'remark';
+
+SET
+@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/ibp/order-information/index', 'hk-basic-data/sales-orders/index') ORDER BY page_id LIMIT 1);
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '客户订单行',
+       45,
+       'sales-orders',
+       'hk-basic-data/sales-orders/index',
+       'SalesOrders',
+       '0',
+       '0',
+       'list',
+       'admin',
+       NOW() WHERE @page_id IS NULL;
+SET
+@page_id = COALESCE(@page_id, LAST_INSERT_ID());
+UPDATE sys_page
+SET page_name   = '客户订单行',
+    component   = 'hk-basic-data/sales-orders/index',
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE id = @page_id;
+UPDATE sys_btn
+SET page_name = '客户订单行'
+WHERE page_id = @page_id;
+UPDATE sys_column
+SET page_name = '客户订单行'
+WHERE page_id = @page_id;
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '导入',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '导出当前',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '导出全部',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       '导出模板',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'orderLineId',
+       '订单行编号',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'orderLineId');
+UPDATE sys_column
+SET column_name = '订单行编号',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 1,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'orderLineId';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'customerCode',
+       '客户编码',
+       'API',
+       '/basic-data/customer/labelValueOptions',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerCode');
+UPDATE sys_column
+SET column_name = '客户编码',
+    data_type   = 'API',
+    data_source = '/basic-data/customer/labelValueOptions',
+    order_num   = 2,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'customerCode';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'customerName',
+       '客户名称',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerName');
+UPDATE sys_column
+SET column_name = '客户名称',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 3,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'customerName';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'planUnitId',
+       '计划单元',
+       'API',
+       '/basic-data/planUnit/labelValueOptions',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
+UPDATE sys_column
+SET column_name = '计划单元',
+    data_type   = 'API',
+    data_source = '/basic-data/planUnit/labelValueOptions',
+    order_num   = 4,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'planUnitId';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'orderQty',
+       '订单数量',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'orderQty');
+UPDATE sys_column
+SET column_name = '订单数量',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 5,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'orderQty';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'deliveryDate',
+       '交付日期',
+       'DATE',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'deliveryDate');
+UPDATE sys_column
+SET column_name = '交付日期',
+    data_type   = 'DATE',
+    data_source = NULL,
+    order_num   = 6,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'deliveryDate';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'priority',
+       '优先级',
+       'NUMBER',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'priority');
+UPDATE sys_column
+SET column_name = '优先级',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 7,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'priority';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'acceptEarlyFlag',
+       '是否接受提前',
+       'BOOLEAN',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'acceptEarlyFlag');
+UPDATE sys_column
+SET column_name = '是否接受提前',
+    data_type   = 'BOOLEAN',
+    data_source = NULL,
+    order_num   = 8,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'acceptEarlyFlag';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'earlyToleranceDays',
+       '提前交付时长',
+       'NUMBER',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'earlyToleranceDays');
+UPDATE sys_column
+SET column_name = '提前交付时长',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 9,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'earlyToleranceDays';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'lateToleranceDays',
+       '延迟交付时长',
+       'NUMBER',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'lateToleranceDays');
+UPDATE sys_column
+SET column_name = '延迟交付时长',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 10,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'lateToleranceDays';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'delayCostRate',
+       '延迟成本率',
+       'NUMBER',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'delayCostRate');
+UPDATE sys_column
+SET column_name = '延迟成本率',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 11,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'delayCostRate';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'customerOrderNo',
+       '客户订单号',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerOrderNo');
+UPDATE sys_column
+SET column_name = '客户订单号',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 12,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'customerOrderNo';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'status',
+       '数据状态',
+       'ENUM',
+       'CommonStatus',
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+UPDATE sys_column
+SET column_name = '数据状态',
+    data_type   = 'ENUM',
+    data_source = 'CommonStatus',
+    order_num   = 13,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'status';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+UPDATE sys_column
+SET column_name = '创建人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 14,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       15,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+UPDATE sys_column
+SET column_name = '创建时间',
+    data_type   = 'DATETIME',
+    data_source = NULL,
+    order_num   = 15,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       16,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+UPDATE sys_column
+SET column_name = '更新人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 16,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       17,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+UPDATE sys_column
+SET column_name = '更新时间',
+    data_type   = 'DATETIME',
+    data_source = NULL,
+    order_num   = 17,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '客户订单行',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       18,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+UPDATE sys_column
+SET column_name = '备注',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 18,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'remark';
+
+SET
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/demands/index' ORDER BY id LIMIT 1);
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '其他需求',
+       45,
+       'demands',
+       'hk-basic-data/demands/index',
+       'Demands',
+       '0',
+       '0',
+       'list',
+       'admin',
+       NOW() WHERE @page_id IS NULL;
+SET
+@page_id = COALESCE(@page_id, LAST_INSERT_ID());
+UPDATE sys_page
+SET page_name   = '其他需求',
+    component   = 'hk-basic-data/demands/index',
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE id = @page_id;
+UPDATE sys_btn
+SET page_name = '其他需求'
+WHERE page_id = @page_id;
+UPDATE sys_column
+SET page_name = '其他需求'
+WHERE page_id = @page_id;
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '导入',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '导出当前',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '导出全部',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       '导出模板',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'demandRowId',
+       '需求行编号',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'demandRowId');
+UPDATE sys_column
+SET column_name = '需求行编号',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 1,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'demandRowId';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'planUnitId',
+       '计划单元',
+       'API',
+       '/basic-data/planUnit/labelValueOptions',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
+UPDATE sys_column
+SET column_name = '计划单元',
+    data_type   = 'API',
+    data_source = '/basic-data/planUnit/labelValueOptions',
+    order_num   = 2,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'planUnitId';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'demandVersion',
+       '需求版本',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'demandVersion');
+UPDATE sys_column
+SET column_name = '需求版本',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 3,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'demandVersion';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'demandStartDate',
+       '需求开始时间',
+       'DATE',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'demandStartDate');
+UPDATE sys_column
+SET column_name = '需求开始时间',
+    data_type   = 'DATE',
+    data_source = NULL,
+    order_num   = 4,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'demandStartDate';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'demandEndDate',
+       '需求完成时间',
+       'DATE',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'demandEndDate');
+UPDATE sys_column
+SET column_name = '需求完成时间',
+    data_type   = 'DATE',
+    data_source = NULL,
+    order_num   = 5,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'demandEndDate';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'demandQty',
+       '需求数量',
+       'NUMBER',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'demandQty');
+UPDATE sys_column
+SET column_name = '需求数量',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 6,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'demandQty';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'customerRef',
+       '客户信息',
+       'STRING',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'customerRef');
+UPDATE sys_column
+SET column_name = '客户信息',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 7,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'customerRef';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'priority',
+       '优先级',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'priority');
+UPDATE sys_column
+SET column_name = '优先级',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 8,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'priority';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'status',
+       '数据状态',
+       'ENUM',
+       'CommonStatus',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+UPDATE sys_column
+SET column_name = '数据状态',
+    data_type   = 'ENUM',
+    data_source = 'CommonStatus',
+    order_num   = 9,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'status';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+UPDATE sys_column
+SET column_name = '创建人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 10,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'createTime',
+       '创建时间',
+       'DATETIME',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+UPDATE sys_column
+SET column_name = '创建时间',
+    data_type   = 'DATETIME',
+    data_source = NULL,
+    order_num   = 11,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+UPDATE sys_column
+SET column_name = '更新人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 12,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATETIME',
+       NULL,
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+UPDATE sys_column
+SET column_name = '更新时间',
+    data_type   = 'DATETIME',
+    data_source = NULL,
+    order_num   = 13,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '其他需求',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+UPDATE sys_column
+SET column_name = '备注',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 14,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'remark';
+
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.id = d.column_id
+    SET d.field_code = c.column_code, d.column_label = c.column_name, d.page_name = c.page_name, d.data_type = c.data_type, d.data_source = c.data_source
+WHERE c.page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/customers/index' LIMIT 1)
+  AND d.field_code = 'customerLevel';
+COMMIT;
+
+-- 计划单元、计划参数全局页面与权限资源，不默认授予角色。
+SET NAMES utf8mb4;
+USE
+`hk`;
+START TRANSACTION;
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '计划单元',
+       42,
+       'plan-units',
+       'hk-basic-data/plan-units/index',
+       'PlanUnits',
+       '0',
+       '0',
+       'list',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/plan-units/index');
+SET
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/plan-units/index' ORDER BY id LIMIT 1);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '导出当前',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '导出全部',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       '导出模板',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'itemCode',
+       '物料编码',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemCode');
+UPDATE sys_column
+SET column_name = '物料编码',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 2,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'itemCode';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'itemName');
+UPDATE sys_column
+SET column_name = '物料名称',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 3,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'itemName';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'planLocationCode',
+       '计划地点代码',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationCode');
+UPDATE sys_column
+SET column_name = '计划地点代码',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 4,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'planLocationCode';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'planLocationName',
+       '计划地点名称',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planLocationName');
+UPDATE sys_column
+SET column_name = '计划地点名称',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 5,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'planLocationName';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'growthRule',
+       '建行规则',
+       'ENUM',
+       'PlanUnitGrowthRule',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'growthRule');
+UPDATE sys_column
+SET column_name = '建行规则',
+    data_type   = 'ENUM',
+    data_source = 'PlanUnitGrowthRule',
+    order_num   = 6,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'growthRule';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+UPDATE sys_column
+SET column_name = '状态',
+    data_type   = 'ENUM',
+    data_source = 'CommonStatus',
+    order_num   = 7,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'status';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+UPDATE sys_column
+SET column_name = '创建人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 8,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+UPDATE sys_column
+SET column_name = '创建时间',
+    data_type   = 'DATA_INTERVAL',
+    data_source = NULL,
+    order_num   = 9,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+UPDATE sys_column
+SET column_name = '更新人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 10,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+UPDATE sys_column
+SET column_name = '更新时间',
+    data_type   = 'DATA_INTERVAL',
+    data_source = NULL,
+    order_num   = 11,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划单元',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+UPDATE sys_column
+SET column_name = '备注',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 12,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'remark';
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '计划参数',
+       43,
+       'plan-parameters',
+       'hk-basic-data/plan-parameters/index',
+       'PlanParameters',
+       '0',
+       '0',
+       'list',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/plan-parameters/index');
+SET
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/plan-parameters/index' ORDER BY id LIMIT 1);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '导出当前',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '导出全部',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       '导出模板',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @page_id AND btn_name = '导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'planUnitId',
+       '计划单元',
+       'API',
+       '/basic-data/planUnit/labelValueOptions',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planUnitId');
+UPDATE sys_column
+SET column_name = '计划单元',
+    data_type   = 'API',
+    data_source = '/basic-data/planUnit/labelValueOptions',
+    order_num   = 1,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'planUnitId';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'lotSizeRule',
+       '批量规则',
+       'ENUM',
+       'LotSizeRule',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'lotSizeRule');
+UPDATE sys_column
+SET column_name = '批量规则',
+    data_type   = 'ENUM',
+    data_source = 'LotSizeRule',
+    order_num   = 2,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'lotSizeRule';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'lotSizeBase',
+       '批量基数',
+       'NUMBER',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'lotSizeBase');
+UPDATE sys_column
+SET column_name = '批量基数',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 3,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'lotSizeBase';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'lotSizeMax',
+       '最大批量',
+       'NUMBER',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'lotSizeMax');
+UPDATE sys_column
+SET column_name = '最大批量',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 4,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'lotSizeMax';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'safetyStockLevel',
+       '安全库存水位',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'safetyStockLevel');
+UPDATE sys_column
+SET column_name = '安全库存水位',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 5,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'safetyStockLevel';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'safetyCoverageDays',
+       '安全覆盖天数',
+       'NUMBER',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'safetyCoverageDays');
+UPDATE sys_column
+SET column_name = '安全覆盖天数',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 6,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'safetyCoverageDays';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'frozenDays',
+       '冻结天数',
+       'NUMBER',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'frozenDays');
+UPDATE sys_column
+SET column_name = '冻结天数',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 7,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'frozenDays';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'slushyDays',
+       '协商期天数',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'slushyDays');
+UPDATE sys_column
+SET column_name = '协商期天数',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 8,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'slushyDays';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'planBucketGranularity',
+       '计划时间粒度',
+       'ENUM',
+       'PlanBucketGranularity',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'planBucketGranularity');
+UPDATE sys_column
+SET column_name = '计划时间粒度',
+    data_type   = 'ENUM',
+    data_source = 'PlanBucketGranularity',
+    order_num   = 9,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'planBucketGranularity';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'inventoryTarget',
+       '目标库存',
+       'NUMBER',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'inventoryTarget');
+UPDATE sys_column
+SET column_name = '目标库存',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 10,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'inventoryTarget';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'holdingCostRate',
+       '持有成本费率',
+       'NUMBER',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'holdingCostRate');
+UPDATE sys_column
+SET column_name = '持有成本费率',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 11,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'holdingCostRate';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'maxInventory',
+       '最大库存',
+       'NUMBER',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'maxInventory');
+UPDATE sys_column
+SET column_name = '最大库存',
+    data_type   = 'NUMBER',
+    data_source = NULL,
+    order_num   = 12,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'maxInventory';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'status');
+UPDATE sys_column
+SET column_name = '状态',
+    data_type   = 'ENUM',
+    data_source = 'CommonStatus',
+    order_num   = 13,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'status';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createBy');
+UPDATE sys_column
+SET column_name = '创建人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 14,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       15,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'createTime');
+UPDATE sys_column
+SET column_name = '创建时间',
+    data_type   = 'DATA_INTERVAL',
+    data_source = NULL,
+    order_num   = 15,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'createTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       16,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateBy');
+UPDATE sys_column
+SET column_name = '更新人',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 16,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateBy';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       17,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'updateTime');
+UPDATE sys_column
+SET column_name = '更新时间',
+    data_type   = 'DATA_INTERVAL',
+    data_source = NULL,
+    order_num   = 17,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'updateTime';
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '计划参数',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       18,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'remark');
+UPDATE sys_column
+SET column_name = '备注',
+    data_type   = 'STRING',
+    data_source = NULL,
+    order_num   = 18,
+    update_by   = 'admin',
+    update_time = NOW()
+WHERE page_id = @page_id
+  AND column_code = 'remark';
+
+COMMIT;
+-- 在途库存名称同步，兼容已初始化的页面及资源。
+USE
+`hk`;
+UPDATE sys_page
+SET page_name='在途库存'
+WHERE component = 'hk-basic-data/in-transit-inventories/index';
+UPDATE sys_btn b JOIN sys_page p
+ON p.id=b.page_id SET b.page_name='在途库存'
+WHERE p.component='hk-basic-data/in-transit-inventories/index';
+UPDATE sys_column co JOIN sys_page p
+ON p.id=co.page_id SET co.page_name='在途库存'
+WHERE p.component='hk-basic-data/in-transit-inventories/index';
+
+-- 2026-10-28 资源池及资源页面，不默认授权角色
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '资源池',
+       1,
+       'resource-pools',
+       'hk-basic-data/resource-pools/index',
+       'ResourcePools',
+       '0',
+       '0',
+       'database',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/resource-pools/index');
+SET
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/resource-pools/index' ORDER BY id LIMIT 1);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '导出当前',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '导出全部',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       '导出模板',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'poolCode',
+       '资源池编码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'poolName',
+       '资源池名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'poolType',
+       '资源池类型',
+       'ENUM',
+       'ResourcePoolType',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolType');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'planLocationCode',
+       '计划地点编码',
+       'API',
+       '/basic-data/planLocation/labelValueOptions',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='planLocationCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'planLocationName',
+       '计划地点名称',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='planLocationName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'criticalResourceFlag',
+       '是否关键资源',
+       'STRING',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='criticalResourceFlag');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'status',
+       '数据状态',
+       'ENUM',
+       'CommonStatus',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='status');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源池',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='remark');
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '资源',
+       1,
+       'resources',
+       'hk-basic-data/resources/index',
+       'Resources',
+       '0',
+       '0',
+       'database',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/resources/index');
+SET
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/resources/index' ORDER BY id LIMIT 1);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '导出当前',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '导出全部',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       '导出模板',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'resourceCode',
+       '资源编码',
+       'STRING',
+       NULL,
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='resourceCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'resourceName',
+       '资源名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='resourceName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'resourceType',
+       '资源类型',
+       'ENUM',
+       'ResourceType',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='resourceType');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'poolCode',
+       '资源池编码',
+       'API',
+       '/basic-data/resourcePool/labelValueOptions',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'poolName',
+       '资源池名称',
+       'STRING',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'status',
+       '数据状态',
+       'ENUM',
+       'CommonStatus',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='status');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '资源',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='remark');
+
+
+-- 2026-10-30：历史业务对象主键统一为 id，同步已有权限配置。
+-- 页面主键属性同步；外键列、权限树节点和 systemId:menuId:pageId 上下文不变。
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (228) AND rule.field_code = 'btnId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (228) AND column_code = 'btnId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (266) AND rule.field_code = 'deptId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (266) AND column_code = 'deptId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (277) AND rule.field_code = 'dictCode';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (277) AND column_code = 'dictCode';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (288) AND rule.field_code = 'dictId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (288) AND column_code = 'dictId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (333) AND rule.field_code = 'infoId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (333) AND column_code = 'infoId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (344) AND rule.field_code = 'menuId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (344) AND column_code = 'menuId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (360) AND rule.field_code = 'noticeId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (360) AND column_code = 'noticeId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (373) AND rule.field_code = 'operId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (373) AND column_code = 'operId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (389) AND rule.field_code = 'pageId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (389) AND column_code = 'pageId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (404) AND rule.field_code = 'postId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (404) AND column_code = 'postId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (415) AND rule.field_code = 'roleId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (415) AND column_code = 'roleId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (429) AND rule.field_code = 'tenantId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (429) AND column_code = 'tenantId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (448) AND rule.field_code = 'userId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (448) AND column_code = 'userId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id IN (239) AND rule.field_code = 'columnId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id IN (239) AND column_code = 'columnId';
+-- 2026-10-28 旧启用列权限及历史过滤条件迁移到状态列
+
+USE
+`hk`;
+UPDATE sys_column legacy_column
+    JOIN sys_page legacy_page
+ON legacy_page.id=legacy_column.page_id
+    LEFT JOIN sys_column enabled_column ON enabled_column.page_id=legacy_column.page_id AND enabled_column.column_code='enabledFlag'
+    SET legacy_column.column_code='enabledFlag'
+WHERE legacy_column.column_code='customSpecEnabled'
+  AND enabled_column.id IS NULL
+  AND (legacy_page.component='hk-basic-data/product-families/index'
+   OR legacy_page.path='product-families');
+-- 保留旧列拥有的显示权限，合并到同页状态列，不向其他角色增加权限。
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT old.page_id,
+       old.page_name,
+       0,
+       'status',
+       '状态',
+       'ENUM',
+       'CommonStatus',
+       old.order_num,
+       '0',
+       'admin',
+       NOW()
+FROM sys_column old
+WHERE old.column_code = 'enabledFlag'
+  AND NOT EXISTS (SELECT 1
+                  FROM sys_column current_column
+                  WHERE current_column.page_id = old.page_id
+                    AND current_column.column_code = 'status');
+UPDATE sys_column current_column JOIN sys_column old
+ON old.page_id=current_column.page_id AND old.column_code='enabledFlag'
+    SET current_column.data_type='ENUM', current_column.data_source='CommonStatus', current_column.column_name='状态'
+WHERE current_column.column_code='status';
+INSERT
+IGNORE INTO sys_role_column (role_id,system_id,menu_id,page_id,column_id)
+SELECT r.role_id, r.system_id, r.menu_id, r.page_id, current_column.id
+FROM sys_role_column r
+         JOIN sys_column old ON old.id = r.column_id AND old.column_code = 'enabledFlag'
+         JOIN sys_column current_column
+              ON current_column.page_id = old.page_id AND current_column.column_code = 'status';
+UPDATE sys_data_scope_column rule_row
+    JOIN sys_column old
+ON old.page_id=rule_row.page_id AND old.column_code='enabledFlag'
+    JOIN sys_column current_column ON current_column.page_id= old.page_id AND current_column.column_code='status'
+    SET rule_row.column_id=current_column.id, rule_row.field_code='status', rule_row.column_label='状态', rule_row.data_type='ENUM', rule_row.data_source='CommonStatus', rule_row.value_content=REPLACE(REPLACE(REPLACE(REPLACE(rule_row.value_content, '是', '0'), '否', '1'), 'YES', '0'), 'NO', '1'), rule_row.value_labels=REPLACE(REPLACE(rule_row.value_labels, '是', '启用'), '否', '停用')
+WHERE rule_row.column_id= old.id OR rule_row.field_code IN ('enabledFlag', 'enabled_flag');
+UPDATE sys_column child JOIN sys_column old
+ON child.parent_id= old.id AND old.column_code='enabledFlag'
+    JOIN sys_column current_column ON current_column.page_id= old.page_id AND current_column.column_code='status'
+    SET child.parent_id=current_column.id, child.parent_column_code='status', child.parent_column_name='状态';
+DELETE
+r FROM sys_role_column r JOIN sys_column old ON old.id=r.column_id WHERE old.column_code='enabledFlag';
+DELETE
+FROM sys_column
+WHERE column_code = 'enabledFlag';
+
+-- 2026-10-28：在途库存供应状态改用业务枚举，保留原列标识和授权。
+UPDATE sys_column c JOIN sys_page p
+ON p.id = c.page_id
+    SET c.data_type = 'ENUM', c.data_source = 'InTransitInventoryReceiptStatus', c.update_by = 'admin', c.update_time = NOW()
+WHERE p.component = 'hk-basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.id = d.column_id
+    JOIN sys_page p ON p.id = c.page_id
+    SET d.data_type = c.data_type, d.data_source = c.data_source
+WHERE p.component = 'hk-basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
+DELETE
+FROM sys_dict_data
+WHERE dict_type = 'receipt_status';
+DELETE
+FROM sys_dict_type
+WHERE dict_type = 'receipt_status';
+
+-- 2026-10-28：计划单元仅保留默认主键，关联字段改为名称选择。
+DELETE
+r FROM sys_role_column r JOIN sys_column c ON c.id=r.column_id
+JOIN sys_page p ON p.id=c.page_id
+WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
+DELETE
+d FROM sys_data_scope_column d JOIN sys_column c ON c.id=d.column_id
+JOIN sys_page p ON p.id=c.page_id
+WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
+DELETE
+c FROM sys_column c JOIN sys_page p ON p.id=c.page_id
+WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
+UPDATE sys_column c JOIN sys_page p
+ON p.id= c.page_id
+    SET c.column_name='计划单元', c.data_type='API', c.data_source='/basic-data/planUnit/labelValueOptions', c.update_by='admin', c.update_time=NOW()
+WHERE c.column_code='planUnitId'
+  AND p.component IN (
+    'hk-basic-data/plan-parameters/index'
+    , 'hk-basic-data/inventory-balances/index'
+    , 'hk-basic-data/in-transit-inventories/index'
+    , 'hk-basic-data/wip-inventories/index'
+    , 'hk-basic-data/sales-orders/index'
+    , 'hk-basic-data/demands/index');
+UPDATE sys_data_scope_column d JOIN sys_column c
+ON c.id=d.column_id
+    SET d.column_label= c.column_name, d.data_type= c.data_type, d.data_source= c.data_source
+WHERE c.column_code='planUnitId' AND c.data_source='/basic-data/planUnit/labelValueOptions';
+
+-- 2026-10-29：消耗矩阵与池产能桶。
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '消耗矩阵',
+       1,
+       'pool-item-matrices',
+       'hk-basic-data/pool-item-matrices/index',
+       'PoolItemMatrices',
+       '0',
+       '0',
+       'database',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/pool-item-matrices/index');
+SET
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/pool-item-matrices/index' LIMIT 1);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '导出',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '导出当前',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '导出全部',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       '导出模板',
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'poolCode',
+       '资源池编码',
+       'API',
+       '/basic-data/resourcePool/labelValueOptions',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'poolName',
+       '资源池名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'itemCode',
+       '物料编码',
+       'API',
+       '/basic-data/planUnit/itemOptions',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='itemCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'itemName',
+       '物料名称',
+       'STRING',
+       NULL,
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='itemName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'stdHoursPerUnit',
+       '单件标准工时',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='stdHoursPerUnit');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'setupTime',
+       '准备时间',
+       'NUMBER',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='setupTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'yieldRate',
+       '良率',
+       'NUMBER',
+       NULL,
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='yieldRate');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'changeoverCost',
+       '换型成本',
+       'NUMBER',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='changeoverCost');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'status',
+       '启停状态',
+       'ENUM',
+       'CommonStatus',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='status');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       13,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '消耗矩阵',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       14,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='remark');
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
+                      create_time)
+SELECT 0,
+       '池产能桶',
+       1,
+       'pool-capacity-buckets',
+       'hk-basic-data/pool-capacity-buckets/index',
+       'PoolCapacityBuckets',
+       '0',
+       '0',
+       'database',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/pool-capacity-buckets/index');
+SET
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/pool-capacity-buckets/index' LIMIT 1);
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '查询',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='查询');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '新增',
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='新增');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '编辑',
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='编辑');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '删除',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='删除');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '重置',
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='重置');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '导入',
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导入');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '导出',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '导出当前',
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出当前');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '导出全部',
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出全部');
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       '导出模板',
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id=@page_id AND btn_name='导出模板');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'poolCode',
+       '资源池编码',
+       'API',
+       '/basic-data/resourcePool/labelValueOptions',
+       1,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolCode');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'poolName',
+       '资源池名称',
+       'STRING',
+       NULL,
+       2,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='poolName');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'bucketStartDate',
+       '时桶起始日期',
+       'DATA_INTERVAL',
+       NULL,
+       3,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='bucketStartDate');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'bucketGranularity',
+       '时桶粒度',
+       'ENUM',
+       'PlanBucketGranularity',
+       4,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='bucketGranularity');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'availableHours',
+       '可用量（小时）',
+       'NUMBER',
+       NULL,
+       5,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='availableHours');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'sourceType',
+       '来源',
+       'STRING',
+       NULL,
+       6,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='sourceType');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'status',
+       '启停状态',
+       'ENUM',
+       'CommonStatus',
+       7,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='status');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'createBy',
+       '创建人',
+       'STRING',
+       NULL,
+       8,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'createTime',
+       '创建时间',
+       'DATA_INTERVAL',
+       NULL,
+       9,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='createTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'updateBy',
+       '更新人',
+       'STRING',
+       NULL,
+       10,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateBy');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'updateTime',
+       '更新时间',
+       'DATA_INTERVAL',
+       NULL,
+       11,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='updateTime');
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
+                        status, create_by, create_time)
+SELECT @page_id,
+       '池产能桶',
+       0,
+       'remark',
+       '备注',
+       'STRING',
+       NULL,
+       12,
+       '0',
+       'admin',
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id=@page_id AND column_code='remark');
+
+-- 同步系统、消息、文件日志和参数设置的历史主键列。
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id = 754 AND rule.field_code = 'systemId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id = 754 AND column_code = 'systemId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id = 769 AND rule.field_code = 'systemId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id = 769 AND column_code = 'systemId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id = 1060 AND rule.field_code = 'outboxId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id = 1060 AND column_code = 'outboxId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id = 1075 AND rule.field_code = 'fileLogId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id = 1075 AND column_code = 'fileLogId';
+
+UPDATE sys_data_scope_column rule INNER JOIN sys_column col ON col.id = rule.column_id
+SET rule.field_code = 'id'
+WHERE col.id = 1153 AND rule.field_code = 'configId';
+UPDATE sys_column SET column_code = 'id'
+WHERE id = 1153 AND column_code = 'configId';
+
+
+-- 2026-10-30：客户等级改为普通文本，库存类型改为业务枚举，并同步数据权限字段快照。
+UPDATE sys_column c JOIN sys_page p ON p.id = c.page_id
+SET c.data_type = 'STRING', c.data_source = NULL, c.update_by = 'admin', c.update_time = NOW()
+WHERE p.component = 'hk-basic-data/customers/index' AND c.column_code = 'customerGrade';
+
+UPDATE sys_column c JOIN sys_page p ON p.id = c.page_id
+SET c.data_type = 'ENUM', c.data_source = 'InventoryType', c.update_by = 'admin', c.update_time = NOW()
+WHERE p.component = 'hk-basic-data/inventory-balances/index' AND c.column_code = 'inventoryType';
+
+UPDATE sys_data_scope_column d
+JOIN sys_column c ON c.id = d.column_id
+JOIN sys_page p ON p.id = c.page_id
+SET d.data_type = c.data_type, d.data_source = c.data_source
+WHERE (p.component = 'hk-basic-data/customers/index' AND c.column_code = 'customerGrade')
+   OR (p.component = 'hk-basic-data/inventory-balances/index' AND c.column_code = 'inventoryType');
+
+-- 2026-10-30：将文件日志操作人统一为创建人。
+-- 在 hk 数据库执行，可重复执行；保留既有角色授权，不新增默认授权。
+START TRANSACTION;
+
+-- 尚无创建人列时沿用原列记录，保留其已有角色授权。
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+LEFT JOIN sys_column current_column
+    ON current_column.page_id = c.page_id AND current_column.column_code = 'createBy'
+SET c.column_code = 'createBy', c.column_name = '创建人',
+    c.update_by = 'system', c.update_time = NOW()
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND c.column_code = 'operName'
+  AND current_column.id IS NULL;
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type,
+                        order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'createBy', '创建人', 'STRING', 12, '0', 'system', NOW()
+FROM sys_page p
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND NOT EXISTS (
+    SELECT 1 FROM sys_column c
+    WHERE c.page_id = p.id AND c.column_code = 'createBy'
+);
+
+-- 同步已改名列的数据权限字段快照。
+UPDATE sys_data_scope_column d
+JOIN sys_column c ON c.id = d.column_id
+JOIN sys_page p ON p.id = c.page_id
+SET d.field_code = 'createBy', d.column_label = '创建人',
+    d.update_by = 'system', d.update_time = NOW()
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND c.column_code = 'createBy' AND d.field_code = 'operName';
+
+-- 已同时存在新旧列时停用旧列，避免动态查询继续使用已删除的属性。
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+SET c.status = '1', c.update_by = 'system', c.update_time = NOW()
+WHERE p.component = 'hk-system/file-operation-logs/index'
+  AND c.column_code = 'operName' AND c.status <> '1';
+
+COMMIT;
+
+-- 2026-10-30：班次规则、假日规则、异常日历页面资源；幂等执行，不默认授予角色。
+START TRANSACTION;
+
+-- 兼容尚未完成统一主键迁移的数据库，仅识别已知主键名称。
+SET @calendar_page_pk = (
+    SELECT column_name FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'sys_page'
+      AND column_name IN ('id', 'page_id') AND column_key = 'PRI'
+    ORDER BY (column_name = 'id') DESC LIMIT 1
+);
+SET @calendar_menu_pk = (
+    SELECT column_name FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'sys_menu'
+      AND column_name IN ('id', 'menu_id') AND column_key = 'PRI'
+    ORDER BY (column_name = 'id') DESC LIMIT 1
+);
+SET @calendar_menu_id = NULL;
+SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_menu_pk,
+    '` INTO @calendar_menu_id FROM sys_menu WHERE path = ''ibp-basic-data'' LIMIT 1');
+PREPARE calendar_lookup FROM @calendar_lookup_sql;
+EXECUTE calendar_lookup;
+DEALLOCATE PREPARE calendar_lookup;
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
+SELECT 0, '班次规则', 21, 'shift-rules', 'hk-basic-data/shift-rules/index', 'ShiftRules', '0', '0', 'calendar', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/shift-rules/index');
+SET @calendar_page_id = NULL;
+SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_page_pk,
+    '` INTO @calendar_page_id FROM sys_page WHERE component = ''hk-basic-data/shift-rules/index'' LIMIT 1');
+PREPARE calendar_lookup FROM @calendar_lookup_sql;
+EXECUTE calendar_lookup;
+DEALLOCATE PREPARE calendar_lookup;
+
+INSERT INTO sys_menu_page (menu_id, page_id)
+SELECT @calendar_menu_id, @calendar_page_id
+WHERE @calendar_menu_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM sys_menu_page mp WHERE mp.menu_id = @calendar_menu_id AND mp.page_id = @calendar_page_id);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', '查询', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '查询');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', '新增', 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '新增');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', '编辑', 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '编辑');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', '删除', 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '删除');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', '导入', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导入');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', '导出', 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'poolCode', '资源池编码', 'API', '/basic-data/resourcePool/labelValueOptions', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'poolCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'poolName', '资源池名称', 'STRING', NULL, 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'poolName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'startDate', '起始日期', 'DATE', NULL, 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'startDate');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'endDate', '截止日期', 'DATE', NULL, 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'endDate');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'shiftHoursPerDay', '每天班次时长（小时）', 'NUMBER', NULL, 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'shiftHoursPerDay');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'createBy', '创建人', 'STRING', NULL, 7, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'createTime', '创建时间', 'DATETIME', NULL, 8, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'updateBy', '更新人', 'STRING', NULL, 9, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'updateTime', '更新时间', 'DATETIME', NULL, 10, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '班次规则', 0, 'remark', '备注', 'STRING', NULL, 11, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'remark');
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
+SELECT 0, '假日规则', 22, 'holiday-rules', 'hk-basic-data/holiday-rules/index', 'HolidayRules', '0', '0', 'calendar', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/holiday-rules/index');
+SET @calendar_page_id = NULL;
+SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_page_pk,
+    '` INTO @calendar_page_id FROM sys_page WHERE component = ''hk-basic-data/holiday-rules/index'' LIMIT 1');
+PREPARE calendar_lookup FROM @calendar_lookup_sql;
+EXECUTE calendar_lookup;
+DEALLOCATE PREPARE calendar_lookup;
+
+INSERT INTO sys_menu_page (menu_id, page_id)
+SELECT @calendar_menu_id, @calendar_page_id
+WHERE @calendar_menu_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM sys_menu_page mp WHERE mp.menu_id = @calendar_menu_id AND mp.page_id = @calendar_page_id);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', '查询', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '查询');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', '新增', 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '新增');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', '编辑', 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '编辑');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', '删除', 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '删除');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', '导入', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导入');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', '导出', 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'orgCode', '组织编码', 'API', '/basic-data/organization/codeLabelValueOptions', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'orgCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'orgName', '组织名称', 'STRING', NULL, 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'orgName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'holidayRule', '规则', 'STRING', NULL, 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'holidayRule');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'isHolidayFlag', '是否假日', 'ENUM', 'YesNoFlag', 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'isHolidayFlag');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'createBy', '创建人', 'STRING', NULL, 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'createTime', '创建时间', 'DATETIME', NULL, 7, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'updateBy', '更新人', 'STRING', NULL, 8, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'updateTime', '更新时间', 'DATETIME', NULL, 9, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '假日规则', 0, 'remark', '备注', 'STRING', NULL, 10, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'remark');
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
+SELECT 0, '异常日历', 23, 'exception-calendars', 'hk-basic-data/exception-calendars/index', 'ExceptionCalendars', '0', '0', 'calendar', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/exception-calendars/index');
+SET @calendar_page_id = NULL;
+SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_page_pk,
+    '` INTO @calendar_page_id FROM sys_page WHERE component = ''hk-basic-data/exception-calendars/index'' LIMIT 1');
+PREPARE calendar_lookup FROM @calendar_lookup_sql;
+EXECUTE calendar_lookup;
+DEALLOCATE PREPARE calendar_lookup;
+
+INSERT INTO sys_menu_page (menu_id, page_id)
+SELECT @calendar_menu_id, @calendar_page_id
+WHERE @calendar_menu_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM sys_menu_page mp WHERE mp.menu_id = @calendar_menu_id AND mp.page_id = @calendar_page_id);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', '查询', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '查询');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', '新增', 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '新增');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', '编辑', 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '编辑');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', '删除', 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '删除');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', '导入', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导入');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', '导出', 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'resourceCode', '资源编码', 'API', '/basic-data/resource/labelValueOptions', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'resourceCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'resourceName', '资源名称', 'STRING', NULL, 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'resourceName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'rule', '规则', 'STRING', NULL, 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'rule');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'maintenanceHours', '维护保养时长（小时）', 'NUMBER', NULL, 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'maintenanceHours');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'sourceType', '来源', 'ENUM', 'ExceptionCalendarSourceType', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'sourceType');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'createBy', '创建人', 'STRING', NULL, 7, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'createTime', '创建时间', 'DATETIME', NULL, 8, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'updateBy', '更新人', 'STRING', NULL, 9, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'updateTime', '更新时间', 'DATETIME', NULL, 10, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @calendar_page_id, '异常日历', 0, 'remark', '备注', 'STRING', NULL, 11, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'remark');
+
+COMMIT;
+
+-- 物料供应方法页面资源，按HTML“工艺与供应”分类；不默认授予角色。
+-- 通过元数据兼容主键 id 与历史 page_id/menu_id；使用当前数据库的实际主键。
+START TRANSACTION;
+SET @supply_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_menu' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
+SET @supply_lookup_sql = CONCAT('SELECT `', @supply_pk, '` INTO @supply_parent_id FROM sys_menu WHERE path = ''ibp-basic-data'' LIMIT 1');
+SET @supply_parent_id = NULL;
+PREPARE supply_lookup FROM @supply_lookup_sql;
+EXECUTE supply_lookup;
+DEALLOCATE PREPARE supply_lookup;
+
+INSERT INTO sys_menu (menu_name, parent_id, parent_menu_name, order_num, path, visible, status, icon, create_by, create_time)
+SELECT '工艺与供应', @supply_parent_id, '基础数据管理', 11, 'ibp-process-supply', '0', '0', 'layers', 'system', NOW()
+WHERE @supply_parent_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE path = 'ibp-process-supply');
+SET @supply_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_menu' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
+SET @supply_lookup_sql = CONCAT('SELECT `', @supply_pk, '` INTO @supply_menu_id FROM sys_menu WHERE path = ''ibp-process-supply'' LIMIT 1');
+SET @supply_menu_id = NULL;
+PREPARE supply_lookup FROM @supply_lookup_sql;
+EXECUTE supply_lookup;
+DEALLOCATE PREPARE supply_lookup;
+
+INSERT INTO sys_system_menu (system_id, menu_id)
+SELECT sm.system_id, @supply_menu_id FROM sys_system_menu sm WHERE sm.menu_id = @supply_parent_id
+AND @supply_menu_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM sys_system_menu target WHERE target.system_id = sm.system_id AND target.menu_id = @supply_menu_id);
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
+SELECT 0, '物料供应方法', 28, 'supply-methods', 'hk-basic-data/supply-methods/index', 'SupplyMethods', '0', '0', 'git-branch', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/supply-methods/index');
+SET @supply_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_page' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
+SET @supply_lookup_sql = CONCAT('SELECT `', @supply_pk, '` INTO @supply_page_id FROM sys_page WHERE component = ''hk-basic-data/supply-methods/index'' LIMIT 1');
+SET @supply_page_id = NULL;
+PREPARE supply_lookup FROM @supply_lookup_sql;
+EXECUTE supply_lookup;
+DEALLOCATE PREPARE supply_lookup;
+
+INSERT INTO sys_menu_page (menu_id, page_id)
+SELECT @supply_menu_id, @supply_page_id
+WHERE @supply_menu_id IS NOT NULL AND @supply_page_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM sys_menu_page WHERE menu_id = @supply_menu_id AND page_id = @supply_page_id);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', '查询', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @supply_page_id AND btn_name = '查询');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', '新增', 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @supply_page_id AND btn_name = '新增');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', '编辑', 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @supply_page_id AND btn_name = '编辑');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', '删除', 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @supply_page_id AND btn_name = '删除');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', '导入', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @supply_page_id AND btn_name = '导入');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', '导出', 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @supply_page_id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'itemCode', '物料编码', 'API', '/basic-data/item/codeOptions', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'itemCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'itemName', '物料名称', 'STRING', NULL, 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'itemName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'bomVersion', 'BOM版本', 'STRING', NULL, 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'bomVersion');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'routingId', '工艺路线编码', 'STRING', NULL, 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'routingId');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'planLocationCode', '计划地点编码', 'API', '/basic-data/planLocation/labelValueOptions', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'planLocationCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'planLocationName', '计划地点名称', 'STRING', NULL, 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'planLocationName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'methodType', '方法类型', 'ENUM', 'SupplyMethodType', 7, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'methodType');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'sourceCode', '来源编码', 'STRING', NULL, 8, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'sourceCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'lotSizeMin', '批量下限', 'NUMBER', NULL, 9, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'lotSizeMin');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'lotSizeInc', '批量增量', 'NUMBER', NULL, 10, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'lotSizeInc');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'lotSizeMax', '批量上限', 'NUMBER', NULL, 11, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'lotSizeMax');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'fixedLeadTimeDays', '固定提前期（天）', 'NUMBER', NULL, 12, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'fixedLeadTimeDays');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'yieldRate', '产出率', 'NUMBER', NULL, 13, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'yieldRate');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'effectiveFrom', '生效日期起', 'DATE', NULL, 14, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'effectiveFrom');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'effectiveTo', '生效日期止', 'DATE', NULL, 15, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'effectiveTo');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'methodPriority', '优先级', 'NUMBER', NULL, 16, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'methodPriority');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'defaultFlag', '是否默认', 'ENUM', 'YesNoFlag', 17, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'defaultFlag');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 18, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'createBy', '创建人', 'STRING', NULL, 19, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'createTime', '创建时间', 'DATETIME', NULL, 20, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'updateBy', '更新人', 'STRING', NULL, 21, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'updateTime', '更新时间', 'DATETIME', NULL, 22, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @supply_page_id, '物料供应方法', 0, 'remark', '备注', 'STRING', NULL, 23, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'remark');
+
+COMMIT;
+
+-- 转运路径按HTML“转运与补货”分类登记；不默认授予角色。
+-- 通过元数据兼容当前 id 及历史 menu_id/page_id 主键。
+START TRANSACTION;
+SET @transfer_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_menu' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
+SET @transfer_lookup_sql = CONCAT('SELECT `', @transfer_pk, '` INTO @transfer_parent_id FROM sys_menu WHERE path = ''ibp-basic-data'' LIMIT 1');
+SET @transfer_parent_id = NULL;
+PREPARE transfer_lookup FROM @transfer_lookup_sql;
+EXECUTE transfer_lookup;
+DEALLOCATE PREPARE transfer_lookup;
+
+INSERT INTO sys_menu (menu_name, parent_id, parent_menu_name, order_num, path, visible, status, icon, create_by, create_time)
+SELECT '转运与补货', @transfer_parent_id, '基础数据管理', 12, 'ibp-transfer-replenishment', '0', '0', 'truck', 'system', NOW()
+WHERE @transfer_parent_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE path = 'ibp-transfer-replenishment');
+SET @transfer_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_menu' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
+SET @transfer_lookup_sql = CONCAT('SELECT `', @transfer_pk, '` INTO @transfer_menu_id FROM sys_menu WHERE path = ''ibp-transfer-replenishment'' LIMIT 1');
+SET @transfer_menu_id = NULL;
+PREPARE transfer_lookup FROM @transfer_lookup_sql;
+EXECUTE transfer_lookup;
+DEALLOCATE PREPARE transfer_lookup;
+
+INSERT INTO sys_system_menu (system_id, menu_id)
+SELECT sm.system_id, @transfer_menu_id FROM sys_system_menu sm WHERE sm.menu_id = @transfer_parent_id
+AND @transfer_menu_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM sys_system_menu target WHERE target.system_id = sm.system_id AND target.menu_id = @transfer_menu_id);
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
+SELECT 0, '转运路径', 29, 'transfer-paths', 'hk-basic-data/transfer-paths/index', 'TransferPaths', '0', '0', 'truck', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/transfer-paths/index');
+SET @transfer_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_page' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
+SET @transfer_lookup_sql = CONCAT('SELECT `', @transfer_pk, '` INTO @transfer_page_id FROM sys_page WHERE component = ''hk-basic-data/transfer-paths/index'' LIMIT 1');
+SET @transfer_page_id = NULL;
+PREPARE transfer_lookup FROM @transfer_lookup_sql;
+EXECUTE transfer_lookup;
+DEALLOCATE PREPARE transfer_lookup;
+
+INSERT INTO sys_menu_page (menu_id, page_id)
+SELECT @transfer_menu_id, @transfer_page_id
+WHERE @transfer_menu_id IS NOT NULL AND @transfer_page_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM sys_menu_page WHERE menu_id = @transfer_menu_id AND page_id = @transfer_page_id);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', '查询', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @transfer_page_id AND btn_name = '查询');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', '新增', 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @transfer_page_id AND btn_name = '新增');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', '编辑', 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @transfer_page_id AND btn_name = '编辑');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', '删除', 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @transfer_page_id AND btn_name = '删除');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', '导入', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @transfer_page_id AND btn_name = '导入');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', '导出', 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @transfer_page_id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'fromPlanLocation', '来源计划地点编码', 'API', '/basic-data/planLocation/labelValueOptions', 1, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'fromPlanLocation');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'fromPlanLocationName', '来源计划地点名称', 'STRING', NULL, 2, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'fromPlanLocationName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'toPlanLocation', '终点计划地点编码', 'API', '/basic-data/planLocation/labelValueOptions', 3, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'toPlanLocation');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'toPlanLocationName', '终点计划地点名称', 'STRING', NULL, 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'toPlanLocationName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'itemCode', '物料编码', 'API', '/basic-data/item/codeOptions', 5, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'itemCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'itemName', '物料名称', 'STRING', NULL, 6, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'itemName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'transitTimeDays', '转运时长（天）', 'NUMBER', NULL, 7, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'transitTimeDays');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'unitTransferCost', '单位转运成本（元/件）', 'NUMBER', NULL, 8, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'unitTransferCost');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'minTransferQty', '最小转运批量', 'NUMBER', NULL, 9, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'minTransferQty');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'maxTransferQty', '最大转运批量', 'NUMBER', NULL, 10, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'maxTransferQty');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'effectiveFrom', '生效日期起', 'DATE', NULL, 11, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'effectiveFrom');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'effectiveTo', '生效日期止', 'DATE', NULL, 12, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'effectiveTo');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 13, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'createBy', '创建人', 'STRING', NULL, 14, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'createTime', '创建时间', 'DATETIME', NULL, 15, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'updateBy', '更新人', 'STRING', NULL, 16, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'updateTime', '更新时间', 'DATETIME', NULL, 17, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT @transfer_page_id, '转运路径', 0, 'remark', '备注', 'STRING', NULL, 18, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @transfer_page_id AND column_code = 'remark');
+
+COMMIT;
+
+-- 2026-10-30：历史 demand 服务资源更名为 mps，随后继续迁移基础业务至 basic-data。
+UPDATE sys_page
+SET component = CONCAT('hk-mps/', SUBSTRING(component, CHAR_LENGTH('hk-demand/') + 1))
+WHERE component LIKE 'hk-demand/%';
+
+UPDATE sys_column
+SET data_source = CONCAT('/mps/', SUBSTRING(data_source, CHAR_LENGTH('/demand/') + 1))
+WHERE data_source LIKE '/demand/%';
+
+UPDATE sys_menu
+SET path = 'mps'
+WHERE path = 'demand';
+
+UPDATE sys_system
+SET system_code = 'mps', path = REPLACE(path, '/demand', '/mps')
+WHERE system_code = 'demand';
+
+-- 客户、客户订单行、其他需求迁移至 basic-data，只修改页面组件与关联接口地址。
+-- 保留原页面、按钮、列、菜单关系及角色授权，不重建业务表、不移动或删除业务数据。
+USE `hk`;
+START TRANSACTION;
+
+UPDATE sys_page
+SET component = 'hk-basic-data/customers/index'
+WHERE component IN ('hk-mps/customers/index', 'hk-demand/customers/index', 'hk-mps/ibp/customer-information/index', 'hk-demand/ibp/customer-information/index', 'hk-basic-data/ibp/customer-information/index');
+
+UPDATE sys_page
+SET component = 'hk-basic-data/sales-orders/index'
+WHERE component IN ('hk-mps/sales-orders/index', 'hk-demand/sales-orders/index', 'hk-mps/ibp/order-information/index', 'hk-demand/ibp/order-information/index', 'hk-basic-data/ibp/order-information/index');
+
+UPDATE sys_page
+SET component = 'hk-basic-data/demands/index'
+WHERE component IN ('hk-mps/demands/index', 'hk-demand/demands/index');
+
+UPDATE sys_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/mps/') + 1))
+WHERE data_source LIKE '/mps/customer/%'
+   OR data_source LIKE '/mps/salesOrder/%'
+   OR data_source LIKE '/mps/demand/%';
+
+UPDATE sys_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/demand/') + 1))
+WHERE data_source LIKE '/demand/customer/%'
+   OR data_source LIKE '/demand/salesOrder/%'
+   OR data_source LIKE '/demand/demand/%';
+
+UPDATE sys_data_scope_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/mps/') + 1))
+WHERE data_source LIKE '/mps/customer/%'
+   OR data_source LIKE '/mps/salesOrder/%'
+   OR data_source LIKE '/mps/demand/%';
+
+UPDATE sys_data_scope_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/demand/') + 1))
+WHERE data_source LIKE '/demand/customer/%'
+   OR data_source LIKE '/demand/salesOrder/%'
+   OR data_source LIKE '/demand/demand/%';
+
+COMMIT;
+
+-- 2026-10-30：新增资源池耗材消耗页面、按钮与列；沿用基础数据菜单，不默认授予角色。
+
+INSERT INTO sys_menu (parent_id, menu_name, path, order_num, visible, status, icon, create_by, create_time)
+SELECT parent.id, '资源池耗材消耗', 'pool-consumables', 30, '0', '0', 'box', 'system', NOW()
+FROM sys_menu parent WHERE parent.path = 'ibp-basic-data'
+AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE path = 'pool-consumables');
+
+INSERT INTO sys_system_menu (system_id, menu_id)
+SELECT sm.system_id, child.id FROM sys_menu child
+JOIN sys_menu parent ON parent.id = child.parent_id
+JOIN sys_system_menu sm ON sm.menu_id = parent.id
+WHERE child.path = 'pool-consumables' AND parent.path = 'ibp-basic-data'
+AND NOT EXISTS (SELECT 1 FROM sys_system_menu target WHERE target.system_id = sm.system_id AND target.menu_id = child.id);
+
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
+SELECT 0, '资源池耗材消耗', 30, 'pool-consumables', 'hk-basic-data/pool-consumables/index', 'PoolConsumables', '0', '0', 'box', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/pool-consumables/index');
+
+INSERT INTO sys_menu_page (menu_id, page_id)
+SELECT m.id, p.id FROM sys_menu m JOIN sys_page p ON p.component = 'hk-basic-data/pool-consumables/index'
+WHERE m.path = 'pool-consumables'
+AND NOT EXISTS (SELECT 1 FROM sys_menu_page target WHERE target.menu_id = m.id AND target.page_id = p.id);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, '查询', 1, '0', 'system', NOW() FROM sys_page p
+WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '查询');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, '新增', 2, '0', 'system', NOW() FROM sys_page p
+WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '新增');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, '编辑', 3, '0', 'system', NOW() FROM sys_page p
+WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '编辑');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, '删除', 4, '0', 'system', NOW() FROM sys_page p
+WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '删除');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, '导入', 5, '0', 'system', NOW() FROM sys_page p
+WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '导入');
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, '导出', 6, '0', 'system', NOW() FROM sys_page p
+WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '导出');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'poolCode', '资源池编码', 'API', '/basic-data/resourcePool/labelValueOptions', 1, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'poolCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'poolName', '资源池名称', 'STRING', NULL, 2, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'poolName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'outputItemCode', '产出物料编码', 'API', '/basic-data/item/codeOptions', 3, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'outputItemCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'outputItemName', '产出物料名称', 'STRING', NULL, 4, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'outputItemName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'consumableItemCode', '耗材备件编码', 'API', '/basic-data/item/codeOptions', 5, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumableItemCode');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'consumableItemName', '耗材备件名称', 'STRING', NULL, 6, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumableItemName');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'consumptionBaseType', '消耗基数类型', 'ENUM', 'ConsumptionBaseType', 7, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumptionBaseType');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'consumptionRate', '消耗系数', 'NUMBER', NULL, 8, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumptionRate');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'effectiveFrom', '生效日期起', 'DATE', NULL, 9, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'effectiveFrom');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'effectiveTo', '生效日期止', 'DATE', NULL, 10, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'effectiveTo');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 11, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'status');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'createBy', '创建人', 'STRING', NULL, 12, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'createBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'createTime', '创建时间', 'DATETIME', NULL, 13, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'createTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'updateBy', '更新人', 'STRING', NULL, 14, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'updateBy');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'updateTime', '更新时间', 'DATETIME', NULL, 15, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'updateTime');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'remark', '备注', 'STRING', NULL, 16, '0', 'system', NOW()
+FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'remark');

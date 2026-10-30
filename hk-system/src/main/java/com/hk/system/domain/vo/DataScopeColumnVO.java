@@ -85,5 +85,11 @@ public class DataScopeColumnVO extends BaseVO {
      * 条件启用状态。
      */
     private String status;
+
+    /**
+     * 数据权限规则名称快照。
+     */
+    private String scopeName;
+
 }
 

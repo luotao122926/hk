@@ -13,6 +13,7 @@ import java.util.List;
  */
 @Data
 public class IntegrationHandleResult {
+
     /**
      * 请求数据数量。
      */

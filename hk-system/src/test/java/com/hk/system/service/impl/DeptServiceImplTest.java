@@ -71,7 +71,7 @@ class DeptServiceImplTest {
     @Test
     void insertsChildWithParentAncestors() {
         Dept parent = new Dept();
-        parent.setDeptId(101L);
+        parent.setId(101L);
         parent.setStatus(UserConstants.DEPT_NORMAL);
         parent.setAncestors("0,100");
         when(mapper.selectById(101L)).thenReturn(parent);
@@ -123,11 +123,10 @@ class DeptServiceImplTest {
         Dept dept = new Dept();
         dept.setDeptName("总部");
         Dept existing = new Dept();
-        existing.setDeptId(100L);
+        existing.setId(100L);
         when(mapper.checkDeptNameUnique("总部", UserConstants.DEPT_ROOT_ID)).thenReturn(existing);
 
-        assertEquals(UserConstants.NOT_UNIQUE, service.checkDeptNameUnique(dept));
-        assertEquals(UserConstants.DEPT_ROOT_ID, dept.getParentId());
+        assertEquals(UserConstants.NOT_UNIQUE, service.checkDeptNameUnique(dept.getDeptName(), dept.getParentId()));
         verify(mapper).checkDeptNameUnique("总部", UserConstants.DEPT_ROOT_ID);
     }
 }

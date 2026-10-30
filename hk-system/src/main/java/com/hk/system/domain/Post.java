@@ -1,12 +1,10 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,13 +24,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_post")
 public class Post extends BaseEntity {
-
-    /**
-     * 岗位序号
-     */
-    @TableId(value = "post_id", type = IdType.AUTO)
-    @Excel(name = "岗位序号", converter = NumericExcelConverter.class)
-    private Long postId;
 
     /**
      * 岗位编码
@@ -58,12 +49,6 @@ public class Post extends BaseEntity {
     private Integer postSort;
 
     /**
-     * 状态
-     */
-    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
-    private String status;
-
-    /**
      * 用户是否存在此岗位标识
      */
     @TableField(exist = false)
@@ -72,7 +57,7 @@ public class Post extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("postId", getPostId())
+                .append("id", getId())
                 .append("postCode", getPostCode())
                 .append("postName", getPostName())
                 .append("postSort", getPostSort())
@@ -83,5 +68,15 @@ public class Post extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

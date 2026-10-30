@@ -1,4 +1,5 @@
-/// <reference types="C:/project/hk/hk-ui/node_modules/.vue-global-types/vue_3.5_0.d.ts" />
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
 import {DataType} from '@hk/core';
 import {ref} from 'vue';
 import SystemButton from './SystemButton.vue';
@@ -8,9 +9,11 @@ import SystemDatePicker from './SystemDatePicker.vue';
 import SystemPagedSelectField from './SystemPagedSelectField.vue';
 import {useSystemDynamicQuery} from '../composables/useSystemDynamicQuery';
 
+const {defineProps, defineEmits, defineSlots, withDefaults,} = {};
 const props = withDefaults(defineProps(), {loading: false});
 const emit = defineEmits();
 const __VLS_slots = defineSlots();
+void __VLS_slots;
 const dialogOpen = ref(false);
 const valueScopes = {
     get form() {
@@ -48,18 +51,25 @@ function reset() {
     emit('reset');
 }
 
-debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {loading: false};
+void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
     ...{},
-    ...{},
 };
-let __VLS_elements;
 let __VLS_components;
+let __VLS_intrinsics;
 let __VLS_directives;
+void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
+// @ts-ignore
+__VLS_withDotValue(dynamicQuery, {});
+// @ts-ignore
+__VLS_withDotValue(DataType, {});
+// @ts-ignore
+__VLS_withDotValue(dialogOpen, {});
+void {};
 /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__field']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__field']} */
@@ -82,33 +92,39 @@ let __VLS_directives;
 ;
 /** @type {__VLS_StyleScopedClasses['is-date-range']} */
 ;
-__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ...{class: "system-dynamic-query-bar"},
 });
-__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ...{class: "system-dynamic-query-bar__fields"},
 });
-for (const [field] of __VLS_getVForSourceType((__VLS_ctx.dynamicQuery.selectedFields.value))) {
-    // @ts-ignore
-    [dynamicQuery,];
-    __VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({
+/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__fields']} */
+;
+const __VLS_0 = __VLS_tryAsConstant((dynamicQuery.value.selectedFields.value));
+for (const [field] of __VLS_vFor(__VLS_nonNull(__VLS_0))) {
+    __VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({
         key: (field.code),
         ...{class: ({'is-date-range': field.type === 'date-range'})},
         ...{class: "system-dynamic-query-bar__field"},
     });
-    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+    /** @type {__VLS_StyleScopedClasses['is-date-range']} */
+    ;
+    /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__field']} */
+    ;
+    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
         ...{class: "system-dynamic-query-bar__label"},
     });
+    /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__label']} */
+    ;
     (field.label);
-    if (field.dataType === __VLS_ctx.DataType.BOOLEAN || field.type === 'select') {
+    if (field.dataType === DataType.value.BOOLEAN || field.type === 'select') {
+        const __VLS_1 = SystemPagedSelectField;
         // @ts-ignore
-        [DataType,];
-        /** @type {[typeof SystemPagedSelectField, ]} */
-        ;
-        // @ts-ignore
-        const __VLS_0 = __VLS_asFunctionalComponent(SystemPagedSelectField, new SystemPagedSelectField({
-            ...{'onUpdate:modelValue': {}},
-            ...{'onLoadMore': {}},
+        const __VLS_2 = __VLS_asFunctionalComponent1(__VLS_1, new __VLS_1({
+            // @ts-ignore
+            ...{'onUpdate:modelValue': {}}, ...{'onLoadMore': {}},
             clearable: (true),
             disabled: (field.optionsLoading),
             hasMore: (field.optionsHasMore),
@@ -117,7 +133,7 @@ for (const [field] of __VLS_getVForSourceType((__VLS_ctx.dynamicQuery.selectedFi
             options: (field.options || []),
             placeholder: (field.optionsLoading ? '枚举加载中...' : field.placeholder || `请选择${field.label}`),
         }));
-        const __VLS_1 = __VLS_0({
+        const __VLS_3 = __VLS_2({
             ...{'onUpdate:modelValue': {}},
             ...{'onLoadMore': {}},
             clearable: (true),
@@ -127,293 +143,318 @@ for (const [field] of __VLS_getVForSourceType((__VLS_ctx.dynamicQuery.selectedFi
             modelValue: __VLS_ctx.query[field.code],
             options: (field.options || []),
             placeholder: (field.optionsLoading ? '枚举加载中...' : field.placeholder || `请选择${field.label}`),
-        }, ...__VLS_functionalComponentArgsRest(__VLS_0));
-        let __VLS_3;
-        let __VLS_4;
-        const __VLS_5 = ({'update:modelValue': {}},
-            {
-                'onUpdate:modelValue': (...[$event]) => {
-                    if (!(field.dataType === __VLS_ctx.DataType.BOOLEAN || field.type === 'select'))
-                        return;
-                    __VLS_ctx.setValue(field.code, $event);
+        }, ...__VLS_functionalComponentArgsRest(__VLS_2));
+        let __VLS_6;
+        const __VLS_7 = {
+            /** @type {typeof __VLS_6.'update:modelValue'} */
+            'onUpdate:modelValue': // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    __VLS_withDotValue(DataType, {});
+                    if (!(field.dataType === DataType.value.BOOLEAN || field.type === 'select'))
+                        throw 0;
+                    return (setValue(field.code, $event));
                     // @ts-ignore
-                    [query, setValue,];
-                }
-            });
-        const __VLS_6 = ({loadMore: {}},
-            {
-                onLoadMore: (...[$event]) => {
-                    if (!(field.dataType === __VLS_ctx.DataType.BOOLEAN || field.type === 'select'))
-                        return;
-                    __VLS_ctx.dynamicQuery.loadMoreOptions(field);
+                    [dynamicQuery, DataType, query,];
+                },
+        };
+        void __VLS_7;
+        const __VLS_8 = {
+            /** @type {typeof __VLS_6.loadMore} */
+            onLoadMore: // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    __VLS_withDotValue(DataType, {});
+                    if (!(field.dataType === DataType.value.BOOLEAN || field.type === 'select'))
+                        throw 0;
+                    return (dynamicQuery.value.loadMoreOptions(field));
                     // @ts-ignore
                     [dynamicQuery,];
-                }
-            });
-        var __VLS_2;
+                },
+        };
+        void __VLS_8;
+        var __VLS_4;
+        var __VLS_5;
     } else if (field.type === 'date' || field.type === 'datetime-local') {
-        /** @type {[typeof SystemDatePicker, ]} */
-        ;
+        const __VLS_9 = SystemDatePicker;
         // @ts-ignore
-        const __VLS_8 = __VLS_asFunctionalComponent(SystemDatePicker, new SystemDatePicker({
+        const __VLS_10 = __VLS_asFunctionalComponent1(__VLS_9, new __VLS_9({
+            // @ts-ignore
             ...{'onUpdate:modelValue': {}},
             modelValue: (String(__VLS_ctx.query[field.code] ?? '')),
             placeholder: (field.placeholder || `请选择${field.label}`),
             type: (field.type),
         }));
-        const __VLS_9 = __VLS_8({
+        const __VLS_11 = __VLS_10({
             ...{'onUpdate:modelValue': {}},
             modelValue: (String(__VLS_ctx.query[field.code] ?? '')),
             placeholder: (field.placeholder || `请选择${field.label}`),
             type: (field.type),
-        }, ...__VLS_functionalComponentArgsRest(__VLS_8));
-        let __VLS_11;
-        let __VLS_12;
-        const __VLS_13 = ({'update:modelValue': {}},
-            {
-                'onUpdate:modelValue': (...[$event]) => {
-                    if (!!(field.dataType === __VLS_ctx.DataType.BOOLEAN || field.type === 'select'))
-                        return;
+        }, ...__VLS_functionalComponentArgsRest(__VLS_10));
+        let __VLS_14;
+        const __VLS_15 = {
+            /** @type {typeof __VLS_14.'update:modelValue'} */
+            'onUpdate:modelValue': // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    __VLS_withDotValue(DataType, {});
+                    if (!!(field.dataType === DataType.value.BOOLEAN || field.type === 'select'))
+                        throw 0;
                     if (!(field.type === 'date' || field.type === 'datetime-local'))
-                        return;
-                    __VLS_ctx.setValue(field.code, $event);
+                        throw 0;
+                    return (setValue(field.code, $event));
                     // @ts-ignore
-                    [query, setValue,];
-                }
-            });
-        var __VLS_10;
+                    [query,];
+                },
+        };
+        void __VLS_15;
+        var __VLS_12;
+        var __VLS_13;
     } else if (field.type === 'date-range') {
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
             ...{class: "system-dynamic-query-bar__date-range"},
         });
-        /** @type {[typeof SystemDatePicker, ]} */
+        /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__date-range']} */
         ;
+        const __VLS_16 = SystemDatePicker;
         // @ts-ignore
-        const __VLS_15 = __VLS_asFunctionalComponent(SystemDatePicker, new SystemDatePicker({
+        const __VLS_17 = __VLS_asFunctionalComponent1(__VLS_16, new __VLS_16({
+            // @ts-ignore
             ...{'onUpdate:modelValue': {}},
-            modelValue: (String(__VLS_ctx.query[__VLS_ctx.intervalKey(field.code, 'start')] ?? '')),
+            modelValue: (String(__VLS_ctx.query[intervalKey(field.code, 'start')] ?? '')),
             placeholder: "开始日期",
             type: "date",
         }));
-        const __VLS_16 = __VLS_15({
+        const __VLS_18 = __VLS_17({
             ...{'onUpdate:modelValue': {}},
-            modelValue: (String(__VLS_ctx.query[__VLS_ctx.intervalKey(field.code, 'start')] ?? '')),
+            modelValue: (String(__VLS_ctx.query[intervalKey(field.code, 'start')] ?? '')),
             placeholder: "开始日期",
             type: "date",
-        }, ...__VLS_functionalComponentArgsRest(__VLS_15));
-        let __VLS_18;
-        let __VLS_19;
-        const __VLS_20 = ({'update:modelValue': {}},
-            {
-                'onUpdate:modelValue': (...[$event]) => {
-                    if (!!(field.dataType === __VLS_ctx.DataType.BOOLEAN || field.type === 'select'))
-                        return;
+        }, ...__VLS_functionalComponentArgsRest(__VLS_17));
+        let __VLS_21;
+        const __VLS_22 = {
+            /** @type {typeof __VLS_21.'update:modelValue'} */
+            'onUpdate:modelValue': // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    __VLS_withDotValue(DataType, {});
+                    if (!!(field.dataType === DataType.value.BOOLEAN || field.type === 'select'))
+                        throw 0;
                     if (!!(field.type === 'date' || field.type === 'datetime-local'))
-                        return;
+                        throw 0;
                     if (!(field.type === 'date-range'))
-                        return;
-                    __VLS_ctx.setValue(__VLS_ctx.intervalKey(field.code, 'start'), $event);
+                        throw 0;
+                    return (setValue(intervalKey(field.code, 'start'), $event));
                     // @ts-ignore
-                    [query, setValue, intervalKey, intervalKey,];
-                }
-            });
-        var __VLS_17;
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+                    [query,];
+                },
+        };
+        void __VLS_22;
+        var __VLS_19;
+        var __VLS_20;
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
             ...{class: "system-dynamic-query-bar__date-separator"},
         });
-        /** @type {[typeof SystemDatePicker, ]} */
+        /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__date-separator']} */
         ;
+        const __VLS_23 = SystemDatePicker;
         // @ts-ignore
-        const __VLS_22 = __VLS_asFunctionalComponent(SystemDatePicker, new SystemDatePicker({
+        const __VLS_24 = __VLS_asFunctionalComponent1(__VLS_23, new __VLS_23({
+            // @ts-ignore
             ...{'onUpdate:modelValue': {}},
-            modelValue: (String(__VLS_ctx.query[__VLS_ctx.intervalKey(field.code, 'end')] ?? '')),
+            modelValue: (String(__VLS_ctx.query[intervalKey(field.code, 'end')] ?? '')),
             placeholder: "结束日期",
             type: "date",
         }));
-        const __VLS_23 = __VLS_22({
+        const __VLS_25 = __VLS_24({
             ...{'onUpdate:modelValue': {}},
-            modelValue: (String(__VLS_ctx.query[__VLS_ctx.intervalKey(field.code, 'end')] ?? '')),
+            modelValue: (String(__VLS_ctx.query[intervalKey(field.code, 'end')] ?? '')),
             placeholder: "结束日期",
             type: "date",
-        }, ...__VLS_functionalComponentArgsRest(__VLS_22));
-        let __VLS_25;
-        let __VLS_26;
-        const __VLS_27 = ({'update:modelValue': {}},
-            {
-                'onUpdate:modelValue': (...[$event]) => {
-                    if (!!(field.dataType === __VLS_ctx.DataType.BOOLEAN || field.type === 'select'))
-                        return;
+        }, ...__VLS_functionalComponentArgsRest(__VLS_24));
+        let __VLS_28;
+        const __VLS_29 = {
+            /** @type {typeof __VLS_28.'update:modelValue'} */
+            'onUpdate:modelValue': // @ts-ignore
+                (...[$event]) => {
+                    void $event;
+                    __VLS_withDotValue(DataType, {});
+                    if (!!(field.dataType === DataType.value.BOOLEAN || field.type === 'select'))
+                        throw 0;
                     if (!!(field.type === 'date' || field.type === 'datetime-local'))
-                        return;
+                        throw 0;
                     if (!(field.type === 'date-range'))
-                        return;
-                    __VLS_ctx.setValue(__VLS_ctx.intervalKey(field.code, 'end'), $event);
+                        throw 0;
+                    return (setValue(intervalKey(field.code, 'end'), $event));
                     // @ts-ignore
-                    [query, setValue, intervalKey, intervalKey,];
-                }
-            });
-        var __VLS_24;
+                    [query,];
+                },
+        };
+        void __VLS_29;
+        var __VLS_26;
+        var __VLS_27;
     } else {
-        __VLS_asFunctionalElement(__VLS_elements.input)({
+        __VLS_asFunctionalElement1(__VLS_intrinsics.input)({
             ...{
-                onInput: (...[$event]) => {
-                    if (!!(field.dataType === __VLS_ctx.DataType.BOOLEAN || field.type === 'select'))
-                        return;
-                    if (!!(field.type === 'date' || field.type === 'datetime-local'))
-                        return;
-                    if (!!(field.type === 'date-range'))
-                        return;
-                    __VLS_ctx.setInputValue(field.code, $event);
-                    // @ts-ignore
-                    [setInputValue,];
-                }
+                onInput: // @ts-ignore
+                    (...[$event]) => {
+                        void $event;
+                        __VLS_withDotValue(DataType, {});
+                        if (!!(field.dataType === DataType.value.BOOLEAN || field.type === 'select'))
+                            throw 0;
+                        if (!!(field.type === 'date' || field.type === 'datetime-local'))
+                            throw 0;
+                        if (!!(field.type === 'date-range'))
+                            throw 0;
+                        return (setInputValue(field.code, $event));
+                        // @ts-ignore
+                        [];
+                    }
             },
-            ...{onKeyup: (__VLS_ctx.search)},
+            ...{onKeyup: (search)},
             placeholder: (field.placeholder || `请输入${field.label}`),
             step: (field.type === 'number' ? 'any' : undefined),
             type: (field.type || 'text'),
             value: (String(__VLS_ctx.query[field.code] ?? '')),
         });
-        // @ts-ignore
-        [query, search,];
     }
+    // @ts-ignore
+    [query,];
 }
-__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ...{class: "system-dynamic-query-bar__actions"},
 });
-/** @type {[typeof SystemButton, typeof SystemButton, ]} */
-;
-// @ts-ignore
-const __VLS_29 = __VLS_asFunctionalComponent(SystemButton, new SystemButton({
-    ...{'onClick': {}},
-    disabled: (__VLS_ctx.loading),
-    ...{class: "system-dynamic-query-bar__search"},
-    dataButtonName: "查询",
-    variant: "query",
-}));
-const __VLS_30 = __VLS_29({
-    ...{'onClick': {}},
-    disabled: (__VLS_ctx.loading),
-    ...{class: "system-dynamic-query-bar__search"},
-    dataButtonName: "查询",
-    variant: "query",
-}, ...__VLS_functionalComponentArgsRest(__VLS_29));
-let __VLS_32;
-let __VLS_33;
-const __VLS_34 = ({click: {}},
-    {onClick: (__VLS_ctx.search)});
-const {default: __VLS_35} = __VLS_31.slots;
-// @ts-ignore
-[search, loading,];
-(__VLS_ctx.loading ? '查询中...' : '查询');
-// @ts-ignore
-[loading,];
-var __VLS_31;
-__VLS_asFunctionalSlot(__VLS_slots.actions)({});
-/** @type {[typeof SystemMoreActions, typeof SystemMoreActions, ]} */
-;
-// @ts-ignore
-const __VLS_37 = __VLS_asFunctionalComponent(SystemMoreActions, new SystemMoreActions({}));
-const __VLS_38 = __VLS_37({}, ...__VLS_functionalComponentArgsRest(__VLS_37));
-const {default: __VLS_40} = __VLS_39.slots;
-/** @type {[typeof SystemButton, typeof SystemButton, ]} */
-;
-// @ts-ignore
-const __VLS_41 = __VLS_asFunctionalComponent(SystemButton, new SystemButton({
-    ...{'onClick': {}},
-    dataButtonAccessIgnore: "true",
-    variant: "ghost",
-}));
-const __VLS_42 = __VLS_41({
-    ...{'onClick': {}},
-    dataButtonAccessIgnore: "true",
-    variant: "ghost",
-}, ...__VLS_functionalComponentArgsRest(__VLS_41));
-let __VLS_44;
-let __VLS_45;
-const __VLS_46 = ({click: {}},
-    {
-        onClick: (...[$event]) => {
-            __VLS_ctx.dialogOpen = true;
-            // @ts-ignore
-            [dialogOpen,];
-        }
-    });
-const {default: __VLS_47} = __VLS_43.slots;
-var __VLS_43;
-/** @type {[typeof SystemButton, typeof SystemButton, ]} */
-;
-// @ts-ignore
-const __VLS_48 = __VLS_asFunctionalComponent(SystemButton, new SystemButton({
-    ...{'onClick': {}},
-    dataButtonName: "重置",
-    variant: "ghost",
-}));
-const __VLS_49 = __VLS_48({
-    ...{'onClick': {}},
-    dataButtonName: "重置",
-    variant: "ghost",
-}, ...__VLS_functionalComponentArgsRest(__VLS_48));
-let __VLS_51;
-let __VLS_52;
-const __VLS_53 = ({click: {}},
-    {onClick: (__VLS_ctx.reset)});
-const {default: __VLS_54} = __VLS_50.slots;
-// @ts-ignore
-[reset,];
-var __VLS_50;
-__VLS_asFunctionalSlot(__VLS_slots.moreActions)({});
-var __VLS_39;
-/** @type {[typeof SystemQueryFieldDialog, ]} */
-;
-// @ts-ignore
-const __VLS_56 = __VLS_asFunctionalComponent(SystemQueryFieldDialog, new SystemQueryFieldDialog({
-    ...{'onClose': {}},
-    ...{'onConfirm': {}},
-    fields: (__VLS_ctx.dynamicQuery.availableFields.value),
-    open: (__VLS_ctx.dialogOpen),
-    selectedCodes: (__VLS_ctx.dynamicQuery.selectedCodes.value),
-}));
-const __VLS_57 = __VLS_56({
-    ...{'onClose': {}},
-    ...{'onConfirm': {}},
-    fields: (__VLS_ctx.dynamicQuery.availableFields.value),
-    open: (__VLS_ctx.dialogOpen),
-    selectedCodes: (__VLS_ctx.dynamicQuery.selectedCodes.value),
-}, ...__VLS_functionalComponentArgsRest(__VLS_56));
-let __VLS_59;
-let __VLS_60;
-const __VLS_61 = ({close: {}},
-    {
-        onClose: (...[$event]) => {
-            __VLS_ctx.dialogOpen = false;
-            // @ts-ignore
-            [dynamicQuery, dynamicQuery, dialogOpen, dialogOpen,];
-        }
-    });
-const __VLS_62 = ({confirm: {}},
-    {onConfirm: (__VLS_ctx.confirmFields)});
-// @ts-ignore
-[confirmFields,];
-var __VLS_58;
-/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__fields']} */
-;
-/** @type {__VLS_StyleScopedClasses['is-date-range']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__field']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__label']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__date-range']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__date-separator']} */
-;
 /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__actions']} */
 ;
+const __VLS_30 = SystemButton || SystemButton;
+// @ts-ignore
+const __VLS_31 = __VLS_asFunctionalComponent1(__VLS_30, new __VLS_30({
+    // @ts-ignore
+    ...{'onClick': {}},
+    disabled: (__VLS_ctx.loading), ...{class: "system-dynamic-query-bar__search"},
+    dataButtonName: "查询",
+    variant: "query",
+}));
+const __VLS_32 = __VLS_31({
+    ...{'onClick': {}},
+    disabled: (__VLS_ctx.loading),
+    ...{class: "system-dynamic-query-bar__search"},
+    dataButtonName: "查询",
+    variant: "query",
+}, ...__VLS_functionalComponentArgsRest(__VLS_31));
+let __VLS_35;
+const __VLS_36 = {
+    /** @type {typeof __VLS_35.click} */
+    onClick: (search),
+};
+void __VLS_36;
 /** @type {__VLS_StyleScopedClasses['system-dynamic-query-bar__search']} */
 ;
+const {default: __VLS_37} = __VLS_nonNull(__VLS_33.slots);
+(__VLS_ctx.loading ? '查询中...' : '查询');
+// @ts-ignore
+[loading, loading,];
+var __VLS_33;
+var __VLS_34;
+__VLS_asFunctionalSlot(__VLS_slots.actions)({});
+const __VLS_39 = SystemMoreActions || SystemMoreActions;
+// @ts-ignore
+const __VLS_40 = __VLS_asFunctionalComponent1(__VLS_39, new __VLS_39({
+// @ts-ignore
+}));
+const __VLS_41 = __VLS_40({}, ...__VLS_functionalComponentArgsRest(__VLS_40));
+const {default: __VLS_44} = __VLS_nonNull(__VLS_42.slots);
+const __VLS_45 = SystemButton || SystemButton;
+// @ts-ignore
+const __VLS_46 = __VLS_asFunctionalComponent1(__VLS_45, new __VLS_45({
+    // @ts-ignore
+    ...{'onClick': {}}, dataButtonAccessIgnore: "true", variant: "ghost",
+}));
+const __VLS_47 = __VLS_46({
+    ...{'onClick': {}},
+    dataButtonAccessIgnore: "true",
+    variant: "ghost",
+}, ...__VLS_functionalComponentArgsRest(__VLS_46));
+let __VLS_50;
+const __VLS_51 = {
+    /** @type {typeof __VLS_50.click} */
+    onClick: // @ts-ignore
+        (...[$event]) => {
+            void $event;
+            return (dialogOpen.value = true);
+            // @ts-ignore
+            [dialogOpen,];
+        },
+};
+void __VLS_51;
+const {default: __VLS_52} = __VLS_nonNull(__VLS_48.slots);
+// @ts-ignore
+[];
+var __VLS_48;
+var __VLS_49;
+const __VLS_53 = SystemButton || SystemButton;
+// @ts-ignore
+const __VLS_54 = __VLS_asFunctionalComponent1(__VLS_53, new __VLS_53({
+    // @ts-ignore
+    ...{'onClick': {}}, dataButtonName: "重置", variant: "ghost",
+}));
+const __VLS_55 = __VLS_54({
+    ...{'onClick': {}},
+    dataButtonName: "重置",
+    variant: "ghost",
+}, ...__VLS_functionalComponentArgsRest(__VLS_54));
+let __VLS_58;
+const __VLS_59 = {
+    /** @type {typeof __VLS_58.click} */
+    onClick: (reset),
+};
+void __VLS_59;
+const {default: __VLS_60} = __VLS_nonNull(__VLS_56.slots);
+// @ts-ignore
+[];
+var __VLS_56;
+var __VLS_57;
+__VLS_asFunctionalSlot(__VLS_slots.moreActions)({});
+// @ts-ignore
+[];
+var __VLS_42;
+const __VLS_62 = SystemQueryFieldDialog;
+// @ts-ignore
+const __VLS_63 = __VLS_asFunctionalComponent1(__VLS_62, new __VLS_62({
+    // @ts-ignore
+    ...{'onClose': {}}, ...{'onConfirm': {}},
+    fields: (dynamicQuery.value.availableFields.value),
+    open: (dialogOpen.value),
+    selectedCodes: (dynamicQuery.value.selectedCodes.value),
+}));
+const __VLS_64 = __VLS_63({
+    ...{'onClose': {}},
+    ...{'onConfirm': {}},
+    fields: (dynamicQuery.value.availableFields.value),
+    open: (dialogOpen.value),
+    selectedCodes: (dynamicQuery.value.selectedCodes.value),
+}, ...__VLS_functionalComponentArgsRest(__VLS_63));
+let __VLS_67;
+const __VLS_68 = {
+    /** @type {typeof __VLS_67.close} */
+    onClose: // @ts-ignore
+        (...[$event]) => {
+            void $event;
+            return (dialogOpen.value = false);
+            // @ts-ignore
+            [dynamicQuery, dynamicQuery, dialogOpen, dialogOpen,];
+        },
+};
+void __VLS_68;
+const __VLS_69 = {
+    /** @type {typeof __VLS_67.confirm} */
+    onConfirm: (confirmFields),
+};
+void __VLS_69;
+var __VLS_65;
+var __VLS_66;
+// @ts-ignore
+[];
 const __VLS_base = (await import('vue')).defineComponent({
     __typeEmits: {},
     __typeProps: {},

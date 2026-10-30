@@ -7,7 +7,7 @@ import jakarta.validation.Payload;
 import java.lang.annotation.*;
 
 /**
- * 根据枚举名称校验字符串属性，空值由必填注解独立控制。
+ * 根据枚举名称或基础枚举业务编码校验字符串属性，空值由必填注解独立控制。
  *
  * @author hk
  * @date 2026-10-15 16:00:00
@@ -24,6 +24,20 @@ public @interface EnumValue {
      * @return 枚举类型
      */
     Class<? extends Enum<?>> value();
+
+    /**
+     * 是否使用基础枚举的业务编码，默认仍使用枚举名称。
+     *
+     * @return 使用业务编码时返回真
+     */
+    boolean useCode() default false;
+
+    /**
+     * 是否使用基础枚举的展示值，不能与业务编码模式同时启用。
+     *
+     * @return 使用展示值时返回真
+     */
+    boolean useValue() default false;
 
     /**
      * 获取校验失败提示。

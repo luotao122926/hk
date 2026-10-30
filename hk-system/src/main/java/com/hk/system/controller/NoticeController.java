@@ -58,7 +58,7 @@ public class NoticeController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Notice> list = noticeService.selectNoticeList(noticeConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage,
-                item -> new LabelValue<>(item.getNoticeTitle(), item.getNoticeId())));
+                item -> new LabelValue<>(item.getNoticeTitle(), item.getId())));
     }
 
     /**

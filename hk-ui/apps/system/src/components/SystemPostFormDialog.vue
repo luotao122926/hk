@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const localModel = reactive<PostRow>({
-  postId: undefined,
+  id: undefined,
   postCode: '',
   postName: '',
   postSort: 0,
@@ -31,7 +31,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(localModel, {
-        postId: undefined,
+        id: undefined,
         postCode: '',
         postName: '',
         postSort: 0,

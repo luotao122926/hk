@@ -1,31 +1,26 @@
 package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.convert.ItemConvert;
-import com.hk.basicdata.convert.ProductGroupConvert;
+import com.hk.basicdata.constant.ItemConstants;
+import com.hk.basicdata.convert.ProductFamilyConvert;
 import com.hk.basicdata.domain.Item;
-import com.hk.basicdata.domain.ProductGroup;
+import com.hk.basicdata.domain.ProductFamily;
 import com.hk.basicdata.domain.dto.ItemDTO;
 import com.hk.basicdata.domain.vo.ItemVO;
-import com.hk.basicdata.domain.vo.ProductGroupVO;
+import com.hk.basicdata.domain.vo.ProductFamilyVO;
 import com.hk.basicdata.mapper.ItemMapper;
-import com.hk.basicdata.mapper.ProductGroupMapper;
+import com.hk.basicdata.mapper.ProductFamilyMapper;
 import com.hk.basicdata.service.IItemService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.security.utils.DictUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 物料主数据服务实现。
@@ -40,13 +35,10 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     private ItemMapper itemMapper;
 
     @Resource
-    private ItemConvert itemConvert;
+    private ProductFamilyMapper productFamilyMapper;
 
     @Resource
-    private ProductGroupMapper productGroupMapper;
-
-    @Resource
-    private ProductGroupConvert productGroupConvert;
+    private ProductFamilyConvert productFamilyConvert;
 
     /**
      * 根据条件查询物料主数据列表。
@@ -56,7 +48,9 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
      */
     @Override
     public List<ItemVO> selectItemList(ItemDTO query) {
-        List<ItemVO> rows = queryWithDataPermission(ItemMapper.class, "selectItemList", () -> itemMapper.selectItemList(query));
+        List<ItemVO> rows = queryWithDataPermission(ItemMapper.class, "selectItemList",
+                Item.class, "i", Map.of("productFamilyName", "pg.product_family_name"),
+                () -> itemMapper.selectItemList(query));
         return invoke(rows, true);
     }
 
@@ -64,7 +58,7 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
      * 批量组装产品组，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows 已经过主查询权限过滤的列表数据
+     * @param rows           已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -73,30 +67,31 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
         if (rows == null || rows.isEmpty()) {
             return rows;
         }
-        Set<Long> ids = new LinkedHashSet<>();
+        Set<String> ids = new LinkedHashSet<>();
         for (ItemVO row : rows) {
-            if (row.getProductGroupId() != null && row.getProductGroupId() > 0L) {
-                ids.add(row.getProductGroupId());
+            if (StringUtils.isNotBlank(row.getProductFamilyId())) {
+                ids.add(row.getProductFamilyId());
             }
         }
-        List<Long> relatedIds = new ArrayList<>(ids);
-        Map<Long, ProductGroupVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<ProductGroup> related;
+        List<String> relatedIds = new ArrayList<>(ids);
+        Map<String, ProductFamilyVO> relatedById = new HashMap<>();
+        List<ProductFamily> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(ProductGroupMapper.class, "selectList",
-                        () -> productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch)));
+                return queryWithDataPermission(ProductFamilyMapper.class, "selectList",
+                        Map.of("productFamilyName", "product_family.product_family_name",
+                                "productFamilyId", "cast(product_family.id as char(20))"),
+                        () -> productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch)));
             } else {
-                related = productGroupMapper.selectList(Wrappers.<ProductGroup>lambdaQuery().in(ProductGroup::getId, batch));
+                return productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
             }
-            for (ProductGroup record : related) {
-                relatedById.put(record.getId(), productGroupConvert.toVo(record));
-            }
+        });
+        for (ProductFamily record : related) {
+            relatedById.put(String.valueOf(record.getId()), productFamilyConvert.toVo(record));
         }
         for (ItemVO row : rows) {
-            row.setProductGroup(relatedById.get(row.getProductGroupId()));
+            ProductFamilyVO productFamily = relatedById.get(row.getProductFamilyId());
+            row.setProductFamily(productFamily);
+            row.setProductFamilyName(productFamily == null ? null : productFamily.getProductFamilyName());
         }
         return rows;
     }
@@ -112,34 +107,26 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     }
 
     /**
-     * 校验物料代码是否唯一。
+     * 仅根据物料代码校验唯一性，不排除当前记录。
      *
-     * @param dto 物料主数据
-     * @return 唯一时返回 true
+     * @param itemCode 物料代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkMaterialCodeUnique(ItemDTO dto) {
-        Item item = itemConvert.toEntity(dto);
-        long materialId = StringUtils.isNull(item.getId()) ? -1L : item.getId();
-        ItemVO source = itemMapper.selectByMaterialCode(item.getMaterialCode());
-        Item existingMaterial = source == null ? null : itemConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingMaterial)
-                || existingMaterial.getId() == materialId;
+    public boolean checkItemCodeUnique(String itemCode) {
+        return itemMapper.selectByItemCode(itemCode) == null;
     }
 
     /**
-     * 校验并补全产品组信息。
+     * 校验计量单位字典引用有效性。
      *
-     * @param item 物料主数据
+     * @param dto 物料主数据
      */
     @Override
-    public void normalizeProductGroup(Item item) {
-        ProductGroup productGroup = productGroupMapper.selectById(item.getProductGroupId());
-        if (StringUtils.isNull(productGroup)) {
-            throw new ServiceException("所选产品组不存在");
+    public void validateReferences(ItemDTO dto) {
+        if (!DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE).contains(dto.getUom())) {
+            throw new ServiceException("计量单位不在启用的数据字典中");
         }
-        item.setProductGroupCode(productGroup.getProductGroupCode());
-        item.setProductGroupName(productGroup.getProductGroupName());
     }
 
     /**
@@ -160,4 +147,6 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
         }
         return removeBatchByIds(itemIds) ? ids.length : 0;
     }
+
+
 }

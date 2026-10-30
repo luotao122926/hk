@@ -17,7 +17,7 @@ export function usePagePermissions(initialContext?: PermissionContext) {
     const columnPermissionConfigured = ref(true)
     const loading = ref(false)
     const loaded = ref(false)
-    const unrestricted = computed(() => String(getUserProfile()?.userId || '') === '1')
+    const unrestricted = computed(() => String(getUserProfile()?.id || '') === '1')
     const columnUnrestricted = computed(() => unrestricted.value
         || (loaded.value && !columnPermissionConfigured.value))
 

@@ -1,8 +1,8 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -25,15 +25,14 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class Dept extends BaseEntity {
 
     /**
-     * 部门ID
-     */
-    @TableId(value = "dept_id", type = IdType.AUTO)
-    private Long deptId;
-
-    /**
      * 父部门ID
      */
     private Long parentId;
+
+    /**
+     * 上级部门名称快照。
+     */
+    private String parentDeptName;
 
     /**
      * 祖级列表
@@ -72,11 +71,6 @@ public class Dept extends BaseEntity {
     private String email;
 
     /**
-     * 部门状态
-     */
-    private String status;
-
-    /**
      * 删除标志
      */
     private String delFlag;
@@ -84,7 +78,7 @@ public class Dept extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("deptId", getDeptId())
+                .append("id", getId())
                 .append("parentId", getParentId())
                 .append("ancestors", getAncestors())
                 .append("deptName", getDeptName())
@@ -99,5 +93,16 @@ public class Dept extends BaseEntity {
                 .append("updateBy", getUpdateBy())
                 .append("updateTime", getUpdateTime())
                 .toString();
+    }
+
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

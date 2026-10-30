@@ -19,6 +19,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 计算规则管理接口。
@@ -78,7 +79,7 @@ public class CalculationRuleController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody CalculationRuleDTO request) {
         CalculationRule rule = calculationRuleConvert.toEntity(request);
-        if (!calculationRuleService.checkRuleCodeUnique(rule)) {
+        if (!calculationRuleService.checkRuleCodeUnique(rule.getRuleCode())) {
             return error("新增规则'" + rule.getRuleName() + "'失败，规则编码已存在");
         }
         calculationRuleService.validateRule(request);
@@ -95,7 +96,13 @@ public class CalculationRuleController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody CalculationRuleDTO request) {
         CalculationRule rule = calculationRuleConvert.toEntity(request);
-        if (!calculationRuleService.checkRuleCodeUnique(rule)) {
+        CalculationRule original = rule.getId() == null ? null
+                : calculationRuleService.getById(rule.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getRuleCode(), rule.getRuleCode())
+                && !calculationRuleService.checkRuleCodeUnique(rule.getRuleCode())) {
             return error("修改规则'" + rule.getRuleName() + "'失败，规则编码已存在");
         }
         calculationRuleService.validateRule(request);

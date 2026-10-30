@@ -33,7 +33,7 @@ export function useNoticeReadUsers() {
     async function openDialog(notice) {
         currentNotice.value = notice;
         title.value = notice.noticeTitle || '公告';
-        query.noticeId = String(notice.noticeId || '');
+        query.noticeId = String(notice.id || '');
         query.searchValue = '';
         query.pageNum = 1;
         open.value = true;

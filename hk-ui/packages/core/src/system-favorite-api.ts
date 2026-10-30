@@ -1,7 +1,7 @@
 import {request} from './request'
 
 export interface FavoritePage {
-    favoriteId: string | number
+    id: string | number
     systemId: string | number
     systemCode?: string
     systemName: string
