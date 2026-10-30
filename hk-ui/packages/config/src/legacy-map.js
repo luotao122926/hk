@@ -11,17 +11,12 @@ export const legacyMigrationMap = [
         notes: 'Move login, register, unlock and token-related UI into the auth app first.'
     },
     {
-        service: 'demand',
-        sourceModules: [
-            'src/views/demand/**',
-            'src/api/demand/**'
-        ],
-        targetApp: 'apps/demand',
-        notes: 'Demand pages can be migrated as a standalone domain without waiting for system pages.'
-    },
-    {
         service: 'basicData',
         sourceModules: [
+            'src/views/demand/**',
+            'src/api/demand/**',
+            'src/views/customer/**',
+            'src/api/customer/**',
             'src/views/item/**',
             'src/api/item/**'
         ],

@@ -1,4 +1,9 @@
+import TransferPathsPage from '../basic-data/src/pages/TransferPathsPage.vue'
+import SupplyMethodsPage from '../basic-data/src/pages/SupplyMethodsPage.vue'
 import ResourcePoolsPage from '../basic-data/src/pages/ResourcePoolsPage.vue'
+import ShiftRulesPage from '../basic-data/src/pages/ShiftRulesPage.vue'
+import HolidayRulesPage from '../basic-data/src/pages/HolidayRulesPage.vue'
+import ExceptionCalendarsPage from '../basic-data/src/pages/ExceptionCalendarsPage.vue'
 import PoolItemMatricesPage from '../basic-data/src/pages/PoolItemMatricesPage.vue'
 import PoolCapacityBucketsPage from '../basic-data/src/pages/PoolCapacityBucketsPage.vue'
 import ResourcesPage from '../basic-data/src/pages/ResourcesPage.vue'
@@ -8,9 +13,9 @@ import {isRetiredPage} from './pageNavigationResources'
 // 工作流页面在系统/业务平台嵌入时也需要加载其公共视觉令牌和布局样式。
 import '../workflow/src/assets/workflow-ui.css'
 
-const CustomersPage = defineAsyncComponent(() => import('../demand/src/pages/CustomersPage.vue'))
-const SalesOrdersPage = defineAsyncComponent(() => import('../demand/src/pages/SalesOrdersPage.vue'))
-const DemandsPage = defineAsyncComponent(() => import('../demand/src/pages/DemandsPage.vue'))
+const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'))
+const SalesOrdersPage = defineAsyncComponent(() => import('../basic-data/src/pages/SalesOrdersPage.vue'))
+const DemandsPage = defineAsyncComponent(() => import('../basic-data/src/pages/DemandsPage.vue'))
 const EquipmentsPage = defineAsyncComponent(() => import('../basic-data/src/pages/EquipmentsPage.vue'))
 const ItemsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemsPage.vue'))
 const ItemSpecificationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSpecificationsPage.vue'))
@@ -70,6 +75,16 @@ const WorkflowApplicationDetailPage = defineAsyncComponent(() => import('../work
 const WorkflowOutboxAdminPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowOutboxAdminPage.vue'))
 
 const pageComponents: Record<string, Component> = {
+    'transfer-paths': TransferPathsPage,
+    'hk-basic-data/transfer-paths/index': TransferPathsPage,
+    'supply-methods': SupplyMethodsPage,
+    'hk-basic-data/supply-methods/index': SupplyMethodsPage,
+    'shift-rules': ShiftRulesPage,
+    'hk-basic-data/shift-rules/index': ShiftRulesPage,
+    'holiday-rules': HolidayRulesPage,
+    'hk-basic-data/holiday-rules/index': HolidayRulesPage,
+    'exception-calendars': ExceptionCalendarsPage,
+    'hk-basic-data/exception-calendars/index': ExceptionCalendarsPage,
     'pool-item-matrices': PoolItemMatricesPage,
     'hk-basic-data/pool-item-matrices/index': PoolItemMatricesPage,
     'pool-capacity-buckets': PoolCapacityBucketsPage,
@@ -79,48 +94,47 @@ const pageComponents: Record<string, Component> = {
     'resources': ResourcesPage,
     'hk-basic-data/resources/index': ResourcesPage,
     'sales-orders': SalesOrdersPage,
-    'hk-demand/sales-orders/index': SalesOrdersPage,
-    'hk-demand/ibp/order-information/index': SalesOrdersPage,
+    'hk-basic-data/sales-orders/index': SalesOrdersPage,
+    'hk-basic-data/ibp/order-information/index': SalesOrdersPage,
     'demands': DemandsPage,
-    'hk-demand/demands/index': DemandsPage,
-    'hk-demand/customers/index': CustomersPage,
+    'hk-basic-data/demands/index': DemandsPage,
     customers: CustomersPage,
     'customer-information': CustomersPage,
     'hk-basic-data/customers/index': CustomersPage,
-    'hk-demand/ibp/customer-information/index': CustomersPage,
+    'hk-basic-data/ibp/customer-information/index': CustomersPage,
     equipments: EquipmentsPage,
     'equipment-information': EquipmentsPage,
     'hk-basic-data/equipments/index': EquipmentsPage,
-    'hk-demand/ibp/equipment-information/index': EquipmentsPage,
+    'hk-mps/ibp/equipment-information/index': EquipmentsPage,
     item: ItemsPage,
     items: ItemsPage,
     'material-data': ItemsPage,
     'hk-basic-data/items/index': ItemsPage,
-    'hk-demand/ibp/material-data/index': ItemsPage,
+    'hk-mps/ibp/material-data/index': ItemsPage,
     'item-specifications': ItemSpecificationsPage,
     'hk-basic-data/item-specifications/index': ItemSpecificationsPage,
     'item-substitutes': ItemSubstitutesPage,
     'substitute-material-data': ItemSubstitutesPage,
     'hk-basic-data/item-substitutes/index': ItemSubstitutesPage,
-    'hk-demand/ibp/substitute-material-data/index': ItemSubstitutesPage,
+    'hk-mps/ibp/substitute-material-data/index': ItemSubstitutesPage,
     organizations: OrganizationsPage,
     'production-organization': OrganizationsPage,
     'hk-basic-data/organizations/index': OrganizationsPage,
-    'hk-demand/ibp/production-organization/index': OrganizationsPage,
+    'hk-mps/ibp/production-organization/index': OrganizationsPage,
     'product-families': ProductFamiliesPage,
     'product-family': ProductFamiliesPage,
     'hk-basic-data/product-families/index': ProductFamiliesPage,
-    'hk-demand/ibp/product-family/index': ProductFamiliesPage,
+    'hk-mps/ibp/product-family/index': ProductFamiliesPage,
     'product-group-specifications': ProductGroupSpecificationsPage,
     'hk-basic-data/product-group-specifications/index': ProductGroupSpecificationsPage,
     'production-lines': ProductionLinesPage,
     'production-line': ProductionLinesPage,
     'hk-basic-data/production-lines/index': ProductionLinesPage,
-    'hk-demand/ibp/production-line/index': ProductionLinesPage,
+    'hk-mps/ibp/production-line/index': ProductionLinesPage,
     tools: ToolsPage,
     'tooling-information': ToolsPage,
     'hk-basic-data/tools/index': ToolsPage,
-    'hk-demand/ibp/tooling-information/index': ToolsPage,
+    'hk-mps/ibp/tooling-information/index': ToolsPage,
     warehouses: WarehousesPage,
     'item-warehouses': ItemWarehousesPage,
     'plan-locations': PlanLocationsPage,
@@ -138,7 +152,7 @@ const pageComponents: Record<string, Component> = {
     'hk-basic-data/item-warehouses/index': ItemWarehousesPage,
     'warehouse-information': WarehousesPage,
     'hk-basic-data/warehouses/index': WarehousesPage,
-    'hk-demand/ibp/warehouse-information/index': WarehousesPage,
+    'hk-mps/ibp/warehouse-information/index': WarehousesPage,
     'ibp-standard-bom-data': StandardBomsPage,
     'ibp/standard-bom-data': StandardBomsPage,
     'hk-basic-data/standard-bom-data/index': StandardBomsPage

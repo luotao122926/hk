@@ -323,14 +323,14 @@ USE
 START TRANSACTION;
 
 SET
-@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/customers/index', 'hk-demand/ibp/customer-information/index', 'hk-demand/customers/index') ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/customers/index', 'hk-basic-data/ibp/customer-information/index', 'hk-basic-data/customers/index') ORDER BY page_id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
        '客户信息',
        45,
        'customers',
-       'hk-demand/customers/index',
+       'hk-basic-data/customers/index',
        'Customers',
        '0',
        '0',
@@ -341,7 +341,7 @@ SET
 @page_id = COALESCE(@page_id, LAST_INSERT_ID());
 UPDATE sys_page
 SET page_name   = '客户信息',
-    component   = 'hk-demand/customers/index',
+    component   = 'hk-basic-data/customers/index',
     update_by   = 'admin',
     update_time = NOW()
 WHERE id = @page_id;
@@ -668,14 +668,14 @@ WHERE page_id = @page_id
   AND column_code = 'remark';
 
 SET
-@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-demand/ibp/order-information/index', 'hk-demand/sales-orders/index') ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/ibp/order-information/index', 'hk-basic-data/sales-orders/index') ORDER BY page_id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
        '客户订单行',
        45,
        'sales-orders',
-       'hk-demand/sales-orders/index',
+       'hk-basic-data/sales-orders/index',
        'SalesOrders',
        '0',
        '0',
@@ -686,7 +686,7 @@ SET
 @page_id = COALESCE(@page_id, LAST_INSERT_ID());
 UPDATE sys_page
 SET page_name   = '客户订单行',
-    component   = 'hk-demand/sales-orders/index',
+    component   = 'hk-basic-data/sales-orders/index',
     update_by   = 'admin',
     update_time = NOW()
 WHERE id = @page_id;
@@ -790,7 +790,7 @@ SELECT @page_id,
        'customerCode',
        '客户编码',
        'API',
-       '/demand/customer/labelValueOptions',
+       '/basic-data/customer/labelValueOptions',
        2,
        '0',
        'admin',
@@ -798,7 +798,7 @@ SELECT @page_id,
 UPDATE sys_column
 SET column_name = '客户编码',
     data_type   = 'API',
-    data_source = '/demand/customer/labelValueOptions',
+    data_source = '/basic-data/customer/labelValueOptions',
     order_num   = 2,
     update_by   = 'admin',
     update_time = NOW()
@@ -1158,14 +1158,14 @@ WHERE page_id = @page_id
   AND column_code = 'remark';
 
 SET
-@page_id = (SELECT id FROM sys_page WHERE component = 'hk-demand/demands/index' ORDER BY id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/demands/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
        '其他需求',
        45,
        'demands',
-       'hk-demand/demands/index',
+       'hk-basic-data/demands/index',
        'Demands',
        '0',
        '0',
@@ -1176,7 +1176,7 @@ SET
 @page_id = COALESCE(@page_id, LAST_INSERT_ID());
 UPDATE sys_page
 SET page_name   = '其他需求',
-    component   = 'hk-demand/demands/index',
+    component   = 'hk-basic-data/demands/index',
     update_by   = 'admin',
     update_time = NOW()
 WHERE id = @page_id;
@@ -1562,6 +1562,49 @@ WHERE page_id = @page_id
 UPDATE sys_data_scope_column d JOIN sys_column c
 ON c.id = d.column_id
     SET d.field_code = c.column_code, d.column_label = c.column_name, d.page_name = c.page_name, d.data_type = c.data_type, d.data_source = c.data_source
-WHERE c.page_id = (SELECT id FROM sys_page WHERE component = 'hk-demand/customers/index' LIMIT 1)
+WHERE c.page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/customers/index' LIMIT 1)
   AND d.field_code = 'customerLevel';
+COMMIT;
+
+-- 客户、客户订单行、其他需求迁移至 basic-data，只修改页面组件与关联接口地址。
+-- 保留原页面、按钮、列、菜单关系及角色授权，不重建业务表、不移动或删除业务数据。
+USE `hk`;
+START TRANSACTION;
+
+UPDATE sys_page
+SET component = 'hk-basic-data/customers/index'
+WHERE component IN ('hk-mps/customers/index', 'hk-demand/customers/index', 'hk-mps/ibp/customer-information/index', 'hk-demand/ibp/customer-information/index', 'hk-basic-data/ibp/customer-information/index');
+
+UPDATE sys_page
+SET component = 'hk-basic-data/sales-orders/index'
+WHERE component IN ('hk-mps/sales-orders/index', 'hk-demand/sales-orders/index', 'hk-mps/ibp/order-information/index', 'hk-demand/ibp/order-information/index', 'hk-basic-data/ibp/order-information/index');
+
+UPDATE sys_page
+SET component = 'hk-basic-data/demands/index'
+WHERE component IN ('hk-mps/demands/index', 'hk-demand/demands/index');
+
+UPDATE sys_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/mps/') + 1))
+WHERE data_source LIKE '/mps/customer/%'
+   OR data_source LIKE '/mps/salesOrder/%'
+   OR data_source LIKE '/mps/demand/%';
+
+UPDATE sys_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/demand/') + 1))
+WHERE data_source LIKE '/demand/customer/%'
+   OR data_source LIKE '/demand/salesOrder/%'
+   OR data_source LIKE '/demand/demand/%';
+
+UPDATE sys_data_scope_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/mps/') + 1))
+WHERE data_source LIKE '/mps/customer/%'
+   OR data_source LIKE '/mps/salesOrder/%'
+   OR data_source LIKE '/mps/demand/%';
+
+UPDATE sys_data_scope_column
+SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/demand/') + 1))
+WHERE data_source LIKE '/demand/customer/%'
+   OR data_source LIKE '/demand/salesOrder/%'
+   OR data_source LIKE '/demand/demand/%';
+
 COMMIT;

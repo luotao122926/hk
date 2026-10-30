@@ -55,21 +55,21 @@ export function listSalesOrders(query: Record<string, unknown>) {
         }
     })
     return request<{ rows: SalesOrderRow[]; total: number }>({
-        path: `/demand/salesOrder/list?${params.toString()}`, showError: false
+        path: `/basic-data/salesOrder/list?${params.toString()}`, showError: false
     })
 }
 
 export function getSalesOrder(id: number) {
-    return request<{ data: SalesOrderRow | null }>({path: `/demand/salesOrder/getInfo/${id}`, showError: false})
+    return request<{ data: SalesOrderRow | null }>({path: `/basic-data/salesOrder/getInfo/${id}`, showError: false})
 }
 
 export function saveSalesOrder(row: SalesOrderRow) {
     return request({
-        path: `/demand/salesOrder/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        path: `/basic-data/salesOrder/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
         body: JSON.stringify(row), showError: false
     })
 }
 
 export function deleteSalesOrder(id: number) {
-    return request({path: `/demand/salesOrder/remove/${id}`, method: 'DELETE', showError: false})
+    return request({path: `/basic-data/salesOrder/remove/${id}`, method: 'DELETE', showError: false})
 }

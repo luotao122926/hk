@@ -34,9 +34,9 @@ public enum WorkflowExtensionService implements BaseCodeEnum {
     BASIC_DATA(ServiceNameConstants.BASIC_DATA_SERVICE, "基础数据服务"),
 
     /**
-     * 需求服务。
+     * 主生产计划服务。
      */
-    DEMAND(ServiceNameConstants.DEMAND_SERVICE, "需求服务"),
+    DEMAND(ServiceNameConstants.MPS_SERVICE, "需求服务"),
 
     /**
      * 任务服务。

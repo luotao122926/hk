@@ -8,7 +8,7 @@ export const runtimeEnv = {
         system: env.VITE_SYSTEM_PREFIX || '/system',
         file: env.VITE_FILE_PREFIX || '/file',
         basicData: env.VITE_BASIC_DATA_PREFIX || '/basic-data',
-        demand: env.VITE_DEMAND_PREFIX || '/demand',
+        mps: env.VITE_MPS_PREFIX || '/mps',
         algorithm: env.VITE_ALGORITHM_PREFIX || '/algorithm',
         monitor: env.VITE_MONITOR_PREFIX || '/monitor',
         job: env.VITE_JOB_PREFIX || '/job',
@@ -30,10 +30,10 @@ export const services = [
         accent: '#2563eb'
     },
     {
-        key: 'demand',
-        title: 'Demand Service',
+        key: 'mps',
+        title: 'MPS Service',
         description: 'Demand intake, review flow, collaboration board and requirement lifecycle.',
-        prefix: runtimeEnv.prefixes.demand,
+        prefix: runtimeEnv.prefixes.mps,
         accent: '#0891b2'
     },
     {

@@ -5,7 +5,7 @@ const command = npmCli ? process.execPath : process.platform === 'win32' ? 'npm.
 const workspaces = [
     '@hk/platform',
     '@hk/auth',
-    '@hk/demand',
+    '@hk/mps',
     '@hk/basic-data',
     '@hk/system',
     '@hk/job',

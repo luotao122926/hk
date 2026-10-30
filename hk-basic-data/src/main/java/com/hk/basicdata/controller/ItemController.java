@@ -1,5 +1,6 @@
 package com.hk.basicdata.controller;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
 import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.basicdata.convert.ItemConvert;
@@ -82,6 +83,20 @@ public class ItemController extends BaseController {
                 .map(item -> new LabelValue<>(item.getItemName(), item.getId()))
                 .toList();
         return success(options);
+    }
+
+    /**
+     * 分页查询以物料编码作为值的关联选项，保留原标识选项接口。
+     *
+     * @param pageNum 选项页码
+     * @return 物料名称与编码选项
+     */
+    @GetMapping("/codeOptions")
+    public AjaxResult<?> codeOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Item> rows = itemService.list(Wrappers.emptyWrapper());
+        return success(getLabelValuePage(rows, currentPage,
+                row -> new LabelValue<>(row.getItemName() + "（" + row.getItemCode() + "）", row.getItemCode())));
     }
 
     /**

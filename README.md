@@ -37,8 +37,8 @@ flowchart TB
 | `hk-gateway`     | `gateway`     | 统一路由、安全过滤、可信请求头处理、Sentinel 流量控制       | 9999   | 9999   |
 | `hk-auth`        | `auth`        | 验证码、登录退出、令牌刷新、登录会话                    | 8200   | 8200   |
 | `hk-system`      | `system`      | 用户、部门、角色、权限资源、租户、数据源、字典参数、计算规则及公共日志查询 | 8201   | 8201   |
-| `hk-basic-data`  | `basic-data`  | 物料、BOM、组织、客户、产品组、仓库、产线、设备、工具及规格数据     | 8204   | 8204   |
-| `hk-demand`      | `demand`      | 需求业务服务基础工程，当前主要提供启动与环境配置              | 8205   | 8208   |
+| `hk-basic-data`  | `basic-data`  | 物料、BOM、组织、客户、销售订单、需求及其他基础主数据     | 8204   | 8204   |
+| `hk-mps`      | `mps`         | 主生产计划服务基础工程，当前主要提供启动与环境配置              | 8205   | 8208   |
 | `hk-algorithm`   | `algorithm`   | 文件与 JSON 输入处理、算法进程执行、状态监控、结果解析及文件上传   | 8206   | 8206   |
 | `hk-integration` | `integration` | 第三方接口配置、认证、入站出站调用及对接日志                | 8207   | 8209   |
 
@@ -82,7 +82,7 @@ Spring Boot `AutoConfiguration.imports` 注册，按需引入；组件自身的�
 | `apps/auth`       | 登录认证页面                | 9301 | `/hk/auth/`       |
 | `apps/basic-data` | 基础数据页面                | 9303 | `/hk/basic-data/` |
 | `apps/system`     | 系统管理页面                | 9305 | `/hk/system/`     |
-| `apps/demand`     | 需求前端预构建产物             | —    | `/hk/demand/`     |
+| `apps/mps`     | 主生产计划入口，历史业务路由复用 basic-data 页面             | —    | `/hk/mps/`     |
 | `apps/shared`     | 共享业务页面与页面注册逻辑         | —    | —                 |
 | `packages/core`   | Fetch 请求封装、认证、权限与提示处理 | —    | —                 |
 | `packages/ui`     | 共享布局、主题、表单与列表组件       | —    | —                 |
@@ -120,7 +120,7 @@ hk/
 ├── hk-gateway/            网关服务
 ├── hk-system/             系统管理服务
 ├── hk-basic-data/         基础数据服务
-├── hk-demand/             需求服务
+├── hk-mps/             主生产计划服务骨架
 ├── hk-algorithm/          算法服务
 ├── hk-integration/        第三方对接服务
 ├── hk-api/                远程接口契约

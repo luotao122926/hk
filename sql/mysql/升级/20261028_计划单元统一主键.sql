@@ -211,8 +211,8 @@ WHERE c.column_code='planUnitId'
     , 'hk-basic-data/inventory-balances/index'
     , 'hk-basic-data/in-transit-inventories/index'
     , 'hk-basic-data/wip-inventories/index'
-    , 'hk-demand/sales-orders/index'
-    , 'hk-demand/demands/index');
+    , 'hk-mps/sales-orders/index'
+    , 'hk-mps/demands/index');
 UPDATE sys_data_scope_column d JOIN sys_column c
 ON c.id=d.column_id
     SET d.column_label= c.column_name, d.data_type= c.data_type, d.data_source= c.data_source

@@ -10,7 +10,7 @@ interface WorkspaceViteOptions {
 const workspaceAppProxies: Record<string, number> = {
     '^/hk/?$': 9300,
     '/hk/auth': 9301,
-    '/hk/demand': 9302,
+    '/hk/mps': 9302,
     '/hk/basic-data': 9303,
     '/hk/system': 9305,
     '/hk/workflow': 9307

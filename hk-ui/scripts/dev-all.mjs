@@ -9,7 +9,7 @@ const viteBin = isWindows ? 'node_modules/.bin/vite.cmd' : 'node_modules/.bin/vi
 const availableApps = [
     ['platform', '@hk/platform'],
     ['auth', '@hk/auth'],
-    ['demand', '@hk/demand'],
+    ['mps', '@hk/mps'],
     ['basic-data', '@hk/basic-data'],
     ['system', '@hk/system'],
     ['job', '@hk/job'],
@@ -29,7 +29,7 @@ if (requestedApps.size && selectedApps.length !== requestedApps.size) {
 }
 
 // A workspace must have its package manifest. Some deployments only contain
-// a prebuilt dist directory for an optional app (for example demand), so do
+// a prebuilt dist directory for an optional app (for example mps), so do
 // not pass that directory to npm as a workspace.
 const apps = selectedApps.filter(([name]) => {
     const manifest = `apps/${name}/package.json`

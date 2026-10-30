@@ -6,6 +6,8 @@ import com.hk.basicdata.domain.dto.OrganizationDTO;
 import com.hk.basicdata.domain.vo.OrganizationVO;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -68,6 +70,20 @@ public class OrganizationController extends BaseController {
                 .map(item -> new LabelValue<>(item.getOrgName(), item.getId()))
                 .toList();
         return success(options);
+    }
+
+    /**
+     * 分页查询以组织编码为值的组织选项。
+     *
+     * @param pageNum 页码
+     * @return 组织名称及业务编码选项
+     */
+    @GetMapping("/codeLabelValueOptions")
+    public AjaxResult<LabelValuePage<String>> codeLabelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Organization> rows = organizationService.list(Wrappers.emptyWrapper());
+        return success(getLabelValuePage(rows, currentPage,
+                row -> new LabelValue<>(row.getOrgName() + "（" + row.getOrgCode() + "）", row.getOrgCode())));
     }
 
     /**

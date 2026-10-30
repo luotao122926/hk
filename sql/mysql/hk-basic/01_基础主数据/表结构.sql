@@ -2266,3 +2266,152 @@ CREATE TABLE IF NOT EXISTS `pool_capacity_bucket`
     '1'
 ))
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='池产能桶';
+
+-- 班次规则、假日规则、异常日历；仅默认数值 id 唯一，不设置业务组合唯一键。
+
+CREATE TABLE IF NOT EXISTS `shift_rule` (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+    `pool_id` bigint NOT NULL COMMENT '资源池标识',
+    `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar(100) DEFAULT NULL COMMENT '资源池名称',
+    `start_date` date DEFAULT NULL COMMENT '起始日期',
+    `end_date` date DEFAULT NULL COMMENT '截止日期',
+    `shift_hours_per_day` decimal(9,4) NOT NULL COMMENT '每天班次时长（小时）',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态（0启用 1停用）',
+    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY (`id`),
+    KEY `idx_shift_rule_pool` (`pool_id`),
+    CONSTRAINT `chk_shift_rule_status` CHECK (`status` IN ('0', '1')),
+    CONSTRAINT `chk_shift_rule_dates` CHECK (`start_date` IS NULL OR `end_date` IS NULL OR `end_date` >= `start_date`),
+    CONSTRAINT `chk_shift_rule_hours` CHECK (`shift_hours_per_day` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='班次规则';
+
+CREATE TABLE IF NOT EXISTS `holiday_rule` (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+    `org_id` bigint NOT NULL COMMENT '组织标识',
+    `org_code` varchar(20) NOT NULL COMMENT '组织编码',
+    `org_name` varchar(100) DEFAULT NULL COMMENT '组织名称',
+    `holiday_rule` varchar(100) DEFAULT NULL COMMENT '规则',
+    `is_holiday_flag` varchar(2) NOT NULL COMMENT '是否假日',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态（0启用 1停用）',
+    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY (`id`),
+    KEY `idx_holiday_rule_org` (`org_id`),
+    CONSTRAINT `chk_holiday_rule_status` CHECK (`status` IN ('0', '1')),
+    CONSTRAINT `chk_holiday_rule_flag` CHECK (`is_holiday_flag` IN ('Y', 'N'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='假日规则';
+
+CREATE TABLE IF NOT EXISTS `exception_calendar` (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+    `resource_id` bigint NOT NULL COMMENT '资源标识',
+    `resource_code` varchar(20) NOT NULL COMMENT '资源编码',
+    `resource_name` varchar(100) DEFAULT NULL COMMENT '资源名称',
+    `rule` varchar(100) DEFAULT NULL COMMENT '规则',
+    `maintenance_hours` decimal(9,4) NOT NULL COMMENT '维护保养时长（小时）',
+    `source_type` varchar(20) NOT NULL COMMENT '来源',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态（0启用 1停用）',
+    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY (`id`),
+    KEY `idx_exception_calendar_resource` (`resource_id`),
+    CONSTRAINT `chk_exception_calendar_status` CHECK (`status` IN ('0', '1')),
+    CONSTRAINT `chk_exception_calendar_hours` CHECK (`maintenance_hours` >= 0),
+    CONSTRAINT `chk_exception_calendar_source` CHECK (`source_type` IN ('ENTERPRISE_IMPORT', 'STANDARD_MAINTENANCE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='异常日历';
+
+-- 2026-10-30 物料供应方法。
+CREATE TABLE IF NOT EXISTS `supply_method` (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+    `item_id` bigint NOT NULL COMMENT '物料标识',
+    `item_code` varchar(20) NOT NULL COMMENT '物料编码',
+    `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
+    `bom_version` varchar(20) DEFAULT NULL COMMENT 'BOM版本',
+    `routing_id` varchar(20) DEFAULT NULL COMMENT '工艺路线编码',
+    `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
+    `plan_location_code` varchar(20) DEFAULT NULL COMMENT '计划地点编码',
+    `plan_location_name` varchar(100) DEFAULT NULL COMMENT '计划地点名称',
+    `method_type` varchar(2) NOT NULL COMMENT '方法类型',
+    `source_code` varchar(20) DEFAULT NULL COMMENT '来源编码',
+    `lot_size_min` decimal(20,4) NOT NULL COMMENT '批量下限',
+    `lot_size_inc` decimal(20,4) NOT NULL COMMENT '批量增量',
+    `lot_size_max` decimal(20,4) NOT NULL COMMENT '批量上限',
+    `fixed_lead_time_days` int DEFAULT NULL COMMENT '固定提前期（天）',
+    `yield_rate` decimal(5,4) NOT NULL COMMENT '产出率',
+    `effective_from` date DEFAULT NULL COMMENT '生效日期起',
+    `effective_to` date DEFAULT NULL COMMENT '生效日期止',
+    `method_priority` int DEFAULT NULL COMMENT '优先级',
+    `default_flag` varchar(1) NOT NULL DEFAULT 'N' COMMENT '是否默认',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT '' COMMENT '备注',
+    `default_item_id` bigint GENERATED ALWAYS AS (CASE WHEN `default_flag` = 'Y' THEN `item_id` ELSE NULL END) STORED COMMENT '默认方法唯一性辅助标识',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_supply_method_default_item` (`default_item_id`),
+    KEY `idx_supply_method_item` (`item_id`),
+    KEY `idx_supply_method_location` (`plan_location_id`),
+    CONSTRAINT `chk_supply_method_status` CHECK (`status` IN ('0', '1')),
+    CONSTRAINT `chk_supply_method_type` CHECK (`method_type` IN ('MK', 'PU', 'TR')),
+    CONSTRAINT `chk_supply_method_default` CHECK (`default_flag` IN ('Y', 'N')),
+    CONSTRAINT `chk_supply_method_lots` CHECK (`lot_size_min` >= 0 AND `lot_size_inc` > 0 AND `lot_size_max` >= `lot_size_min`),
+    CONSTRAINT `chk_supply_method_lead_time` CHECK (`fixed_lead_time_days` IS NULL OR `fixed_lead_time_days` BETWEEN 0 AND 999999999),
+    CONSTRAINT `chk_supply_method_yield` CHECK (`yield_rate` BETWEEN 0 AND 1),
+    CONSTRAINT `chk_supply_method_priority` CHECK (`method_priority` IS NULL OR `method_priority` BETWEEN 0 AND 99),
+    CONSTRAINT `chk_supply_method_dates` CHECK (`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`),
+    CONSTRAINT `chk_supply_method_configuration` CHECK (
+        (`method_type` = 'MK' AND `bom_version` IS NOT NULL AND LENGTH(TRIM(`bom_version`)) > 0
+          AND `routing_id` IS NOT NULL AND LENGTH(TRIM(`routing_id`)) > 0
+          AND (`source_code` IS NULL OR LENGTH(TRIM(`source_code`)) = 0))
+        OR (`method_type` IN ('PU', 'TR') AND `source_code` IS NOT NULL AND LENGTH(TRIM(`source_code`)) > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='物料供应方法';
+
+-- 2026-10-30 转运路径。
+CREATE TABLE IF NOT EXISTS `transfer_path` (
+    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+    `from_plan_location_id` bigint NOT NULL COMMENT '来源计划地点标识',
+    `from_plan_location` varchar(20) NOT NULL COMMENT '来源计划地点编码',
+    `from_plan_location_name` varchar(100) DEFAULT NULL COMMENT '来源计划地点名称',
+    `to_plan_location_id` bigint NOT NULL COMMENT '终点计划地点标识',
+    `to_plan_location` varchar(20) NOT NULL COMMENT '终点计划地点编码',
+    `to_plan_location_name` varchar(100) DEFAULT NULL COMMENT '终点计划地点名称',
+    `item_id` bigint NOT NULL COMMENT '物料标识',
+    `item_code` varchar(20) NOT NULL COMMENT '物料编码',
+    `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
+    `transit_time_days` decimal(9,4) NOT NULL COMMENT '转运时长（天）',
+    `unit_transfer_cost` decimal(12,4) DEFAULT NULL COMMENT '单位转运成本（元/件）',
+    `min_transfer_qty` decimal(20,4) DEFAULT NULL COMMENT '最小转运批量',
+    `max_transfer_qty` decimal(20,4) DEFAULT NULL COMMENT '最大转运批量',
+    `effective_from` date DEFAULT NULL COMMENT '生效日期起',
+    `effective_to` date DEFAULT NULL COMMENT '生效日期止',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT '' COMMENT '备注',
+    PRIMARY KEY (`id`),
+    KEY `idx_transfer_path_locations_item` (`from_plan_location_id`, `to_plan_location_id`, `item_id`),
+    KEY `idx_transfer_path_item` (`item_id`),
+    CONSTRAINT `chk_transfer_path_status` CHECK (`status` IN ('0', '1')),
+    CONSTRAINT `chk_transfer_path_locations` CHECK (`from_plan_location_id` <> `to_plan_location_id`
+        AND `from_plan_location` <> `to_plan_location`),
+    CONSTRAINT `chk_transfer_path_time` CHECK (`transit_time_days` > 0),
+    CONSTRAINT `chk_transfer_path_cost` CHECK (`unit_transfer_cost` IS NULL OR `unit_transfer_cost` >= 0),
+    CONSTRAINT `chk_transfer_path_min_qty` CHECK (`min_transfer_qty` IS NULL OR `min_transfer_qty` >= 0),
+    CONSTRAINT `chk_transfer_path_max_qty` CHECK (`max_transfer_qty` IS NULL OR
+        (`max_transfer_qty` >= 0 AND (`min_transfer_qty` IS NULL OR `max_transfer_qty` >= `min_transfer_qty`))),
+    CONSTRAINT `chk_transfer_path_dates` CHECK (`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='转运路径';

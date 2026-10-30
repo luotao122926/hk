@@ -39,23 +39,23 @@ export function listCustomers(query: Record<string, unknown>) {
         }
     })
     return request<{ rows: CustomerRow[]; total: number }>({
-        path: `/demand/customer/list?${params.toString()}`, showError: false
+        path: `/basic-data/customer/list?${params.toString()}`, showError: false
     })
 }
 
 export function getCustomer(id: number) {
-    return request<{ data: CustomerRow | null }>({path: `/demand/customer/getInfo/${id}`, showError: false})
+    return request<{ data: CustomerRow | null }>({path: `/basic-data/customer/getInfo/${id}`, showError: false})
 }
 
 export function saveCustomer(row: CustomerRow) {
     return request({
-        path: `/demand/customer/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        path: `/basic-data/customer/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
         body: JSON.stringify(row), showError: false
     })
 }
 
 export function deleteCustomer(id: number) {
-    return request({path: `/demand/customer/remove/${id}`, method: 'DELETE', showError: false})
+    return request({path: `/basic-data/customer/remove/${id}`, method: 'DELETE', showError: false})
 }
 
 export function createCustomer(row: CustomerRow) {

@@ -45,21 +45,21 @@ export function listDemands(query: Record<string, unknown>) {
         }
     })
     return request<{ rows: DemandRow[]; total: number }>({
-        path: `/demand/demand/list?${params.toString()}`, showError: false
+        path: `/basic-data/demand/list?${params.toString()}`, showError: false
     })
 }
 
 export function getDemand(id: number) {
-    return request<{ data: DemandRow | null }>({path: `/demand/demand/getInfo/${id}`, showError: false})
+    return request<{ data: DemandRow | null }>({path: `/basic-data/demand/getInfo/${id}`, showError: false})
 }
 
 export function saveDemand(row: DemandRow) {
     return request({
-        path: `/demand/demand/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        path: `/basic-data/demand/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
         body: JSON.stringify(row), showError: false
     })
 }
 
 export function deleteDemand(id: number) {
-    return request({path: `/demand/demand/remove/${id}`, method: 'DELETE', showError: false})
+    return request({path: `/basic-data/demand/remove/${id}`, method: 'DELETE', showError: false})
 }
