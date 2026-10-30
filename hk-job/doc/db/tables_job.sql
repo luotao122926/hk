@@ -6,7 +6,7 @@
 
 CREATE TABLE `job_group`
 (
-    `id`           INT         NOT NULL AUTO_INCREMENT,
+    `id`           BIGINT         NOT NULL AUTO_INCREMENT,
     `app_name`     VARCHAR(64) NOT NULL COMMENT '执行器AppName',
     `name`         VARCHAR(64) NOT NULL COMMENT '执行器名称',
     `address_type` TINYINT     NOT NULL DEFAULT 0 COMMENT '执行器地址类型：0=自动注册、1=手动录入',
@@ -34,7 +34,7 @@ CREATE TABLE `job_registry`
 
 CREATE TABLE `job_info`
 (
-    `id`                        INT          NOT NULL AUTO_INCREMENT,
+    `id`                        BIGINT          NOT NULL AUTO_INCREMENT,
     `job_group`                 INT          NOT NULL COMMENT '执行器主键ID',
     `name`                      VARCHAR(255) NOT NULL COMMENT '执行器名称',
     `author`                    VARCHAR(64)           DEFAULT NULL COMMENT '作者',
@@ -64,7 +64,7 @@ CREATE TABLE `job_info`
 
 CREATE TABLE `job_logglue`
 (
-    `id`          INT          NOT NULL AUTO_INCREMENT,
+    `id`          BIGINT          NOT NULL AUTO_INCREMENT,
     `job_id`      INT          NOT NULL COMMENT '任务，主键ID',
     `glue_type`   VARCHAR(50) DEFAULT NULL COMMENT 'GLUE类型',
     `glue_source` MEDIUMTEXT  DEFAULT NULL COMMENT 'GLUE源代码',
@@ -104,7 +104,7 @@ CREATE TABLE `job_log`
 
 CREATE TABLE `job_log_report`
 (
-    `id`            INT NOT NULL AUTO_INCREMENT,
+    `id`            BIGINT NOT NULL AUTO_INCREMENT,
     `trigger_day`   DATETIME     DEFAULT NULL COMMENT '调度-时间',
     `running_count` INT NOT NULL DEFAULT 0 COMMENT '运行中-日志数量',
     `suc_count`     INT NOT NULL DEFAULT 0 COMMENT '执行成功-日志数量',
@@ -119,8 +119,10 @@ CREATE TABLE `job_log_report`
 
 CREATE TABLE `job_lock`
 (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
     `lock_name` VARCHAR(50) NOT NULL COMMENT '锁名称',
-    PRIMARY KEY (`lock_name`)
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_lock_name` (`lock_name`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4;
 

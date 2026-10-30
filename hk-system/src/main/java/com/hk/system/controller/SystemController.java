@@ -64,8 +64,8 @@ public class SystemController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody SystemDTO system) {
         System entity = systemConvert.toEntity(system);
-        System original = entity.getSystemId() == null ? null
-                : systemService.getById(entity.getSystemId());
+        System original = entity.getId() == null ? null
+                : systemService.getById(entity.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }
@@ -102,7 +102,7 @@ public class SystemController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<System> list = systemService.selectSystemList(new System());
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getSystemName() + "（" + item.getSystemCode() + "）", item.getSystemId())));
+                new LabelValue<>(item.getSystemName() + "（" + item.getSystemCode() + "）", item.getId())));
     }
 
     @GetMapping("/menuList/{systemId}")

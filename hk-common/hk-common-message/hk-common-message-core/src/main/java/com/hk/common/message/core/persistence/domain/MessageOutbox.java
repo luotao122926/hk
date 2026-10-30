@@ -1,7 +1,5 @@
 package com.hk.common.message.core.persistence.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Data;
@@ -19,12 +17,6 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_message_outbox")
 public class MessageOutbox extends BaseEntity {
-
-    /**
-     * 发件箱主键。
-     */
-    @TableId(value = "outbox_id", type = IdType.AUTO)
-    private Long outboxId;
 
     /**
      * 物理投递标识。

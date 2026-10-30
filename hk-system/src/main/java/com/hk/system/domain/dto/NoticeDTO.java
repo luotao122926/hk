@@ -22,7 +22,7 @@ public class NoticeDTO extends BaseDTO {
     /**
      * 公告标识。
      */
-    private Long noticeId;
+    private Long id;
 
     /**
      * 公告标题。

@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
@@ -21,12 +19,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_tenant")
 public class Tenant extends BaseEntity {
-
-    /**
-     * 租户标识。
-     */
-    @TableId(value = "tenant_id", type = IdType.AUTO)
-    private Long tenantId;
 
     /**
      * 租户编码。

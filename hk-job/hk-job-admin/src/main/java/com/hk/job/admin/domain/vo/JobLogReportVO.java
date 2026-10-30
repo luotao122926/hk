@@ -19,7 +19,7 @@ public class JobLogReportVO {
     /**
      * 报表标识。
      */
-    private Integer id;
+    private Long id;
 
     /**
      * 统计日期。

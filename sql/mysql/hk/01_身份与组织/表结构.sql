@@ -13,7 +13,7 @@ FOREIGN_KEY_CHECKS = 0;
 -- hk.sys_dept：部门表
 CREATE TABLE IF NOT EXISTS `sys_dept`
 (
-    `dept_id`
+    `id`
     bigint
     NOT
     NULL
@@ -72,14 +72,14 @@ CREATE TABLE IF NOT EXISTS `sys_dept`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级部门名称快照',
     PRIMARY KEY
 (
-    `dept_id`
+    `id`
 )
     ) ENGINE=InnoDB AUTO_INCREMENT=470 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='部门表';
 
 -- hk.sys_post：岗位信息表
 CREATE TABLE IF NOT EXISTS `sys_post`
 (
-    `post_id`
+    `id`
     bigint
     NOT
     NULL
@@ -116,14 +116,14 @@ CREATE TABLE IF NOT EXISTS `sys_post`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `post_id`
+    `id`
 )
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='岗位信息表';
 
 -- hk.sys_role：角色信息表
 CREATE TABLE IF NOT EXISTS `sys_role`
 (
-    `role_id`
+    `id`
     bigint
     NOT
     NULL
@@ -176,14 +176,14 @@ CREATE TABLE IF NOT EXISTS `sys_role`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `role_id`
+    `id`
 )
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='角色信息表';
 
 -- hk.sys_user：用户信息表
 CREATE TABLE IF NOT EXISTS `sys_user`
 (
-    `user_id`
+    `id`
     bigint
     NOT
     NULL
@@ -263,7 +263,7 @@ CREATE TABLE IF NOT EXISTS `sys_user`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '部门名称快照',
     PRIMARY KEY
 (
-    `user_id`
+    `id`
 )
     ) ENGINE=InnoDB AUTO_INCREMENT=102 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='用户信息表';
 

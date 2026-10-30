@@ -4,7 +4,7 @@ import type {SystemAuditFields} from './system-api-model'
 import {getAllCommonApiOptions, getCommonApiOptions, type LabelValue} from './common-option-api'
 
 export interface PageRow extends SystemAuditFields {
-    pageId?: string | number
+    id?: string | number
     systemId?: string | number
     menuId?: string | number
     parentId?: string | number
@@ -30,7 +30,7 @@ export interface PageCopyPayload {
 }
 
 export interface BtnRow extends SystemAuditFields {
-    btnId?: string | number
+    id?: string | number
     pageId?: string | number
     btnName: string
     orderNum?: number
@@ -70,7 +70,7 @@ export interface ApiDataSourceParam {
 }
 
 export interface ColumnRow extends SystemAuditFields {
-    columnId?: string | number
+    id?: string | number
     pageId?: string | number
     parentId?: string | number
     columnCode: string
@@ -124,7 +124,7 @@ export async function listPageOptions(query: Record<string, unknown> = {}, pageN
     const page = await getCommonApiOptions<string | number, PageOption>('/system/page/options', pageNum, query)
     return {
         data: page.rows.map(option => ({
-            pageId: option.value,
+            id: option.value,
             pageName: option.label,
             parentId: option.parentId,
             orderNum: option.orderNum,
@@ -143,7 +143,7 @@ export async function listAllPageOptions(query: Record<string, unknown> = {}) {
     })
     return {
         data: (response.data || []).map(option => ({
-            pageId: option.value,
+            id: option.value,
             pageName: option.label,
             parentId: option.parentId,
             orderNum: option.orderNum,
@@ -185,7 +185,7 @@ export function listBtns(query: Record<string, unknown>) {
 
 export async function listBtnOptions() {
     const options = await getAllCommonApiOptions('/system/btn/options', {}, true)
-    return {data: options.map(option => ({btnId: option.value, btnName: option.label}))}
+    return {data: options.map(option => ({id: option.value, btnName: option.label}))}
 }
 
 export function getBtn(btnId: string | number) {
@@ -212,7 +212,7 @@ export async function listColumnOptions(pageNum = 1) {
     const page = await getCommonApiOptions<string | number, ColumnOption>('/system/column/options', pageNum)
     return {
         data: page.rows.map(option => ({
-            columnId: option.value,
+            id: option.value,
             pageId: option.pageId,
             parentId: option.parentId,
             columnCode: option.columnCode || '',

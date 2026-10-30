@@ -1,7 +1,5 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
@@ -19,12 +17,6 @@ import lombok.Setter;
 @Setter
 @TableName("warehouse")
 public class Warehouse extends BaseEntity {
-
-    /**
-     * 仓库标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 仓库代码。

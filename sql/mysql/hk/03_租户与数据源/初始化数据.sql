@@ -46,7 +46,7 @@ SELECT 1,
                 @HK_TENANT_DB_PASSWORD IS NOT NULL THEN '0'
            ELSE '1' END WHERE NOT EXISTS (SELECT 1 FROM `sys_data_source_config` WHERE `id` <=> 1);
 
-INSERT INTO `sys_tenant` (`tenant_id`, `tenant_code`, `tenant_name`, `data_source_key`, `order_num`, `status`,
+INSERT INTO `sys_tenant` (`id`, `tenant_code`, `tenant_name`, `data_source_key`, `order_num`, `status`,
                           `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 1,
        'luogu',
@@ -61,7 +61,7 @@ SELECT 1,
        '2026-08-14 15:00:14',
        '',
        NULL,
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_tenant` WHERE `tenant_id` <=> 1);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_tenant` WHERE `id` <=> 1);
 
 COMMIT;
 

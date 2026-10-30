@@ -89,15 +89,15 @@ class DataScopeServiceImplTest {
     @Test
     void savesPageConditionsWithoutColumnDisplayGrants() {
         Role role = new Role();
-        role.setRoleId(2L);
+        role.setId(2L);
         when(roleMapper.selectOne(any())).thenReturn(role);
         Page page = new Page();
-        page.setPageId(10L);
+        page.setId(10L);
         page.setPath("custom/arbitrary-page");
         page.setStatus("0");
         when(pageMapper.selectByIds(any())).thenReturn(List.of(page));
         Column column = new Column();
-        column.setColumnId(20L);
+        column.setId(20L);
         column.setPageId(10L);
         column.setColumnCode("customBusinessStatus");
         column.setDataType("STRING");
@@ -145,7 +145,7 @@ class DataScopeServiceImplTest {
     void rejectsUnauthorizedConditionsBeforeReplacingRules() {
         when(roleMapper.selectOne(any())).thenReturn(new Role(2L));
         Page page = new Page();
-        page.setPageId(10L);
+        page.setId(10L);
         page.setPath("items");
         page.setStatus("0");
         when(pageMapper.selectByIds(any())).thenReturn(List.of(page));
@@ -234,7 +234,7 @@ class DataScopeServiceImplTest {
     @Test
     void loadsLoginConditionsGroupedByPage() {
         UserVO user = new UserVO();
-        user.setUserId(99L);
+        user.setId(99L);
         DataScope scope = scope(42L, 2L);
         scope.setDataScope(DeptDataScope.ALL.getCode());
         when(scopeMapper.selectList(any())).thenReturn(List.of(scope));
@@ -273,7 +273,7 @@ class DataScopeServiceImplTest {
     @Test
     void allowsUnfilteredDataWhenNoRulesAreConfigured() {
         UserVO user = new UserVO();
-        user.setUserId(99L);
+        user.setId(99L);
         when(scopeMapper.selectList(any())).thenReturn(List.of());
 
         var snapshot = service.getDataScope(user, List.of(2L));
@@ -291,7 +291,7 @@ class DataScopeServiceImplTest {
     @Test
     void allowsUnfilteredDataWithoutRoles() {
         UserVO user = new UserVO();
-        user.setUserId(99L);
+        user.setId(99L);
 
         var snapshot = service.getDataScope(user, List.of());
 
@@ -305,7 +305,7 @@ class DataScopeServiceImplTest {
     @Test
     void recordsInvalidCustomScopeWithoutThrowingDuringLogin() {
         UserVO user = new UserVO();
-        user.setUserId(99L);
+        user.setId(99L);
         DataScope valid = scope(41L, 2L);
         valid.setDataScope(DeptDataScope.ALL.getCode());
         DataScope invalid = scope(42L, 2L);

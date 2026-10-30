@@ -13,8 +13,10 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 物料规格 Excel 服务。
@@ -24,7 +26,7 @@ import java.util.Map;
  */
 @Service
 public class ItemSpecificationExcelService
-        extends AbstractExcelService<ItemSpecificationExcel, ItemSpecification, IItemSpecificationService> {
+        extends AbstractExcelService<ItemSpecificationExcel, ItemSpecification> {
 
     @Resource
     private IItemSpecificationService itemSpecificationService;
@@ -76,31 +78,47 @@ public class ItemSpecificationExcelService
         return ItemSpecification.class;
     }
 
+    /**
+     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     *
+     * @param dataList 导入实体集合
+     * @param updateSupport 是否支持更新
+     * @param operName 操作人
+     * @return 本次导入独享的业务校验数据
+     */
     @Override
-    protected void prepareValidation(List<ItemSpecification> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
-        Map<Object, Object> itemIds = validationData.getSources();
+    protected ImportValidationContext<ItemSpecification> prepareValidation(List<ItemSpecification> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<ItemSpecification> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+        Map<String, String> itemIds = validationData.getCache(SOURCES, String.class);
         List<String> codes = dataList.stream().map(ItemSpecification::getItemCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             for (Item item : itemService.list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, codes))) {
-                itemIds.put(item.getItemCode(), item.getId());
+                itemIds.put(item.getItemCode(), String.valueOf(item.getId()));
             }
         }
-
+        return validationData;
     }
 
+    /**
+     * 使用本批次预加载数据校验关联关系。
+     *
+     * @param item 当前导入实体
+     * @param context 当前批次校验上下文
+     * @param errors 当前行错误集合
+     */
     @Override
     protected void validateForeignKey(ItemSpecification item, ImportValidationContext<ItemSpecification> context,
                                       List<String> errors) {
         if (item == null) {
             return;
         }
-        Long itemId = context.validationData().getSource(item.getItemCode(), Long.class);
+        String itemId = context.getCache(SOURCES, String.class).get(item.getItemCode());
         if (itemId == null) {
             errors.add("物料代码不存在");
         } else {
-            item.setItemId(itemId);
+            item.setItemId(Long.valueOf(itemId));
         }
     }
+
 }

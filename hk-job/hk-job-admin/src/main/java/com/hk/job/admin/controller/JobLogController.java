@@ -72,7 +72,7 @@ public class JobLogController extends BaseController {
         if (StringUtils.isEmpty(jobGroupList)) {
             throw new JobException(I18nUtil.getString("jobgroup_empty"));
         }
-        List<Integer> jobGroupIds = jobGroupList.stream().map(JobGroup::getId).toList();
+        List<Integer> jobGroupIds = jobGroupList.stream().map(row -> Math.toIntExact(row.getId())).toList();
 
         // 2、check jobId
         if (jobId > 0) {
@@ -87,12 +87,12 @@ public class JobLogController extends BaseController {
 
         // 3、init jobGroup, default first 1
         if (!jobGroupIds.contains(jobGroup)) {
-            jobGroup = jobGroupList.get(0).getId();
+            jobGroup = Math.toIntExact(jobGroupList.get(0).getId());
         }
 
         // 4、init jobInfoList
         List<JobInfo> jobInfoList = jobInfoMapper.getJobsByGroup(jobGroup);
-        List<Integer> jobIds = jobInfoList.stream().map(JobInfo::getId).toList();
+        List<Integer> jobIds = jobInfoList.stream().map(row -> Math.toIntExact(row.getId())).toList();
 
         // 5、init JobId, default 0
         if (!jobIds.contains(jobId)) {
@@ -188,7 +188,7 @@ public class JobLogController extends BaseController {
         AjaxResult<String> runResult = null;
         try {
             ExecutorBiz executorBiz = JobAdminBootstrap.getExecutorBiz(log.getExecutorAddress(), jobGroup);
-            runResult = executorBiz.kill(new KillRequest(jobInfo.getId()));
+            runResult = executorBiz.kill(new KillRequest(Math.toIntExact(jobInfo.getId())));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             runResult = AjaxResult.fail(e.getMessage());

@@ -1,7 +1,5 @@
 package com.hk.algorithm.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.file.enums.FileStorageType;
@@ -20,12 +18,6 @@ import java.time.LocalDateTime;
 @Setter
 @TableName("algorithm_execution_log")
 public class AlgorithmExecutionLog extends BaseEntity {
-
-    /**
-     * 执行日志主键。
-     */
-    @TableId(value = "execution_id", type = IdType.ASSIGN_ID)
-    private Long executionId;
 
     /**
      * 本次执行选中的算法配置主键。

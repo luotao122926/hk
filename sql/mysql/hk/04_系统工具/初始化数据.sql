@@ -8,7 +8,7 @@ USE
 -- 按主键跳过已存在记录，不覆盖既有数据。
 START TRANSACTION;
 
-INSERT INTO `sys_calculation_rule` (`rule_id`, `rule_code`, `rule_name`, `expression`, `result_type`, `decimal_scale`,
+INSERT INTO `sys_calculation_rule` (`id`, `rule_code`, `rule_name`, `expression`, `result_type`, `decimal_scale`,
                                     `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 1,
        'QTY_TO_PB',
@@ -21,9 +21,9 @@ SELECT 1,
        '2026-08-19 13:58:08',
        '',
        '2026-08-19 15:32:02',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule` WHERE `rule_id` <=> 1);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule` WHERE `id` <=> 1);
 
-INSERT INTO `sys_calculation_rule` (`rule_id`, `rule_code`, `rule_name`, `expression`, `result_type`, `decimal_scale`,
+INSERT INTO `sys_calculation_rule` (`id`, `rule_code`, `rule_name`, `expression`, `result_type`, `decimal_scale`,
                                     `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 2,
        'PB_TO_QTY',
@@ -36,9 +36,9 @@ SELECT 2,
        '2026-08-19 14:44:53',
        'admin',
        '2026-08-19 16:02:35',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule` WHERE `rule_id` <=> 2);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule` WHERE `id` <=> 2);
 
-INSERT INTO `sys_calculation_rule_input` (`input_id`, `rule_id`, `input_name`, `input_label`, `input_type`,
+INSERT INTO `sys_calculation_rule_input` (`id`, `rule_id`, `input_name`, `input_label`, `input_type`,
                                           `decimal_scale`, `required_flag`, `default_value`, `order_num`, `status`,
                                           `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 1,
@@ -55,9 +55,9 @@ SELECT 1,
        '2026-08-19 13:58:08',
        'system',
        '2026-08-19 16:00:39',
-       '由计算规则输入参数定义迁移' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule_input` WHERE `input_id` <=> 1);
+       '由计算规则输入参数定义迁移' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule_input` WHERE `id` <=> 1);
 
-INSERT INTO `sys_calculation_rule_input` (`input_id`, `rule_id`, `input_name`, `input_label`, `input_type`,
+INSERT INTO `sys_calculation_rule_input` (`id`, `rule_id`, `input_name`, `input_label`, `input_type`,
                                           `decimal_scale`, `required_flag`, `default_value`, `order_num`, `status`,
                                           `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 4,
@@ -74,9 +74,9 @@ SELECT 4,
        '2026-08-19 16:02:35',
        NULL,
        NULL,
-       '由计算规则输入参数定义迁移' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule_input` WHERE `input_id` <=> 4);
+       '由计算规则输入参数定义迁移' WHERE NOT EXISTS (SELECT 1 FROM `sys_calculation_rule_input` WHERE `id` <=> 4);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 1,
        '主框架页-默认皮肤样式名称',
@@ -87,9 +87,9 @@ SELECT 1,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '蓝色 skin-blue、绿色 skin-green、紫色 skin-purple、红色 skin-red、黄色 skin-yellow' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 1);
+       '蓝色 skin-blue、绿色 skin-green、紫色 skin-purple、红色 skin-red、黄色 skin-yellow' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 1);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 2,
        '用户管理-账号初始密码',
@@ -100,9 +100,9 @@ SELECT 2,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '初始化密码 123456' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 2);
+       '初始化密码 123456' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 2);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 3,
        '主框架页-侧边栏主题',
@@ -113,9 +113,9 @@ SELECT 3,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '深色主题theme-dark，浅色主题theme-light' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 3);
+       '深色主题theme-dark，浅色主题theme-light' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 3);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 4,
        '账号自助-是否开启用户注册功能',
@@ -126,9 +126,9 @@ SELECT 4,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '是否开启注册用户功能（true开启，false关闭）' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 4);
+       '是否开启注册用户功能（true开启，false关闭）' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 4);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 5,
        '用户登录-黑名单列表',
@@ -139,9 +139,9 @@ SELECT 5,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '设置登录IP黑名单限制，多个匹配项以;分隔，支持匹配（*通配、网段）' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 5);
+       '设置登录IP黑名单限制，多个匹配项以;分隔，支持匹配（*通配、网段）' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 5);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 6,
        '用户管理-初始密码修改策略',
@@ -152,9 +152,9 @@ SELECT 6,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '0：初始密码修改策略关闭，没有任何提示，1：提醒用户，如果未修改初始密码，则在登录时就会提醒修改密码对话框' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 6);
+       '0：初始密码修改策略关闭，没有任何提示，1：提醒用户，如果未修改初始密码，则在登录时就会提醒修改密码对话框' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 6);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 7,
        '用户管理-账号密码更新周期',
@@ -165,9 +165,9 @@ SELECT 7,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '密码更新周期（填写数字，数据初始化值为0不限制，若修改必须为大于0小于365的正整数），如果超过这个周期登录系统时，则在登录时就会提醒修改密码对话框' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 7);
+       '密码更新周期（填写数字，数据初始化值为0不限制，若修改必须为大于0小于365的正整数），如果超过这个周期登录系统时，则在登录时就会提醒修改密码对话框' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 7);
 
-INSERT INTO `sys_config` (`config_id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
+INSERT INTO `sys_config` (`id`, `config_name`, `config_key`, `config_value`, `config_type`, `create_by`,
                           `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 8,
        '用户管理-密码字符范围',
@@ -178,9 +178,9 @@ SELECT 8,
        '2026-07-09 15:34:56',
        '',
        NULL,
-       '默认任意字符范围，0任意（密码可以输入任意字符），1数字（密码只能为0-9数字），2英文字母（密码只能为a-z和A-Z字母），3字母和数字（密码必须包含字母，数字）,4字母数字和特殊字符（目前支持的特殊字符包括：~!@#$%^&*()-=_+）' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `config_id` <=> 8);
+       '默认任意字符范围，0任意（密码可以输入任意字符），1数字（密码只能为0-9数字），2英文字母（密码只能为a-z和A-Z字母），3字母和数字（密码必须包含字母，数字）,4字母数字和特殊字符（目前支持的特殊字符包括：~!@#$%^&*()-=_+）' WHERE NOT EXISTS (SELECT 1 FROM `sys_config` WHERE `id` <=> 8);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 1,
@@ -196,9 +196,9 @@ SELECT 1,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '性别男' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 1);
+       '性别男' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 1);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 2,
@@ -214,9 +214,9 @@ SELECT 2,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '性别女' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 2);
+       '性别女' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 2);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 3,
@@ -232,9 +232,9 @@ SELECT 3,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '性别未知' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 3);
+       '性别未知' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 3);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 4,
@@ -250,9 +250,9 @@ SELECT 4,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '显示菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 4);
+       '显示菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 4);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 5,
@@ -268,9 +268,9 @@ SELECT 5,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '隐藏菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 5);
+       '隐藏菜单' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 5);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 6,
@@ -286,9 +286,9 @@ SELECT 6,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 6);
+       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 6);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 7,
@@ -304,9 +304,9 @@ SELECT 7,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 7);
+       '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 7);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 8,
@@ -322,9 +322,9 @@ SELECT 8,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 8);
+       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 8);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 9,
@@ -340,9 +340,9 @@ SELECT 9,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 9);
+       '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 9);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 10,
@@ -358,9 +358,9 @@ SELECT 10,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '默认分组' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 10);
+       '默认分组' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 10);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 11,
@@ -376,9 +376,9 @@ SELECT 11,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '系统分组' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 11);
+       '系统分组' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 11);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 12,
@@ -394,9 +394,9 @@ SELECT 12,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '系统默认是' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 12);
+       '系统默认是' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 12);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 13,
@@ -412,9 +412,9 @@ SELECT 13,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '系统默认否' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 13);
+       '系统默认否' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 13);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 14,
@@ -430,9 +430,9 @@ SELECT 14,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '通知' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 14);
+       '通知' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 14);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 15,
@@ -448,9 +448,9 @@ SELECT 15,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '公告' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 15);
+       '公告' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 15);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 16,
@@ -466,9 +466,9 @@ SELECT 16,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 16);
+       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 16);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 17,
@@ -484,9 +484,9 @@ SELECT 17,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '关闭状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 17);
+       '关闭状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 17);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 18,
@@ -502,9 +502,9 @@ SELECT 18,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '其他操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 18);
+       '其他操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 18);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 19,
@@ -520,9 +520,9 @@ SELECT 19,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '新增操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 19);
+       '新增操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 19);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 20,
@@ -538,9 +538,9 @@ SELECT 20,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '修改操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 20);
+       '修改操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 20);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 21,
@@ -556,9 +556,9 @@ SELECT 21,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '删除操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 21);
+       '删除操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 21);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 22,
@@ -574,9 +574,9 @@ SELECT 22,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '授权操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 22);
+       '授权操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 22);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 23,
@@ -592,9 +592,9 @@ SELECT 23,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '导出操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 23);
+       '导出操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 23);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 24,
@@ -610,9 +610,9 @@ SELECT 24,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '导入操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 24);
+       '导入操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 24);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 25,
@@ -628,9 +628,9 @@ SELECT 25,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '强退操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 25);
+       '强退操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 25);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 26,
@@ -646,9 +646,9 @@ SELECT 26,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '生成操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 26);
+       '生成操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 26);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 27,
@@ -664,9 +664,9 @@ SELECT 27,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '清空操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 27);
+       '清空操作' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 27);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 28,
@@ -682,9 +682,9 @@ SELECT 28,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 28);
+       '正常状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 28);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 29,
@@ -700,9 +700,9 @@ SELECT 29,
        '2026-07-09 15:34:55',
        '',
        NULL,
-       '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 29);
+       '停用状态' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 29);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 100,
@@ -718,9 +718,9 @@ SELECT 100,
        '2026-09-29 16:11:58',
        'admin',
        '2026-09-29 16:11:58',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 100);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 100);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 101,
@@ -736,9 +736,9 @@ SELECT 101,
        '2026-09-29 16:12:12',
        'admin',
        '2026-09-29 16:12:12',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 101);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 101);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 102,
@@ -754,9 +754,9 @@ SELECT 102,
        '2026-09-29 16:12:35',
        'admin',
        '2026-09-29 16:12:35',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 102);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 102);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 103,
@@ -772,9 +772,9 @@ SELECT 103,
        '2026-09-29 16:13:16',
        'admin',
        '2026-09-29 16:13:16',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 103);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 103);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 104,
@@ -790,9 +790,9 @@ SELECT 104,
        '2026-09-29 16:13:29',
        'admin',
        '2026-09-29 16:13:29',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 104);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 104);
 
-INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
+INSERT INTO `sys_dict_data` (`id`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`,
                              `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 105,
@@ -808,9 +808,9 @@ SELECT 105,
        '2026-09-29 16:13:46',
        'admin',
        '2026-09-29 16:13:46',
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `dict_code` <=> 105);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_data` WHERE `id` <=> 105);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 1,
        '用户性别',
@@ -820,9 +820,9 @@ SELECT 1,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '用户性别列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 1);
+       '用户性别列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 1);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 2,
        '菜单状态',
@@ -832,9 +832,9 @@ SELECT 2,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '菜单状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 2);
+       '菜单状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 2);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 3,
        '系统开关',
@@ -844,9 +844,9 @@ SELECT 3,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '系统开关列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 3);
+       '系统开关列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 3);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 4,
        '任务状态',
@@ -856,9 +856,9 @@ SELECT 4,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '任务状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 4);
+       '任务状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 4);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 5,
        '任务分组',
@@ -868,9 +868,9 @@ SELECT 5,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '任务分组列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 5);
+       '任务分组列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 5);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 6,
        '系统是否',
@@ -880,9 +880,9 @@ SELECT 6,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '系统是否列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 6);
+       '系统是否列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 6);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 7,
        '通知类型',
@@ -892,9 +892,9 @@ SELECT 7,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '通知类型列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 7);
+       '通知类型列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 7);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 8,
        '通知状态',
@@ -904,9 +904,9 @@ SELECT 8,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '通知状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 8);
+       '通知状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 8);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 9,
        '操作类型',
@@ -916,9 +916,9 @@ SELECT 9,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '操作类型列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 9);
+       '操作类型列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 9);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 10,
        '系统状态',
@@ -928,9 +928,9 @@ SELECT 10,
        '2026-07-09 15:34:54',
        '',
        NULL,
-       '登录状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 10);
+       '登录状态列表' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 10);
 
-INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
+INSERT INTO `sys_dict_type` (`id`, `dict_name`, `dict_type`, `status`, `create_by`, `create_time`, `update_by`,
                              `update_time`, `remark`)
 SELECT 100,
        '工作流业务类型',
@@ -940,7 +940,7 @@ SELECT 100,
        '2026-09-29 16:05:20',
        '',
        NULL,
-       '流程定义业务类型下拉选项' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `dict_id` <=> 100);
+       '流程定义业务类型下拉选项' WHERE NOT EXISTS (SELECT 1 FROM `sys_dict_type` WHERE `id` <=> 100);
 
 COMMIT;
 
@@ -1011,28 +1011,28 @@ COMMIT;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `sys_calculation_rule_input` a JOIN `sys_calculation_rule` b
-ON a.`rule_id`=b.`rule_id` SET a.`rule_code`=b.`rule_code`, a.`rule_name`=b.`rule_name`;
+ON a.`rule_id`=b.id` SET a.`rule_code`=b.`rule_code`, a.`rule_name`=b.`rule_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `sys_dict_data` a JOIN `sys_dict_type` b
-ON CONVERT (a.`dict_type` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`dict_type` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`dict_type_id`=b.`dict_id`, a.`dict_type_name`=b.`dict_name`;
+ON CONVERT (a.`dict_type` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`dict_type` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`dict_type_id`=b.id`, a.`dict_type_name`=b.`dict_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `sys_notice_read` a JOIN `sys_notice` b
-ON a.`notice_id`=b.`notice_id` SET a.`notice_title`=b.`notice_title`;
+ON a.`notice_id`=b.id` SET a.`notice_title`=b.`notice_title`;
 UPDATE `sys_notice_read` a JOIN `sys_user` b
-ON a.`user_id`=b.`user_id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;
+ON a.`user_id`=b.id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `sys_user_favorite_page` a JOIN `sys_system` b
-ON a.`system_id`=b.`system_id` SET a.`system_code`=b.`system_code`, a.`system_name`=b.`system_name`;
+ON a.`system_id`=b.id` SET a.`system_code`=b.`system_code`, a.`system_name`=b.`system_name`;
 UPDATE `sys_user_favorite_page` a JOIN `sys_menu` b
-ON a.`menu_id`=b.`menu_id` SET a.`menu_name`=b.`menu_name`;
+ON a.`menu_id`=b.id` SET a.`menu_name`=b.`menu_name`;
 UPDATE `sys_user_favorite_page` a JOIN `sys_page` b
-ON a.`page_id`=b.`page_id` SET a.`page_name`=b.`page_name`;
+ON a.`page_id`=b.id` SET a.`page_name`=b.`page_name`;
 UPDATE `sys_user_favorite_page` a JOIN `sys_user` b
-ON a.`user_id`=b.`user_id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;
+ON a.`user_id`=b.id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `sys_user_preference` a JOIN `sys_user` b
-ON a.`user_id`=b.`user_id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;
+ON a.`user_id`=b.id` SET a.`user_name`=b.`user_name`, a.`nick_name`=b.`nick_name`;

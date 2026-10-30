@@ -11,7 +11,6 @@ import com.hk.basicdata.domain.dto.PlanParameterDTO;
 import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.service.IPlanParameterService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.Test;
@@ -26,6 +25,9 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 计划参数约束及批量导入关联校验测试。
@@ -88,8 +90,8 @@ class PlanningValidationTest {
         PlanParameter row = new PlanParameter();
         row.setPlanUnitId(8L);
         List<PlanParameter> rows = List.of(row);
-        var validationData = new ValidationData();
-        service.prepareValidation(rows, true, "admin", validationData);
+
+        var validationData = service.prepareValidation(rows, true, "admin");
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
@@ -145,11 +147,11 @@ class PlanningValidationTest {
             row.setPlanUnitId((long) id);
             return row;
         }).toList();
-        var validationData = new ValidationData();
-        service.prepareValidation(rows, true, "admin", validationData);
-        assertEquals(1201, validationData.getSources().size());
-        assertEquals(1201, validationData.getExisting().size());
-        assertEquals(11201L, validationData.getExisting(1201L, PlanParameter.class).getId());
+
+        var validationData = service.prepareValidation(rows, true, "admin");
+        assertEquals(1201, validationData.getCache(SOURCES, PlanUnit.class).size());
+        assertEquals(1201, validationData.getCache(EXISTING, PlanParameter.class).size());
+        assertEquals(11201L, validationData.getCache(EXISTING, PlanParameter.class).get("1201").getId());
         verify(mapper, times(3)).selectList(any());
         verify(persistence, times(3)).list(any(Wrapper.class));
         verifyNoMoreInteractions(mapper, persistence);

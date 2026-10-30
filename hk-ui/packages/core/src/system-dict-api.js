@@ -60,7 +60,7 @@ export async function listDictTypeOptions() {
     const options = await getAllCommonApiOptions('/system/dict/type/options', {}, true);
     return {
         data: options.map(option => ({
-            dictId: option.value,
+            id: option.value,
             dictName: option.dictName || option.label,
             dictType: option.dictType || ''
         }))

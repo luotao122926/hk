@@ -49,7 +49,7 @@ public class ColumnController extends BaseController {
         var list = columnService.selectColumnList(new Column());
         return success(getLabelValuePage(list, currentPage, item ->
                 new ColumnOptionVO(item.getColumnName() + "（" + item.getColumnCode() + "）",
-                        item.getColumnId(), item.getPageId(), item.getParentId(),
+                        item.getId(), item.getPageId(), item.getParentId(),
                         item.getColumnCode(), item.getColumnName())));
     }
 

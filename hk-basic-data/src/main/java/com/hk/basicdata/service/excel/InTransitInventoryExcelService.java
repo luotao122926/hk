@@ -17,6 +17,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 在途库存导入导出服务。
@@ -25,7 +26,7 @@ import java.util.*;
  * @date 2026-10-28 12:51:00
  */
 @Service
-public class InTransitInventoryExcelService extends AbstractExcelService<InTransitInventoryExcel, InTransitInventory, IInTransitInventoryService> {
+public class InTransitInventoryExcelService extends AbstractExcelService<InTransitInventoryExcel, InTransitInventory> {
 
     @Resource
     private IInTransitInventoryService inTransitInventoryService;
@@ -126,28 +127,28 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<InTransitInventory> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<InTransitInventory> prepareValidation(List<InTransitInventory> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<InTransitInventory> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<Long> unitIds = new LinkedHashSet<>();
         for (InTransitInventory row : dataList) {
             if (row.getPlanUnitId() != null) {
                 unitIds.add(row.getPlanUnitId());
             }
         }
-        Map<Object, Object> units = validationData.getSources();
+        Map<String, PlanUnit> units = validationData.getCache(SOURCES, PlanUnit.class);
         List<Long> codes = new ArrayList<>(unitIds);
         if (updateSupport) {
             throw new ServiceException("该业务没有唯一业务行编号，仅支持新增导入，请通过编辑修改已有记录");
         }
         BatchQueryUtils.query(codes, batch -> planUnitMapper.selectList(
                 Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getId, batch)))
-                .forEach(row -> units.put(row.getId(), row));
+                .forEach(row -> units.put(String.valueOf(row.getId()), row));
 
         for (InTransitInventory row : dataList) {
-            PlanUnit unit = validationData.getSource(row.getPlanUnitId(), PlanUnit.class);
+            PlanUnit unit = validationData.getCache(SOURCES, PlanUnit.class).get(String.valueOf(row.getPlanUnitId()));
             if (unit != null) {
                 row.setPlanUnitId(unit.getId());
                 row.setItemId(unit.getItemId());
@@ -158,6 +159,7 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
                 row.setPlanLocationName(unit.getPlanLocationName());
             }
         }
+        return validationData;
     }
 
     /**
@@ -184,7 +186,7 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
      */
     @Override
     protected void validateForeignKey(InTransitInventory item, ImportValidationContext<InTransitInventory> context, List<String> errors) {
-        PlanUnit source = context.validationData().getSource(item.getPlanUnitId(), PlanUnit.class);
+        PlanUnit source = context.getCache(SOURCES, PlanUnit.class).get(String.valueOf(item.getPlanUnitId()));
         if (source == null) {
             errors.add("计划单元标识不存在");
         }
@@ -199,4 +201,5 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

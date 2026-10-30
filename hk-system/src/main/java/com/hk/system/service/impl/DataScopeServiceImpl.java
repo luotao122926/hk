@@ -71,15 +71,15 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         }
         List<Long> authorizedPages = rolePageMapper.selectDataScopePageIds(roleId);
         List<Page> pages = authorizedPages.isEmpty() ? List.of() : pageMapper.selectList(Wrappers.<Page>lambdaQuery()
-                .in(Page::getPageId, authorizedPages)
+                .in(Page::getId, authorizedPages)
                 .eq(Page::getStatus, UserConstants.NORMAL)
-                .orderByAsc(Page::getParentId, Page::getOrderNum, Page::getPageId));
-        List<Long> pageIds = pages.stream().map(Page::getPageId).toList();
+                .orderByAsc(Page::getParentId, Page::getOrderNum, Page::getId));
+        List<Long> pageIds = pages.stream().map(Page::getId).toList();
         List<Column> columns = pageIds.isEmpty() ? List.of() : columnMapper.selectList(Wrappers.<Column>lambdaQuery()
                 .in(Column::getPageId, pageIds)
                 .eq(Column::getStatus, UserConstants.NORMAL)
                 .in(Column::getDataType, DataPermissionMetadata.FILTERABLE_DATA_TYPES)
-                .orderByAsc(Column::getOrderNum, Column::getColumnId));
+                .orderByAsc(Column::getOrderNum, Column::getId));
         return Map.of("pages", pageConvert.toVoList(pages), "columns", resourceColumnConvert.toVoList(columns));
     }
 
@@ -104,20 +104,20 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         if (roleId == null || requests == null || requests.size() > 100) {
             throw new ServiceException("角色与规则集合必须填写，最多配置 100 条规则");
         }
-        Role role = roleMapper.selectOne(Wrappers.<Role>lambdaQuery().eq(Role::getRoleId, roleId).last("FOR UPDATE"));
+        Role role = roleMapper.selectOne(Wrappers.<Role>lambdaQuery().eq(Role::getId, roleId).last("FOR UPDATE"));
         if (role == null || role.isAdmin()) {
             throw new ServiceException("角色不存在或不允许修改超级管理员权限");
         }
         List<Long> authorizedPages = rolePageMapper.selectDataScopePageIds(roleId);
         Map<Long, Page> pages = authorizedPages.isEmpty() ? Map.of() : pageMapper.selectByIds(authorizedPages).stream()
-                .collect(Collectors.toMap(Page::getPageId, page -> page));
+                .collect(Collectors.toMap(Page::getId, page -> page));
         Map<Long, Column> columns = authorizedPages.isEmpty() ? Map.of() : columnMapper.selectList(Wrappers.<Column>lambdaQuery()
                         .in(Column::getPageId, authorizedPages)
                         .eq(Column::getStatus, UserConstants.NORMAL)
                         .in(Column::getDataType, DataPermissionMetadata.FILTERABLE_DATA_TYPES)).stream()
-                .collect(Collectors.toMap(Column::getColumnId, column -> column));
+                .collect(Collectors.toMap(Column::getId, column -> column));
         Set<Long> departments = deptMapper.selectList(Wrappers.emptyWrapper()).stream()
-                .map(Dept::getDeptId).collect(Collectors.toSet());
+                .map(Dept::getId).collect(Collectors.toSet());
         List<DataScope> scopes = new ArrayList<>();
         List<List<DataScopeColumn>> conditions = new ArrayList<>();
         Date now = new Date();
@@ -230,7 +230,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
      */
     @Override
     public DataScopePermission getDataScope(UserVO user, List<Long> roleIds) {
-        Long userId = user.getUserId();
+        Long userId = user.getId();
         DataScopePermission snapshot = new DataScopePermission();
         snapshot.setFormatVersion(DataScopePermission.CURRENT_FORMAT_VERSION);
         snapshot.setUserId(userId);
@@ -281,7 +281,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                     for (Dept dept : departments) {
                         if (dept.getAncestors() != null && Arrays.stream(dept.getAncestors().split(","))
                                 .anyMatch(ancestor -> roots.stream().anyMatch(id -> id.toString().equals(ancestor.trim())))) {
-                            branch.getDeptIds().add(dept.getDeptId());
+                            branch.getDeptIds().add(dept.getId());
                         }
                     }
                 }
@@ -361,9 +361,9 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             return;
         }
         Map<Long, Page> pages = pageMapper.selectByIds(references.stream().map(DataScopeColumn::getPageId).distinct().toList())
-                .stream().collect(Collectors.toMap(Page::getPageId, page -> page));
+                .stream().collect(Collectors.toMap(Page::getId, page -> page));
         Map<Long, Column> columns = columnMapper.selectByIds(references.stream().map(DataScopeColumn::getColumnId).distinct().toList())
-                .stream().collect(Collectors.toMap(Column::getColumnId, column -> column));
+                .stream().collect(Collectors.toMap(Column::getId, column -> column));
         for (DataScopeColumn reference : references) {
             Page page = pages.get(reference.getPageId());
             Column column = columns.get(reference.getColumnId());

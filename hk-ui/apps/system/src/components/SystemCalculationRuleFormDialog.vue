@@ -44,7 +44,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(localModel, {
-        ruleId: undefined,
+        id: undefined,
         ruleCode: '',
         ruleName: '',
         expression: '',

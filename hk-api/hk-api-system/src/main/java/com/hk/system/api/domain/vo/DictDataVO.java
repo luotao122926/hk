@@ -17,7 +17,7 @@ public class DictDataVO extends BaseVO {
     /**
      * 字典数据标识。
      */
-    private Long dictCode;
+    private Long id;
 
     /**
      * 字典排序。

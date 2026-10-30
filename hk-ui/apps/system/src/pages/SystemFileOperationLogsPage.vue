@@ -94,7 +94,7 @@ onMounted(fetchLogs)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.fileLogId">
+            <tr v-for="row in rows" :key="row.id">
               <td v-if="hasColumn('businessType')">{{ row.businessType || '-' }}</td>
               <td v-if="hasColumn('operationType')">{{ operationLabel(row.operationType) }}</td>
               <td v-if="hasColumn('status')">{{ statusLabel(row.status) }}</td>

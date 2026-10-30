@@ -134,7 +134,7 @@ public class JobTrigger {
         // 1、save log-id
         JobLog jobLog = new JobLog();
         jobLog.setJobGroup(jobInfo.getJobGroup());
-        jobLog.setJobId(jobInfo.getId());
+        jobLog.setJobId(Math.toIntExact(jobInfo.getId()));
         jobLog.setJobName(jobInfo.getName());
         jobLog.setJobGroupAppname(group.getAppname());
         jobLog.setJobGroupName(group.getName());
@@ -144,7 +144,7 @@ public class JobTrigger {
 
         // 2、init trigger-param
         TriggerRequest triggerParam = new TriggerRequest();
-        triggerParam.setJobId(jobInfo.getId());
+        triggerParam.setJobId(Math.toIntExact(jobInfo.getId()));
         triggerParam.setExecutorHandler(jobInfo.getExecutorHandler());
         triggerParam.setExecutorParams(jobInfo.getExecutorParam());
         triggerParam.setExecutorBlockStrategy(jobInfo.getExecutorBlockStrategy());

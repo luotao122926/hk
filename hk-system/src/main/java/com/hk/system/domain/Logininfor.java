@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
@@ -24,13 +22,6 @@ import java.util.Date;
 @Setter
 @TableName("sys_logininfor")
 public class Logininfor extends BaseEntity {
-
-    /**
-     * ID
-     */
-    @TableId(value = "info_id", type = IdType.AUTO)
-    @Excel(name = "序号", converter = NumericExcelConverter.class)
-    private Long infoId;
 
     /**
      * 用户账号

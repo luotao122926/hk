@@ -26,6 +26,6 @@ ON a.`definition_id`=b.`id` SET a.`definition_code`=b.`definition_code`, a.`defi
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `wf_application` a JOIN `sys_dept` b
-ON CONVERT (a.`applicant_dept_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`dept_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`applicant_dept_name`=b.`dept_name`;
+ON CONVERT (a.`applicant_dept_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`applicant_dept_name`=b.`dept_name`;
 UPDATE `wf_application` a JOIN `sys_user` b
-ON CONVERT (a.`applicant_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`user_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`applicant_code`=b.`user_name`;
+ON CONVERT (a.`applicant_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`applicant_code`=b.`user_name`;

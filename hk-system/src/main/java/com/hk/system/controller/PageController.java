@@ -76,7 +76,7 @@ public class PageController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Page> list = pageService.selectPageOptions(systemId, menuId);
         return success(getLabelValuePage(list, currentPage,
-                item -> new PageOptionVO(item.getPageName(), item.getPageId(),
+                item -> new PageOptionVO(item.getPageName(), item.getId(),
                         item.getParentId(), item.getOrderNum())));
     }
 

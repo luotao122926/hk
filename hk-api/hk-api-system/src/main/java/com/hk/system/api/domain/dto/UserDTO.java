@@ -45,7 +45,7 @@ public class UserDTO extends BaseDTO {
     /**
      * 用户标识。
      */
-    private Long userId;
+    private Long id;
 
     /**
      * 批量查询的用户标识。

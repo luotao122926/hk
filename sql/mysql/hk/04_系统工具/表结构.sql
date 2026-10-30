@@ -13,7 +13,7 @@ FOREIGN_KEY_CHECKS = 0;
 -- hk.sys_calculation_rule：计算规则表
 CREATE TABLE IF NOT EXISTS `sys_calculation_rule`
 (
-    `rule_id`
+    `id`
     bigint
     NOT
     NULL
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS `sys_calculation_rule`
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `rule_id`
+    `id`
 ),
     UNIQUE KEY `uk_calculation_rule_code`
 (
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS `sys_calculation_rule`
 -- hk.sys_calculation_rule_input：计算规则输入参数表
 CREATE TABLE IF NOT EXISTS `sys_calculation_rule_input`
 (
-    `input_id`
+    `id`
     bigint
     NOT
     NULL
@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS `sys_calculation_rule_input`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '计算规则名称快照',
     PRIMARY KEY
 (
-    `input_id`
+    `id`
 ),
     UNIQUE KEY `uk_calculation_rule_input_name`
 (
@@ -158,8 +158,8 @@ CREATE TABLE IF NOT EXISTS `sys_calculation_rule_input`
 -- hk.sys_config：参数配置表
 CREATE TABLE IF NOT EXISTS `sys_config`
 (
-    `config_id`
-    int
+    `id`
+    bigint
     NOT
     NULL
     AUTO_INCREMENT
@@ -198,14 +198,14 @@ CREATE TABLE IF NOT EXISTS `sys_config`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `config_id`
+    `id`
 )
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='参数配置表';
 
 -- hk.sys_dict_data：字典数据表
 CREATE TABLE IF NOT EXISTS `sys_dict_data`
 (
-    `dict_code`
+    `id`
     bigint
     NOT
     NULL
@@ -268,14 +268,14 @@ CREATE TABLE IF NOT EXISTS `sys_dict_data`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '字典类型名称快照',
     PRIMARY KEY
 (
-    `dict_code`
+    `id`
 )
     ) ENGINE=InnoDB AUTO_INCREMENT=110 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='字典数据表';
 
 -- hk.sys_dict_type：字典类型表
 CREATE TABLE IF NOT EXISTS `sys_dict_type`
 (
-    `dict_id`
+    `id`
     bigint
     NOT
     NULL
@@ -311,7 +311,7 @@ CREATE TABLE IF NOT EXISTS `sys_dict_type`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `dict_id`
+    `id`
 ),
     UNIQUE KEY `dict_type`
 (
@@ -322,8 +322,8 @@ CREATE TABLE IF NOT EXISTS `sys_dict_type`
 -- hk.sys_notice：通知公告表
 CREATE TABLE IF NOT EXISTS `sys_notice`
 (
-    `notice_id`
-    int
+    `id`
+    bigint
     NOT
     NULL
     AUTO_INCREMENT
@@ -359,14 +359,14 @@ CREATE TABLE IF NOT EXISTS `sys_notice`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `notice_id`
+    `id`
 )
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='通知公告表';
 
 -- hk.sys_notice_read：公告已读记录表
 CREATE TABLE IF NOT EXISTS `sys_notice_read`
 (
-    `read_id`
+    `id`
     bigint
     NOT
     NULL
@@ -420,7 +420,7 @@ CREATE TABLE IF NOT EXISTS `sys_notice_read`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `read_id`
+    `id`
 ),
     UNIQUE KEY `uk_user_notice`
 (
@@ -432,7 +432,7 @@ CREATE TABLE IF NOT EXISTS `sys_notice_read`
 -- hk.sys_user_favorite_page：用户页面收藏表
 CREATE TABLE IF NOT EXISTS `sys_user_favorite_page`
 (
-    `favorite_id`
+    `id`
     bigint
     NOT
     NULL
@@ -512,7 +512,7 @@ CREATE TABLE IF NOT EXISTS `sys_user_favorite_page`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '页面名称快照',
     PRIMARY KEY
 (
-    `favorite_id`
+    `id`
 ),
     UNIQUE KEY `uk_user_favorite_page_context`
 (
@@ -531,7 +531,7 @@ CREATE TABLE IF NOT EXISTS `sys_user_favorite_page`
 -- hk.sys_user_preference：用户个性化配置表
 CREATE TABLE IF NOT EXISTS `sys_user_preference`
 (
-    `preference_id`
+    `id`
     bigint
     NOT
     NULL
@@ -574,7 +574,7 @@ CREATE TABLE IF NOT EXISTS `sys_user_preference`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '用户名称快照',
     PRIMARY KEY
 (
-    `preference_id`
+    `id`
 ),
     UNIQUE KEY `uk_user_preference`
 (

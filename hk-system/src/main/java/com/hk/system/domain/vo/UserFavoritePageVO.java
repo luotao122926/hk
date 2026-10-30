@@ -18,7 +18,7 @@ public class UserFavoritePageVO {
     /**
      * 收藏标识。
      */
-    private Long favoriteId;
+    private Long id;
 
     /**
      * 收藏用户标识。

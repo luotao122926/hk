@@ -441,7 +441,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/pool-item-matrices/index');
 SET
-@page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/pool-item-matrices/index' LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/pool-item-matrices/index' LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '消耗矩阵',
@@ -719,7 +719,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/pool-capacity-buckets/index');
 SET
-@page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/pool-capacity-buckets/index' LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/pool-capacity-buckets/index' LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '池产能桶',

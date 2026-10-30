@@ -1,7 +1,5 @@
 package com.hk.workflow.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
@@ -19,12 +17,6 @@ import java.util.Date;
 @Setter
 @TableName("wf_operation_log")
 public class WorkflowOperationLog extends BaseEntity {
-
-    /**
-     * 日志标识。
-     */
-    @TableId(type = IdType.ASSIGN_ID)
-    private Long id;
 
     /**
      * 申请标识。

@@ -1,10 +1,10 @@
-import { DataType } from '@hk/core';
+import { DataType, getCommonApiOptions, getCommonEnumOptions } from '@hk/core';
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
-import { getCommonApiOptions, getCommonEnumOptions } from '@hk/core';
+import { runtimeEnv } from '@hk/config/runtime';
 import { parseSystemApiDataSourceParams, resolveSystemApiDataSourceParams } from './systemApiDataSource';
 export function useDataScopeConditionOptions(props) {
     const column = computed(() => props.metadata.columns.find(item => String(item.pageId) === String(props.modelValue.pageId)
-        && String(item.columnId) === String(props.modelValue.columnId)));
+        && String(item.id) === String(props.modelValue.columnId)));
     const dataType = computed(() => column.value?.dataType || props.modelValue.dataType || DataType.STRING);
     const options = ref([]);
     const loading = shallowRef(false);
@@ -12,7 +12,9 @@ export function useDataScopeConditionOptions(props) {
     const optionError = shallowRef('');
     const pageNum = shallowRef(0);
     let generation = 0;
-    onBeforeUnmount(() => { generation += 1; });
+    onBeforeUnmount(() => {
+        generation += 1;
+    });
     async function loadMore() {
         if (loading.value || !hasMore.value || !column.value?.dataSource) {
             return;
@@ -52,15 +54,21 @@ export function useDataScopeConditionOptions(props) {
         pageNum.value = 0;
         hasMore.value = false;
         optionError.value = '';
-        options.value = props.modelValue.valueContent.map((value, index) => ({ value, label: props.modelValue.valueLabels?.[index] || '已选值' }));
+        options.value = props.modelValue.valueContent.map((value, index) => ({
+            value,
+            label: props.modelValue.valueLabels?.[index] || '已选值'
+        }));
         if (dataType.value === DataType.BOOLEAN) {
             options.value = [{ value: '0', label: '否' }, { value: '1', label: '是' }];
         }
         else if (dataType.value === DataType.ENUM && column.value?.dataSource) {
             loading.value = true;
             try {
-                const resource = props.metadata.resources[String(props.modelValue.pageId)];
-                const result = await getCommonEnumOptions(column.value.dataSource, resource === 'user' ? '/system' : '/basic-data', false);
+                const page = props.metadata.pages.find(item => String(item.id) === String(props.modelValue.pageId));
+                const module = page?.component?.split('/')[0]?.replace(/^hk-/, '').replace(/-/g, '').toLowerCase();
+                const servicePrefix = Object.entries(runtimeEnv.prefixes)
+                    .find(([key]) => key.toLowerCase() === module)?.[1] || runtimeEnv.prefixes.system;
+                const result = await getCommonEnumOptions(column.value.dataSource, servicePrefix, false);
                 if (current === generation) {
                     const merged = new Map(options.value.map(item => [String(item.value), item]));
                     result.forEach(item => merged.set(String(item.value), item));

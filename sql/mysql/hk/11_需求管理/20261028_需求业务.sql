@@ -323,7 +323,7 @@ USE
 START TRANSACTION;
 
 SET
-@page_id = (SELECT page_id FROM sys_page WHERE component IN ('hk-basic-data/customers/index', 'hk-demand/ibp/customer-information/index', 'hk-demand/customers/index') ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/customers/index', 'hk-demand/ibp/customer-information/index', 'hk-demand/customers/index') ORDER BY page_id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
@@ -344,7 +344,7 @@ SET page_name   = '客户信息',
     component   = 'hk-demand/customers/index',
     update_by   = 'admin',
     update_time = NOW()
-WHERE page_id = @page_id;
+WHERE id = @page_id;
 UPDATE sys_btn
 SET page_name = '客户信息'
 WHERE page_id = @page_id;
@@ -357,7 +357,7 @@ SET column_code = 'customerGrade',
 WHERE page_id = @page_id
   AND column_code = 'customerLevel'
   AND NOT EXISTS (SELECT 1
-                  FROM (SELECT column_id
+                  FROM (SELECT id
                         FROM sys_column
                         WHERE page_id = @page_id AND column_code = 'customerGrade') existing);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
@@ -668,7 +668,7 @@ WHERE page_id = @page_id
   AND column_code = 'remark';
 
 SET
-@page_id = (SELECT page_id FROM sys_page WHERE component IN ('hk-demand/ibp/order-information/index', 'hk-demand/sales-orders/index') ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-demand/ibp/order-information/index', 'hk-demand/sales-orders/index') ORDER BY page_id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
@@ -689,7 +689,7 @@ SET page_name   = '客户订单行',
     component   = 'hk-demand/sales-orders/index',
     update_by   = 'admin',
     update_time = NOW()
-WHERE page_id = @page_id;
+WHERE id = @page_id;
 UPDATE sys_btn
 SET page_name = '客户订单行'
 WHERE page_id = @page_id;
@@ -1158,7 +1158,7 @@ WHERE page_id = @page_id
   AND column_code = 'remark';
 
 SET
-@page_id = (SELECT page_id FROM sys_page WHERE component = 'hk-demand/demands/index' ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-demand/demands/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
@@ -1179,7 +1179,7 @@ SET page_name   = '其他需求',
     component   = 'hk-demand/demands/index',
     update_by   = 'admin',
     update_time = NOW()
-WHERE page_id = @page_id;
+WHERE id = @page_id;
 UPDATE sys_btn
 SET page_name = '其他需求'
 WHERE page_id = @page_id;
@@ -1567,8 +1567,8 @@ SELECT '客户等级',
        NOW(),
        '按业务需要维护等级选项' WHERE NOT EXISTS (SELECT 1 FROM sys_dict_type WHERE dict_type = 'customer_grade');
 UPDATE sys_data_scope_column d JOIN sys_column c
-ON c.column_id = d.column_id
+ON c.id = d.column_id
     SET d.field_code = c.column_code, d.column_label = c.column_name, d.page_name = c.page_name, d.data_type = c.data_type, d.data_source = c.data_source
-WHERE c.page_id = (SELECT page_id FROM sys_page WHERE component = 'hk-demand/customers/index' LIMIT 1)
+WHERE c.page_id = (SELECT id FROM sys_page WHERE component = 'hk-demand/customers/index' LIMIT 1)
   AND d.field_code = 'customerLevel';
 COMMIT;

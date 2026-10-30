@@ -20,7 +20,7 @@ public class UserVO extends BaseVO {
     /**
      * 用户标识。
      */
-    private Long userId;
+    private Long id;
 
     /**
      * 部门标识。

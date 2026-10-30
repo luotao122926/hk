@@ -17,7 +17,7 @@ public class CurrentUserVO {
     /**
      * 用户标识。
      */
-    private Long userId;
+    private Long id;
 
     /**
      * 用户账号。
@@ -47,7 +47,7 @@ public class CurrentUserVO {
      */
     public static CurrentUserVO from(User user) {
         CurrentUserVO currentUser = new CurrentUserVO();
-        currentUser.setUserId(user.getUserId());
+        currentUser.setId(user.getId());
         currentUser.setUserName(user.getUserName());
         currentUser.setNickName(user.getNickName());
         currentUser.setAvatar(user.getAvatar());

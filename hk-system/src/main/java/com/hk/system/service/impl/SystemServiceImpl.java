@@ -106,7 +106,7 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
 
         for (Menu menu : menus) {
             SystemResourceTreeNode node = new SystemResourceTreeNode(
-                    menuKey(menu.getMenuId()), menu.getMenuName(), "M", false);
+                    menuKey(menu.getId()), menu.getMenuName(), "M", false);
             nodeMap.put(node.getId(), node);
             childrenByParent.computeIfAbsent(menuKey(menu.getParentId()), key -> new ArrayList<>()).add(node);
         }
@@ -171,8 +171,8 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
         normalizeAndValidateSystemType(system, null);
         System entity = systemConvert.toEntity(system);
         int rows = systemMapper.insert(entity);
-        system.setSystemId(entity.getSystemId());
-        insertSystemMenu(system.getSystemId(), resolveValidMenuIds(system));
+        system.setId(entity.getId());
+        insertSystemMenu(system.getId(), resolveValidMenuIds(system));
         return rows;
     }
 
@@ -204,12 +204,12 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSystem(SystemDTO system) {
-        System original = system.getSystemId() == null ? null : getById(system.getSystemId());
+        System original = system.getId() == null ? null : getById(system.getId());
         if (original == null) {
             throw new ServiceException("待修改的系统不存在");
         }
         normalizeAndValidateSystemType(system, original.getSystemType());
-        List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getSystemId());
+        List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getId());
         List<Long> currentMenuIds = resolveValidMenuIds(system);
         int rows = systemMapper.updateById(systemConvert.toEntity(system));
         if (previousMenuIds != null && !previousMenuIds.isEmpty()) {
@@ -217,14 +217,14 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
             List<Long> removedMenuIds = previousMenuIds.stream()
                     .filter(menuId -> !currentMenuSet.contains(menuId)).distinct().toList();
             if (!removedMenuIds.isEmpty()) {
-                roleColumnMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
-                roleBtnMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
-                rolePageMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
-                roleMenuMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+                roleColumnMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
+                roleBtnMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
+                rolePageMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
+                roleMenuMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
             }
         }
-        systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
-        insertSystemMenu(system.getSystemId(), currentMenuIds);
+        systemMenuMapper.deleteSystemMenuBySystemId(system.getId());
+        insertSystemMenu(system.getId(), currentMenuIds);
         return rows;
     }
 

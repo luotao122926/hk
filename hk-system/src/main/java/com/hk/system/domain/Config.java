@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.enums.YesNoFlag;
@@ -24,13 +22,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_config")
 public class Config extends BaseEntity {
-
-    /**
-     * 参数主键
-     */
-    @TableId(value = "config_id", type = IdType.AUTO)
-    @Excel(name = "参数主键", converter = NumericExcelConverter.class)
-    private Long configId;
 
     /**
      * 参数名称
@@ -65,7 +56,7 @@ public class Config extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("configId", getConfigId())
+                .append("id", getId())
                 .append("configName", getConfigName())
                 .append("configKey", getConfigKey())
                 .append("configValue", getConfigValue())

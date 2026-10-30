@@ -225,11 +225,11 @@ USE
 `hk`;
 UPDATE sys_column legacy_column
     JOIN sys_page legacy_page
-ON legacy_page.page_id=legacy_column.page_id
+ON legacy_page.id=legacy_column.page_id
     LEFT JOIN sys_column enabled_column ON enabled_column.page_id=legacy_column.page_id AND enabled_column.column_code='enabledFlag'
     SET legacy_column.column_code='enabledFlag'
 WHERE legacy_column.column_code='customSpecEnabled'
-  AND enabled_column.column_id IS NULL
+  AND enabled_column.id IS NULL
   AND (legacy_page.component='hk-basic-data/product-families/index'
    OR legacy_page.path='product-families');
 -- 保留旧列拥有的显示权限，合并到同页状态列，不向其他角色增加权限。
@@ -258,23 +258,23 @@ ON old.page_id=current_column.page_id AND old.column_code='enabledFlag'
 WHERE current_column.column_code='status';
 INSERT
 IGNORE INTO sys_role_column (role_id,system_id,menu_id,page_id,column_id)
-SELECT r.role_id, r.system_id, r.menu_id, r.page_id, current_column.column_id
+SELECT r.role_id, r.system_id, r.menu_id, r.page_id, current_column.id
 FROM sys_role_column r
-         JOIN sys_column old ON old.column_id = r.column_id AND old.column_code = 'enabledFlag'
+         JOIN sys_column old ON old.id = r.column_id AND old.column_code = 'enabledFlag'
          JOIN sys_column current_column
               ON current_column.page_id = old.page_id AND current_column.column_code = 'status';
 UPDATE sys_data_scope_column rule_row
     JOIN sys_column old
 ON old.page_id=rule_row.page_id AND old.column_code='enabledFlag'
     JOIN sys_column current_column ON current_column.page_id= old.page_id AND current_column.column_code='status'
-    SET rule_row.column_id=current_column.column_id, rule_row.field_code='status', rule_row.column_label='状态', rule_row.data_type='ENUM', rule_row.data_source='CommonStatus', rule_row.value_content=REPLACE(REPLACE(REPLACE(REPLACE(rule_row.value_content, '是', '0'), '否', '1'), 'YES', '0'), 'NO', '1'), rule_row.value_labels=REPLACE(REPLACE(rule_row.value_labels, '是', '启用'), '否', '停用')
-WHERE rule_row.column_id= old.column_id OR rule_row.field_code IN ('enabledFlag', 'enabled_flag');
+    SET rule_row.column_id=current_column.id, rule_row.field_code='status', rule_row.column_label='状态', rule_row.data_type='ENUM', rule_row.data_source='CommonStatus', rule_row.value_content=REPLACE(REPLACE(REPLACE(REPLACE(rule_row.value_content, '是', '0'), '否', '1'), 'YES', '0'), 'NO', '1'), rule_row.value_labels=REPLACE(REPLACE(rule_row.value_labels, '是', '启用'), '否', '停用')
+WHERE rule_row.column_id= old.id OR rule_row.field_code IN ('enabledFlag', 'enabled_flag');
 UPDATE sys_column child JOIN sys_column old
-ON child.parent_id= old.column_id AND old.column_code='enabledFlag'
+ON child.parent_id= old.id AND old.column_code='enabledFlag'
     JOIN sys_column current_column ON current_column.page_id= old.page_id AND current_column.column_code='status'
-    SET child.parent_id=current_column.column_id, child.parent_column_code='status', child.parent_column_name='状态';
+    SET child.parent_id=current_column.id, child.parent_column_code='status', child.parent_column_name='状态';
 DELETE
-r FROM sys_role_column r JOIN sys_column old ON old.column_id=r.column_id WHERE old.column_code='enabledFlag';
+r FROM sys_role_column r JOIN sys_column old ON old.id=r.column_id WHERE old.column_code='enabledFlag';
 DELETE
 FROM sys_column
 WHERE column_code = 'enabledFlag';

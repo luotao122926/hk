@@ -1,7 +1,6 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,14 +17,8 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName("sys_notice_read")
-public class NoticeRead {
-
-    /**
-     * 主键
-     */
-    @TableId(value = "read_id", type = IdType.AUTO)
-    private Long readId;
+@TableName(value = "sys_notice_read", excludeProperty = {"createBy", "createTime", "updateBy", "updateTime", "remark"})
+public class NoticeRead extends BaseEntity {
 
     /**
      * 公告ID
@@ -60,7 +53,7 @@ public class NoticeRead {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("readId", getReadId())
+                .append("id", getId())
                 .append("noticeId", getNoticeId())
                 .append("userId", getUserId())
                 .append("readTime", getReadTime())

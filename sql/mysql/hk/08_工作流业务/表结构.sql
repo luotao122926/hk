@@ -15,8 +15,7 @@ CREATE TABLE IF NOT EXISTS `wf_application`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `business_type`
     varchar
 (
@@ -138,8 +137,7 @@ CREATE TABLE IF NOT EXISTS `wf_application_data`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `application_id`
     bigint
     NOT
@@ -234,8 +232,7 @@ CREATE TABLE IF NOT EXISTS `wf_business_definition`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `business_type`
     varchar
 (
@@ -309,8 +306,7 @@ CREATE TABLE IF NOT EXISTS `wf_event_outbox`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `application_id`
     bigint
     NOT
@@ -452,8 +448,7 @@ CREATE TABLE IF NOT EXISTS `wf_operation_log`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `application_id`
     bigint
     NOT
@@ -534,8 +529,7 @@ CREATE TABLE IF NOT EXISTS `wf_process_version`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `definition_id`
     bigint
     NOT

@@ -19,15 +19,15 @@ SET page_name  = '在途库存',
     route_name = 'InTransitInventories'
 WHERE component = 'hk-basic-data/scheduled-receipts/index';
 UPDATE sys_btn b JOIN sys_page p
-ON b.page_id = p.page_id SET b.page_name = '在途库存'
+ON b.page_id = p.id SET b.page_name = '在途库存'
 WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
 UPDATE sys_column co JOIN sys_page p
-ON co.page_id = p.page_id SET co.page_name = '在途库存', co.data_source = CASE WHEN co.data_source = 'ReceiptDocType' THEN 'InTransitInventoryDocType' ELSE co.data_source END
+ON co.page_id = p.id SET co.page_name = '在途库存', co.data_source = CASE WHEN co.data_source = 'ReceiptDocType' THEN 'InTransitInventoryDocType' ELSE co.data_source END
 WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
 UPDATE sys_user_favorite_page f JOIN sys_page p
-ON f.page_id = p.page_id SET f.page_name = '在途库存'
+ON f.page_id = p.id SET f.page_name = '在途库存'
 WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
 UPDATE sys_data_scope_column d JOIN sys_page p
-ON d.page_id = p.page_id SET d.page_name = '在途库存'
+ON d.page_id = p.id SET d.page_name = '在途库存'
 WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
 

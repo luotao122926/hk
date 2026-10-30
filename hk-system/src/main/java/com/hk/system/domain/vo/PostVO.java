@@ -18,7 +18,7 @@ public class PostVO extends BaseVO {
     /**
      * 岗位序号
      */
-    private Long postId;
+    private Long id;
 
     /**
      * 岗位编码

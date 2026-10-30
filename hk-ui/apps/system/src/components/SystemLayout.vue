@@ -115,7 +115,7 @@ async function handleLogout() {
       :title="pageTitle"
       :user-avatar="profile?.avatar"
       :user-href="profileHref"
-      :user-id="profile?.userId"
+      :user-id="profile?.id"
       :user-label="profile?.nickName || profile?.userName || '用户'"
       @logout="handleLogout"
   >

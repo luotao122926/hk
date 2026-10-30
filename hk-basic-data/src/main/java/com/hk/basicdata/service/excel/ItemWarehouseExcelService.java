@@ -18,6 +18,9 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.REFERENCES;
 
 /**
  * 物料仓库关系导入导出服务。
@@ -27,7 +30,7 @@ import java.util.*;
  */
 @Service
 public class ItemWarehouseExcelService
-        extends AbstractExcelService<ItemWarehouseExcel, ItemWarehouse, IItemWarehouseService> {
+        extends AbstractExcelService<ItemWarehouseExcel, ItemWarehouse> {
 
     @Resource
     private IItemWarehouseService itemWarehouseService;
@@ -131,11 +134,11 @@ public class ItemWarehouseExcelService
      * @param dataList       当前导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<ItemWarehouse> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<ItemWarehouse> prepareValidation(List<ItemWarehouse> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<ItemWarehouse> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> itemCodes = new LinkedHashSet<>();
         Set<String> warehouseCodes = new LinkedHashSet<>();
         for (ItemWarehouse row : dataList) {
@@ -148,21 +151,21 @@ public class ItemWarehouseExcelService
                 }
             }
         }
-        Map<Object, Object> items = validationData.getSources();
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, Item> items = validationData.getCache(SOURCES, Item.class);
+        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(itemCodes);
         BatchQueryUtils.query(codes, batch -> itemMapper.selectList(
                 Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)))
                 .forEach(row -> items.put(normalize(row.getItemCode()), row));
         BatchQueryUtils.query(codes, batch -> itemWarehouseService.list(
                 Wrappers.<ItemWarehouse>lambdaQuery().in(ItemWarehouse::getItemCode, batch)))
-                .forEach(row -> existing.put(normalize(row.getItemCode()) + ":" + row.getWarehouseId(), row.getId()));
-        Map<Object, List<Object>> warehouses = validationData.getSourceGroups();
+                .forEach(row -> existing.put(normalize(row.getItemCode()) + ":" + row.getWarehouseId(), String.valueOf(row.getId())));
+        Map<String, Warehouse> warehouses = validationData.getCache(REFERENCES, Warehouse.class);
         codes = new ArrayList<>(warehouseCodes);
         BatchQueryUtils.query(codes, batch -> warehouseMapper.selectList(
                 Wrappers.<Warehouse>lambdaQuery().in(Warehouse::getWarehouseCode, batch)))
-                .forEach(row -> warehouses.computeIfAbsent(normalize(row.getWarehouseCode()), key -> new ArrayList<>()).add(row));
-
+                .forEach(row -> warehouses.put(String.valueOf(row.getId()), row));
+        return validationData;
     }
 
     /**
@@ -220,7 +223,7 @@ public class ItemWarehouseExcelService
     @Override
     protected void validateForeignKey(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
                                       List<String> errors) {
-        Item material = context.validationData().getSource(normalize(item.getItemCode()), Item.class);
+        Item material = context.getCache(SOURCES, Item.class).get(normalize(item.getItemCode()));
         if (material != null) {
             item.setItemId(material.getId());
             item.setItemCode(material.getItemCode());
@@ -252,10 +255,10 @@ public class ItemWarehouseExcelService
     @Override
     protected void validateUniqueness(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context,
                                       List<String> errors) {
-        Long existingId = context.validationData().getExisting(normalize(item.getItemCode()) + ":" + item.getWarehouseId(), Long.class);
+        String existingId = context.getCache(EXISTING, String.class).get(normalize(item.getItemCode()) + ":" + item.getWarehouseId());
         if (existingId != null) {
             if (context.updateSupport()) {
-                item.setId(existingId);
+                item.setId(Long.valueOf(existingId));
             } else {
                 errors.add("物料和仓库关系已存在");
             }
@@ -271,9 +274,10 @@ public class ItemWarehouseExcelService
      */
     private List<Warehouse> matchingWarehouses(ItemWarehouse item, ImportValidationContext<ItemWarehouse> context) {
         List<Warehouse> matches = new ArrayList<>();
-        for (Warehouse warehouse : context.validationData().getSourceGroup(normalize(item.getWarehouseCode()), Warehouse.class).toList()) {
-            if (normalize(item.getOrgCode()).isEmpty()
-                    || normalize(item.getOrgCode()).equals(normalize(warehouse.getOrgCode()))) {
+        for (Warehouse warehouse : context.getCache(REFERENCES, Warehouse.class).values()) {
+            if (normalize(item.getWarehouseCode()).equals(normalize(warehouse.getWarehouseCode()))
+                    && (normalize(item.getOrgCode()).isEmpty()
+                    || normalize(item.getOrgCode()).equals(normalize(warehouse.getOrgCode())))) {
                 matches.add(warehouse);
             }
         }
@@ -289,4 +293,5 @@ public class ItemWarehouseExcelService
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

@@ -16,6 +16,8 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 计划地点导入导出服务。
@@ -24,7 +26,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class PlanLocationExcelService extends AbstractExcelService<PlanLocationExcel, PlanLocation, IPlanLocationService> {
+public class PlanLocationExcelService extends AbstractExcelService<PlanLocationExcel, PlanLocation> {
 
     @Resource
     private IPlanLocationService planLocationService;
@@ -125,11 +127,11 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<PlanLocation> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<PlanLocation> prepareValidation(List<PlanLocation> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<PlanLocation> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> orgCodes = new LinkedHashSet<>();
         for (PlanLocation row : dataList) {
@@ -142,17 +144,17 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
                 }
             }
         }
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(locationCodes);
         BatchQueryUtils.query(codes, batch -> planLocationService.list(
                 Wrappers.<PlanLocation>lambdaQuery().in(PlanLocation::getPlanLocationCode, batch)))
-                .forEach(row -> existing.put(normalize(row.getPlanLocationCode()), row.getId()));
-        Map<Object, Object> organizations = validationData.getSources();
+                .forEach(row -> existing.put(normalize(row.getPlanLocationCode()), String.valueOf(row.getId())));
+        Map<String, Organization> organizations = validationData.getCache(SOURCES, Organization.class);
         codes = new ArrayList<>(orgCodes);
         BatchQueryUtils.query(codes, batch -> organizationMapper.selectList(
                 Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch)))
                 .forEach(row -> organizations.put(normalize(row.getOrgCode()), row));
-
+        return validationData;
     }
 
     /**
@@ -212,7 +214,7 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
             item.setOrgCode(null);
             return;
         }
-        Organization organization = context.validationData().getSource(normalize(item.getOrgCode()), Organization.class);
+        Organization organization = context.getCache(SOURCES, Organization.class).get(normalize(item.getOrgCode()));
         if (organization != null) {
             item.setOrgId(organization.getId());
             item.setOrgCode(organization.getOrgCode());
@@ -232,10 +234,10 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     @Override
     protected void validateUniqueness(PlanLocation item, ImportValidationContext<PlanLocation> context,
                                       List<String> errors) {
-        Long existingId = context.validationData().getExisting(normalize(item.getPlanLocationCode()), Long.class);
+        String existingId = context.getCache(EXISTING, String.class).get(normalize(item.getPlanLocationCode()));
         if (existingId != null) {
             if (context.updateSupport()) {
-                item.setId(existingId);
+                item.setId(Long.valueOf(existingId));
             } else {
                 errors.add("计划地点代码已存在");
             }
@@ -251,4 +253,5 @@ public class PlanLocationExcelService extends AbstractExcelService<PlanLocationE
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

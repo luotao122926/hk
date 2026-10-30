@@ -18,6 +18,9 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.REFERENCES;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 计划单元导入导出服务。
@@ -26,7 +29,7 @@ import java.util.*;
  * @date 2026-10-28 12:51:00
  */
 @Service
-public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, PlanUnit, IPlanUnitService> {
+public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, PlanUnit> {
 
     @Resource
     private IPlanUnitService planUnitService;
@@ -130,11 +133,11 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<PlanUnit> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<PlanUnit> prepareValidation(List<PlanUnit> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<PlanUnit> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> itemCodes = new LinkedHashSet<>();
         Set<String> locationCodes = new LinkedHashSet<>();
         for (PlanUnit row : dataList) {
@@ -145,8 +148,8 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
                 locationCodes.add(row.getPlanLocationCode());
             }
         }
-        Map<Object, Object> items = validationData.getSources();
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, Item> items = validationData.getCache(SOURCES, Item.class);
+        Map<String, PlanUnit> existing = validationData.getCache(EXISTING, PlanUnit.class);
         List<String> codes = new ArrayList<>(itemCodes);
         BatchQueryUtils.query(codes, batch -> itemMapper.selectList(
                 Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)))
@@ -154,12 +157,12 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
         BatchQueryUtils.query(codes, batch -> planUnitService.list(
                 Wrappers.<PlanUnit>lambdaQuery().in(PlanUnit::getItemCode, batch)))
                 .forEach(row -> existing.put(key(row), row));
-        Map<Object, Object> locations = validationData.getReferences();
+        Map<String, PlanLocation> locations = validationData.getCache(REFERENCES, PlanLocation.class);
         codes = new ArrayList<>(locationCodes);
         BatchQueryUtils.query(codes, batch -> planLocationMapper.selectList(
                 Wrappers.<PlanLocation>lambdaQuery().in(PlanLocation::getPlanLocationCode, batch)))
                 .forEach(row -> locations.put(normalize(row.getPlanLocationCode()), row));
-
+        return validationData;
     }
 
     /**
@@ -211,7 +214,7 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
      */
     @Override
     protected void validateForeignKey(PlanUnit item, ImportValidationContext<PlanUnit> context, List<String> errors) {
-        Item material = context.validationData().getSource(normalize(item.getItemCode()), Item.class);
+        Item material = context.getCache(SOURCES, Item.class).get(normalize(item.getItemCode()));
         if (material != null) {
             item.setItemId(material.getId());
             item.setItemCode(material.getItemCode());
@@ -219,7 +222,7 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
         } else {
             errors.add("物料编码不存在");
         }
-        PlanLocation location = context.validationData().getReference(normalize(item.getPlanLocationCode()), PlanLocation.class);
+        PlanLocation location = context.getCache(REFERENCES, PlanLocation.class).get(normalize(item.getPlanLocationCode()));
         if (location != null) {
             item.setPlanLocationId(location.getId());
             item.setPlanLocationCode(location.getPlanLocationCode());
@@ -238,7 +241,7 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
      */
     @Override
     protected void validateUniqueness(PlanUnit item, ImportValidationContext<PlanUnit> context, List<String> errors) {
-        PlanUnit original = context.validationData().getExisting(key(item), PlanUnit.class);
+        PlanUnit original = context.getCache(EXISTING, PlanUnit.class).get(key(item));
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());
@@ -267,4 +270,5 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

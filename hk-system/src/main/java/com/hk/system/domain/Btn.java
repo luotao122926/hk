@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
@@ -19,12 +17,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_btn")
 public class Btn extends BaseEntity {
-
-    /**
-     * 按钮标识。
-     */
-    @TableId(value = "btn_id", type = IdType.AUTO)
-    private Long btnId;
 
     /**
      * 按钮名称。

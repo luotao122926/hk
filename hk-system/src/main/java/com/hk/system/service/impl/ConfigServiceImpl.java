@@ -86,7 +86,7 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
 
     @Override
     public boolean updateById(Config config) {
-        Config temp = getById(config.getConfigId());
+        Config temp = getById(config.getId());
         if (temp != null && !StringUtils.equals(temp.getConfigKey(), config.getConfigKey())) {
             redisService.deleteObject(getCacheKey(temp.getConfigKey()));
         }
@@ -106,7 +106,7 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
     @Override
     public void deleteConfigByIds(Long[] configIds) {
         List<Config> configs = BatchQueryUtils.query(Arrays.asList(configIds), batch -> configMapper.selectList(
-                Wrappers.<Config>lambdaQuery().in(Config::getConfigId, batch)));
+                Wrappers.<Config>lambdaQuery().in(Config::getId, batch)));
         for (Config config : configs) {
             if (StringUtils.equals(UserConstants.YES, config.getConfigType())) {
                 throw new ServiceException(String.format("内置参数【%s】不能删除 ", config.getConfigKey()));

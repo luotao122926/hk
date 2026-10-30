@@ -12,7 +12,7 @@ export interface ConfigListQuery {
 }
 
 export interface ConfigRow extends SystemAuditFields {
-    configId?: number | string
+    id?: number | string
     configName: string
     configKey: string
     configValue: string

@@ -20,71 +20,71 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        template_code = case template_id
+        template_code = case id
         <foreach collection="list" item="item">
             <if test="item.templateCode != null">
-                when #{item.templateId} then #{item.templateCode}
+                when #{item.id} then #{item.templateCode}
             </if>
         </foreach>
         else template_code end,
-        channel = case template_id
+        channel = case id
         <foreach collection="list" item="item">
             <if test="item.channel != null">
-                when #{item.templateId} then #{item.channel}
+                when #{item.id} then #{item.channel}
             </if>
         </foreach>
         else channel end,
-        title = case template_id
+        title = case id
         <foreach collection="list" item="item">
             <if test="item.title != null">
-                when #{item.templateId} then #{item.title}
+                when #{item.id} then #{item.title}
             </if>
         </foreach>
         else title end,
-        content = case template_id
+        content = case id
         <foreach collection="list" item="item">
             <if test="item.content != null">
-                when #{item.templateId} then #{item.content}
+                when #{item.id} then #{item.content}
             </if>
         </foreach>
         else content end,
-        version = case template_id
+        version = case id
         <foreach collection="list" item="item">
             <if test="item.version != null">
-                when #{item.templateId} then #{item.version}
+                when #{item.id} then #{item.version}
             </if>
         </foreach>
         else version end,
-        status = case template_id
+        status = case id
         <foreach collection="list" item="item">
             <if test="item.status != null">
-                when #{item.templateId} then #{item.status}
+                when #{item.id} then #{item.status}
             </if>
         </foreach>
         else status end,
-        update_by = case template_id
+        update_by = case id
         <foreach collection="list" item="item">
             <if test="item.updateBy != null">
-                when #{item.templateId} then #{item.updateBy}
+                when #{item.id} then #{item.updateBy}
             </if>
         </foreach>
         else update_by end,
-        update_time = case template_id
+        update_time = case id
         <foreach collection="list" item="item">
             <if test="item.updateTime != null">
-                when #{item.templateId} then #{item.updateTime}
+                when #{item.id} then #{item.updateTime}
             </if>
         </foreach>
         else update_time end,
-        remark = case template_id
+        remark = case id
         <foreach collection="list" item="item">
             <if test="item.remark != null">
-                when #{item.templateId} then #{item.remark}
+                when #{item.id} then #{item.remark}
             </if>
         </foreach>
         else remark end
     </sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="templateId">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
         insert into sys_message_template (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -93,9 +93,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_message_template set
         <include refid="batchUpdateSet"/>
-        where template_id in
+        where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.templateId}
+            #{item.id}
         </foreach>
     </update>
 </mapper>

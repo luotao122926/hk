@@ -8,7 +8,7 @@ USE
 -- 按主键跳过已存在记录，不覆盖既有数据。
 START TRANSACTION;
 
-INSERT INTO `sys_dept` (`dept_id`, `parent_id`, `ancestors`, `dept_name`, `order_num`, `leader`, `phone`, `email`,
+INSERT INTO `sys_dept` (`id`, `parent_id`, `ancestors`, `dept_name`, `order_num`, `leader`, `phone`, `email`,
                         `status`, `del_flag`, `create_by`, `create_time`, `update_by`, `update_time`)
 SELECT 335,
        0,
@@ -23,9 +23,9 @@ SELECT 335,
        'admin',
        '2026-10-15 17:17:07',
        'admin',
-       '2026-10-15 17:17:07' WHERE NOT EXISTS (SELECT 1 FROM `sys_dept` WHERE `dept_id` <=> 335);
+       '2026-10-15 17:17:07' WHERE NOT EXISTS (SELECT 1 FROM `sys_dept` WHERE `id` <=> 335);
 
-INSERT INTO `sys_post` (`post_id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
+INSERT INTO `sys_post` (`id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
                         `update_by`, `update_time`, `remark`)
 SELECT 1,
        'ceo',
@@ -36,9 +36,9 @@ SELECT 1,
        '2026-07-09 15:34:47',
        '',
        NULL,
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `post_id` <=> 1);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `id` <=> 1);
 
-INSERT INTO `sys_post` (`post_id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
+INSERT INTO `sys_post` (`id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
                         `update_by`, `update_time`, `remark`)
 SELECT 2,
        'se',
@@ -49,9 +49,9 @@ SELECT 2,
        '2026-07-09 15:34:47',
        '',
        NULL,
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `post_id` <=> 2);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `id` <=> 2);
 
-INSERT INTO `sys_post` (`post_id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
+INSERT INTO `sys_post` (`id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
                         `update_by`, `update_time`, `remark`)
 SELECT 3,
        'hr',
@@ -62,9 +62,9 @@ SELECT 3,
        '2026-07-09 15:34:47',
        '',
        NULL,
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `post_id` <=> 3);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `id` <=> 3);
 
-INSERT INTO `sys_post` (`post_id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
+INSERT INTO `sys_post` (`id`, `post_code`, `post_name`, `post_sort`, `status`, `create_by`, `create_time`,
                         `update_by`, `update_time`, `remark`)
 SELECT 4,
        'user',
@@ -75,9 +75,9 @@ SELECT 4,
        '2026-07-09 15:34:47',
        '',
        NULL,
-       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `post_id` <=> 4);
+       '' WHERE NOT EXISTS (SELECT 1 FROM `sys_post` WHERE `id` <=> 4);
 
-INSERT INTO `sys_role` (`role_id`, `role_name`, `role_key`, `role_sort`, `data_scope`, `menu_check_strictly`,
+INSERT INTO `sys_role` (`id`, `role_name`, `role_key`, `role_sort`, `data_scope`, `menu_check_strictly`,
                         `dept_check_strictly`, `status`, `del_flag`, `create_by`, `create_time`, `update_by`,
                         `update_time`, `remark`)
 SELECT 1,
@@ -93,9 +93,9 @@ SELECT 1,
        '2026-07-09 15:34:48',
        '',
        NULL,
-       '超级管理员' WHERE NOT EXISTS (SELECT 1 FROM `sys_role` WHERE `role_id` <=> 1);
+       '超级管理员' WHERE NOT EXISTS (SELECT 1 FROM `sys_role` WHERE `id` <=> 1);
 
-INSERT INTO `sys_user` (`user_id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`,
+INSERT INTO `sys_user` (`id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`,
                         `avatar`, `password`, `status`, `del_flag`, `login_ip`, `login_date`, `pwd_update_date`,
                         `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 1,
@@ -117,22 +117,22 @@ SELECT 1,
        '2026-07-09 15:34:46',
        'admin',
        '2026-10-16 15:24:27',
-       '初始化管理员；密码由部署参数提供' WHERE @HK_ADMIN_PASSWORD_HASH REGEXP '^[$]2[aby][$][0-9]{2}[$][./A-Za-z0-9]{53}$' AND NOT EXISTS (SELECT 1 FROM `sys_user` WHERE `user_id` <=> 1);
+       '初始化管理员；密码由部署参数提供' WHERE @HK_ADMIN_PASSWORD_HASH REGEXP '^[$]2[aby][$][0-9]{2}[$][./A-Za-z0-9]{53}$' AND NOT EXISTS (SELECT 1 FROM `sys_user` WHERE `id` <=> 1);
 
 INSERT INTO `sys_user_post` (`user_id`, `post_id`)
 SELECT 1,
-       1 WHERE NOT EXISTS (SELECT 1 FROM `sys_user_post` WHERE `user_id` <=> 1 AND `post_id` <=> 1) AND EXISTS (SELECT 1 FROM `sys_user` WHERE `user_id`=1);
+       1 WHERE NOT EXISTS (SELECT 1 FROM `sys_user_post` WHERE `user_id` <=> 1 AND `post_id` <=> 1) AND EXISTS (SELECT 1 FROM `sys_user` WHERE `id`=1);
 
 INSERT INTO `sys_user_role` (`user_id`, `role_id`)
 SELECT 1,
-       1 WHERE NOT EXISTS (SELECT 1 FROM `sys_user_role` WHERE `user_id` <=> 1 AND `role_id` <=> 1) AND EXISTS (SELECT 1 FROM `sys_user` WHERE `user_id`=1);
+       1 WHERE NOT EXISTS (SELECT 1 FROM `sys_user_role` WHERE `user_id` <=> 1 AND `role_id` <=> 1) AND EXISTS (SELECT 1 FROM `sys_user` WHERE `id`=1);
 
 COMMIT;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `sys_dept` a JOIN `sys_dept` b
-ON a.`parent_id`=b.`dept_id` SET a.`parent_dept_name`=b.`dept_name`;
+ON a.`parent_id`=b.id` SET a.`parent_dept_name`=b.`dept_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `sys_user` a JOIN `sys_dept` b
-ON a.`dept_id`=b.`dept_id` SET a.`dept_name`=b.`dept_name`;
+ON a.`dept_id`=b.id` SET a.`dept_name`=b.`dept_name`;

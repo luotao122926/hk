@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.ColumnMapper">
     <resultMap id="SysColumnResult" type="com.hk.system.domain.Column">
-        <id property="columnId" column="column_id"/>
+        <id property="id" column="id"/>
         <result property="pageId" column="page_id"/>
         <result property="pageName" column="page_name"/>
         <result property="parentId" column="parent_id"/>
@@ -25,7 +25,7 @@
     <resultMap id="ColumnVOResult" type="com.hk.system.domain.vo.ColumnVO" extends="SysColumnResult"/>
 
     <sql id="columnColumns">
-        column_id
+        id
         ,page_id,parent_id,column_code,column_name,data_type,data_source,data_source_params,order_num,status,create_by,create_time,update_by,update_time,remark, page_name, parent_column_code, parent_column_name
     </sql>
 
@@ -49,54 +49,54 @@
     </sql>
 
     <sql id="batchUpdateSet">
-        page_name = case column_id
+        page_name = case id
         <foreach collection="list" item="item">
-            when #{item.columnId} then #{item.pageName}
+            when #{item.id} then #{item.pageName}
         </foreach>
         end,
-        parent_column_code = case column_id
+        parent_column_code = case id
         <foreach collection="list" item="item">
-            when #{item.columnId} then #{item.parentColumnCode}
+            when #{item.id} then #{item.parentColumnCode}
         </foreach>
         end,
-        parent_column_name = case column_id
+        parent_column_name = case id
         <foreach collection="list" item="item">
-            when #{item.columnId} then #{item.parentColumnName}
+            when #{item.id} then #{item.parentColumnName}
         </foreach>
         end,
-        page_id = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.pageId}
+        page_id = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.pageId}
     </foreach> end,
-        parent_id = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.parentId}
+        parent_id = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.parentId}
     </foreach> end,
-        column_code = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.columnCode}
+        column_code = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.columnCode}
     </foreach> end,
-        column_name = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.columnName}
+        column_name = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.columnName}
     </foreach> end,
-        data_type = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.dataType}
+        data_type = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dataType}
     </foreach> end,
-        data_source = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.dataSource}
+        data_source = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dataSource}
     </foreach> end,
-        data_source_params = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.dataSourceParams}
+        data_source_params = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dataSourceParams}
     </foreach> end,
-        order_num = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.orderNum}
+        order_num = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.orderNum}
     </foreach> end,
-        status = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.status}
+        status = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.status}
     </foreach> end,
-        update_by = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.updateBy}
+        update_by = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.updateBy}
     </foreach> end,
         update_time = current_timestamp,
-        remark = case column_id <foreach collection="list" item="item">
-        when #{item.columnId} then #{item.remark}
+        remark = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.remark}
     </foreach> end
     </sql>
 
@@ -105,8 +105,8 @@
         <include refid="columnColumns"/>
         from sys_column
         <where>
-            <if test="query.columnId != null">
-                and column_id = #{query.columnId}
+            <if test="query.id != null">
+                and id = #{query.id}
             </if>
             <if test="query.pageId != null">
                 and page_id=#{query.pageId}
@@ -153,7 +153,7 @@
     <select id="selectColumnAll" resultMap="SysColumnResult">
         select
         <include refid="columnColumns"/>
-        from sys_column order by order_num,column_id
+        from sys_column order by order_num,id
     </select>
 
     <insert id="executeBatchInsert">
@@ -166,9 +166,9 @@
         update sys_column
         set
         <include refid="batchUpdateSet"/>
-        where column_id in
+        where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.columnId}
+            #{item.id}
         </foreach>
     </update>
 
@@ -196,12 +196,12 @@
             select 1
             from sys_role_column rc
             join sys_user_role ur on ur.role_id = rc.role_id
-            join sys_role r on r.role_id = rc.role_id and r.status = '0'
+            join sys_role r on r.id = rc.role_id and r.status = '0'
             where ur.user_id = #{userId}
             and rc.system_id = #{systemId}
             and rc.menu_id = #{menuId}
             and rc.page_id = c.page_id
-            and rc.column_id = c.column_id
+            and rc.column_id = c.id
             )
         </if>
         order by c.column_code

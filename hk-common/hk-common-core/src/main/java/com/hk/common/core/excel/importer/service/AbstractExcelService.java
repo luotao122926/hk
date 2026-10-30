@@ -30,20 +30,16 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.*;
-import java.util.stream.Stream;
-
 /**
  * 公共 Excel 导入导出抽象服务。
  *
  * @param <E> Excel导入导出模型类型
  * @param <P> 数据库持久化实体类型
- * @param <M> 数据库实体服务类型
  * @author hk
  * @date 2026-08-26 16:44:59
  */
 @Service
-public abstract class AbstractExcelService<E, P, M extends IService<P>>
-        implements ImportStrategy<E>, ExportStrategy<E> {
+public abstract class AbstractExcelService<E, P> implements ImportStrategy<E>, ExportStrategy<E> {
 
     /**
      * 当前导入批次统一使用的重复校验索引名称。
@@ -64,7 +60,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      *
      * @return 业务实体服务
      */
-    protected abstract M getService();
+    protected abstract IService<P> getService();
 
     /**
      * 将Excel模型转换为持久化实体。
@@ -197,11 +193,9 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param dataList       导入数据集合
      * @param updateSupport  是否支持更新
      * @param operName       操作人
-     * @param validationData 本批次校验数据
+     * @return 本次导入独享的业务校验数据
      */
-    protected void prepareValidation(List<P> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
-    }
+    protected abstract ImportValidationContext<P> prepareValidation(List<P> dataList, boolean updateSupport, String operName);
 
     /**
      * 导入前置处理
@@ -274,8 +268,8 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
         result.setErrorCount(0);
 
         StringBuilder errorBuilder = new StringBuilder();
-        ValidationData validationData = new ValidationData();
-        prepareValidation(dataList, updateSupport, operName, validationData);
+        ImportValidationContext<P> validationData = Objects.requireNonNull(
+                prepareValidation(dataList, updateSupport, operName), "导入校验数据不能为空");
         List<P> validData = new ArrayList<>();
         for (int i = 0; i < dataList.size(); i++) {
             P item = dataList.get(i);
@@ -513,154 +507,4 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
         return StringUtils.isEmpty(message) ? "未知错误" : message;
     }
 
-    /**
-     * 每批导入独享的校验数据，子类直接填充索引并按类型读取。
-     *
-     * @author hk
-     * @date 2026-10-29 12:00:00
-     */
-    public static final class ValidationData {
-
-        /**
-         * 按业务键索引的首个关联来源。
-         */
-        private final Map<Object, Object> sources = new HashMap<>();
-
-        /**
-         * 按业务唯一键索引的已有记录或主键。
-         */
-        private final Map<Object, Object> existing = new HashMap<>();
-
-        /**
-         * 按业务键索引的第二个关联来源。
-         */
-        private final Map<Object, Object> references = new HashMap<>();
-
-        /**
-         * 按业务键分组的关联候选数据。
-         */
-        private final Map<Object, List<Object>> sourceGroups = new HashMap<>();
-
-        /**
-         * 各唯一性规则对应的首次出现行号。
-         */
-        private final Map<String, Map<Object, Integer>> uniqueCaches = new HashMap<>();
-
-        /**
-         * 当前批次启用的字典值。
-         */
-        private Set<String> dictionaryValues = Set.of();
-
-        /**
-         * 获取首个关联来源索引。
-         *
-         * @return 当前批次关联来源
-         */
-        public Map<Object, Object> getSources() {
-            return sources;
-        }
-
-        /**
-         * 获取已有记录索引。
-         *
-         * @return 当前批次已有记录
-         */
-        public Map<Object, Object> getExisting() {
-            return existing;
-        }
-
-        /**
-         * 获取第二个关联来源索引。
-         *
-         * @return 当前批次关联来源
-         */
-        public Map<Object, Object> getReferences() {
-            return references;
-        }
-
-        /**
-         * 获取分组关联索引。
-         *
-         * @return 当前批次关联候选数据
-         */
-        public Map<Object, List<Object>> getSourceGroups() {
-            return sourceGroups;
-        }
-
-        /**
-         * 按指定类型读取首个关联来源，类型不匹配时直接报错。
-         *
-         * @param key 业务索引键
-         * @param type 预期数据类型
-         * @param <T> 数据类型
-         * @return 匹配的数据，不存在时为空
-         */
-        public <T> T getSource(Object key, Class<T> type) {
-            return type.cast(sources.get(key));
-        }
-
-        /**
-         * 按指定类型读取已有记录，类型不匹配时直接报错。
-         *
-         * @param key 业务索引键
-         * @param type 预期数据类型
-         * @param <T> 数据类型
-         * @return 匹配的数据，不存在时为空
-         */
-        public <T> T getExisting(Object key, Class<T> type) {
-            return type.cast(existing.get(key));
-        }
-
-        /**
-         * 按指定类型读取第二个关联来源，类型不匹配时直接报错。
-         *
-         * @param key 业务索引键
-         * @param type 预期数据类型
-         * @param <T> 数据类型
-         * @return 匹配的数据，不存在时为空
-         */
-        public <T> T getReference(Object key, Class<T> type) {
-            return type.cast(references.get(key));
-        }
-
-        /**
-         * 按指定类型读取分组关联数据，保留组内顺序。
-         *
-         * @param key 业务分组键
-         * @param type 预期数据类型
-         * @param <T> 数据类型
-         * @return 分组数据流，不存在时为空流
-         */
-        public <T> Stream<T> getSourceGroup(Object key, Class<T> type) {
-            return sourceGroups.getOrDefault(key, List.of()).stream().map(type::cast);
-        }
-
-        /**
-         * 获取本批次字典值。
-         *
-         * @return 启用的字典值
-         */
-        public Set<String> getDictionaryValues() {
-            return dictionaryValues;
-        }
-
-        /**
-         * 设置本批次字典值。
-         *
-         * @param values 启用的字典值
-         */
-        public void setDictionaryValues(Set<String> values) {
-            dictionaryValues = Set.copyOf(values);
-        }
-
-        /**
-         * 获取当前批次规则的重复行索引，批内校验按顺序执行。
-         *
-         * @param key 唯一性规则标识
-         * @return 校验值与首次行号索引
-         */
-        public Map<Object, Integer> getUniqueCache(String key) {
-            return uniqueCaches.computeIfAbsent(key, ignored -> new HashMap<>());
-        }
-    }
 }

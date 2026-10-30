@@ -275,7 +275,7 @@ public class JobServiceImpl extends BaseServiceImpl<JobInfoMapper, JobInfo, JobI
         }
 
         // stage job info
-        JobInfo exists_jobInfo = jobInfoMapper.loadById(jobInfo.getId());
+        JobInfo exists_jobInfo = jobInfoMapper.loadById(Math.toIntExact(jobInfo.getId()));
         if (exists_jobInfo == null) {
             return AjaxResult.fail((I18nUtil.getString("jobinfo_field_id") + I18nUtil.getString("system_not_found")));
         }

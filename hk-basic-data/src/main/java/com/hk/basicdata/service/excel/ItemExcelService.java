@@ -12,13 +12,14 @@ import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.excel.processor.ExcelProcessorType;
 import com.hk.common.core.excel.processor.UseExcelProcessor;
-import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.security.utils.DictUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
 
 /**
  * 物料主数据 Excel 服务。
@@ -28,7 +29,7 @@ import java.util.*;
  */
 @Service
 @UseExcelProcessor(ExcelProcessorType.EASY_EXCEL)
-public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IItemService> {
+public class ItemExcelService extends AbstractExcelService<ItemExcel, Item> {
 
     @Resource
     private IItemService itemService;
@@ -125,11 +126,11 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
      * @param dataList       导入数据集合
      * @param updateSupport  是否支持更新
      * @param operName       操作人
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<Item> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<Item> prepareValidation(List<Item> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<Item> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> materialCodes = new HashSet<>();
         for (Item item : dataList) {
             if (item == null) {
@@ -140,13 +141,14 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
             }
         }
 
-        Map<Object, Object> existingMaterialIds = validationData.getExisting();
+        Map<String, String> existingMaterialIds = validationData.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(materialCodes);
         BatchQueryUtils.query(codes, batch -> itemService.list(Wrappers.<Item>lambdaQuery()
                         .select(Item::getId, Item::getItemCode).in(Item::getItemCode, batch)))
-                .forEach(item -> existingMaterialIds.put(normalizeCode(item.getItemCode()), item.getId()));
+                .forEach(item -> existingMaterialIds.put(normalizeCode(item.getItemCode()), String.valueOf(item.getId())));
 
         validationData.setDictionaryValues(DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE));
+        return validationData;
     }
 
     /**
@@ -186,12 +188,12 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
         if (item == null || StringUtils.isBlank(item.getItemCode())) {
             return;
         }
-        Long existingId = context.validationData().getExisting(normalizeCode(item.getItemCode()), Long.class);
+        String existingId = context.getCache(EXISTING, String.class).get(normalizeCode(item.getItemCode()));
         if (existingId == null) {
             return;
         }
         if (context.updateSupport()) {
-            item.setId(existingId);
+            item.setId(Long.valueOf(existingId));
             return;
         }
         errors.add("物料代码已存在");
@@ -210,7 +212,7 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
             item.setStatus(CommonStatus.ENABLED.getCode());
         }
         validator.validate(itemConvert.toDto(item)).forEach(violation -> errors.add(violation.getMessage()));
-        Set<String> uomValues = context.validationData().getDictionaryValues();
+        Set<String> uomValues = context.getDictionaryValues();
         if (uomValues == null || !uomValues.contains(item.getUom())) {
             errors.add("计量单位不在启用的数据字典中");
         }
@@ -225,4 +227,5 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IIte
     private String normalizeCode(String code) {
         return code.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

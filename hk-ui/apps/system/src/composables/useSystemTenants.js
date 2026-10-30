@@ -2,7 +2,7 @@ import { computed, reactive, ref, shallowRef } from 'vue';
 import { createTenant, deleteTenant, getTenant, listDataSourceConfigOptions, listTenants, updateTenant } from '@hk/core';
 function createEmptyTenant() {
     return {
-        tenantId: undefined,
+        id: undefined,
         tenantCode: '',
         tenantName: '',
         dataSourceKey: '',
@@ -97,7 +97,7 @@ export function useSystemTenants() {
             if (!payload.dataSourceKey?.trim()) {
                 throw new Error('请选择数据源键');
             }
-            if (payload.tenantId) {
+            if (payload.id) {
                 await updateTenant(payload);
             }
             else {

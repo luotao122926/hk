@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
@@ -28,13 +26,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_system")
 public class System extends BaseEntity {
-
-    /**
-     * 系统ID
-     */
-    @Excel(name = "系统序号", converter = NumericExcelConverter.class)
-    @TableId(value = "system_id", type = IdType.AUTO)
-    private Long systemId;
 
     /**
      * 系统编码
@@ -91,7 +82,7 @@ public class System extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("systemId", getSystemId())
+                .append("id", getId())
                 .append("systemCode", getSystemCode())
                 .append("systemName", getSystemName())
                 .append("systemType", getSystemType())

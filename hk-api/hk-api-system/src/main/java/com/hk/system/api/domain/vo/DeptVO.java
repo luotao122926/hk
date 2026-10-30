@@ -20,7 +20,7 @@ public class DeptVO extends BaseVO {
     /**
      * 部门标识。
      */
-    private Long deptId;
+    private Long id;
 
     /**
      * 父部门标识。

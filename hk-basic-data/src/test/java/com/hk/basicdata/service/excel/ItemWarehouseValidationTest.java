@@ -10,7 +10,6 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IItemWarehouseService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.junit.jupiter.api.Test;
@@ -87,9 +86,9 @@ class ItemWarehouseValidationTest {
         ReflectionTestUtils.setField(service, "warehouseMapper", warehouses);
         ReflectionTestUtils.setField(service, "itemWarehouseService", persistence);
         ReflectionTestUtils.setField(service, "itemWarehouseConvert", Mappers.getMapper(ItemWarehouseConvert.class));
-        var validationData = new ValidationData();
+
         List<ItemWarehouse> rows = List.of(relation("item", "store", "org-a"));
-        service.prepareValidation(rows, true, "admin", validationData);
+        var validationData = service.prepareValidation(rows, true, "admin");
         ImportValidationContext<ItemWarehouse> context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", rows.get(0), context, errors);
@@ -129,7 +128,7 @@ class ItemWarehouseValidationTest {
         ReflectionTestUtils.setField(service, "warehouseMapper", warehouses);
         ReflectionTestUtils.setField(service, "itemWarehouseService", persistence);
         ReflectionTestUtils.setField(service, "itemWarehouseConvert", Mappers.getMapper(ItemWarehouseConvert.class));
-        service.prepareValidation(List.of(), false, "admin", new ValidationData());
+        service.prepareValidation(List.of(), false, "admin");
         verifyNoInteractions(items, warehouses, persistence);
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
@@ -137,7 +136,7 @@ class ItemWarehouseValidationTest {
             row.setStatus("INVALID");
             List<String> errors = new ArrayList<>();
             service.validateFieldLegal(row, new ImportValidationContext<>(2, false, "admin",
-                    List.of(row), new ValidationData()), errors);
+                    List.of(row), new ImportValidationContext<>(0, false, "admin", List.of())), errors);
             assertTrue(errors.contains("物料编码不能为空"));
             assertTrue(errors.contains("仓库编码不能超过20个字符"));
             assertTrue(errors.contains("状态只能为0（启用）或1（停用）"));

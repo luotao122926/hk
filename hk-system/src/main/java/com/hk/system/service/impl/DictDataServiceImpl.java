@@ -62,7 +62,7 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
     @Override
     public void deleteDictDataByIds(Long[] dictCodes) {
         List<DictData> data = BatchQueryUtils.query(Arrays.asList(dictCodes), batch -> dictDataMapper.selectList(
-                Wrappers.<DictData>lambdaQuery().in(DictData::getDictCode, batch)));
+                Wrappers.<DictData>lambdaQuery().in(DictData::getId, batch)));
         if (removeBatchByIds(Arrays.asList(dictCodes))) {
             dictTypeService.refreshDictCaches(data.stream().map(DictData::getDictType).collect(Collectors.toSet()));
         }
@@ -91,7 +91,7 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
      */
     @Override
     public boolean updateById(DictData data) {
-        DictData oldData = getById(data.getDictCode());
+        DictData oldData = getById(data.getId());
         boolean result = super.updateById(data);
         if (result) {
             if (oldData != null && !oldData.getDictType().equals(data.getDictType())) {

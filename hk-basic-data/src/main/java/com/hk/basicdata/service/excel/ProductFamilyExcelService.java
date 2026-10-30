@@ -13,8 +13,10 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
 
 /**
  * 产品组 Excel 服务。
@@ -23,7 +25,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ProductFamilyExcelService extends AbstractExcelService<ProductFamilyExcel, ProductFamily, IProductFamilyService> {
+public class ProductFamilyExcelService extends AbstractExcelService<ProductFamilyExcel, ProductFamily> {
 
     @Resource
     private IProductFamilyService productFamilyService;
@@ -92,17 +94,25 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
         return ProductFamily.class;
     }
 
+    /**
+     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     *
+     * @param dataList 导入实体集合
+     * @param updateSupport 是否支持更新
+     * @param operName 操作人
+     * @return 本次导入独享的业务校验数据
+     */
     @Override
-    protected void prepareValidation(List<ProductFamily> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
-        Map<Object, Object> existing = validationData.getExisting();
+    protected ImportValidationContext<ProductFamily> prepareValidation(List<ProductFamily> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<ProductFamily> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
         List<String> codes = dataList.stream().map(ProductFamily::getProductFamilyCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             productFamilyService.list(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getProductFamilyCode, codes))
-                    .forEach(row -> existing.put(row.getProductFamilyCode(), row.getId()));
+                    .forEach(row -> existing.put(row.getProductFamilyCode(), String.valueOf(row.getId())));
         }
-
+        return validationData;
     }
 
     /**
@@ -130,19 +140,27 @@ public class ProductFamilyExcelService extends AbstractExcelService<ProductFamil
         return "产品组编码";
     }
 
+    /**
+     * 校验已有数据的唯一性，支持更新时回填主键。
+     *
+     * @param item 当前导入实体
+     * @param context 当前批次校验上下文
+     * @param errors 当前行错误集合
+     */
     @Override
     protected void validateUniqueness(ProductFamily item, ImportValidationContext<ProductFamily> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting(item.getProductFamilyCode(), Long.class);
+        String id = context.getCache(EXISTING, String.class).get(item.getProductFamilyCode());
         if (id == null) {
             return;
         }
         if (context.updateSupport()) {
-            item.setId(id);
+            item.setId(Long.valueOf(id));
         } else {
             errors.add("产品组编码已存在");
         }
     }
+
 }

@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hk.common.core.annotation.EnumValue;
@@ -20,12 +18,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_data_source_config")
 public class DataSourceConfig extends BaseEntity {
-
-    /**
-     * 配置标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 动态数据源键。

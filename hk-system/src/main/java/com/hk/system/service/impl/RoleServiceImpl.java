@@ -107,7 +107,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         List<RoleDTO> roles = roleConvert.toDtoList(selectRoleAll());
         for (RoleDTO role : roles) {
             for (Role userRole : userRoles) {
-                if (role.getRoleId().longValue() == userRole.getRoleId().longValue()) {
+                if (role.getId().longValue() == userRole.getId().longValue()) {
                     role.setFlag(true);
                     break;
                 }
@@ -169,9 +169,9 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         List<MenuPage> menuPages = menuPageMapper.selectMenuPageList(new MenuPage());
 
         Map<Long, Menu> menuById = menus.stream()
-                .collect(Collectors.toMap(Menu::getMenuId, item -> item, (left, right) -> left, LinkedHashMap::new));
+                .collect(Collectors.toMap(Menu::getId, item -> item, (left, right) -> left, LinkedHashMap::new));
         Map<Long, Page> pageById = pages.stream()
-                .collect(Collectors.toMap(Page::getPageId, item -> item, (left, right) -> left, LinkedHashMap::new));
+                .collect(Collectors.toMap(Page::getId, item -> item, (left, right) -> left, LinkedHashMap::new));
         Map<Long, List<MenuPage>> menuPagesByMenu = menuPages.stream()
                 .filter(item -> item.getMenuId() != null && item.getPageId() != null)
                 .collect(Collectors.groupingBy(MenuPage::getMenuId, LinkedHashMap::new, Collectors.toList()));
@@ -187,17 +187,17 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
 
         List<SystemResourceTreeNode> roots = new ArrayList<>();
         for (System system : systems) {
-            SystemResourceTreeNode systemNode = new SystemResourceTreeNode("system:" + system.getSystemId(),
+            SystemResourceTreeNode systemNode = new SystemResourceTreeNode("system:" + system.getId(),
                     system.getSystemName(), "SYSTEM", false);
             Map<Long, SystemResourceTreeNode> menuNodes = new LinkedHashMap<>();
-            for (Long menuId : menuIdsBySystem.getOrDefault(system.getSystemId(), List.of())) {
+            for (Long menuId : menuIdsBySystem.getOrDefault(system.getId(), List.of())) {
                 Menu menu = menuById.get(menuId);
                 if (menu != null) {
                     menuNodes.put(menuId, new SystemResourceTreeNode(
-                            scopeKey(system.getSystemId(), menuId), menu.getMenuName(), "MENU", false));
+                            scopeKey(system.getId(), menuId), menu.getMenuName(), "MENU", false));
                 }
             }
-            for (Long menuId : menuIdsBySystem.getOrDefault(system.getSystemId(), List.of())) {
+            for (Long menuId : menuIdsBySystem.getOrDefault(system.getId(), List.of())) {
                 Menu menu = menuById.get(menuId);
                 SystemResourceTreeNode menuNode = menuNodes.get(menuId);
                 if (menu == null || menuNode == null) {
@@ -208,17 +208,17 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                         .filter(Objects::nonNull).toList();
                 Map<Long, SystemResourceTreeNode> pageNodes = new LinkedHashMap<>();
                 for (Page page : scopedPages) {
-                    SystemResourceTreeNode pageNode = new SystemResourceTreeNode(scopeKey(system.getSystemId(), menuId, page.getPageId()), page.getPageName(), "PAGE", false);
-                    for (Btn button : buttonsByPage.getOrDefault(page.getPageId(), List.of())) {
-                        pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(system.getSystemId(), menuId, page.getPageId(), "btn", button.getBtnId()), button.getBtnName(), "BTN", false));
+                    SystemResourceTreeNode pageNode = new SystemResourceTreeNode(scopeKey(system.getId(), menuId, page.getId()), page.getPageName(), "PAGE", false);
+                    for (Btn button : buttonsByPage.getOrDefault(page.getId(), List.of())) {
+                        pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(system.getId(), menuId, page.getId(), "btn", button.getId()), button.getBtnName(), "BTN", false));
                     }
-                    for (Column column : columnsByPage.getOrDefault(page.getPageId(), List.of())) {
-                        pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(system.getSystemId(), menuId, page.getPageId(), "column", column.getColumnId()), column.getColumnName(), "COLUMN", false));
+                    for (Column column : columnsByPage.getOrDefault(page.getId(), List.of())) {
+                        pageNode.getChildren().add(new SystemResourceTreeNode(scopeKey(system.getId(), menuId, page.getId(), "column", column.getId()), column.getColumnName(), "COLUMN", false));
                     }
-                    pageNodes.put(page.getPageId(), pageNode);
+                    pageNodes.put(page.getId(), pageNode);
                 }
                 for (Page page : scopedPages) {
-                    SystemResourceTreeNode pageNode = pageNodes.get(page.getPageId());
+                    SystemResourceTreeNode pageNode = pageNodes.get(page.getId());
                     SystemResourceTreeNode parent = pageNodes.get(page.getParentId());
                     if (parent == null) {
                         menuNode.getChildren().add(pageNode);
@@ -243,15 +243,15 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                 .flatMap(systemMenu -> menuPagesByMenu.getOrDefault(systemMenu.getMenuId(), List.of()).stream()
                         .flatMap(item -> buttonsByPage.getOrDefault(item.getPageId(), List.of()).stream()
                                 .map(button -> scopeKey(systemMenu.getSystemId(), systemMenu.getMenuId(), item.getPageId(),
-                                        "btn", button.getBtnId()))))
+                                        "btn", button.getId()))))
                 .collect(Collectors.toSet());
         Set<String> validColumnKeys = systemMenus.stream()
                 .flatMap(systemMenu -> menuPagesByMenu.getOrDefault(systemMenu.getMenuId(), List.of()).stream()
                         .flatMap(item -> columnsByPage.getOrDefault(item.getPageId(), List.of()).stream()
                                 .map(column -> scopeKey(systemMenu.getSystemId(), systemMenu.getMenuId(), item.getPageId(),
-                                        "column", column.getColumnId()))))
+                                        "column", column.getId()))))
                 .collect(Collectors.toSet());
-        Set<Long> validSystemIds = systems.stream().map(System::getSystemId).collect(Collectors.toSet());
+        Set<Long> validSystemIds = systems.stream().map(System::getId).collect(Collectors.toSet());
 
         List<String> checkedKeys = new ArrayList<>();
         if (roleId != null) {
@@ -305,7 +305,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
 
     @Override
     public void checkRoleAllowed(Role role) {
-        if (StringUtils.isNotNull(role.getRoleId()) && role.isAdmin()) {
+        if (StringUtils.isNotNull(role.getId()) && role.isAdmin()) {
             throw new ServiceException("不允许操作超级管理员角色");
         }
     }
@@ -318,7 +318,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                 throw new ServiceException("没有权限访问角色数据");
             }
             List<Role> roles = BatchQueryUtils.query(ids, roleMapper::selectRoleListByIds);
-            Set<Long> accessibleIds = roles.stream().map(Role::getRoleId).collect(Collectors.toSet());
+            Set<Long> accessibleIds = roles.stream().map(Role::getId).collect(Collectors.toSet());
             if (accessibleIds.size() != ids.size()) {
                 throw new ServiceException("没有权限访问角色数据");
             }
@@ -335,7 +335,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
     public int insertRole(RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
         int rows = roleMapper.insert(entity);
-        role.setRoleId(entity.getRoleId());
+        role.setId(entity.getId());
         replaceRoleResources(role);
         replaceRoleTenants(role);
         return rows;
@@ -367,7 +367,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
     @Transactional(rollbackFor = Exception.class)
     public int authDataScope(RoleDTO role) {
         roleMapper.updateById(roleConvert.toEntity(role));
-        roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
+        roleDeptMapper.deleteRoleDeptByRoleId(role.getId());
         return insertRoleDept(role);
     }
 
@@ -380,7 +380,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int authTenantScope(RoleDTO role) {
-        if (role.getRoleId() == null) {
+        if (role.getId() == null) {
             throw new ServiceException("角色标识不能为空");
         }
         if (role.getTenantIds() == null) {
@@ -398,7 +398,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         List<RoleMenu> list = new ArrayList<>();
         for (Long menuId : distinctIds(role.getMenuIds())) {
             RoleMenu rm = new RoleMenu();
-            rm.setRoleId(role.getRoleId());
+            rm.setRoleId(role.getId());
             rm.setMenuId(menuId);
             list.add(rm);
         }
@@ -416,7 +416,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         List<RoleDept> list = new ArrayList<>();
         for (Long deptId : role.getDeptIds()) {
             RoleDept rd = new RoleDept();
-            rd.setRoleId(role.getRoleId());
+            rd.setRoleId(role.getId());
             rd.setDeptId(deptId);
             list.add(rd);
         }
@@ -434,7 +434,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         List<RoleSystem> list = new ArrayList<>();
         for (Long systemId : distinctIds(role.getSystemIds())) {
             RoleSystem rs = new RoleSystem();
-            rs.setRoleId(role.getRoleId());
+            rs.setRoleId(role.getId());
             rs.setSystemId(systemId);
             list.add(rs);
         }
@@ -450,7 +450,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
      * @param role 角色授权信息
      */
     private void replaceRoleResources(RoleDTO role) {
-        Long roleId = role.getRoleId();
+        Long roleId = role.getId();
         boolean contextualResources = role.getResourceGrants() != null && !role.getResourceGrants().isEmpty();
         if (contextualResources) {
             Set<String> validMenus = systemMenuMapper.selectSystemMenuAll().stream()
@@ -461,14 +461,14 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
             Map<Long, List<Long>> buttonIdsByPage = btnMapper.selectBtnAll().stream()
                     .filter(item -> item.getPageId() != null && CommonStatus.ENABLED.getCode().equals(item.getStatus()))
                     .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new,
-                            Collectors.mapping(Btn::getBtnId, Collectors.toList())));
+                            Collectors.mapping(Btn::getId, Collectors.toList())));
             Set<String> validButtons = menuPages.stream()
                     .flatMap(item -> buttonIdsByPage.getOrDefault(item.getPageId(), List.of()).stream()
                             .map(btnId -> item.getMenuId() + ":" + item.getPageId() + ":" + btnId))
                     .collect(Collectors.toSet());
             Set<String> validColumns = columnMapper.selectColumnAll().stream()
                     .filter(item -> item.getPageId() != null)
-                    .map(item -> item.getPageId() + ":" + item.getColumnId())
+                    .map(item -> item.getPageId() + ":" + item.getId())
                     .collect(Collectors.toSet());
 
             for (var grant : role.getResourceGrants()) {
@@ -525,13 +525,13 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                 Long pageId = grant.getPageId();
                 if (systemKeys.add(systemId.toString())) {
                     RoleSystem item = new RoleSystem();
-                    item.setRoleId(role.getRoleId());
+                    item.setRoleId(role.getId());
                     item.setSystemId(systemId);
                     systems.add(item);
                 }
                 if (menuKeys.add(systemId + ":" + menuId)) {
                     RoleMenu item = new RoleMenu();
-                    item.setRoleId(role.getRoleId());
+                    item.setRoleId(role.getId());
                     item.setSystemId(systemId);
                     item.setMenuId(menuId);
                     menus.add(item);
@@ -541,7 +541,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                 }
                 if (pageKeys.add(systemId + ":" + menuId + ":" + pageId)) {
                     RolePage item = new RolePage();
-                    item.setRoleId(role.getRoleId());
+                    item.setRoleId(role.getId());
                     item.setSystemId(systemId);
                     item.setMenuId(menuId);
                     item.setPageId(pageId);
@@ -551,7 +551,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                     String key = systemId + ":" + menuId + ":" + pageId + ":" + btnId;
                     if (buttonKeys.add(key)) {
                         RoleBtn item = new RoleBtn();
-                        item.setRoleId(role.getRoleId());
+                        item.setRoleId(role.getId());
                         item.setSystemId(systemId);
                         item.setMenuId(menuId);
                         item.setPageId(pageId);
@@ -563,7 +563,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                     String key = systemId + ":" + menuId + ":" + pageId + ":" + columnId;
                     if (columnKeys.add(key)) {
                         RoleColumn item = new RoleColumn();
-                        item.setRoleId(role.getRoleId());
+                        item.setRoleId(role.getId());
                         item.setSystemId(systemId);
                         item.setMenuId(menuId);
                         item.setPageId(pageId);
@@ -614,14 +614,14 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
      * @param role 角色授权信息
      */
     private void replaceRoleTenants(RoleDTO role) {
-        roleTenantMapper.deleteByRoleId(role.getRoleId());
+        roleTenantMapper.deleteByRoleId(role.getId());
         List<Long> tenantIds = distinctIds(role.getTenantIds());
         if (!tenantIds.isEmpty() && tenantMapper.selectByIds(tenantIds).size() != tenantIds.size()) {
             throw new ServiceException("提交的租户权限包含不存在的租户");
         }
         List<RoleTenant> relations = tenantIds.stream().map(tenantId -> {
             RoleTenant relation = new RoleTenant();
-            relation.setRoleId(role.getRoleId());
+            relation.setRoleId(role.getId());
             relation.setTenantId(tenantId);
             return relation;
         }).toList();
@@ -674,13 +674,13 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
         checkRoleDataScope(roleIds);
         List<Long> ids = Arrays.asList(roleIds);
         List<Role> roles = BatchQueryUtils.query(ids, batch -> roleMapper.selectList(
-                Wrappers.<Role>lambdaQuery().in(Role::getRoleId, batch)));
+                Wrappers.<Role>lambdaQuery().in(Role::getId, batch)));
         Set<Long> assigned = new HashSet<>(BatchQueryUtils.query(ids, userRoleMapper::selectAssignedRoleIds));
         for (Long roleId : roleIds) {
             checkRoleAllowed(new Role(roleId));
         }
         for (Role role : roles) {
-            if (assigned.contains(role.getRoleId())) {
+            if (assigned.contains(role.getId())) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", role.getRoleName()));
             }
         }

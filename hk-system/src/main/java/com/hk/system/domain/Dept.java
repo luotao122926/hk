@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
@@ -25,12 +23,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName(value = "sys_dept", excludeProperty = {"remark"})
 public class Dept extends BaseEntity {
-
-    /**
-     * 部门ID
-     */
-    @TableId(value = "dept_id", type = IdType.AUTO)
-    private Long deptId;
 
     /**
      * 父部门ID
@@ -92,7 +84,7 @@ public class Dept extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("deptId", getDeptId())
+                .append("id", getId())
                 .append("parentId", getParentId())
                 .append("ancestors", getAncestors())
                 .append("deptName", getDeptName())

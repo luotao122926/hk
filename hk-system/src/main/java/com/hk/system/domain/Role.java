@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
@@ -27,13 +25,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_role")
 public class Role extends BaseEntity {
-
-    /**
-     * 角色ID
-     */
-    @Excel(name = "角色序号", converter = NumericExcelConverter.class)
-    @TableId(value = "role_id", type = IdType.AUTO)
-    private Long roleId;
 
     /**
      * 角色名称
@@ -92,22 +83,22 @@ public class Role extends BaseEntity {
     public Role() {
     }
 
-    public Role(Long roleId) {
-        this.roleId = roleId;
+    public Role(Long id) {
+        setId(id);
     }
 
-    public static boolean isAdmin(Long roleId) {
-        return roleId != null && 1L == roleId;
+    public static boolean isAdmin(Long id) {
+        return id != null && 1L == id;
     }
 
     public boolean isAdmin() {
-        return isAdmin(this.roleId);
+        return isAdmin(getId());
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("roleId", getRoleId())
+                .append("id", getId())
                 .append("roleName", getRoleName())
                 .append("roleKey", getRoleKey())
                 .append("roleSort", getRoleSort())

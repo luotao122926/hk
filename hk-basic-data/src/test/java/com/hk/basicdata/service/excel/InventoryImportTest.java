@@ -9,7 +9,6 @@ import com.hk.basicdata.mapper.PlanUnitMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IInventoryBalanceService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.security.utils.DictUtils;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
@@ -71,12 +70,12 @@ class InventoryImportTest {
         row.setOnHandQty(BigDecimal.TEN);
         row.setAllocatedQty(BigDecimal.ONE);
         var data = List.of(row);
-        var validationData = new ValidationData();
+
         try (var dictionaries = mockStatic(DictUtils.class);
              var factory = Validation.buildDefaultValidatorFactory()) {
             dictionaries.when(() -> DictUtils.getRequiredDictValues("inventory_type")).thenReturn(Set.of("GOOD"));
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            service.prepareValidation(data, true, "admin", validationData);
+            var validationData = service.prepareValidation(data, true, "admin");
             assertEquals("物料", row.getItemName());
             assertEquals("仓库", row.getWarehouseName());
             assertEquals("ORG", row.getOrgCode());

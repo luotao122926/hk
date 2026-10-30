@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
@@ -28,13 +26,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_dict_data")
 public class DictData extends BaseEntity {
-
-    /**
-     * 字典编码
-     */
-    @TableId(value = "dict_code", type = IdType.AUTO)
-    @Excel(name = "字典编码", converter = NumericExcelConverter.class)
-    private Long dictCode;
 
     /**
      * 字典排序
@@ -107,7 +98,7 @@ public class DictData extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("dictCode", getDictCode())
+                .append("id", getId())
                 .append("dictSort", getDictSort())
                 .append("dictLabel", getDictLabel())
                 .append("dictValue", getDictValue())

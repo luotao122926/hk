@@ -4,7 +4,6 @@ import com.hk.basicdata.convert.OrganizationConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -40,9 +39,9 @@ class OrganizationValidationTest {
             ReflectionTestUtils.setField(service, "organizationService", persistence);
             ReflectionTestUtils.setField(service, "organizationConvert", Mappers.getMapper(OrganizationConvert.class));
             ReflectionTestUtils.setField(service, "fieldValidator", factory.getValidator());
-            var validationData = new ValidationData();
+
             List<Organization> rows = List.of(root, child);
-            service.prepareValidation(rows, true, "hk", validationData);
+            var validationData = service.prepareValidation(rows, true, "hk");
             var context = new ImportValidationContext<>(1, true, "hk", rows, validationData);
             var errors = new ArrayList<String>();
             service.validateFieldLegal(child, context, errors);

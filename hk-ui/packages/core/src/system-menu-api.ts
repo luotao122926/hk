@@ -6,14 +6,14 @@ export interface MenuListQuery {
     pageNum?: number
     pageSize?: number
     systemId?: string | number
-    menuId?: string | number
+    id?: string | number
     parentId?: string | number
     menuName?: string
     status?: string
 }
 
 export interface MenuRow extends SystemAuditFields {
-    menuId?: number | string
+    id?: number | string
     systemId?: number | string
     parentId?: number | string
     menuName: string
@@ -93,7 +93,7 @@ export function getMenuTreeSelect(query: MenuListQuery = {}) {
 }
 
 export function getMenuPageTree(menuId?: string | number) {
-    const queryString = toQueryString(menuId ? {menuId} : {})
+    const queryString = menuId ? new URLSearchParams({menuId: String(menuId)}).toString() : ''
     return request<MenuPageTreeResponse>({
         path: `/system/menu/pageTree${queryString ? `?${queryString}` : ''}`,
         method: 'GET'

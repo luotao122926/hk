@@ -47,7 +47,7 @@ public class DictTypeDTO extends BaseDTO {
     /**
      * 字典类型标识。
      */
-    private Long dictId;
+    private Long id;
 
     /**
      * 字典类型名称。

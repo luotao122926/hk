@@ -1,7 +1,5 @@
 package com.hk.common.log.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
@@ -19,12 +17,6 @@ import java.util.Date;
 @Setter
 @TableName("sys_oper_log")
 public class OperLog extends BaseEntity {
-
-    /**
-     * 日志主键。
-     */
-    @TableId(value = "oper_id", type = IdType.AUTO)
-    private Long operId;
 
     /**
      * 操作模块。

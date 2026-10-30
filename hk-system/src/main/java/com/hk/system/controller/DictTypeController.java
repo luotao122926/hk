@@ -69,8 +69,8 @@ public class DictTypeController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
-        DictType original = dict.getDictId() == null ? null
-                : dictTypeService.getById(dict.getDictId());
+        DictType original = dict.getId() == null ? null
+                : dictTypeService.getById(dict.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }
@@ -124,6 +124,6 @@ public class DictTypeController extends BaseController {
         List<DictType> list = dictTypeService.selectDictTypeList(dictTypeConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
                 new DictTypeOptionVO(item.getDictName() + "（" + item.getDictType() + "）",
-                        item.getDictId(), item.getDictName(), item.getDictType())));
+                        item.getId(), item.getDictName(), item.getDictType())));
     }
 }

@@ -48,7 +48,7 @@ public class BtnController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         var list = btnService.selectBtnList(new Btn());
         return success(getLabelValuePage(list, currentPage,
-                item -> new LabelValue<>(item.getBtnName(), item.getBtnId())));
+                item -> new LabelValue<>(item.getBtnName(), item.getId())));
     }
 
     @GetMapping("/getInfo/{btnId}")

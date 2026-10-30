@@ -151,7 +151,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     @Override
     public void deleteDictTypeByIds(Long[] dictIds) {
         List<DictType> dictionaries = BatchQueryUtils.query(Arrays.asList(dictIds), batch ->
-                dictTypeMapper.selectList(Wrappers.<DictType>lambdaQuery().in(DictType::getDictId, batch)));
+                dictTypeMapper.selectList(Wrappers.<DictType>lambdaQuery().in(DictType::getId, batch)));
         List<String> types = dictionaries.stream().map(DictType::getDictType).toList();
         Set<String> usedTypes = BatchQueryUtils.query(types, batch -> dictDataMapper.selectList(
                         Wrappers.<DictData>lambdaQuery().select(DictData::getDictType)
@@ -224,7 +224,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateById(DictType dict) {
-        DictType oldDict = getById(dict.getDictId());
+        DictType oldDict = getById(dict.getId());
         dictDataMapper.updateDictDataType(oldDict.getDictType(), dict.getDictType());
         boolean result = super.updateById(dict);
         if (result) {

@@ -1,8 +1,7 @@
 package com.hk.job.admin.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.utils.StringUtils;
 import lombok.Getter;
@@ -19,14 +18,8 @@ import java.util.List;
  */
 @Getter
 @Setter
-@TableName("job_group")
-public class JobGroup {
-
-    /**
-     * 执行器组标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+@TableName(value = "job_group", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+public class JobGroup extends BaseEntity {
 
     /**
      * 执行器应用名称。

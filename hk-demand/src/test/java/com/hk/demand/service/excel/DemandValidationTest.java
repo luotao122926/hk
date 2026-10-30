@@ -2,7 +2,6 @@ package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.demand.domain.Customer;
 import com.hk.demand.domain.SalesOrder;
 import com.hk.demand.domain.dto.CustomerDTO;
@@ -102,7 +101,7 @@ class DemandValidationTest {
             row.setCustomerCode("C" + index);
             return row;
         }).toList();
-        excel.prepareValidation(rows, true, "admin", new ValidationData());
+        excel.prepareValidation(rows, true, "admin");
         verify(service, times(2)).list(any(Wrapper.class));
         verify(customers, times(2)).selectList(any(Wrapper.class));
     }
@@ -132,8 +131,8 @@ class DemandValidationTest {
         when(mapper.selectList(any(Wrapper.class))).thenReturn(List.of(customer));
         ReflectionTestUtils.setField(excel, "salesOrderService", service);
         ReflectionTestUtils.setField(excel, "customerMapper", mapper);
-        var validationData = new ValidationData();
-        excel.prepareValidation(List.of(row), true, "admin", validationData);
+
+        var validationData = excel.prepareValidation(List.of(row), true, "admin");
         clearInvocations(service, mapper);
         List<String> errors = new ArrayList<>();
         var update = new ImportValidationContext<>(1, true, "admin", List.of(row), validationData);

@@ -20,7 +20,7 @@ public class PageDTO extends BaseDTO {
     /**
      * 页面标识。
      */
-    private Long pageId;
+    private Long id;
 
     /**
      * 系统筛选标识，通过系统菜单关系限定可查询页面。

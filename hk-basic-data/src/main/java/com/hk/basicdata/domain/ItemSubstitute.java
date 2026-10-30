@@ -1,7 +1,5 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
@@ -23,12 +21,6 @@ import java.time.LocalDate;
 @Setter
 @TableName("item_substitute")
 public class ItemSubstitute extends BaseEntity {
-
-    /**
-     * 替代关系技术主键。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 主物料标识快照。

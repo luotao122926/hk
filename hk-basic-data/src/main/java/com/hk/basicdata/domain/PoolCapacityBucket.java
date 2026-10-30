@@ -1,7 +1,5 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -21,12 +19,6 @@ import java.time.LocalDate;
 @Setter
 @TableName("pool_capacity_bucket")
 public class PoolCapacityBucket extends BaseEntity {
-
-    /**
-     * 记录标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 资源池标识。

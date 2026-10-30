@@ -156,7 +156,7 @@ export function useSystemPages() {
                 pageName: payload.pageName.trim(),
                 path: payload.path.trim()
             }
-            data.pageId ? await updatePage(data) : await createPage(data)
+            data.id ? await updatePage(data) : await createPage(data)
             formOpen.value = false
             await fetchPages()
         } finally {
@@ -192,7 +192,7 @@ export function useSystemPages() {
     }
 
     async function submitCopy(payload: { targetSystemId: string | number; targetMenuId: string | number }) {
-        const pageId = copySource.value?.pageId
+        const pageId = copySource.value?.id
         if (!pageId || !copySourceSystemId.value) {
             copyErrorMessage.value = '缺少来源页面或来源系统'
             return

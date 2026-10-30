@@ -1,7 +1,6 @@
 package com.hk.common.core.mybatis.mapper;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.hk.common.core.context.SecurityContextHolder;
@@ -27,27 +26,29 @@ import static org.mockito.Mockito.*;
 class BatchMapperAuditTest {
 
     /**
-     * 验证不同名称的雪花主键在执行SQL前生成，且不覆盖已有主键。
+     * 验证继承的 Long id 使用数据库自增策略，不覆盖显式提供的主键。
      */
     @Test
-    void fillsAssignedIdsBeforeInsertAndKeepsExistingIds() {
-        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), "batch-id"),
-                AssignedEntity.class);
+    void keepsInheritedAutoIdAndExistingIds() {
+        var tableInfo = TableInfoHelper.initTableInfo(
+                new MapperBuilderAssistant(new MybatisConfiguration(), "batch-id"), AssignedEntity.class);
+        assertEquals("id", tableInfo.getKeyProperty());
+        assertEquals(Long.class, tableInfo.getKeyType());
+        assertEquals(IdType.AUTO, tableInfo.getIdType());
         AssignedMapper mapper = mock(AssignedMapper.class, CALLS_REAL_METHODS);
         AssignedEntity first = new AssignedEntity();
         AssignedEntity second = new AssignedEntity();
-        second.setRecordId(42L);
+        second.setId(42L);
         doAnswer(invocation -> {
-            assertNotNull(first.getRecordId());
-            assertTrue(first.getRecordId() > 0);
-            assertEquals(42L, second.getRecordId());
+            assertNull(first.getId());
+            assertEquals(42L, second.getId());
             return 2;
         }).when(mapper).executeBatchInsert(anyList());
         assertEquals(2, mapper.batchInsert(List.of(first, second)));
-        Long generated = first.getRecordId();
+        Long generated = first.getId();
         doReturn(1).when(mapper).executeBatchUpdate(anyList());
         mapper.batchUpdate(List.of(first));
-        assertEquals(generated, first.getRecordId());
+        assertEquals(generated, first.getId());
     }
 
     /**
@@ -111,7 +112,7 @@ class BatchMapperAuditTest {
     }
 
     /**
-     * 雪花主键实体的测试映射接口。
+     * 统一主键实体的测试映射接口。
      *
      * @author hk
      * @date 2026-10-28 14:50:00
@@ -129,35 +130,11 @@ class BatchMapperAuditTest {
     }
 
     /**
-     * 使用雪花主键的测试实体。
+     * 直接继承统一主键的测试实体。
      *
      * @author hk
      * @date 2026-10-28 14:50:00
      */
     private static class AssignedEntity extends BaseEntity {
-
-        /**
-         * 测试记录主键。
-         */
-        @TableId(type = IdType.ASSIGN_ID)
-        private Long recordId;
-
-        /**
-         * 获取记录主键。
-         *
-         * @return 记录主键
-         */
-        public Long getRecordId() {
-            return recordId;
-        }
-
-        /**
-         * 设置记录主键。
-         *
-         * @param recordId 记录主键
-         */
-        public void setRecordId(Long recordId) {
-            this.recordId = recordId;
-        }
     }
 }

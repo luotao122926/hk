@@ -1,7 +1,5 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
@@ -22,12 +20,6 @@ import java.time.LocalDateTime;
 @Setter
 @TableName("tool")
 public class Tool extends BaseEntity {
-
-    /**
-     * 工具标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 工具代码。

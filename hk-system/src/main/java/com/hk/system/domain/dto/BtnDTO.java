@@ -21,7 +21,7 @@ public class BtnDTO extends BaseDTO {
     /**
      * 按钮标识。
      */
-    private Long btnId;
+    private Long id;
 
     /**
      * 按钮名称。

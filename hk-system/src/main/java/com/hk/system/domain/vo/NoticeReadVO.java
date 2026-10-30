@@ -20,7 +20,7 @@ public class NoticeReadVO extends BaseVO {
     /**
      * 主键
      */
-    private Long readId;
+    private Long id;
 
     /**
      * 公告ID

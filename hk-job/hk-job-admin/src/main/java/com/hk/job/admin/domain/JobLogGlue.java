@@ -1,7 +1,6 @@
 package com.hk.job.admin.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,14 +15,8 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName("job_logglue")
-public class JobLogGlue {
-
-    /**
-     * GLUE 日志标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+@TableName(value = "job_logglue", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+public class JobLogGlue extends BaseEntity {
 
     /**
      * 任务标识。

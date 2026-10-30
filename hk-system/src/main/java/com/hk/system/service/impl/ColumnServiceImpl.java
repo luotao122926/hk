@@ -99,10 +99,10 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
     public int updateColumn(Column column) {
         normalizeColumnMetadata(column);
         Map<Long, Column> columns = loadColumnMap();
-        columns.put(column.getColumnId(), column);
+        columns.put(column.getId(), column);
         validateColumnHierarchy(columns);
         int rows = columnMapper.updateById(column);
-        dataScopeService.synchronizeMetadata(Set.of(), Set.of(column.getColumnId()));
+        dataScopeService.synchronizeMetadata(Set.of(), Set.of(column.getId()));
         return rows;
     }
 
@@ -138,11 +138,11 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
         }
         list.forEach(this::normalizeColumnMetadata);
         Map<Long, Column> columns = loadColumnMap();
-        list.stream().filter(column -> column.getColumnId() != null)
-                .forEach(column -> columns.put(column.getColumnId(), column));
+        list.stream().filter(column -> column.getId() != null)
+                .forEach(column -> columns.put(column.getId(), column));
         validateColumnHierarchy(columns);
         int rows = columnMapper.batchUpdate(list);
-        dataScopeService.synchronizeMetadata(Set.of(), list.stream().map(Column::getColumnId).collect(Collectors.toSet()));
+        dataScopeService.synchronizeMetadata(Set.of(), list.stream().map(Column::getId).collect(Collectors.toSet()));
         return rows;
     }
 
@@ -273,8 +273,8 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
     private Map<Long, Column> loadColumnMap() {
         Map<Long, Column> columns = new HashMap<>();
         for (Column column : columnMapper.selectColumnAll()) {
-            if (column.getColumnId() != null) {
-                columns.put(column.getColumnId(), column);
+            if (column.getId() != null) {
+                columns.put(column.getId(), column);
             }
         }
         return columns;
@@ -303,7 +303,7 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
         if (parentId == null || parentId == 0L) {
             return;
         }
-        if (Objects.equals(column.getColumnId(), parentId)) {
+        if (Objects.equals(column.getId(), parentId)) {
             throw new ServiceException("父节点不能选择当前列");
         }
         Column parent = columns.get(parentId);
@@ -316,7 +316,7 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
         Set<Long> visited = new HashSet<>();
         Long currentId = parentId;
         while (currentId != null && currentId != 0L) {
-            if (Objects.equals(column.getColumnId(), currentId) || !visited.add(currentId)) {
+            if (Objects.equals(column.getId(), currentId) || !visited.add(currentId)) {
                 throw new ServiceException("列父节点不能形成循环引用");
             }
             Column current = columns.get(currentId);

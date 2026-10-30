@@ -13,6 +13,8 @@ import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 组织信息 Excel 服务。
@@ -21,7 +23,7 @@ import java.util.*;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization, IOrganizationService> {
+public class OrganizationExcelService extends AbstractExcelService<OrganizationExcel, Organization> {
 
     @Resource
     private IOrganizationService organizationService;
@@ -73,13 +75,21 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
         return Organization.class;
     }
 
+    /**
+     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     *
+     * @param dataList 导入实体集合
+     * @param updateSupport 是否支持更新
+     * @param operName 操作人
+     * @return 本次导入独享的业务校验数据
+     */
     @Override
-    protected void prepareValidation(List<Organization> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
-        Map<Object, Object> existing = validationData.getExisting();
-        Map<Object, Object> graph = validationData.getSources();
+    protected ImportValidationContext<Organization> prepareValidation(List<Organization> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<Organization> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
+        Map<String, Organization> graph = validationData.getCache(SOURCES, Organization.class);
         for (Organization row : organizationService.list()) {
-            existing.put(row.getOrgCode().toLowerCase(Locale.ROOT), row.getId());
+            existing.put(row.getOrgCode().toLowerCase(Locale.ROOT), String.valueOf(row.getId()));
             graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
         }
         for (Organization row : dataList) {
@@ -87,7 +97,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
                 graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
             }
         }
-
+        return validationData;
     }
 
     /**
@@ -115,17 +125,24 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
         return "组织编码";
     }
 
+    /**
+     * 校验已有数据的唯一性，支持更新时回填主键。
+     *
+     * @param item 当前导入实体
+     * @param context 当前批次校验上下文
+     * @param errors 当前行错误集合
+     */
     @Override
     protected void validateUniqueness(Organization item, ImportValidationContext<Organization> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting(item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT), Long.class);
+        String id = context.getCache(EXISTING, String.class).get(item.getOrgCode() == null ? null : item.getOrgCode().toLowerCase(Locale.ROOT));
         if (id == null) {
             return;
         }
         if (context.updateSupport()) {
-            item.setId(id);
+            item.setId(Long.valueOf(id));
         } else {
             errors.add("组织编码已存在");
         }
@@ -157,7 +174,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
                 errors.add("上级组织不能形成循环层级");
                 break;
             }
-            Organization parent = context.validationData().getSource(key, Organization.class);
+            Organization parent = context.getCache(SOURCES, Organization.class).get(key);
             if (parent == null) {
                 errors.add("上级组织编码不存在");
                 break;
@@ -165,4 +182,5 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
             parentCode = parent.getParentOrgCode();
         }
     }
+
 }

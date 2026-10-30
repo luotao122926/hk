@@ -11,8 +11,10 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
 
 /**
  * 工具信息 Excel 服务。
@@ -21,7 +23,7 @@ import java.util.Map;
  * @date 2026-09-09 11:00:00
  */
 @Service
-public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToolService> {
+public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool> {
 
     @Resource
     private IToolService toolService;
@@ -69,17 +71,25 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
         return Tool.class;
     }
 
+    /**
+     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     *
+     * @param dataList 导入实体集合
+     * @param updateSupport 是否支持更新
+     * @param operName 操作人
+     * @return 本次导入独享的业务校验数据
+     */
     @Override
-    protected void prepareValidation(List<Tool> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
-        Map<Object, Object> existing = validationData.getExisting();
+    protected ImportValidationContext<Tool> prepareValidation(List<Tool> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<Tool> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
         List<String> codes = dataList.stream().map(Tool::getToolCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             toolService.list(Wrappers.<Tool>lambdaQuery().in(Tool::getToolCode, codes))
-                    .forEach(row -> existing.put(row.getToolCode(), row.getId()));
+                    .forEach(row -> existing.put(row.getToolCode(), String.valueOf(row.getId())));
         }
-
+        return validationData;
     }
 
     /**
@@ -107,19 +117,27 @@ public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToo
         return "工具编码";
     }
 
+    /**
+     * 校验已有数据的唯一性，支持更新时回填主键。
+     *
+     * @param item 当前导入实体
+     * @param context 当前批次校验上下文
+     * @param errors 当前行错误集合
+     */
     @Override
     protected void validateUniqueness(Tool item, ImportValidationContext<Tool> context, List<String> errors) {
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting(item.getToolCode(), Long.class);
+        String id = context.getCache(EXISTING, String.class).get(item.getToolCode());
         if (id == null) {
             return;
         }
         if (context.updateSupport()) {
-            item.setId(id);
+            item.setId(Long.valueOf(id));
         } else {
             errors.add("工具编码已存在");
         }
     }
+
 }

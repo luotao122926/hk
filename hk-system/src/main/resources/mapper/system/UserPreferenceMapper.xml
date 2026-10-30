@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.UserPreferenceMapper">
     <resultMap id="UserPreferenceResult" type="com.hk.system.domain.UserPreference">
-        <id property="preferenceId" column="preference_id"/>
+        <id property="id" column="id"/>
         <result property="userId" column="user_id"/>
         <result property="userName" column="user_name"/>
         <result property="nickName" column="nick_name"/>
@@ -16,7 +16,7 @@
     </resultMap>
 
     <sql id="userPreferenceColumns">
-        preference_id
+        id
         , user_id, preference_key, preference_value,
         create_by, create_time, update_by, update_time, remark, user_name, nick_name
     </sql>
@@ -43,62 +43,62 @@
     </sql>
 
     <sql id="batchUpdateSet">
-        user_name = case preference_id
+        user_name = case id
         <foreach collection="list" item="item">
-            when #{item.preferenceId} then #{item.userName}
+            when #{item.id} then #{item.userName}
         </foreach>
         end,
-        nick_name = case preference_id
+        nick_name = case id
         <foreach collection="list" item="item">
-            when #{item.preferenceId} then #{item.nickName}
+            when #{item.id} then #{item.nickName}
         </foreach>
         end,
-        user_id = case preference_id
+        user_id = case id
         <foreach collection="list" item="item">
             <if test="item.userId != null">
-                when #{item.preferenceId} then #{item.userId}
+                when #{item.id} then #{item.userId}
             </if>
         </foreach>
         else user_id end,
-        preference_key = case preference_id
+        preference_key = case id
         <foreach collection="list" item="item">
             <if test="item.preferenceKey != null">
-                when #{item.preferenceId} then #{item.preferenceKey}
+                when #{item.id} then #{item.preferenceKey}
             </if>
         </foreach>
         else preference_key end,
-        preference_value = case preference_id
+        preference_value = case id
         <foreach collection="list" item="item">
             <if test="item.preferenceValue != null">
-                when #{item.preferenceId} then #{item.preferenceValue}
+                when #{item.id} then #{item.preferenceValue}
             </if>
         </foreach>
         else preference_value end,
-        update_by = case preference_id
+        update_by = case id
         <foreach collection="list" item="item">
             <if test="item.updateBy != null">
-                when #{item.preferenceId} then #{item.updateBy}
+                when #{item.id} then #{item.updateBy}
             </if>
         </foreach>
         else update_by end,
-        update_time = case preference_id
+        update_time = case id
         <foreach collection="list" item="item">
             <if test="item.updateTime != null">
-                when #{item.preferenceId} then #{item.updateTime}
+                when #{item.id} then #{item.updateTime}
             </if>
         </foreach>
         else update_time end,
-        remark = case preference_id
+        remark = case id
         <foreach collection="list" item="item">
             <if test="item.remark != null">
-                when #{item.preferenceId} then #{item.remark}
+                when #{item.id} then #{item.remark}
             </if>
         </foreach>
         else remark end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List"
-            useGeneratedKeys="true" keyProperty="preferenceId">
+            useGeneratedKeys="true" keyProperty="id">
         insert into sys_user_preference (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -109,9 +109,9 @@
         update sys_user_preference
         set
         <include refid="batchUpdateSet"/>
-        where preference_id in
+        where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.preferenceId}
+            #{item.id}
         </foreach>
     </update>
 </mapper>

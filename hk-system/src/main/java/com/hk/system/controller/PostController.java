@@ -74,8 +74,8 @@ public class PostController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody PostDTO request) {
         Post post = postConvert.toEntity(request);
-        Post original = post.getPostId() == null ? null
-                : postService.getById(post.getPostId());
+        Post original = post.getId() == null ? null
+                : postService.getById(post.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }
@@ -120,6 +120,6 @@ public class PostController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Post> list = postService.selectPostList(postConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getPostName() + "（" + item.getPostCode() + "）", item.getPostId())));
+                new LabelValue<>(item.getPostName() + "（" + item.getPostCode() + "）", item.getId())));
     }
 }

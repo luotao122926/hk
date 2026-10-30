@@ -45,7 +45,7 @@ export function changeRoleStatus(roleId, status) {
     return request({
         path: '/system/role/changeStatus',
         method: 'PUT',
-        body: JSON.stringify({ roleId, status })
+        body: JSON.stringify({ id: roleId, status })
     });
 }
 export function getRoleMenuTree(roleId) {

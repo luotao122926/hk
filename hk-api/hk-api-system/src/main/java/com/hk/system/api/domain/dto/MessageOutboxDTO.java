@@ -19,7 +19,7 @@ public class MessageOutboxDTO {
     /**
      * 发件箱主键。
      */
-    private Long outboxId;
+    private Long id;
 
     /**
      * 消息唯一标识。

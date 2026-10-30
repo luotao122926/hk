@@ -81,12 +81,12 @@ public class AlgorithmExecutionConfigServiceImpl
         if (!execution.getBusinessType().equals(config.getBusinessType())
                 || !execution.getInputType().equals(config.getInputType())) {
             throw new ServiceException("算法执行配置与执行记录的业务类型或输入类型不一致: "
-                    + execution.getExecutionId());
+                    + execution.getId());
         }
         if (execution.getAlgorithmCode() != null
                 && !execution.getAlgorithmCode().equals(config.getAlgorithmCode())) {
             throw new ServiceException("算法执行配置已变更，算法编码与执行记录不一致: "
-                    + execution.getExecutionId());
+                    + execution.getId());
         }
         return config;
     }
@@ -98,16 +98,16 @@ public class AlgorithmExecutionConfigServiceImpl
      */
     private void validate(AlgorithmExecutionConfig config) {
         if (isBlank(config.getAlgorithmCode())) {
-            throw new ServiceException("算法执行配置缺少算法编码: " + config.getConfigId());
+            throw new ServiceException("算法执行配置缺少算法编码: " + config.getId());
         }
         if (isBlank(config.getAlgorithmRoot())) {
-            throw new ServiceException("算法执行配置缺少算法根目录: " + config.getConfigId());
+            throw new ServiceException("算法执行配置缺少算法根目录: " + config.getId());
         }
         if (config.getFileStorageType() == null) {
-            throw new ServiceException("算法执行配置缺少文件存储类型: " + config.getConfigId());
+            throw new ServiceException("算法执行配置缺少文件存储类型: " + config.getId());
         }
         if (config.getTimeoutSeconds() == null || config.getTimeoutSeconds() <= 0) {
-            throw new ServiceException("算法执行配置的超时时间必须大于0: " + config.getConfigId());
+            throw new ServiceException("算法执行配置的超时时间必须大于0: " + config.getId());
         }
         MessageChannelType channelType;
         try {
@@ -117,7 +117,7 @@ public class AlgorithmExecutionConfigServiceImpl
             throw new ServiceException("算法执行配置的消息通道无效: " + config.getMessageChannel());
         }
         if (channelType != MessageChannelType.LOCAL && isBlank(config.getMessageSendType())) {
-            throw new ServiceException("算法执行配置缺少次级消息发送类型: " + config.getConfigId());
+            throw new ServiceException("算法执行配置缺少次级消息发送类型: " + config.getId());
         }
         if (!isBlank(config.getMessagePromptType())) {
             try {

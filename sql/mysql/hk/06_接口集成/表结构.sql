@@ -15,8 +15,7 @@ CREATE TABLE IF NOT EXISTS `sys_integration_api`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `channel_code`
     varchar
 (
@@ -114,8 +113,7 @@ CREATE TABLE IF NOT EXISTS `sys_integration_auth`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `channel_code`
     varchar
 (
@@ -192,8 +190,7 @@ CREATE TABLE IF NOT EXISTS `sys_integration_log`
 (
     `id`
     bigint
-    NOT
-    NULL,
+    NOT NULL AUTO_INCREMENT,
     `trace_id`
     varchar
 (

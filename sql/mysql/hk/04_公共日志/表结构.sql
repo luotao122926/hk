@@ -13,7 +13,7 @@ FOREIGN_KEY_CHECKS = 0;
 -- hk.sys_file_operation_log：文件操作日志表
 CREATE TABLE IF NOT EXISTS `sys_file_operation_log`
 (
-    `file_log_id`
+    `id`
     bigint
     NOT
     NULL
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS `sys_file_operation_log`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `file_log_id`
+    `id`
 ),
     KEY `idx_sys_file_operation_log_bt`
 (
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS `sys_file_operation_log`
 -- hk.sys_import_log：导入日志表
 CREATE TABLE IF NOT EXISTS `sys_import_log`
 (
-    `import_log_id`
+    `id`
     bigint
     NOT
     NULL
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `sys_import_log`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `import_log_id`
+    `id`
 ),
     KEY `idx_sys_import_log_business_type`
 (
@@ -151,7 +151,7 @@ CREATE TABLE IF NOT EXISTS `sys_import_log`
 -- hk.sys_logininfor：系统访问记录
 CREATE TABLE IF NOT EXISTS `sys_logininfor`
 (
-    `info_id`
+    `id`
     bigint
     NOT
     NULL
@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS `sys_logininfor`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `info_id`
+    `id`
 ),
     KEY `idx_sys_logininfor_s`
 (
@@ -207,7 +207,7 @@ CREATE TABLE IF NOT EXISTS `sys_logininfor`
 -- hk.sys_oper_log：操作日志记录
 CREATE TABLE IF NOT EXISTS `sys_oper_log`
 (
-    `oper_id`
+    `id`
     bigint
     NOT
     NULL
@@ -280,7 +280,7 @@ CREATE TABLE IF NOT EXISTS `sys_oper_log`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `oper_id`
+    `id`
 ),
     KEY `idx_sys_oper_log_bt`
 (

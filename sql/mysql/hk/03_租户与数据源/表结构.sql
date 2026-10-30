@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS `sys_data_source_config`
 -- hk.sys_tenant：租户目录表
 CREATE TABLE IF NOT EXISTS `sys_tenant`
 (
-    `tenant_id`
+    `id`
     bigint
     NOT
     NULL
@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS `sys_tenant`
     `data_source_id` bigint DEFAULT NULL COMMENT '数据源配置标识快照',
     PRIMARY KEY
 (
-    `tenant_id`
+    `id`
 ),
     UNIQUE KEY `uk_sys_tenant_code`
 (

@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
@@ -19,12 +17,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_calculation_rule")
 public class CalculationRule extends BaseEntity {
-
-    /**
-     * 计算规则标识。
-     */
-    @TableId(value = "rule_id", type = IdType.AUTO)
-    private Long ruleId;
 
     /**
      * 计算规则编码。

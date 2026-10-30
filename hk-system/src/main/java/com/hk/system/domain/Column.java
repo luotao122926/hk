@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
@@ -24,12 +22,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_column")
 public class Column extends BaseEntity {
-
-    /**
-     * 列标识。
-     */
-    @TableId(value = "column_id", type = IdType.AUTO)
-    private Long columnId;
 
     /**
      * 所属页面标识。

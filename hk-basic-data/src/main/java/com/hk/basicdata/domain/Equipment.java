@@ -1,7 +1,5 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
@@ -22,12 +20,6 @@ import java.time.LocalDateTime;
 @Setter
 @TableName("equipment")
 public class Equipment extends BaseEntity {
-
-    /**
-     * 数据主键。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 设备代码。

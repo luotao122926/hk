@@ -68,7 +68,7 @@ public class ApAlgorithmExtension implements AlgorithmBusinessExtension {
         Path inputFile = context.getInputFile();
         if (context.getBusinessData() instanceof MultipartFile file) {
             String localFile = storageService.saveSubmittedFileLocally(
-                    context.getExecution().getExecutionId(), file, context.getConfig());
+                    context.getExecution().getId(), file, context.getConfig());
             inputFile = Path.of(localFile);
             context.setInputFile(inputFile);
         }

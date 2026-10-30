@@ -21,7 +21,7 @@ public class TenantDTO extends BaseDTO {
     /**
      * 租户标识。
      */
-    private Long tenantId;
+    private Long id;
 
     /**
      * 租户编码。

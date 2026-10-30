@@ -1,7 +1,5 @@
 package com.hk.workflow.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.Version;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -20,12 +18,6 @@ import java.util.Date;
 @Setter
 @TableName("wf_process_version")
 public class WorkflowProcessVersion extends BaseEntity {
-
-    /**
-     * 版本标识。
-     */
-    @TableId(type = IdType.ASSIGN_ID)
-    private Long id;
 
     /**
      * 所属流程定义标识。

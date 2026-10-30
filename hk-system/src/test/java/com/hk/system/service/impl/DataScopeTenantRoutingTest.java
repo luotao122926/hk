@@ -62,7 +62,7 @@ class DataScopeTenantRoutingTest {
         configuration.addMapper(DataScopeMapper.class);
         SqlSessionFactory factory = new MybatisSqlSessionFactoryBuilder().build(configuration);
         UserVO user = new UserVO();
-        user.setUserId(99L);
+        user.setId(99L);
         DataScopeServiceImpl target = new DataScopeServiceImpl();
         ReflectionTestUtils.setField(target, "baseMapper", new SqlSessionTemplate(factory).getMapper(DataScopeMapper.class));
         ProxyFactory proxyFactory = new ProxyFactory(target);

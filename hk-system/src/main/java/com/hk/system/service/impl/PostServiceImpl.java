@@ -76,10 +76,10 @@ public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> i
     public int deletePostByIds(Long[] postIds) {
         List<Long> ids = Arrays.asList(postIds);
         List<Post> posts = BatchQueryUtils.query(ids, batch -> postMapper.selectList(
-                Wrappers.<Post>lambdaQuery().in(Post::getPostId, batch)));
+                Wrappers.<Post>lambdaQuery().in(Post::getId, batch)));
         Set<Long> assigned = new HashSet<>(BatchQueryUtils.query(ids, userPostMapper::selectAssignedPostIds));
         for (Post post : posts) {
-            if (assigned.contains(post.getPostId())) {
+            if (assigned.contains(post.getId())) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", post.getPostName()));
             }
         }

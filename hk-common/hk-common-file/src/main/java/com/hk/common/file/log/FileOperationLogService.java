@@ -68,7 +68,7 @@ public class FileOperationLogService {
     public List<FileOperationLogVO> selectList(FileOperationLogQuery query) {
         return logMapperProvider.getObject().selectFileOperationLogList(query).stream().map(entity -> {
             FileOperationLogVO vo = new FileOperationLogVO();
-            vo.setFileLogId(entity.getFileLogId());
+            vo.setId(entity.getId());
             vo.setBusinessType(entity.getBusinessType());
             vo.setOperationType(entity.getOperationType() == null ? null : entity.getOperationType().name());
             vo.setStatus(entity.getStatus() == null ? null : entity.getStatus().name());

@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.UserMapper">
     <resultMap type="com.hk.system.domain.User" id="SysUserResult">
-        <id property="userId" column="user_id"/>
+        <id property="id" column="id"/>
         <result property="deptId" column="dept_id"/>
         <result property="deptName" column="dept_name"/>
         <result property="userName" column="user_name"/>
@@ -29,7 +29,7 @@
 
     <resultMap id="UserVOResult" type="com.hk.system.api.domain.vo.UserVO" extends="SysUserResult">
         <association property="dept" javaType="com.hk.system.api.domain.vo.DeptVO" notNullColumn="joined_dept_id">
-            <id property="deptId" column="joined_dept_id"/>
+            <id property="id" column="joined_dept_id"/>
             <result property="deptName" column="joined_dept_name"/>
             <result property="leader" column="leader"/>
         </association>
@@ -49,7 +49,7 @@
     <sql id="userColumns">
         u
         .
-        user_id
+        id
         ,
                u.dept_id,
                u.user_name,
@@ -77,7 +77,7 @@
     </sql>
 
     <select id="selectWorkflowOrganizationUsers" resultMap="WorkflowOrganizationUserResult">
-        select distinct cast(u.user_id as char) as user_id,
+        select distinct cast(u.id as char) as user_id,
         u.user_name,
         u.nick_name as display_name,
         cast(u.dept_id as char) as department_id,
@@ -85,16 +85,16 @@
         u.email,
         u.phonenumber as phone_number
         from sys_user u
-        left join sys_dept d on d.dept_id = u.dept_id
+        left join sys_dept d on d.id = u.dept_id
         <if test="roleIds != null and !roleIds.isEmpty()">
-            inner join sys_user_role ur on ur.user_id = u.user_id
+            inner join sys_user_role ur on ur.user_id = u.id
         </if>
         <if test="postIds != null and !postIds.isEmpty()">
-            inner join sys_user_post up on up.user_id = u.user_id
+            inner join sys_user_post up on up.user_id = u.id
         </if>
         where u.status = '0' and u.del_flag = '0'
         <if test="userIds != null and !userIds.isEmpty()">
-            and u.user_id in
+            and u.id in
             <foreach collection="userIds" item="item" open="(" separator="," close=")">
                 #{item}
             </foreach>
@@ -127,113 +127,113 @@
     </sql>
 
     <sql id="batchUpdateSet">
-        dept_name = case user_id
+        dept_name = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.deptName}
+            when #{item.id} then #{item.deptName}
         </foreach>
         end,
-        dept_id = case user_id
+        dept_id = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.deptId}
+            when #{item.id} then #{item.deptId}
         </foreach>
         end,
-        user_name = case user_id
+        user_name = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.userName}
+            when #{item.id} then #{item.userName}
         </foreach>
         end,
-        user_type = case user_id
+        user_type = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.userType}
+            when #{item.id} then #{item.userType}
         </foreach>
         end,
-        nick_name = case user_id
+        nick_name = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.nickName}
+            when #{item.id} then #{item.nickName}
         </foreach>
         end,
-        email = case user_id
+        email = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.email}
+            when #{item.id} then #{item.email}
         </foreach>
         end,
-        phonenumber = case user_id
+        phonenumber = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.phonenumber}
+            when #{item.id} then #{item.phonenumber}
         </foreach>
         end,
-        sex = case user_id
+        sex = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.sex}
+            when #{item.id} then #{item.sex}
         </foreach>
         end,
-        avatar = case user_id
+        avatar = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.avatar}
+            when #{item.id} then #{item.avatar}
         </foreach>
         end,
-        password = case user_id
+        password = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.password}
+            when #{item.id} then #{item.password}
         </foreach>
         end,
-        status = case user_id
+        status = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.status}
+            when #{item.id} then #{item.status}
         </foreach>
         end,
-        del_flag = case user_id
+        del_flag = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.delFlag}
+            when #{item.id} then #{item.delFlag}
         </foreach>
         end,
-        login_ip = case user_id
+        login_ip = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.loginIp}
+            when #{item.id} then #{item.loginIp}
         </foreach>
         end,
-        login_date = case user_id
+        login_date = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.loginDate}
+            when #{item.id} then #{item.loginDate}
         </foreach>
         end,
-        pwd_update_date = case user_id
+        pwd_update_date = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.pwdUpdateDate}
+            when #{item.id} then #{item.pwdUpdateDate}
         </foreach>
         end,
-        update_by = case user_id
+        update_by = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.updateBy}
+            when #{item.id} then #{item.updateBy}
         </foreach>
         end,
         update_time = current_timestamp,
-        remark = case user_id
+        remark = case id
         <foreach collection="list" item="item">
-            when #{item.userId} then #{item.remark}
+            when #{item.id} then #{item.remark}
         </foreach>
         end
     </sql>
 
     <select id="selectUserDetailById" resultMap="UserVOResult">
-        select<include refid="userColumns"/>, d.dept_id as joined_dept_id, d.dept_name as joined_dept_name, d.leader
+        select<include refid="userColumns"/>, d.id as joined_dept_id, d.dept_name as joined_dept_name, d.leader
         from sys_user u
-        left join sys_dept d on u.dept_id = d.dept_id
-        where u.user_id = #{userId} and u.del_flag = '0'
+        left join sys_dept d on u.dept_id = d.id
+        where u.id = #{userId} and u.del_flag = '0'
     </select>
 
     <select id="selectUserList" parameterType="com.hk.system.api.domain.dto.UserDTO" resultMap="UserVOResult">
-        select u.user_id, u.dept_id, u.nick_name, u.user_name, u.user_type, u.email, u.avatar, u.phonenumber, u.sex,
+        select u.id, u.dept_id, u.nick_name, u.user_name, u.user_type, u.email, u.avatar, u.phonenumber, u.sex,
         u.status, u.del_flag, u.login_ip, u.login_date, u.pwd_update_date, u.create_by, u.create_time,
-        u.update_by, u.update_time, u.remark, u.dept_name, d.dept_id as joined_dept_id, d.dept_name as joined_dept_name,
+        u.update_by, u.update_time, u.remark, u.dept_name, d.id as joined_dept_id, d.dept_name as joined_dept_name,
         d.leader from sys_user
         u
-        left join sys_dept d on u.dept_id = d.dept_id
+        left join sys_dept d on u.dept_id = d.id
         where u.del_flag = '0'
         <if test="userIds != null">
             <choose>
                 <when test="!userIds.isEmpty()">
-                    AND u.user_id in
+                    AND u.id in
                     <foreach collection="userIds" item="id" open="(" separator="," close=")">
                         #{id}
                     </foreach>
@@ -241,8 +241,8 @@
                 <otherwise>AND 1 = 0</otherwise>
             </choose>
         </if>
-        <if test="userId != null and userId != 0">
-            AND u.user_id = #{userId}
+        <if test="id != null and id != 0">
+            AND u.id = #{id}
         </if>
         <if test="userName != null and userName != ''">
             AND u.user_name like concat('%', #{userName}, '%')
@@ -298,8 +298,8 @@
     </select>
 
     <sql id="allocatedUserConditions">
-        <if test="user.userId != null and user.userId != 0">
-            AND u.user_id = #{user.userId}
+        <if test="user.id != null and user.id != 0">
+            AND u.id = #{user.id}
         </if>
         <if test="user.deptId != null and user.deptId != 0">
             AND u.dept_id = #{user.deptId}
@@ -349,23 +349,23 @@
     </sql>
 
     <select id="selectAllocatedList" resultMap="SysUserResult">
-        select distinct u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
+        select distinct u.id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
         from sys_user u
-        left join sys_dept d on u.dept_id = d.dept_id
-        left join sys_user_role ur on u.user_id = ur.user_id
-        left join sys_role r on r.role_id = ur.role_id
-        where u.del_flag = '0' and r.role_id = #{roleId}
+        left join sys_dept d on u.dept_id = d.id
+        left join sys_user_role ur on u.id = ur.user_id
+        left join sys_role r on r.id = ur.role_id
+        where u.del_flag = '0' and r.id = #{roleId}
         <include refid="allocatedUserConditions"/>
     </select>
 
     <select id="selectUnallocatedList" resultMap="SysUserResult">
-        select distinct u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
+        select distinct u.id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
         from sys_user u
-        left join sys_dept d on u.dept_id = d.dept_id
-        left join sys_user_role ur on u.user_id = ur.user_id
-        left join sys_role r on r.role_id = ur.role_id
-        where u.del_flag = '0' and (r.role_id != #{roleId} or r.role_id IS NULL)
-        and u.user_id not in (select u.user_id from sys_user u inner join sys_user_role ur on u.user_id = ur.user_id and
+        left join sys_dept d on u.dept_id = d.id
+        left join sys_user_role ur on u.id = ur.user_id
+        left join sys_role r on r.id = ur.role_id
+        where u.del_flag = '0' and (r.id != #{roleId} or r.id IS NULL)
+        and u.id not in (select u.id from sys_user u inner join sys_user_role ur on u.id = ur.user_id and
         ur.role_id = #{roleId})
         <include refid="allocatedUserConditions"/>
     </select>
@@ -381,25 +381,25 @@
         select
         <include refid="userColumns"/>
         from sys_user u
-        where u.user_id = #{userId}
+        where u.id = #{userId}
     </select>
 
     <select id="checkUserNameUnique" parameterType="java.lang.String" resultMap="SysUserResult">
-        select user_id, user_name
+        select id, user_name
         from sys_user
         where user_name = #{userName}
           and del_flag = '0' limit 1
     </select>
 
     <select id="checkPhoneUnique" parameterType="java.lang.String" resultMap="SysUserResult">
-        select user_id, phonenumber
+        select id, phonenumber
         from sys_user
         where phonenumber = #{phonenumber}
           and del_flag = '0' limit 1
     </select>
 
     <select id="checkEmailUnique" parameterType="java.lang.String" resultMap="SysUserResult">
-        select user_id, email
+        select id, email
         from sys_user
         where email = #{email}
           and del_flag = '0' limit 1
@@ -443,46 +443,46 @@
             </if>
             update_time = current_timestamp
         </set>
-        where user_id = #{userId}
+        where id = #{id}
     </update>
 
-    <update id="updateUserStatus" parameterType="com.hk.system.domain.User">
+    <update id="updateUserStatus">
         update sys_user
         set status      = #{status},
             update_time = sysdate()
-        where user_id = #{userId}
+        where id = #{userId}
     </update>
 
-    <update id="updateUserAvatar" parameterType="com.hk.system.domain.User">
+    <update id="updateUserAvatar">
         update sys_user
         set avatar      = #{avatar},
             update_time = sysdate()
-        where user_id = #{userId}
+        where id = #{userId}
     </update>
 
     <update id="updateLoginInfo" parameterType="com.hk.system.domain.User">
         update sys_user
         set login_ip   = #{loginIp},
             login_date = #{loginDate}
-        where user_id = #{userId}
+        where id = #{id}
     </update>
 
-    <update id="resetUserPwd" parameterType="com.hk.system.domain.User">
+    <update id="resetUserPwd">
         update sys_user
         set pwd_update_date = current_timestamp,
             password        = #{password},
             update_time     = current_timestamp
-        where user_id = #{userId}
+        where id = #{userId}
     </update>
 
     <delete id="deleteUserById" parameterType="java.lang.Long">
         update sys_user
         set del_flag = '2'
-        where user_id = #{userId}
+        where id = #{userId}
     </delete>
 
     <delete id="deleteUserByIds" parameterType="java.lang.Long">
-        update sys_user set del_flag = '2' where user_id in
+        update sys_user set del_flag = '2' where id in
         <foreach collection="array" item="userId" open="(" separator="," close=")">
             #{userId}
         </foreach>
@@ -498,9 +498,9 @@
         update sys_user
         set
         <include refid="batchUpdateSet"/>
-        where user_id in
+        where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.userId}
+            #{item.id}
         </foreach>
     </update>
 </mapper>

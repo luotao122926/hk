@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
@@ -35,13 +33,6 @@ import java.util.Date;
 @Setter
 @TableName("sys_user")
 public class User extends BaseEntity {
-
-    /**
-     * 用户ID
-     */
-    @Excel(name = "用户序号", type = Type.EXPORT, converter = NumericExcelConverter.class, prompt = "用户编号")
-    @TableId(value = "user_id", type = IdType.AUTO)
-    private Long userId;
 
     /**
      * 部门ID
@@ -141,18 +132,18 @@ public class User extends BaseEntity {
 
     }
 
-    public User(Long userId) {
-        this.userId = userId;
+    public User(Long id) {
+        setId(id);
     }
 
     public boolean isAdmin() {
-        return UserConstants.isAdmin(userId);
+        return UserConstants.isAdmin(getId());
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("userId", getUserId())
+                .append("id", getId())
                 .append("deptId", getDeptId())
                 .append("userName", getUserName())
                 .append("userType", getUserType())

@@ -21,7 +21,7 @@ public class JobGroupVO {
     /**
      * 执行器组标识。
      */
-    private Integer id;
+    private Long id;
 
     /**
      * 执行器应用名称。

@@ -143,7 +143,7 @@ public class JobGroupController extends BaseController {
         }
 
         // load existing, appname not allowed to change
-        JobGroup exists = jobGroupMapper.load(jobGroup.getId());
+        JobGroup exists = jobGroupMapper.load(Math.toIntExact(jobGroup.getId()));
         if (exists == null) {
             return AjaxResult.fail(I18nUtil.getString("system_opt_error"));
         }

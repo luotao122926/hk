@@ -48,13 +48,13 @@ public class TreeSelect implements Serializable {
     }
 
     public TreeSelect(Dept dept) {
-        this.id = dept.getDeptId();
+        this.id = dept.getId();
         this.label = dept.getDeptName();
         this.disabled = StringUtils.equals(CommonStatus.DISABLED.getCode(), dept.getStatus());
     }
 
     public TreeSelect(Menu menu) {
-        this.id = menu.getMenuId();
+        this.id = menu.getId();
         this.label = menu.getMenuName();
         this.menuType = UserConstants.TYPE_DIR;
     }

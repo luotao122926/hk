@@ -107,7 +107,7 @@ public class JobCodeController extends BaseController {
         jobInfoMapper.update(existsJobInfo);
 
         // log old code
-        request.setJobId(existsJobInfo.getId());
+        request.setJobId(Math.toIntExact(existsJobInfo.getId()));
         JobLogGlue jobLogGlue = jobLogGlueConvert.toEntity(request);
         jobLogGlue.setJobName(existsJobInfo.getName());
         jobLogGlue.setGlueType(existsJobInfo.getGlueType());
@@ -119,7 +119,7 @@ public class JobCodeController extends BaseController {
         jobLogGlueMapper.save(jobLogGlue);
 
         // remove code backup more than 30
-        jobLogGlueMapper.removeOld(existsJobInfo.getId(), 30);
+        jobLogGlueMapper.removeOld(Math.toIntExact(existsJobInfo.getId()), 30);
 
         // write operation log
         logger.info(">>>>>>>>>>> hk-job operation log: operator = {}, type = {}, content = {}",

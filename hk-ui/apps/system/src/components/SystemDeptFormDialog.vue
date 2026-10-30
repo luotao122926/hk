@@ -25,7 +25,7 @@ const emit = defineEmits<{
 }>()
 
 const localModel = reactive<DeptRow>({
-  deptId: undefined,
+  id: undefined,
   parentId: 0,
   deptName: '',
   orderNum: 0,
@@ -39,7 +39,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(localModel, {
-        deptId: undefined,
+        id: undefined,
         parentId: 0,
         deptName: '',
         orderNum: 0,

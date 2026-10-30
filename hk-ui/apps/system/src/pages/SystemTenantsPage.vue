@@ -101,7 +101,7 @@ onMounted(fetchTenants)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.tenantId">
+            <tr v-for="row in rows" :key="row.id">
               <td>{{ row.tenantCode }}</td>
               <td>{{ row.tenantName }}</td>
               <td>{{ row.dataSourceKey }}</td>
@@ -114,9 +114,9 @@ onMounted(fetchTenants)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.tenantId || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.tenantId || '')">
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">
                     删除
                   </SystemButton>
                 </SystemRowActions>

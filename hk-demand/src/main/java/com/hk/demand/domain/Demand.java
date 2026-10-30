@@ -1,7 +1,5 @@
 package com.hk.demand.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
@@ -23,12 +21,6 @@ import java.util.Date;
 @Setter
 @TableName("demand")
 public class Demand extends BaseEntity {
-
-    /**
-     * 其他需求标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 需求行编号。

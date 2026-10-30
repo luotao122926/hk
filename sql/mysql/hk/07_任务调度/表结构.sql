@@ -14,7 +14,7 @@ FOREIGN_KEY_CHECKS = 0;
 CREATE TABLE IF NOT EXISTS `job_group`
 (
     `id`
-    int
+    bigint
     NOT
     NULL
     AUTO_INCREMENT,
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS `job_group`
 CREATE TABLE IF NOT EXISTS `job_info`
 (
     `id`
-    int
+    bigint
     NOT
     NULL
     AUTO_INCREMENT,
@@ -134,16 +134,11 @@ CREATE TABLE IF NOT EXISTS `job_info`
 -- hk.job_lock：
 CREATE TABLE IF NOT EXISTS `job_lock`
 (
-    `lock_name`
-    varchar
-(
-    50
-) NOT NULL COMMENT '锁名称',
-    PRIMARY KEY
-(
-    `lock_name`
-)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci;
+    `id` bigint NOT NULL AUTO_INCREMENT,
+    `lock_name` varchar(50) NOT NULL COMMENT '锁名称',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_lock_name` (`lock_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci;
 
 -- hk.job_log：
 CREATE TABLE IF NOT EXISTS `job_log`
@@ -225,7 +220,7 @@ CREATE TABLE IF NOT EXISTS `job_log`
 CREATE TABLE IF NOT EXISTS `job_log_report`
 (
     `id`
-    int
+    bigint
     NOT
     NULL
     AUTO_INCREMENT,
@@ -278,7 +273,7 @@ CREATE TABLE IF NOT EXISTS `job_log_report`
 CREATE TABLE IF NOT EXISTS `job_logglue`
 (
     `id`
-    int
+    bigint
     NOT
     NULL
     AUTO_INCREMENT,

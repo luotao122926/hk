@@ -97,10 +97,10 @@ class RoleDataScopeMetadataTest {
     @Test
     void queriesAuthorizedPagesAndColumnsWithoutRouteMapping() {
         Page itemPage = new Page();
-        itemPage.setPageId(10L);
+        itemPage.setId(10L);
         itemPage.setPath("/custom/new-page");
         Page userPage = new Page();
-        userPage.setPageId(20L);
+        userPage.setId(20L);
         userPage.setPath("users");
         when(pageService.selectList(any(Wrapper.class))).thenReturn(List.of(itemPage, userPage));
         when(columnService.selectList(any(Wrapper.class))).thenReturn(List.of());
@@ -112,7 +112,7 @@ class RoleDataScopeMetadataTest {
         verify(pageService).selectList(pageCaptor.capture());
         verify(columnService).selectList(columnCaptor.capture());
         verify(rolePageMapper).selectDataScopePageIds(2L);
-        assertTrue(pageCaptor.getValue().getSqlSegment().contains("page_id IN"));
+        assertTrue(pageCaptor.getValue().getSqlSegment().contains("id IN"));
         assertFalse(columnCaptor.getValue().getSqlSegment().contains("column_id IN"));
         assertFalse(pageCaptor.getValue().getSqlSegment().contains("path IN"));
         assertTrue(pageCaptor.getValue().getSqlSegment().contains("status"));
@@ -155,7 +155,7 @@ class RoleDataScopeMetadataTest {
     @Test
     void loadsPageColumnsIndependentlyOfDisplayGrants() {
         Page page = new Page();
-        page.setPageId(10L);
+        page.setId(10L);
         page.setPath("items");
         when(pageService.selectList(any(Wrapper.class))).thenReturn(List.of(page));
         Map<String, Object> result = controller.dataScopeMetadata(2L).getData();

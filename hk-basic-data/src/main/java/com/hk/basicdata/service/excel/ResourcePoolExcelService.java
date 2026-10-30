@@ -17,6 +17,8 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 资源池导入导出服务。
@@ -25,7 +27,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolExcel, ResourcePool, IResourcePoolService> {
+public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolExcel, ResourcePool> {
 
     @Resource
     private IResourcePoolService resourcePoolService;
@@ -126,11 +128,11 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<ResourcePool> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<ResourcePool> prepareValidation(List<ResourcePool> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<ResourcePool> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> locationCodes = new LinkedHashSet<>();
         Set<String> planLocationCodes = new LinkedHashSet<>();
         for (ResourcePool row : dataList) {
@@ -143,17 +145,17 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
                 }
             }
         }
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(locationCodes);
         BatchQueryUtils.query(codes, batch -> resourcePoolService.list(
                 Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
-                .forEach(row -> existing.put(normalize(row.getPoolCode()), row.getId()));
-        Map<Object, Object> planLocations = validationData.getSources();
+                .forEach(row -> existing.put(normalize(row.getPoolCode()), String.valueOf(row.getId())));
+        Map<String, PlanLocation> planLocations = validationData.getCache(SOURCES, PlanLocation.class);
         codes = new ArrayList<>(planLocationCodes);
         BatchQueryUtils.query(codes, batch -> planLocationMapper.selectList(
                 Wrappers.<PlanLocation>lambdaQuery().in(PlanLocation::getPlanLocationCode, batch)))
                 .forEach(row -> planLocations.put(normalize(row.getPlanLocationCode()), row));
-
+        return validationData;
     }
 
     /**
@@ -171,7 +173,7 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
         }
         item.setPlanLocationId(null);
         item.setPlanLocationName(null);
-        PlanLocation planLocation = context.validationData().getSource(normalize(item.getPlanLocationCode()), PlanLocation.class);
+        PlanLocation planLocation = context.getCache(SOURCES, PlanLocation.class).get(normalize(item.getPlanLocationCode()));
         if (planLocation != null) {
             item.setPlanLocationId(planLocation.getId());
             item.setPlanLocationCode(planLocation.getPlanLocationCode());
@@ -220,10 +222,10 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
     @Override
     protected void validateUniqueness(ResourcePool item, ImportValidationContext<ResourcePool> context,
                                       List<String> errors) {
-        Long existingId = context.validationData().getExisting(normalize(item.getPoolCode()), Long.class);
+        String existingId = context.getCache(EXISTING, String.class).get(normalize(item.getPoolCode()));
         if (existingId != null) {
             if (context.updateSupport()) {
-                item.setId(existingId);
+                item.setId(Long.valueOf(existingId));
             } else {
                 errors.add("资源池编码已存在");
             }
@@ -239,4 +241,5 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

@@ -12,7 +12,6 @@ import com.hk.basicdata.mapper.ResourcePoolMapper;
 import com.hk.basicdata.service.IPoolCapacityBucketService;
 import com.hk.basicdata.service.IPoolItemMatrixService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -115,8 +114,8 @@ class PoolPlanningValidationTest {
         row.setPoolCode("pool");
         row.setItemCode("item");
         List<PoolItemMatrix> rows = List.of(row);
-        var validationData = new ValidationData();
-        service.prepareValidation(rows, true, "admin", validationData);
+
+        var validationData = service.prepareValidation(rows, true, "admin");
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         service.validateForeignKey(row, context, errors);
@@ -169,8 +168,8 @@ class PoolPlanningValidationTest {
         row.setBucketStartDate(existing.getBucketStartDate());
         row.setBucketGranularity("DAY");
         List<PoolCapacityBucket> rows = List.of(row);
-        var validationData = new ValidationData();
-        service.prepareValidation(rows, true, "admin", validationData);
+
+        var validationData = service.prepareValidation(rows, true, "admin");
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         service.validateForeignKey(row, context, errors);

@@ -80,8 +80,8 @@ public class ConfigController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ConfigDTO request) {
         Config config = configConvert.toEntity(request);
-        Config original = config.getConfigId() == null ? null
-                : configService.getById(config.getConfigId());
+        Config original = config.getId() == null ? null
+                : configService.getById(config.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }

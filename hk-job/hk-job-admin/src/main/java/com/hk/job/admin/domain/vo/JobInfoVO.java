@@ -19,7 +19,7 @@ public class JobInfoVO {
     /**
      * 任务标识。
      */
-    private Integer id;
+    private Long id;
 
     /**
      * 执行器组标识。

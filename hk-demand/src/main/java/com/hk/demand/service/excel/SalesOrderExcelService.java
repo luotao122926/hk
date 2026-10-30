@@ -1,28 +1,30 @@
 package com.hk.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.demand.convert.SalesOrderConvert;
-import com.hk.demand.domain.SalesOrder;
-import com.hk.demand.domain.excel.SalesOrderExcel;
-import com.hk.demand.service.ISalesOrderService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import com.hk.demand.convert.SalesOrderConvert;
+import com.hk.demand.domain.Customer;
+import com.hk.demand.domain.SalesOrder;
+import com.hk.demand.domain.excel.SalesOrderExcel;
+import com.hk.demand.mapper.CustomerMapper;
+import com.hk.demand.service.ISalesOrderService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import com.hk.demand.domain.Customer;
-import com.hk.demand.mapper.CustomerMapper;
-import java.util.UUID;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 客户订单行导入导出服务。
@@ -31,7 +33,7 @@ import java.util.Set;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel, SalesOrder, ISalesOrderService> {
+public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel, SalesOrder> {
 
     @Resource
     private CustomerMapper customerMapper;
@@ -132,40 +134,36 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      * @param dataList 导入数据
      * @param updateSupport 是否支持更新
      * @param operName 操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<SalesOrder> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<SalesOrder> prepareValidation(List<SalesOrder> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<SalesOrder> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> codeSet = new LinkedHashSet<>();
+        Set<String> customerCodes = new LinkedHashSet<>();
         for (SalesOrder row : dataList) {
             if (row != null) {
                 if (row.getOrderLineId() == null || row.getOrderLineId().isBlank()) {
                     row.setOrderLineId(UUID.randomUUID().toString().replace("-", "").substring(0, 20));
                 }
-                if (row.getOrderLineId() != null && !row.getOrderLineId().isBlank()) {
-                    codeSet.add(row.getOrderLineId());
+                codeSet.add(row.getOrderLineId());
+                if (row.getCustomerCode() != null && !row.getCustomerCode().isBlank()) {
+                    customerCodes.add(row.getCustomerCode());
                 }
             }
         }
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, SalesOrder> existing = validationData.getCache(EXISTING, SalesOrder.class);
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> salesOrderService.list(
                 Wrappers.<SalesOrder>lambdaQuery().in(SalesOrder::getOrderLineId, batch)))
                 .forEach(row -> existing.put(normalize(row.getOrderLineId()), row));
 
-        Set<String> customerCodes = new LinkedHashSet<>();
-        for (SalesOrder row : dataList) {
-            if (row != null && row.getCustomerCode() != null && !row.getCustomerCode().isBlank()) {
-                customerCodes.add(row.getCustomerCode());
-            }
-        }
-        Map<Object, Object> customers = validationData.getSources();
+        Map<String, Customer> customers = validationData.getCache(SOURCES, Customer.class);
         codes = new ArrayList<>(customerCodes);
         BatchQueryUtils.query(codes, batch -> customerMapper.selectList(
                 Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch)))
                 .forEach(row -> customers.put(normalize(row.getCustomerCode()), row));
-
+        return validationData;
     }
 
     /**
@@ -217,8 +215,8 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      */
     @Override
     protected void validateForeignKey(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
-        Customer customer = context.validationData().getSource(normalize(item.getCustomerCode()), Customer.class);
-        SalesOrder original = context.validationData().getExisting(normalize(item.getOrderLineId()), SalesOrder.class);
+        Customer customer = context.getCache(SOURCES, Customer.class).get(normalize(item.getCustomerCode()));
+        SalesOrder original = context.getCache(EXISTING, SalesOrder.class).get(normalize(item.getOrderLineId()));
         if (customer == null) {
             errors.add("客户编码不存在");
             return;
@@ -242,7 +240,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      */
     @Override
     protected void validateUniqueness(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
-        SalesOrder original = context.validationData().getExisting(normalize(item.getOrderLineId()), SalesOrder.class);
+        SalesOrder original = context.getCache(EXISTING, SalesOrder.class).get(normalize(item.getOrderLineId()));
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());
@@ -261,4 +259,5 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

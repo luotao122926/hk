@@ -16,6 +16,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
 
 /**
  * 客户信息导入导出服务。
@@ -24,7 +25,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Customer, ICustomerService> {
+public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Customer> {
 
     @Resource
     private ICustomerService customerService;
@@ -122,28 +123,33 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<Customer> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<Customer> prepareValidation(List<Customer> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<Customer> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> codeSet = new LinkedHashSet<>();
+        boolean requiresGradeDictionary = false;
         for (Customer row : dataList) {
             if (row != null) {
                 if (row.getCustomerCode() != null && !row.getCustomerCode().isBlank()) {
                     codeSet.add(row.getCustomerCode());
                 }
+                if (row.getCustomerGrade() != null && !row.getCustomerGrade().isBlank()) {
+                    requiresGradeDictionary = true;
+                }
             }
         }
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, Customer> existing = validationData.getCache(EXISTING, Customer.class);
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> customerService.list(
                 Wrappers.<Customer>lambdaQuery().in(Customer::getCustomerCode, batch)))
                 .forEach(row -> existing.put(normalize(row.getCustomerCode()), row));
 
-        if (dataList.stream().anyMatch(row -> row != null && row.getCustomerGrade() != null && !row.getCustomerGrade().isBlank())) {
+        if (requiresGradeDictionary) {
             validationData.setDictionaryValues(DictUtils.getRequiredDictValues(DemandConstants.CUSTOMER_GRADE_DICT));
         }
+        return validationData;
     }
 
     /**
@@ -156,7 +162,7 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     @Override
     protected void validateFieldLegal(Customer item, ImportValidationContext<Customer> context, List<String> errors) {
         if (item.getCustomerGrade() != null && !item.getCustomerGrade().isBlank()) {
-            Set<String> grades = context.validationData().getDictionaryValues();
+            Set<String> grades = context.getDictionaryValues();
             if (!grades.contains(item.getCustomerGrade())) {
                 errors.add("客户等级不在启用的数据字典中");
             }
@@ -201,7 +207,7 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
      */
     @Override
     protected void validateUniqueness(Customer item, ImportValidationContext<Customer> context, List<String> errors) {
-        Customer original = context.validationData().getExisting(normalize(item.getCustomerCode()), Customer.class);
+        Customer original = context.getCache(EXISTING, Customer.class).get(normalize(item.getCustomerCode()));
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());
@@ -220,4 +226,5 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
@@ -21,12 +19,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_page")
 public class Page extends BaseEntity {
-
-    /**
-     * 页面标识。
-     */
-    @TableId(value = "page_id", type = IdType.AUTO)
-    private Long pageId;
 
     /**
      * 父页面标识。

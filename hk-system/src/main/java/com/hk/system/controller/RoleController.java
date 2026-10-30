@@ -112,9 +112,9 @@ public class RoleController extends BaseController {
     public AjaxResult<?> edit(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
         roleService.checkRoleAllowed(entity);
-        roleService.checkRoleDataScope(role.getRoleId());
-        Role original = entity.getRoleId() == null ? null
-                : roleService.getById(entity.getRoleId());
+        roleService.checkRoleDataScope(role.getId());
+        Role original = entity.getId() == null ? null
+                : roleService.getById(entity.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }
@@ -178,7 +178,7 @@ public class RoleController extends BaseController {
     @PutMapping("/tenantScope")
     public AjaxResult<?> tenantScope(@RequestBody RoleDTO role) {
         roleService.checkRoleAllowed(roleConvert.toEntity(role));
-        roleService.checkRoleDataScope(role.getRoleId());
+        roleService.checkRoleDataScope(role.getId());
         return toAjax(roleService.authTenantScope(role));
     }
 
@@ -187,7 +187,7 @@ public class RoleController extends BaseController {
     public AjaxResult<?> changeStatus(@RequestBody RoleDTO request) {
         Role role = roleConvert.toEntity(request);
         roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
+        roleService.checkRoleDataScope(role.getId());
         role.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(roleService.updateRoleStatus(role));
     }
@@ -215,7 +215,7 @@ public class RoleController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Role> list = roleService.selectRoleList(roleConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getRoleId())));
+                new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getId())));
     }
 
     @GetMapping("/allocatedList")

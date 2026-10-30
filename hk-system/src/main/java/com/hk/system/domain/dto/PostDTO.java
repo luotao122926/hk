@@ -22,7 +22,7 @@ public class PostDTO extends BaseDTO {
     /**
      * 岗位标识。
      */
-    private Long postId;
+    private Long id;
 
     /**
      * 岗位编码。

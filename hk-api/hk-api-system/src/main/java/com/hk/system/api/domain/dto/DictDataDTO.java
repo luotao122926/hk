@@ -46,7 +46,7 @@ public class DictDataDTO extends BaseDTO {
     /**
      * 字典数据标识。
      */
-    private Long dictCode;
+    private Long id;
 
     /**
      * 字典显示顺序。

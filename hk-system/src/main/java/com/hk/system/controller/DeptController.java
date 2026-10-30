@@ -71,7 +71,7 @@ public class DeptController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Dept> list = deptService.selectDeptList(deptConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage,
-                item -> new LabelValue<>(item.getDeptName(), item.getDeptId())));
+                item -> new LabelValue<>(item.getDeptName(), item.getId())));
     }
 
     /**
@@ -80,7 +80,7 @@ public class DeptController extends BaseController {
     @GetMapping("/excludeChild/{deptId}")
     public AjaxResult<?> excludeChild(@PathVariable(required = false) Long deptId) {
         List<Dept> depts = deptService.selectDeptList(new Dept());
-        depts.removeIf(d -> d.getDeptId().intValue() == deptId
+        depts.removeIf(d -> d.getId().intValue() == deptId
                 || ArrayUtils.contains(StringUtils.split(d.getAncestors(), ","), deptId + ""));
         return success(deptConvert.toVoList(depts));
     }
@@ -121,10 +121,10 @@ public class DeptController extends BaseController {
         if (dept.getParentId() == null) {
             dept.setParentId(UserConstants.DEPT_ROOT_ID);
         }
-        Long deptId = dept.getDeptId();
+        Long deptId = dept.getId();
         deptService.checkDeptDataScope(deptId);
-        Dept original = dept.getDeptId() == null ? null
-                : deptService.getById(dept.getDeptId());
+        Dept original = dept.getId() == null ? null
+                : deptService.getById(dept.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }

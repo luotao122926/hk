@@ -1,5 +1,6 @@
 package com.hk.common.log.service.excel;
 
+import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.log.convert.OperLogConvert;
@@ -10,7 +11,6 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
 /**
  * 操作日志 Excel 服务。
  *
@@ -18,13 +18,26 @@ import java.util.List;
  * @date 2026-09-02 00:00:00
  */
 @Service
-public class OperLogExcelService extends AbstractExcelService<OperLogExcel, OperLog, IOperLogService> {
+public class OperLogExcelService extends AbstractExcelService<OperLogExcel, OperLog> {
 
     @Resource
     private IOperLogService operLogService;
 
     @Resource
     private OperLogConvert operLogConvert;
+
+    /**
+     * 创建本次导入独享的公共校验状态。
+     *
+     * @param dataList 导入实体集合
+     * @param updateSupport 是否支持更新
+     * @param operName 操作人
+     * @return 本批次校验状态
+     */
+    @Override
+    protected ImportValidationContext<OperLog> prepareValidation(List<OperLog> dataList, boolean updateSupport, String operName) {
+        return new ImportValidationContext<>(0, updateSupport, operName, dataList);
+    }
 
     /**
      * 获取操作日志服务。

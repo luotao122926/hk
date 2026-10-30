@@ -1,7 +1,6 @@
 package com.hk.job.admin.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,12 +13,11 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("job_lock")
-public class JobLock {
+@TableName(value = "job_lock", excludeProperty = {"createBy", "createTime", "updateBy", "updateTime", "remark"})
+public class JobLock extends BaseEntity {
 
     /**
-     * 锁名称，同时作为主键。
+     * 唯一的调度锁名称。
      */
-    @TableId(value = "lock_name", type = IdType.INPUT)
     private String lockName;
 }

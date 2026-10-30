@@ -1,7 +1,5 @@
 package com.hk.workflow.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
@@ -17,12 +15,6 @@ import lombok.Setter;
 @Setter
 @TableName("wf_application_data")
 public class WorkflowApplicationData extends BaseEntity {
-
-    /**
-     * 字段数据主键。
-     */
-    @TableId(type = IdType.ASSIGN_ID)
-    private Long id;
 
     /**
      * 所属申请标识。

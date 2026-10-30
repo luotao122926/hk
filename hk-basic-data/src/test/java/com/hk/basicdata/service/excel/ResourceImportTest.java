@@ -11,7 +11,6 @@ import com.hk.basicdata.mapper.ResourcePoolMapper;
 import com.hk.basicdata.service.IResourcePoolService;
 import com.hk.basicdata.service.IResourceService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -59,10 +58,10 @@ class ResourceImportTest {
         row.setPlanLocationCode("ref");
         row.setPlanLocationName("伪造名称");
         var data = List.of(row);
-        var validationData = new ValidationData();
+
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            service.prepareValidation(data, true, "admin", validationData);
+            var validationData = service.prepareValidation(data, true, "admin");
             var context = new ImportValidationContext<>(2, true, "admin", data, validationData);
             var errors = new ArrayList<String>();
             service.validateFieldLegal(row, context, errors);
@@ -114,10 +113,10 @@ class ResourceImportTest {
         row.setPoolCode("ref");
         row.setPoolName("伪造名称");
         var data = List.of(row);
-        var validationData = new ValidationData();
+
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             ReflectionTestUtils.setField(service, "validator", factory.getValidator());
-            service.prepareValidation(data, true, "admin", validationData);
+            var validationData = service.prepareValidation(data, true, "admin");
             var context = new ImportValidationContext<>(2, true, "admin", data, validationData);
             var errors = new ArrayList<String>();
             service.validateFieldLegal(row, context, errors);

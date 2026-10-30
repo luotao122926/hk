@@ -1,7 +1,5 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -26,12 +24,6 @@ public class InventoryBalance extends BaseEntity {
      * 业务字典类型编码。
      */
     public static final String INVENTORY_TYPE_DICT = "inventory_type";
-
-    /**
-     * 技术主键。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 计划单元标识。

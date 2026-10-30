@@ -96,8 +96,8 @@ public class CalculationRuleController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody CalculationRuleDTO request) {
         CalculationRule rule = calculationRuleConvert.toEntity(request);
-        CalculationRule original = rule.getRuleId() == null ? null
-                : calculationRuleService.getById(rule.getRuleId());
+        CalculationRule original = rule.getId() == null ? null
+                : calculationRuleService.getById(rule.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }

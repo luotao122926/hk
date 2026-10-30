@@ -23,7 +23,7 @@ public class ColumnDTO extends BaseDTO {
     /**
      * 页面列标识。
      */
-    private Long columnId;
+    private Long id;
 
     /**
      * 所属页面标识。

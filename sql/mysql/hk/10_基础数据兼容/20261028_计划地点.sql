@@ -150,7 +150,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/plan-locations/index');
 SET
-@pl_page_id = (SELECT page_id FROM sys_page WHERE component = 'hk-basic-data/plan-locations/index' ORDER BY page_id LIMIT 1);
+@pl_page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/plan-locations/index' ORDER BY id LIMIT 1);
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @pl_page_id,

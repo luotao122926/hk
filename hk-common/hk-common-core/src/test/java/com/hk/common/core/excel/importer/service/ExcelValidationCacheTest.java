@@ -2,20 +2,22 @@ package com.hk.common.core.excel.importer.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
+import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
 /**
- * 父类泛型校验数据直接传递及同一服务并发导入隔离测试。
+ * 多关联缓存共享、类型约束及同一服务并发导入隔离测试。
  *
  * @author hk
  * @date 2026-10-29 12:00:00
@@ -23,33 +25,127 @@ import static org.mockito.Mockito.mock;
 class ExcelValidationCacheTest {
 
     /**
+     * 主要业务关联缓存名称。
+     */
+    private static final String PRIMARY = "primary";
+
+    /**
+     * 同类型的另一业务关联缓存名称。
+     */
+    private static final String SECONDARY = "secondary";
+
+    /**
+     * 不同类型的关联缓存名称。
+     */
+    private static final String CODES = "codes";
+
+    /**
+     * 多个同类型和不同类型关联集合按名称独立存放，同批次各行共享原始对象。
+     */
+    @Test
+    void supportsMultipleNamedAssociations() {
+        ImportValidationContext<String> batch = new ImportValidationContext<>(0, true, "admin", List.of());
+        BaseEntity primary = new BaseEntity();
+        primary.setId(1L);
+        BaseEntity secondary = new BaseEntity();
+        secondary.setId(2L);
+        batch.getCache(PRIMARY, BaseEntity.class).put("same", primary);
+        batch.getCache(SECONDARY, BaseEntity.class).put("same", secondary);
+        batch.getCache(CODES, String.class).put("same", "code");
+
+        var row = new ImportValidationContext<>(2, true, "admin", List.<String>of(), batch);
+        assertSame(primary, row.getCache(PRIMARY, BaseEntity.class).get("same"));
+        assertSame(secondary, row.getCache(SECONDARY, BaseEntity.class).get("same"));
+        assertEquals("code", row.getCache(CODES, String.class).get("same"));
+        assertSame(batch.getCache(PRIMARY, BaseEntity.class), row.getCache(PRIMARY, BaseEntity.class));
+        assertSame(batch.getCache(SECONDARY, BaseEntity.class), row.getCache(SECONDARY, BaseEntity.class));
+        assertNotSame(row.getCache(PRIMARY, BaseEntity.class), row.getCache(SECONDARY, BaseEntity.class));
+    }
+
+    /**
+     * 空缓存同样绑定类型，行上下文不能用其他类型重新读取同名缓存。
+     */
+    @Test
+    void rejectsConflictingCacheTypesAcrossRows() {
+        ImportValidationContext<String> batch = new ImportValidationContext<>(0, true, "admin", List.of());
+        batch.getCache(PRIMARY, BaseEntity.class);
+        var row = new ImportValidationContext<>(2, true, "admin", List.<String>of(), batch);
+
+        assertThrows(IllegalArgumentException.class, () -> row.getCache(PRIMARY, String.class));
+        assertTrue(row.getCache(PRIMARY, BaseEntity.class).isEmpty());
+    }
+
+    /**
+     * 拒绝没有业务名称或值类型的缓存请求。
+     */
+    @Test
+    void rejectsMissingCacheNamesAndTypes() {
+        ImportValidationContext<String> batch = new ImportValidationContext<>(0, true, "admin", List.of());
+        assertThrows(IllegalArgumentException.class, () -> batch.getCache(" ", String.class));
+        assertThrows(IllegalArgumentException.class, () -> batch.getCache(null, String.class));
+        assertThrows(NullPointerException.class, () -> batch.getCache(PRIMARY, null));
+    }
+
+    /**
      * 同批次各行直接引用业务对象和索引，不经过属性字典或二次复制。
      */
     @Test
     void sharesTypedDataWithinOneBatch() {
-        ValidationData data = new ValidationData();
-        data.getSources().put("key", "source");
-        data.getExisting().put("key", "existing");
-        data.getSourceGroups().put("key", List.of("first", "second"));
+        ImportValidationContext<String> data = new ImportValidationContext<>(0, true, "admin", List.of());
+        data.getCache(SOURCES, String.class).put("key", "source");
+        data.getCache(EXISTING, String.class).put("key", "existing");
         var first = new ImportValidationContext<>(2, true, "admin", List.<String>of(), data);
         var second = new ImportValidationContext<>(3, true, "admin", List.<String>of(), data);
-        assertSame(data, first.validationData());
-        assertSame(first.validationData().getSources(), second.validationData().getSources());
-        assertEquals("source", first.validationData().getSources().get("key"));
-        assertEquals("existing", first.validationData().getExisting().get("key"));
-        assertEquals("source", data.getSource("key", String.class));
-        assertNull(data.getSource("missing", String.class));
-        assertThrows(ClassCastException.class, () -> data.getSource("key", Long.class));
-        assertEquals(List.of("first", "second"), data.getSourceGroup("key", String.class).toList());
-        assertEquals(List.of(), data.getSourceGroup("missing", String.class).toList());
-        assertEquals(List.of("first", "second"), first.validationData().getSourceGroups().get("key"));
+        assertSame(data.getCache(SOURCES, String.class), first.getCache(SOURCES, String.class));
+        assertSame(first.getCache(SOURCES, String.class), second.getCache(SOURCES, String.class));
+        assertEquals("source", first.getCache(SOURCES, String.class).get("key"));
+        assertEquals("existing", first.getCache(EXISTING, String.class).get("key"));
+        String source = data.getCache(SOURCES, String.class).get("key");
+        assertEquals("source", source);
+        assertNull(data.getCache(SOURCES, String.class).get("missing"));
         first.getUniqueCache("rule").put("same", 2);
         assertEquals(2, second.getUniqueCache("rule").get("same"));
-        ValidationData other = new ValidationData();
-        assertTrue(other.getSources().isEmpty());
-        assertTrue(other.getExisting().isEmpty());
+        ImportValidationContext<String> other = new ImportValidationContext<>(0, true, "admin", List.of());
+        assertTrue(other.getCache(SOURCES, String.class).isEmpty());
+        assertTrue(other.getCache(EXISTING, String.class).isEmpty());
         var third = new ImportValidationContext<>(2, true, "admin", List.<String>of(), other);
         assertTrue(third.getUniqueCache("rule").isEmpty());
+    }
+
+    /**
+     * 完整记录直接保存业务对象，行上下文不复制或序列化关联数据。
+     */
+    @Test
+    void preservesBusinessObjects() {
+        ImportValidationContext<String> batch =
+                new ImportValidationContext<>(0, true, "admin", List.of());
+        BaseEntity source = new BaseEntity();
+        source.setId(42L);
+        batch.getCache(SOURCES, BaseEntity.class).put("source", source);
+        batch.getCache(EXISTING, BaseEntity.class).put("existing", source);
+        batch.getCache(REFERENCES, BaseEntity.class).put("reference", source);
+
+        var row = new ImportValidationContext<>(2, true, "admin", List.<String>of(), batch);
+        assertSame(source, row.getCache(SOURCES, BaseEntity.class).get("source"));
+        assertSame(source, row.getCache(EXISTING, BaseEntity.class).get("existing"));
+        assertSame(source, row.getCache(REFERENCES, BaseEntity.class).get("reference"));
+        source.setId(43L);
+        assertEquals(43L, row.getCache(SOURCES, BaseEntity.class).get("source").getId());
+    }
+
+    /**
+     * 只保存存在标识的缓存使用字符串主键，无需将完整实体放入缓存。
+     */
+    @Test
+    void storesPrimaryKeyOnlyAsString() {
+        ImportValidationContext<String> batch =
+                new ImportValidationContext<>(0, true, "admin", List.of());
+        Map<String, String> existing = batch.getCache(EXISTING, String.class);
+        existing.put("BOM-1", String.valueOf(42L));
+
+        var row = new ImportValidationContext<>(2, true, "admin", List.<String>of(), batch);
+        assertEquals("42", row.getCache(EXISTING, String.class).get("BOM-1"));
+        assertNull(row.getCache(EXISTING, String.class).get("missing"));
     }
 
     /**
@@ -85,7 +181,7 @@ class ExcelValidationCacheTest {
      * @author hk
      * @date 2026-10-29 12:00:00
      */
-    private static class CacheService extends AbstractExcelService<String, String, IService<String>> {
+    private static class CacheService extends AbstractExcelService<String, String> {
 
         /**
          * 同步两个测试导入到缓存已发布的位置。
@@ -190,13 +286,13 @@ class ExcelValidationCacheTest {
          * @param dataList       批次数据
          * @param updateSupport  是否支持更新
          * @param operName       操作人
-         * @param validationData 当前批次强类型数据
+         * @return 本批次独享的强类型数据
          */
         @Override
-        protected void prepareValidation(List<String> dataList, boolean updateSupport, String operName,
-                                         ValidationData validationData) {
-            validationData.getSources().put("shared", dataList.get(0));
-            validationData.getExisting().put("shared", operName);
+        protected ImportValidationContext<String> prepareValidation(List<String> dataList, boolean updateSupport, String operName) {
+            ImportValidationContext<String> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
+            validationData.getCache(SOURCES, String.class).put("shared", dataList.get(0));
+            validationData.getCache(EXISTING, String.class).put("shared", operName);
             try {
                 barrier.await(10, TimeUnit.SECONDS);
             } catch (InterruptedException ex) {
@@ -205,6 +301,7 @@ class ExcelValidationCacheTest {
             } catch (Exception ex) {
                 throw new IllegalStateException(ex);
             }
+            return validationData;
         }
 
         /**
@@ -217,8 +314,8 @@ class ExcelValidationCacheTest {
         @Override
         protected void validateFieldLegal(String item, ImportValidationContext<String> context,
                                           List<String> errors) {
-            assertEquals(item, context.validationData().getSources().get("shared"));
-            assertEquals(context.operName(), context.validationData().getExisting().get("shared"));
+            assertEquals(item, context.getCache(SOURCES, String.class).get("shared"));
+            assertEquals(context.operName(), context.getCache(EXISTING, String.class).get("shared"));
 
         }
 
@@ -246,4 +343,5 @@ class ExcelValidationCacheTest {
         protected void saveData(List<String> dataList, boolean updateSupport, String operName) {
         }
     }
+
 }

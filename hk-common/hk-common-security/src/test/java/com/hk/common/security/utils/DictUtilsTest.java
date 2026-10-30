@@ -115,14 +115,14 @@ class DictUtilsTest {
         option.put("dictLabel", "采购流程");
         option.put("dictValue", "PURCHASE");
         Map<String, Object> cache = new LinkedHashMap<>();
-        cache.put("dictId", 1L);
+        cache.put("id", 1L);
         cache.put("dictName", "工作流业务类型");
         cache.put("dictType", "workflow_business_type");
         cache.put("dictDataList", List.of(option));
 
         DictCacheVO result = DictUtils.convertCache(cache);
 
-        assertEquals(1L, result.getDictId());
+        assertEquals(1L, result.getId());
         assertEquals("工作流业务类型", result.getDictName());
         assertEquals("workflow_business_type", result.getDictType());
         assertEquals(1, result.getDictDataList().size());

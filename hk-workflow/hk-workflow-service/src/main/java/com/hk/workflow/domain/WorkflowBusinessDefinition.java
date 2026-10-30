@@ -1,7 +1,5 @@
 package com.hk.workflow.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.Version;
 import com.hk.common.core.annotation.EnumValue;
@@ -20,12 +18,6 @@ import lombok.Setter;
 @Setter
 @TableName("wf_business_definition")
 public class WorkflowBusinessDefinition extends BaseEntity {
-
-    /**
-     * 流程定义标识。
-     */
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
-    private Long id;
 
     /**
      * 全局稳定业务类型编码。

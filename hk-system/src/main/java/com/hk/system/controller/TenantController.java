@@ -66,7 +66,7 @@ public class TenantController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Tenant> list = tenantService.selectTenantList(tenantConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getTenantName() + "（" + item.getTenantCode() + "）", item.getTenantId())));
+                new LabelValue<>(item.getTenantName() + "（" + item.getTenantCode() + "）", item.getId())));
     }
 
     /**
@@ -120,8 +120,8 @@ public class TenantController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody TenantDTO request) {
         Tenant tenant = tenantConvert.toEntity(request);
-        Tenant original = tenant.getTenantId() == null ? null
-                : tenantService.getById(tenant.getTenantId());
+        Tenant original = tenant.getId() == null ? null
+                : tenantService.getById(tenant.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }

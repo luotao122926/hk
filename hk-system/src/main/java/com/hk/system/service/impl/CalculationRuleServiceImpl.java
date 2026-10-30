@@ -102,7 +102,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     public List<CalculationRuleVO> assembleCalculationRuleVos(List<CalculationRule> rules) {
         Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
         return rules.stream().map(rule -> assembleRuleVo(rule,
-                inputGroups.getOrDefault(rule.getRuleId(), List.of()))).toList();
+                inputGroups.getOrDefault(rule.getId(), List.of()))).toList();
     }
 
     /**
@@ -162,7 +162,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         if (!super.save(rule)) {
             return false;
         }
-        List<CalculationRuleInput> inputs = buildInputs(rule.getRuleId(), request.getInputDefinitions(), username);
+        List<CalculationRuleInput> inputs = buildInputs(rule.getId(), request.getInputDefinitions(), username);
         calculationRuleInputService.insertBatch(inputs);
         afterCommit(() -> synchronizeRuleCache(rule, inputs));
         return true;
@@ -178,17 +178,17 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateCalculationRule(CalculationRuleDTO request, String username) {
-        CalculationRule original = getById(request.getRuleId());
+        CalculationRule original = getById(request.getId());
         CalculationRule rule = calculationRuleConvert.toEntity(request);
         normalizeDecimalScale(rule);
         rule.setUpdateBy(username);
         if (!super.updateById(rule)) {
             return false;
         }
-        calculationRuleInputService.deleteByRuleIds(List.of(rule.getRuleId()));
-        List<CalculationRuleInput> inputs = buildInputs(rule.getRuleId(), request.getInputDefinitions(), username);
+        calculationRuleInputService.deleteByRuleIds(List.of(rule.getId()));
+        List<CalculationRuleInput> inputs = buildInputs(rule.getId(), request.getInputDefinitions(), username);
         calculationRuleInputService.insertBatch(inputs);
-        CalculationRule current = getById(rule.getRuleId());
+        CalculationRule current = getById(rule.getId());
         afterCommit(() -> {
             if (original != null && !Objects.equals(original.getRuleCode(), current.getRuleCode())) {
                 ruleCache.evict(original.getRuleCode());
@@ -258,7 +258,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         List<CalculationRuleDefinition> definitions = new ArrayList<>();
         for (CalculationRule rule : rules) {
             CalculationRuleDefinition definition = toDefinition(rule,
-                    inputGroups.getOrDefault(rule.getRuleId(), List.of()));
+                    inputGroups.getOrDefault(rule.getId(), List.of()));
             expressionExecutor.validate(definition);
             definitions.add(definition);
         }
@@ -286,7 +286,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      * @return 规则标识与输入参数集合映射
      */
     private Map<Long, List<CalculationRuleInput>> groupInputs(List<CalculationRule> rules) {
-        List<Long> ruleIds = rules.stream().map(CalculationRule::getRuleId).filter(Objects::nonNull).toList();
+        List<Long> ruleIds = rules.stream().map(CalculationRule::getId).filter(Objects::nonNull).toList();
         if (ruleIds.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -309,7 +309,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         List<CalculationRuleInput> inputs = new ArrayList<>(source.size());
         for (int index = 0; index < source.size(); index++) {
             CalculationRuleInput input = calculationRuleInputConvert.toEntity(source.get(index));
-            input.setInputId(null);
+            input.setId(null);
             input.setRuleId(ruleId);
             if (!DataType.NUMBER.name().equalsIgnoreCase(input.getInputType())) {
                 input.setDecimalScale(null);

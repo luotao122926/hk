@@ -19,7 +19,7 @@ public class UserPreferenceDTO extends BaseDTO {
     /**
      * 配置标识。
      */
-    private Long preferenceId;
+    private Long id;
 
     /**
      * 配置键。

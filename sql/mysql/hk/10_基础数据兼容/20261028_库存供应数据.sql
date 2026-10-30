@@ -706,7 +706,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/inventory-balances/index');
 SET
-@page_id = (SELECT page_id FROM sys_page WHERE component = 'hk-basic-data/inventory-balances/index' ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/inventory-balances/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '库存余额',
@@ -1066,7 +1066,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/in-transit-inventories/index');
 SET
-@page_id = (SELECT page_id FROM sys_page WHERE component = 'hk-basic-data/in-transit-inventories/index' ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/in-transit-inventories/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '在途库存',
@@ -1361,7 +1361,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/wip-inventories/index');
 SET
-@page_id = (SELECT page_id FROM sys_page WHERE component = 'hk-basic-data/wip-inventories/index' ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/wip-inventories/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '在制库存',
@@ -1639,12 +1639,12 @@ SELECT '库存类型',
 
 -- 在途库存供应状态使用枚举，兼容已存在的页面列配置。
 UPDATE sys_column c JOIN sys_page p
-ON p.page_id = c.page_id
+ON p.id = c.page_id
     SET c.data_type = 'ENUM', c.data_source = 'InTransitInventoryReceiptStatus', c.update_by = 'admin', c.update_time = NOW()
 WHERE p.component = 'hk-basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
 UPDATE sys_data_scope_column d JOIN sys_column c
-ON c.column_id = d.column_id
-    JOIN sys_page p ON p.page_id = c.page_id
+ON c.id = d.column_id
+    JOIN sys_page p ON p.id = c.page_id
     SET d.data_type = c.data_type, d.data_source = c.data_source
 WHERE p.component = 'hk-basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
 DELETE

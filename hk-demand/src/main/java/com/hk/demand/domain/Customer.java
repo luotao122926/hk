@@ -1,7 +1,5 @@
 package com.hk.demand.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
@@ -19,12 +17,6 @@ import lombok.Setter;
 @Setter
 @TableName("customer")
 public class Customer extends BaseEntity {
-
-    /**
-     * 客户信息标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 客户编码。

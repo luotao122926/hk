@@ -13,8 +13,11 @@ import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 产品组规格 Excel 服务。
@@ -24,7 +27,7 @@ import java.util.Map;
  */
 @Service
 public class ProductGroupSpecificationExcelService
-        extends AbstractExcelService<ProductGroupSpecificationExcel, ProductGroupSpecification, IProductGroupSpecificationService> {
+        extends AbstractExcelService<ProductGroupSpecificationExcel, ProductGroupSpecification> {
 
     @Resource
     private IProductGroupSpecificationService productGroupSpecificationService;
@@ -77,25 +80,40 @@ public class ProductGroupSpecificationExcelService
         return ProductGroupSpecification.class;
     }
 
+    /**
+     * 批量准备关联数据和唯一性校验索引，逐行校验时只读取本批次数据。
+     *
+     * @param dataList 导入实体集合
+     * @param updateSupport 是否支持更新
+     * @param operName 操作人
+     * @return 本次导入独享的业务校验数据
+     */
     @Override
-    protected void prepareValidation(List<ProductGroupSpecification> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<ProductGroupSpecification> prepareValidation(List<ProductGroupSpecification> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<ProductGroupSpecification> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         List<String> codes = dataList.stream().map(ProductGroupSpecification::getProductGroupCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        Map<Object, Object> groups = validationData.getSources();
+        Map<String, String> groups = validationData.getCache(SOURCES, String.class);
         if (!codes.isEmpty()) {
             productFamilyService.list(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getProductFamilyCode, codes))
-                    .forEach(group -> groups.put(group.getProductFamilyCode(), group.getId()));
+                    .forEach(group -> groups.put(group.getProductFamilyCode(), String.valueOf(group.getId())));
         }
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, String> existing = validationData.getCache(EXISTING, String.class);
         if (!codes.isEmpty()) {
             productGroupSpecificationService.list(Wrappers.<ProductGroupSpecification>lambdaQuery()
                             .in(ProductGroupSpecification::getProductGroupCode, codes))
-                    .forEach(row -> existing.put(key(row.getProductGroupCode(), row.getSpecification()), row.getId()));
+                    .forEach(row -> existing.put(key(row.getProductGroupCode(), row.getSpecification()), String.valueOf(row.getId())));
         }
-
+        return validationData;
     }
 
+    /**
+     * 使用本批次预加载数据校验关联关系。
+     *
+     * @param item 当前导入实体
+     * @param context 当前批次校验上下文
+     * @param errors 当前行错误集合
+     */
     @Override
     protected void validateForeignKey(ProductGroupSpecification item,
                                       ImportValidationContext<ProductGroupSpecification> context,
@@ -103,11 +121,11 @@ public class ProductGroupSpecificationExcelService
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getSource(item.getProductGroupCode(), Long.class);
+        String id = context.getCache(SOURCES, String.class).get(item.getProductGroupCode());
         if (id == null) {
             errors.add("产品组编码不存在");
         } else {
-            item.setProductGroupId(id);
+            item.setProductGroupId(Long.valueOf(id));
         }
     }
 
@@ -137,6 +155,13 @@ public class ProductGroupSpecificationExcelService
         return "产品组编码和规格";
     }
 
+    /**
+     * 校验已有数据的唯一性，支持更新时回填主键。
+     *
+     * @param item 当前导入实体
+     * @param context 当前批次校验上下文
+     * @param errors 当前行错误集合
+     */
     @Override
     protected void validateUniqueness(ProductGroupSpecification item,
                                       ImportValidationContext<ProductGroupSpecification> context,
@@ -144,12 +169,12 @@ public class ProductGroupSpecificationExcelService
         if (item == null) {
             return;
         }
-        Long id = context.validationData().getExisting(key(item.getProductGroupCode(), item.getSpecification()), Long.class);
+        String id = context.getCache(EXISTING, String.class).get(key(item.getProductGroupCode(), item.getSpecification()));
         if (id == null) {
             return;
         }
         if (context.updateSupport()) {
-            item.setId(id);
+            item.setId(Long.valueOf(id));
         } else {
             errors.add("产品组编码和规格已存在");
         }
@@ -165,4 +190,5 @@ public class ProductGroupSpecificationExcelService
     private String key(String code, String specification) {
         return (code == null ? "" : code) + "\u0001" + (specification == null ? "" : specification);
     }
+
 }

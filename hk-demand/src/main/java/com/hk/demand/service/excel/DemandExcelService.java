@@ -14,6 +14,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
 
 /**
  * 其他需求导入导出服务。
@@ -22,7 +23,7 @@ import java.util.*;
  * @date 2026-10-28 10:30:00
  */
 @Service
-public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand, IDemandService> {
+public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand> {
 
     @Resource
     private IDemandService demandService;
@@ -120,11 +121,11 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<Demand> dataList, boolean updateSupport, String operName,
-                                     ValidationData validationData) {
+    protected ImportValidationContext<Demand> prepareValidation(List<Demand> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<Demand> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> codeSet = new LinkedHashSet<>();
         for (Demand row : dataList) {
             if (row != null) {
@@ -136,12 +137,12 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
                 }
             }
         }
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, Demand> existing = validationData.getCache(EXISTING, Demand.class);
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> demandService.list(
                 Wrappers.<Demand>lambdaQuery().in(Demand::getDemandRowId, batch)))
                 .forEach(row -> existing.put(normalize(row.getDemandRowId()), row));
-
+        return validationData;
     }
 
     /**
@@ -193,7 +194,7 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
      */
     @Override
     protected void validateUniqueness(Demand item, ImportValidationContext<Demand> context, List<String> errors) {
-        Demand original = context.validationData().getExisting(normalize(item.getDemandRowId()), Demand.class);
+        Demand original = context.getCache(EXISTING, Demand.class).get(normalize(item.getDemandRowId()));
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());
@@ -212,4 +213,5 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

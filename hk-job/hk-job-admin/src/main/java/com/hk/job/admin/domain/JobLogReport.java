@@ -1,7 +1,6 @@
 package com.hk.job.admin.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,14 +15,8 @@ import java.util.Date;
  */
 @Getter
 @Setter
-@TableName("job_log_report")
-public class JobLogReport {
-
-    /**
-     * 报表标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+@TableName(value = "job_log_report", excludeProperty = {"createBy", "createTime", "updateBy", "remark"})
+public class JobLogReport extends BaseEntity {
 
     /**
      * 统计日期。

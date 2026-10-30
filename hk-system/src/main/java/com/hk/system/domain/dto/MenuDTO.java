@@ -19,7 +19,7 @@ public class MenuDTO extends BaseDTO {
     /**
      * 菜单标识。
      */
-    private Long menuId;
+    private Long id;
 
     /**
      * 菜单所属系统上下文，用于维护系统菜单关联。

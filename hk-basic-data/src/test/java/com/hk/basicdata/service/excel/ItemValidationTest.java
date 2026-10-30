@@ -18,7 +18,6 @@ import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import com.hk.common.core.excel.processor.EasyExcelProcessor;
 import com.hk.common.core.excel.processor.EasyExcelWriteHandlerRegistry;
 import com.hk.common.core.excel.processor.ExcelFieldDefinition;
@@ -254,11 +253,12 @@ class ItemValidationTest {
         Item duplicate = convert.toEntity(validDto());
         duplicate.setItemCode("code");
         List<Item> rows = List.of(first, duplicate);
-        var validationData = new ValidationData();
+
+        ImportValidationContext<Item> validationData;
         try (var dictionary = mockStatic(DictUtils.class)) {
             dictionary.when(() -> DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE))
                     .thenReturn(Set.of("PCS"));
-            excel.prepareValidation(rows, true, "admin", validationData);
+            validationData = excel.prepareValidation(rows, true, "admin");
             dictionary.verify(() -> DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE), times(1));
         }
         assertEquals(Set.of("PCS"), validationData.getDictionaryValues());

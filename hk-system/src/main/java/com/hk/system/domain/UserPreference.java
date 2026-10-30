@@ -1,7 +1,5 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
@@ -17,12 +15,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_user_preference")
 public class UserPreference extends BaseEntity {
-
-    /**
-     * 配置标识。
-     */
-    @TableId(value = "preference_id", type = IdType.AUTO)
-    private Long preferenceId;
 
     /**
      * 用户标识。

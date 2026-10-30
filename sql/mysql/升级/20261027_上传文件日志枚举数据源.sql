@@ -4,7 +4,7 @@ START TRANSACTION;
 
 UPDATE sys_column c
     INNER JOIN sys_page p
-ON p.page_id = c.page_id
+ON p.id = c.page_id
     SET c.data_type = 'ENUM', c.data_source = CASE c.column_code
         WHEN 'operationType' THEN 'FileOperationType'
         WHEN 'status' THEN 'FileOperationStatus'
@@ -26,7 +26,7 @@ COMMIT;
 
 SELECT c.page_id, c.column_code, c.data_type, c.data_source
 FROM sys_column c
-         INNER JOIN sys_page p ON p.page_id = c.page_id
+         INNER JOIN sys_page p ON p.id = c.page_id
 WHERE (p.component = 'hk-system/file-operation-logs/index' OR p.path = 'file-operation-logs')
   AND c.column_code IN ('operationType', 'status')
 ORDER BY c.page_id, c.column_code;

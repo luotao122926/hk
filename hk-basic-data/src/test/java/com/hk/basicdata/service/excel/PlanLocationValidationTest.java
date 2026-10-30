@@ -10,7 +10,6 @@ import com.hk.basicdata.service.IPlanLocationService;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -52,8 +51,8 @@ class PlanLocationValidationTest {
         PlanLocation row = location("pl");
         row.setOrgCode("org");
         List<PlanLocation> rows = List.of(row);
-        var validationData = new ValidationData();
-        service.prepareValidation(rows, true, "admin", validationData);
+
+        var validationData = service.prepareValidation(rows, true, "admin");
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);
@@ -97,7 +96,8 @@ class PlanLocationValidationTest {
             row.setLocationName("X".repeat(51));
             row.setLocationType("未知类型");
             row.setStatus("Y");
-            var context = new ImportValidationContext<>(2, false, "admin", List.of(row), new ValidationData());
+            ImportValidationContext<PlanLocation> context =
+                    new ImportValidationContext<>(2, false, "admin", List.of(row));
             List<String> errors = new ArrayList<>();
             service.validateFieldLegal(row, context, errors);
             assertTrue(errors.contains("计划地点代码不能为空"));

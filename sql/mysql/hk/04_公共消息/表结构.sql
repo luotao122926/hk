@@ -13,7 +13,7 @@ FOREIGN_KEY_CHECKS = 0;
 -- hk.sys_message_consume：消息消费记录表
 CREATE TABLE IF NOT EXISTS `sys_message_consume`
 (
-    `consume_id`
+    `id`
     bigint
     NOT
     NULL
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_consume`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `consume_id`
+    `id`
 ),
     UNIQUE KEY `uk_message_consume`
 (
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_consume`
 -- hk.sys_message_outbox：消息发件箱表
 CREATE TABLE IF NOT EXISTS `sys_message_outbox`
 (
-    `outbox_id`
+    `id`
     bigint
     NOT
     NULL
@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `outbox_id`
+    `id`
 ),
     UNIQUE KEY `uk_message_outbox_delivery`
 (
@@ -171,7 +171,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox`
 -- hk.sys_message_template：消息模板表
 CREATE TABLE IF NOT EXISTS `sys_message_template`
 (
-    `template_id`
+    `id`
     bigint
     NOT
     NULL
@@ -213,7 +213,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_template`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `template_id`
+    `id`
 ),
     UNIQUE KEY `uk_message_template`
 (

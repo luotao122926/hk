@@ -70,8 +70,8 @@ public class ProfileController extends BaseController {
         currentUser.setEmail(user.getEmail());
         currentUser.setPhonenumber(user.getPhonenumber());
         currentUser.setSex(user.getSex());
-        User original = currentUser.getUserId() == null ? null
-                : userService.getById(currentUser.getUserId());
+        User original = currentUser.getId() == null ? null
+                : userService.getById(currentUser.getId());
         if (original == null) {
             return error("待修改的数据不存在");
         }

@@ -13,7 +13,7 @@ public class ImportLogVO extends BaseVO {
     /**
      * 导入日志主键。
      */
-    private Long importLogId;
+    private Long id;
 
     /**
      * 导入业务类型。
@@ -40,12 +40,12 @@ public class ImportLogVO extends BaseVO {
      */
     private String errorLog;
 
-    public Long getImportLogId() {
-        return importLogId;
+    public Long getId() {
+        return id;
     }
 
-    public void setImportLogId(Long value) {
-        importLogId = value;
+    public void setId(Long value) {
+        id = value;
     }
 
     public String getBusinessType() {

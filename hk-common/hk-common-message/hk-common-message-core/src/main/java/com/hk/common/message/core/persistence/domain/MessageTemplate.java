@@ -1,7 +1,5 @@
 package com.hk.common.message.core.persistence.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Data;
@@ -17,12 +15,6 @@ import lombok.EqualsAndHashCode;
 @Data
 @TableName("sys_message_template")
 public class MessageTemplate extends BaseEntity {
-
-    /**
-     * 模板主键。
-     */
-    @TableId(value = "template_id", type = IdType.AUTO)
-    private Long templateId;
 
     /**
      * 模板编码。

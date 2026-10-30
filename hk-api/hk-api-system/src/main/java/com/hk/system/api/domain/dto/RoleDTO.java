@@ -45,7 +45,7 @@ public class RoleDTO extends BaseDTO {
     /**
      * 角色标识。
      */
-    private Long roleId;
+    private Long id;
 
     /**
      * 角色名称。

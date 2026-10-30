@@ -130,7 +130,7 @@ public class JobRegistryHelper {
                     for (JobGroup group : jobGroupList) {
                         group.setUpdateTime(null);
                         appname2GroupCacheNew.put(group.getAppname(), group);
-                        id2GroupCacheNew.put(group.getId(), group);
+                        id2GroupCacheNew.put(Math.toIntExact(group.getId()), group);
                     }
                 }
                 if (!JobJsonUtils.toJson(appname2GroupCacheNew).equals(JobJsonUtils.toJson(appname2GroupCache))) {

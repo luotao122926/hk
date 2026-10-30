@@ -70,7 +70,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     @Override
     public List<Dept> buildDeptTree(List<Dept> depts) {
         List<Dept> returnList = new ArrayList<>();
-        List<Long> tempList = depts.stream().map(Dept::getDeptId).collect(Collectors.toList());
+        List<Long> tempList = depts.stream().map(Dept::getId).collect(Collectors.toList());
         for (Dept dept : depts) {
             // 如果是顶级节点, 遍历该父节点的所有子节点
             if (!tempList.contains(dept.getParentId())) {
@@ -92,7 +92,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
      */
     @Override
     public List<TreeSelect> buildDeptTreeSelect(List<Dept> depts) {
-        List<Long> ids = depts.stream().map(Dept::getDeptId).toList();
+        List<Long> ids = depts.stream().map(Dept::getId).toList();
         return depts.stream()
                 .filter(dept -> !ids.contains(dept.getParentId()))
                 .map(dept -> buildDeptTreeNode(dept, depts))
@@ -178,7 +178,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     public void checkDeptDataScope(Long deptId) {
         if (!SecurityUtils.isAdmin() && StringUtils.isNotNull(deptId)) {
             Dept dept = new Dept();
-            dept.setDeptId(deptId);
+            dept.setId(deptId);
             List<Dept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
             if (StringUtils.isEmpty(depts)) {
                 throw new ServiceException("没有权限访问部门数据！");
@@ -223,12 +223,12 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     @Transactional(rollbackFor = Exception.class)
     public int updateDept(Dept dept) {
         Dept newParentDept = deptMapper.selectById(dept.getParentId());
-        Dept oldDept = deptMapper.selectById(dept.getDeptId());
+        Dept oldDept = deptMapper.selectById(dept.getId());
         if (StringUtils.isNotNull(newParentDept) && StringUtils.isNotNull(oldDept)) {
-            String newAncestors = newParentDept.getAncestors() + "," + newParentDept.getDeptId();
+            String newAncestors = newParentDept.getAncestors() + "," + newParentDept.getId();
             String oldAncestors = oldDept.getAncestors();
             dept.setAncestors(newAncestors);
-            updateDeptChildren(dept.getDeptId(), newAncestors, oldAncestors);
+            updateDeptChildren(dept.getId(), newAncestors, oldAncestors);
         }
         int result = deptMapper.updateById(dept);
         if (CommonStatus.ENABLED.getCode().equals(dept.getStatus()) && StringUtils.isNotEmpty(dept.getAncestors())
@@ -272,7 +272,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
         try {
             for (int i = 0; i < deptIds.length; i++) {
                 Dept dept = new Dept();
-                dept.setDeptId(Convert.toLong(deptIds[i]));
+                dept.setId(Convert.toLong(deptIds[i]));
                 dept.setOrderNum(Convert.toInt(orderNums[i]));
                 deptMapper.updateDeptSort(dept);
             }
@@ -314,7 +314,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
         Iterator<Dept> it = list.iterator();
         while (it.hasNext()) {
             Dept n = (Dept) it.next();
-            if (StringUtils.isNotNull(n.getParentId()) && n.getParentId().longValue() == t.getDeptId().longValue()) {
+            if (StringUtils.isNotNull(n.getParentId()) && n.getParentId().longValue() == t.getId().longValue()) {
                 tlist.add(n);
             }
         }
@@ -324,7 +324,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     private TreeSelect buildDeptTreeNode(Dept dept, List<Dept> depts) {
         TreeSelect node = new TreeSelect(dept);
         node.setChildren(depts.stream()
-                .filter(child -> dept.getDeptId().equals(child.getParentId()))
+                .filter(child -> dept.getId().equals(child.getParentId()))
                 .map(child -> buildDeptTreeNode(child, depts))
                 .toList());
         return node;

@@ -90,14 +90,14 @@ function openRoleUsers(roleId?: string | number) {
           </tr>
           </thead>
           <tbody>
-          <tr v-for="row in rows" :key="row.roleId" :class="{'is-selected': isSelected(row.roleId)}">
+          <tr v-for="row in rows" :key="row.id" :class="{'is-selected': isSelected(row.id)}">
             <td>
               <button
-                  :aria-pressed="isSelected(row.roleId)"
+                  :aria-pressed="isSelected(row.id)"
                   class="role-list-name"
                   data-button-access-ignore="true"
                   type="button"
-                  @click="emit('select', row.roleId || '')"
+                  @click="emit('select', row.id || '')"
               >
                 {{ row.roleName || '-' }}
               </button>
@@ -113,17 +113,17 @@ function openRoleUsers(roleId?: string | number) {
             <td>{{ row.deptCheckStrictly ? '是' : '否' }}</td>
             <td>
               <div class="role-list-members-cell">
-                <span v-if="memberSummary(row.roleId)?.loading" class="role-list-members__muted">加载中...</span>
-                <span v-else-if="memberSummary(row.roleId)?.error" class="role-list-members__error">成员加载失败</span>
-                <template v-else-if="memberSummary(row.roleId)?.rows.length">
-                <span v-for="user in memberSummary(row.roleId)?.rows" :key="user.userId" class="role-member-name">
+                <span v-if="memberSummary(row.id)?.loading" class="role-list-members__muted">加载中...</span>
+                <span v-else-if="memberSummary(row.id)?.error" class="role-list-members__error">成员加载失败</span>
+                <template v-else-if="memberSummary(row.id)?.rows.length">
+                <span v-for="user in memberSummary(row.id)?.rows" :key="user.id" class="role-member-name">
                   {{ user.nickName || user.userName }}
                 </span>
                   <span
-                      v-if="(memberSummary(row.roleId)?.total || 0) > (memberSummary(row.roleId)?.rows.length || 0)"
+                      v-if="(memberSummary(row.id)?.total || 0) > (memberSummary(row.id)?.rows.length || 0)"
                       class="role-list-members__muted"
                   >
-                  等 {{ memberSummary(row.roleId)?.total }} 人
+                  等 {{ memberSummary(row.id)?.total }} 人
                 </span>
                 </template>
                 <span v-else class="role-list-members__muted">暂无用户</span>
@@ -132,7 +132,7 @@ function openRoleUsers(roleId?: string | number) {
             <SystemAuditTableColumns :row="row" mode="cells"/>
             <td>
               <SystemRowActions>
-                <SystemButton data-button-name="编辑" variant="ghost" @click="emit('edit', row.roleId || '')">编辑
+                <SystemButton data-button-name="编辑" variant="ghost" @click="emit('edit', row.id || '')">编辑
                 </SystemButton>
                 <SystemButton data-button-name="删除" variant="danger" @click="emit('remove', row)">删除</SystemButton>
                 <SystemMoreActions>
@@ -140,14 +140,14 @@ function openRoleUsers(roleId?: string | number) {
                     {{ row.status === '0' ? '停用' : '启用' }}
                   </SystemButton>
                   <SystemButton data-button-name="数据权限" variant="ghost"
-                                @click="emit('dataScope', row.roleId || '')">
+                                @click="emit('dataScope', row.id || '')">
                     数据权限
                   </SystemButton>
                   <SystemButton data-button-name="租户权限" variant="ghost"
-                                @click="emit('tenantScope', row.roleId || '')">
+                                @click="emit('tenantScope', row.id || '')">
                     分配租户
                   </SystemButton>
-                  <SystemButton data-button-name="分配用户" variant="ghost" @click="openRoleUsers(row.roleId)">分配用户
+                  <SystemButton data-button-name="分配用户" variant="ghost" @click="openRoleUsers(row.id)">分配用户
                   </SystemButton>
                 </SystemMoreActions>
               </SystemRowActions>

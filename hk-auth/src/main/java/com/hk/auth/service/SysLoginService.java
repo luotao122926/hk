@@ -92,7 +92,7 @@ public class SysLoginService {
         long passwordMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - passwordStartNanos);
         long asyncSubmitStartNanos = System.nanoTime();
         recordLogService.recordLoginInfor(username, Constants.LOGIN_SUCCESS, "登录成功", loginIp);
-        recordLogService.recordUserLogin(user.getUserId(), loginIp, DateUtils.getNowDate());
+        recordLogService.recordUserLogin(user.getId(), loginIp, DateUtils.getNowDate());
         long asyncSubmitMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - asyncSubmitStartNanos);
         long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - loginStartNanos);
         log.info("登录认证分段耗时，username={}，userInfoMs={}，passwordMs={}，asyncSubmitMs={}，totalMs={}",

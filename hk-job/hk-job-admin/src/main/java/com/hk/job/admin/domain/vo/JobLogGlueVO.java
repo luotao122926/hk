@@ -19,7 +19,7 @@ public class JobLogGlueVO {
     /**
      * GLUE 日志标识。
      */
-    private Integer id;
+    private Long id;
 
     /**
      * 任务标识。

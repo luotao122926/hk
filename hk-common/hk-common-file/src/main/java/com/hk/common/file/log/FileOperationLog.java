@@ -1,7 +1,5 @@
 package com.hk.common.file.log;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.file.enums.FileOperationStatus;
@@ -19,12 +17,6 @@ import lombok.Setter;
 @Getter
 @TableName("sys_file_operation_log")
 public class FileOperationLog extends BaseEntity {
-    /**
-     * 文件操作日志标识。
-     */
-    @TableId(value = "file_log_id", type = IdType.AUTO)
-    private Long fileLogId;
-
     /**
      * 业务类型编码。
      */

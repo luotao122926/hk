@@ -27,7 +27,7 @@ public class CalculationRuleDTO extends BaseDTO {
     /**
      * 计算规则标识。
      */
-    private Long ruleId;
+    private Long id;
 
     /**
      * 计算规则编码。

@@ -13,10 +13,9 @@ FOREIGN_KEY_CHECKS = 0;
 -- hk.algorithm_execution_config：算法执行配置
 CREATE TABLE IF NOT EXISTS `algorithm_execution_config`
 (
-    `config_id`
+    `id`
     bigint
-    NOT
-    NULL
+    NOT NULL AUTO_INCREMENT
     COMMENT
     '配置主键',
     `business_type`
@@ -85,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `algorithm_execution_config`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `config_id`
+    `id`
 ),
     UNIQUE KEY `uk_algorithm_execution_business_input`
 (
@@ -97,10 +96,9 @@ CREATE TABLE IF NOT EXISTS `algorithm_execution_config`
 -- hk.algorithm_execution_log：算法执行日志
 CREATE TABLE IF NOT EXISTS `algorithm_execution_log`
 (
-    `execution_id`
+    `id`
     bigint
-    NOT
-    NULL
+    NOT NULL AUTO_INCREMENT
     COMMENT
     '执行日志主键',
     `config_id`
@@ -165,13 +163,13 @@ CREATE TABLE IF NOT EXISTS `algorithm_execution_log`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `execution_id`
+    `id`
 ),
     KEY `idx_algorithm_execution_business_status`
 (
     `business_type`,
     `execution_status`,
-    `execution_id`
+    `id`
 ),
     KEY `idx_algorithm_execution_worker_status`
 (

@@ -76,7 +76,7 @@ public class AdminJobBizImpl implements AdminJobBiz {
 
         // convert JobUpdateRequest to JobInfo
         JobInfoDTO jobInfo = new JobInfoDTO();
-        jobInfo.setId(request.getId());
+        jobInfo.setId((long) request.getId());
         jobInfo.setJobGroup(0);
         jobInfo.setName(request.getName());
         jobInfo.setAuthor(request.getAuthor());

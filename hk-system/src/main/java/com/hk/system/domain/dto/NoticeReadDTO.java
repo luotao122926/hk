@@ -19,7 +19,7 @@ public class NoticeReadDTO extends BaseDTO {
     /**
      * 阅读记录标识。
      */
-    private Long readId;
+    private Long id;
 
     /**
      * 公告标识。

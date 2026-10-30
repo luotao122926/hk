@@ -1,7 +1,5 @@
 package com.hk.integration.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.integration.enums.IntegrationDirection;
@@ -21,12 +19,6 @@ import java.time.LocalDateTime;
 @Setter
 @TableName(value = "sys_integration_log", excludeProperty = {"createBy", "updateBy", "updateTime", "remark"})
 public class IntegrationLogRecord extends BaseEntity {
-
-    /**
-     * 第三方接口日志标识。
-     */
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
-    private Long id;
 
     /**
      * 链路追踪标识。

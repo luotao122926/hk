@@ -1,7 +1,5 @@
 package com.hk.algorithm.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
@@ -21,12 +19,6 @@ import lombok.Setter;
 @Setter
 @TableName(value = "algorithm_execution_config", autoResultMap = true)
 public class AlgorithmExecutionConfig extends BaseEntity {
-
-    /**
-     * 配置主键。
-     */
-    @TableId(value = "config_id", type = IdType.ASSIGN_ID)
-    private Long configId;
 
     /**
      * 算法业务类型。

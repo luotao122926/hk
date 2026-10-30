@@ -13,7 +13,7 @@ FOREIGN_KEY_CHECKS = 0;
 -- hk.sys_btn：按钮权限表
 CREATE TABLE IF NOT EXISTS `sys_btn`
 (
-    `btn_id`
+    `id`
     bigint
     NOT
     NULL
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS `sys_btn`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '页面名称快照',
     PRIMARY KEY
 (
-    `btn_id`
+    `id`
 ),
     KEY `idx_sys_btn_page`
 (
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS `sys_btn`
 -- hk.sys_column：页面列定义表
 CREATE TABLE IF NOT EXISTS `sys_column`
 (
-    `column_id`
+    `id`
     bigint
     NOT
     NULL
@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS `sys_column`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级列名称快照',
     PRIMARY KEY
 (
-    `column_id`
+    `id`
 ),
     UNIQUE KEY `uk_sys_column_page_code`
 (
@@ -160,7 +160,7 @@ CREATE TABLE IF NOT EXISTS `sys_column`
 -- hk.sys_menu：菜单权限表
 CREATE TABLE IF NOT EXISTS `sys_menu`
 (
-    `menu_id`
+    `id`
     bigint
     NOT
     NULL
@@ -216,7 +216,7 @@ CREATE TABLE IF NOT EXISTS `sys_menu`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级菜单名称快照',
     PRIMARY KEY
 (
-    `menu_id`
+    `id`
 )
     ) ENGINE=InnoDB AUTO_INCREMENT=2087 DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='菜单权限表';
 
@@ -250,7 +250,7 @@ CREATE TABLE IF NOT EXISTS `sys_menu_page`
 -- hk.sys_page：页面信息表
 CREATE TABLE IF NOT EXISTS `sys_page`
 (
-    `page_id`
+    `id`
     bigint
     NOT
     NULL
@@ -325,7 +325,7 @@ CREATE TABLE IF NOT EXISTS `sys_page`
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '上级页面名称快照',
     PRIMARY KEY
 (
-    `page_id`
+    `id`
 ),
     KEY `idx_sys_page_parent`
 (
@@ -340,7 +340,7 @@ CREATE TABLE IF NOT EXISTS `sys_page`
 -- hk.sys_system：系统信息表
 CREATE TABLE IF NOT EXISTS `sys_system`
 (
-    `system_id`
+    `id`
     bigint
     NOT
     NULL
@@ -389,7 +389,7 @@ CREATE TABLE IF NOT EXISTS `sys_system`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `system_id`
+    `id`
 ),
     UNIQUE KEY `uk_sys_system_code`
 (

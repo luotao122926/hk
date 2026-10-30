@@ -8,7 +8,7 @@ USE
 -- 按主键跳过已存在记录，不覆盖既有数据。
 START TRANSACTION;
 
-INSERT INTO `sys_message_template` (`template_id`, `template_code`, `channel`, `title`, `content`, `version`, `status`,
+INSERT INTO `sys_message_template` (`id`, `template_code`, `channel`, `title`, `content`, `version`, `status`,
                                     `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 1,
        'WORKFLOW_TASK_CREATED',
@@ -21,9 +21,9 @@ SELECT 1,
        '2026-09-28 14:55:28',
        '',
        NULL,
-       '工作流待办站内消息' WHERE NOT EXISTS (SELECT 1 FROM `sys_message_template` WHERE `template_id` <=> 1);
+       '工作流待办站内消息' WHERE NOT EXISTS (SELECT 1 FROM `sys_message_template` WHERE `id` <=> 1);
 
-INSERT INTO `sys_message_template` (`template_id`, `template_code`, `channel`, `title`, `content`, `version`, `status`,
+INSERT INTO `sys_message_template` (`id`, `template_code`, `channel`, `title`, `content`, `version`, `status`,
                                     `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 2,
        'WORKFLOW_CC',
@@ -36,9 +36,9 @@ SELECT 2,
        '2026-09-28 14:55:28',
        '',
        NULL,
-       '工作流抄送站内消息' WHERE NOT EXISTS (SELECT 1 FROM `sys_message_template` WHERE `template_id` <=> 2);
+       '工作流抄送站内消息' WHERE NOT EXISTS (SELECT 1 FROM `sys_message_template` WHERE `id` <=> 2);
 
-INSERT INTO `sys_message_template` (`template_id`, `template_code`, `channel`, `title`, `content`, `version`, `status`,
+INSERT INTO `sys_message_template` (`id`, `template_code`, `channel`, `title`, `content`, `version`, `status`,
                                     `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
 SELECT 3,
        'WORKFLOW_RESULT',
@@ -51,6 +51,6 @@ SELECT 3,
        '2026-09-28 14:55:28',
        '',
        NULL,
-       '工作流结果站内消息' WHERE NOT EXISTS (SELECT 1 FROM `sys_message_template` WHERE `template_id` <=> 3);
+       '工作流结果站内消息' WHERE NOT EXISTS (SELECT 1 FROM `sys_message_template` WHERE `id` <=> 3);
 
 COMMIT;

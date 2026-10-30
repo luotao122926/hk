@@ -86,7 +86,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
     public int insertPageWithMenu(Page page, Long menuId) {
         validatePageRelation(page, menuId);
         int rows = pageMapper.insert(page);
-        savePageRelation(page.getPageId(), menuId);
+        savePageRelation(page.getId(), menuId);
         return rows;
     }
 
@@ -100,7 +100,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
     @Transactional(rollbackFor = Exception.class)
     public int updatePage(Page page) {
         int rows = pageMapper.updateById(page);
-        dataScopeService.synchronizeMetadata(Set.of(page.getPageId()), Set.of());
+        dataScopeService.synchronizeMetadata(Set.of(page.getId()), Set.of());
         return rows;
     }
 
@@ -109,8 +109,8 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
     public int updatePageWithMenu(Page page, Long menuId) {
         validatePageRelation(page, menuId);
         int rows = pageMapper.updateById(page);
-        dataScopeService.synchronizeMetadata(Set.of(page.getPageId()), Set.of());
-        savePageRelation(page.getPageId(), menuId);
+        dataScopeService.synchronizeMetadata(Set.of(page.getId()), Set.of());
+        savePageRelation(page.getId(), menuId);
         return rows;
     }
 
@@ -121,7 +121,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
             return 0;
         }
         int rows = pageMapper.batchUpdate(list);
-        dataScopeService.synchronizeMetadata(list.stream().map(Page::getPageId).collect(Collectors.toSet()), Set.of());
+        dataScopeService.synchronizeMetadata(list.stream().map(Page::getId).collect(Collectors.toSet()), Set.of());
         return rows;
     }
 
@@ -169,7 +169,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
         Map<Long, List<Page>> childrenByParent = sourceMenuPages.stream()
                 .collect(Collectors.groupingBy(page -> Objects.requireNonNullElse(page.getParentId(), 0L)));
         Map<Long, Page> sourcePageMap = sourceMenuPages.stream()
-                .collect(Collectors.toMap(Page::getPageId, Function.identity()));
+                .collect(Collectors.toMap(Page::getId, Function.identity()));
         if (!sourcePageMap.containsKey(pageId)) {
             throw new ServiceException("来源页面不存在");
         }
@@ -203,8 +203,8 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
         result.add(pageId);
         childrenByParent.getOrDefault(pageId, List.of()).stream()
                 .sorted(Comparator.comparing(Page::getOrderNum, Comparator.nullsLast(Integer::compareTo))
-                        .thenComparing(Page::getPageId))
-                .forEach(child -> collectPageSubtree(child.getPageId(), sourcePageMap,
+                        .thenComparing(Page::getId))
+                .forEach(child -> collectPageSubtree(child.getId(), sourcePageMap,
                         childrenByParent, visited, result));
     }
 
@@ -238,7 +238,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
         if (parentId == null || parentId == 0L) {
             return;
         }
-        if (page.getPageId() != null && page.getPageId().equals(parentId)) {
+        if (page.getId() != null && page.getId().equals(parentId)) {
             throw new ServiceException("父页面不能选择当前页面");
         }
         boolean parentInMenu = menuPageMapper.selectByMenuIds(Collections.singletonList(menuId)).stream()

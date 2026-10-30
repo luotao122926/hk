@@ -8,7 +8,6 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.PlanLocationMapper;
 import com.hk.basicdata.service.IPlanUnitService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.service.AbstractExcelService.ValidationData;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -58,8 +57,8 @@ class PlanUnitValidationTest {
         row.setItemCode("i1");
         row.setPlanLocationCode("l1");
         List<PlanUnit> rows = List.of(row);
-        var validationData = new ValidationData();
-        service.prepareValidation(rows, true, "admin", validationData);
+
+        var validationData = service.prepareValidation(rows, true, "admin");
         var context = new ImportValidationContext<>(2, true, "admin", rows, validationData);
         List<String> errors = new ArrayList<>();
         ReflectionTestUtils.invokeMethod(service, "validateBatchUnique", row, context, errors);

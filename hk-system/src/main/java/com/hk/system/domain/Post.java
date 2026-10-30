@@ -1,8 +1,6 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
@@ -28,13 +26,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_post")
 public class Post extends BaseEntity {
-
-    /**
-     * 岗位序号
-     */
-    @TableId(value = "post_id", type = IdType.AUTO)
-    @Excel(name = "岗位序号", converter = NumericExcelConverter.class)
-    private Long postId;
 
     /**
      * 岗位编码
@@ -75,7 +66,7 @@ public class Post extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("postId", getPostId())
+                .append("id", getId())
                 .append("postCode", getPostCode())
                 .append("postName", getPostName())
                 .append("postSort", getPostSort())

@@ -42,7 +42,7 @@ public class OperLogDTO extends BaseDTO {
     /**
      * 操作日志标识。
      */
-    private Long operId;
+    private Long id;
 
     /**
      * 操作模块标题。

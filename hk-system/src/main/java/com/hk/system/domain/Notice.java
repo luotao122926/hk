@@ -1,8 +1,6 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hk.common.core.annotation.EnumValue;
@@ -30,13 +28,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_notice")
 public class Notice extends BaseEntity {
-
-    /**
-     * 公告ID
-     */
-    @TableId(value = "notice_id", type = IdType.AUTO)
-    @Excel(name = "公告编号", converter = NumericExcelConverter.class)
-    private Long noticeId;
 
     /**
      * 公告标题
@@ -104,7 +95,7 @@ public class Notice extends BaseEntity {
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("noticeId", getNoticeId())
+                .append("id", getId())
                 .append("noticeTitle", getNoticeTitle())
                 .append("noticeType", getNoticeType())
                 .append("noticeContent", getNoticeContent())

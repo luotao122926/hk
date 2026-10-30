@@ -29,7 +29,7 @@ export function getMenuTreeSelect(query = {}) {
     });
 }
 export function getMenuPageTree(menuId) {
-    const queryString = toQueryString(menuId ? { menuId } : {});
+    const queryString = menuId ? new URLSearchParams({ menuId: String(menuId) }).toString() : '';
     return request({
         path: `/system/menu/pageTree${queryString ? `?${queryString}` : ''}`,
         method: 'GET'

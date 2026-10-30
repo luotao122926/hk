@@ -192,18 +192,18 @@ DROP PROCEDURE hk.migrate_plan_unit_primary_key$$
 
 -- 页面资源及列授权：计划单元自身不再展示/查询业务编号，关联字段使用名称下拉。
 DELETE
-r FROM sys_role_column r JOIN sys_column c ON c.column_id=r.column_id
-JOIN sys_page p ON p.page_id=c.page_id
+r FROM sys_role_column r JOIN sys_column c ON c.id=r.column_id
+JOIN sys_page p ON p.id=c.page_id
 WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
 DELETE
-d FROM sys_data_scope_column d JOIN sys_column c ON c.column_id=d.column_id
-JOIN sys_page p ON p.page_id=c.page_id
+d FROM sys_data_scope_column d JOIN sys_column c ON c.id=d.column_id
+JOIN sys_page p ON p.id=c.page_id
 WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
 DELETE
-c FROM sys_column c JOIN sys_page p ON p.page_id=c.page_id
+c FROM sys_column c JOIN sys_page p ON p.id=c.page_id
 WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
 UPDATE sys_column c JOIN sys_page p
-ON p.page_id= c.page_id
+ON p.id= c.page_id
     SET c.column_name='计划单元', c.data_type='API', c.data_source='/basic-data/planUnit/labelValueOptions', c.update_by='admin', c.update_time=NOW()
 WHERE c.column_code='planUnitId'
   AND p.component IN (
@@ -214,6 +214,6 @@ WHERE c.column_code='planUnitId'
     , 'hk-demand/sales-orders/index'
     , 'hk-demand/demands/index');
 UPDATE sys_data_scope_column d JOIN sys_column c
-ON c.column_id=d.column_id
+ON c.id=d.column_id
     SET d.column_label= c.column_name, d.data_type= c.data_type, d.data_source= c.data_source
 WHERE c.column_code='planUnitId' AND c.data_source='/basic-data/planUnit/labelValueOptions';

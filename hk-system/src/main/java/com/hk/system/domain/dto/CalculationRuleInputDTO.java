@@ -20,7 +20,7 @@ public class CalculationRuleInputDTO extends BaseDTO {
     /**
      * 输入参数标识。
      */
-    private Long inputId;
+    private Long id;
 
     /**
      * 所属计算规则标识。

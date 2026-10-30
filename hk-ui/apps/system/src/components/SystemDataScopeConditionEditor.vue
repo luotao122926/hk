@@ -11,19 +11,19 @@ import {useDataScopeConditionOptions} from '../composables/useDataScopeCondition
 const props = defineProps<{ modelValue: DataScopeCondition; metadata: DataScopeMetadata; disabled: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: DataScopeCondition]; remove: [] }>()
 const column = computed(() => props.metadata.columns.find(item => String(item.pageId) === String(props.modelValue.pageId)
-    && String(item.columnId) === String(props.modelValue.columnId)))
+    && String(item.id) === String(props.modelValue.columnId)))
 const unavailable = computed(() => Boolean(props.modelValue.pageId)
-    && (!props.metadata.pages.some(page => String(page.pageId) === String(props.modelValue.pageId))
+    && (!props.metadata.pages.some(page => String(page.id) === String(props.modelValue.pageId))
         || Boolean(props.modelValue.columnId) && !column.value))
 const pageOptions = computed(() => props.metadata.pages.map(item => ({
-  value: String(item.pageId),
+  value: String(item.id),
   label: item.pageName
 })))
 const columnOptions = computed(() => props.metadata.columns.filter(item => String(item.pageId) === String(props.modelValue.pageId))
-    .map(item => ({value: String(item.columnId), label: item.columnName})))
+    .map(item => ({value: String(item.id), label: item.columnName})))
 const selectedPageId = computed(() => pageOptions.value.some(page => page.value === String(props.modelValue.pageId))
     ? String(props.modelValue.pageId) : null)
-const selectedColumnId = computed(() => column.value ? String(column.value.columnId) : null)
+const selectedColumnId = computed(() => column.value ? String(column.value.id) : null)
 const {options, loading, hasMore, optionError, loadMore, reload} = useDataScopeConditionOptions(props)
 const multi = computed(() => new Set<string>([DataPermissionOperator.IN, DataPermissionOperator.NOT_IN]).has(props.modelValue.operator))
 const noValue = computed(() => new Set<string>([DataPermissionOperator.IS_NULL, DataPermissionOperator.IS_NOT_NULL]).has(props.modelValue.operator))
@@ -80,7 +80,7 @@ function selectPage(value: unknown) {
 }
 
 function selectColumn(value: unknown) {
-  const selected = props.metadata.columns.find(item => String(item.columnId) === String(value))
+  const selected = props.metadata.columns.find(item => String(item.id) === String(value))
   update({
     columnId: value ? String(value) : undefined,
     fieldCode: selected?.columnCode,

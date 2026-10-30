@@ -16,6 +16,8 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
+import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
 /**
  * 池产能桶导入导出服务。
@@ -24,7 +26,7 @@ import java.util.*;
  * @date 2026-10-29 10:00:00
  */
 @Service
-public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCapacityBucketExcel, PoolCapacityBucket, IPoolCapacityBucketService> {
+public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCapacityBucketExcel, PoolCapacityBucket> {
 
     @Resource
     private IPoolCapacityBucketService poolCapacityBucketService;
@@ -125,18 +127,19 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      * @param dataList       导入数据
      * @param updateSupport  是否支持更新
      * @param operName       操作人员
-     * @param validationData 本次导入独享的校验数据
+     * @return 本次导入独享的业务校验数据
      */
     @Override
-    protected void prepareValidation(List<PoolCapacityBucket> dataList, boolean updateSupport, String operName, ValidationData validationData) {
+    protected ImportValidationContext<PoolCapacityBucket> prepareValidation(List<PoolCapacityBucket> dataList, boolean updateSupport, String operName) {
+        ImportValidationContext<PoolCapacityBucket> validationData = new ImportValidationContext<>(0, updateSupport, operName, dataList);
         Set<String> poolCodes = new LinkedHashSet<>();
         for (PoolCapacityBucket row : dataList) {
             if (row.getPoolCode() != null && !row.getPoolCode().isBlank()) {
                 poolCodes.add(row.getPoolCode());
             }
         }
-        Map<Object, Object> pools = validationData.getSources();
-        Map<Object, Object> existing = validationData.getExisting();
+        Map<String, ResourcePool> pools = validationData.getCache(SOURCES, ResourcePool.class);
+        Map<String, PoolCapacityBucket> existing = validationData.getCache(EXISTING, PoolCapacityBucket.class);
         List<String> codes = new ArrayList<>(poolCodes);
         BatchQueryUtils.query(codes, batch -> resourcePoolMapper.selectList(
                 Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
@@ -146,13 +149,14 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
                 .forEach(row -> existing.put(businessKey(row), row));
 
         for (PoolCapacityBucket row : dataList) {
-            ResourcePool pool = validationData.getSource(normalize(row.getPoolCode()), ResourcePool.class);
+            ResourcePool pool = validationData.getCache(SOURCES, ResourcePool.class).get(normalize(row.getPoolCode()));
             if (pool != null) {
                 row.setPoolId(pool.getId());
                 row.setPoolCode(pool.getPoolCode());
                 row.setPoolName(pool.getPoolName());
             }
         }
+        return validationData;
     }
 
     /**
@@ -179,7 +183,7 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      */
     @Override
     protected void validateForeignKey(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket> context, List<String> errors) {
-        if (context.validationData().getSources().get(normalize(item.getPoolCode())) == null) {
+        if (context.getCache(SOURCES, ResourcePool.class).get(normalize(item.getPoolCode())) == null) {
             errors.add("资源池编码不存在");
         }
     }
@@ -218,7 +222,7 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
      */
     @Override
     protected void validateUniqueness(PoolCapacityBucket item, ImportValidationContext<PoolCapacityBucket> context, List<String> errors) {
-        PoolCapacityBucket original = context.validationData().getExisting(businessKey(item), PoolCapacityBucket.class);
+        PoolCapacityBucket original = context.getCache(EXISTING, PoolCapacityBucket.class).get(businessKey(item));
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());
@@ -247,4 +251,5 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
     private String normalize(String value) {
         return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
+
 }

@@ -358,7 +358,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/resource-pools/index');
 SET
-@page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/resource-pools/index' ORDER BY page_id LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/resource-pools/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '资源池',
@@ -601,7 +601,7 @@ SELECT 0,
        'admin',
        NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/resources/index');
 SET
-@page_id=(SELECT page_id FROM sys_page WHERE component='hk-basic-data/resources/index' ORDER BY page_id LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/resources/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '资源',

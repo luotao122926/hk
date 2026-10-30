@@ -91,7 +91,7 @@ public class JobScheduleHelper {
 
                                     // 1、misfire handle
                                     MisfireStrategyEnum misfireStrategyEnum = MisfireStrategyEnum.match(jobInfo.getMisfireStrategy(), MisfireStrategyEnum.DO_NOTHING);
-                                    misfireStrategyEnum.getMisfireHandler().handle(jobInfo.getId());
+                                    misfireStrategyEnum.getMisfireHandler().handle(Math.toIntExact(jobInfo.getId()));
 
                                     // 2、fresh next
                                     refreshNextTriggerTime(jobInfo, new Date());
@@ -100,7 +100,7 @@ public class JobScheduleHelper {
                                     // 2.2、trigger-expire < 5s：direct-trigger && make next-trigger-time
 
                                     // 1、trigger direct
-                                    JobAdminBootstrap.getInstance().getJobTriggerPoolHelper().trigger(jobInfo.getId(), TriggerTypeEnum.CRON, -1, null, null, null);
+                                    JobAdminBootstrap.getInstance().getJobTriggerPoolHelper().trigger(Math.toIntExact(jobInfo.getId()), TriggerTypeEnum.CRON, -1, null, null, null);
                                     logger.debug(">>>>>>>>>>> hk-job, schedule expire, direct trigger : jobId = " + jobInfo.getId());
 
                                     // 2、fresh next
@@ -113,7 +113,7 @@ public class JobScheduleHelper {
                                         int ringSecond = (int) ((jobInfo.getTriggerNextTime() / 1000) % 60);
 
                                         // 2、push time ring (pre read)
-                                        pushTimeRing(ringSecond, jobInfo.getId());
+                                        pushTimeRing(ringSecond, Math.toIntExact(jobInfo.getId()));
                                         logger.debug(">>>>>>>>>>> hk-job, schedule pre-read, push trigger : jobId = " + jobInfo.getId());
 
                                         // 3、fresh next
@@ -128,7 +128,7 @@ public class JobScheduleHelper {
                                     int ringSecond = (int) ((jobInfo.getTriggerNextTime() / 1000) % 60);
 
                                     // 2、push time ring
-                                    pushTimeRing(ringSecond, jobInfo.getId());
+                                    pushTimeRing(ringSecond, Math.toIntExact(jobInfo.getId()));
                                     logger.debug(">>>>>>>>>>> hk-job, schedule normal, push trigger : jobId = " + jobInfo.getId());
 
                                     // 3、fresh next
