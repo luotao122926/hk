@@ -27,7 +27,7 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 2. 确认持久化职责所属业务模块，并先检索同领域已有 Mapper/XML、Service、Controller 和 Feign 契约；已有职责类可以自然承接时，直接扩展原类，再按实体、DTO/VO、Mapper/XML、Service、Controller 的依赖顺序生成或迁移代码。
 3. 列表查询只接收一个实体或 DTO 查询对象；分页由公共分页上下文处理，所有有效查询字段必须在 Wrapper 或 XML 中生效，不能以内存分页替代数据库分页。
 4. 按批量规范处理多行新增、修改、复制和同步；公共批量接口负责分片，XML 只负责当前分片的一条多值 INSERT 或一条 CASE UPDATE。
-5. 若任务包含管理页面或路由，按资源 SQL 规范生成带日期且幂等的迁移；只有表结构变更时不虚构页面资源。
+5. SQL 统一维护在 `sql/mysql/<数据库>/<功能>/DDL.sql`、`DML.sql`：结构维护 DDL，页面资源与历史数据修正维护 DML 的带日期幂等区段；不再新增日期、升级、临时或独立业务 SQL 文件。只有表结构变更时不虚构页面资源。
 6. 必须遵守 `code-documentation-rules` skill 的中文 JavaDoc 规则；业务类中的注册 Bean 不添加无意义注释。
 7. 完成 [backend-validation.md](references/backend-validation.md) 的逐项检查，并说明编译或测试命令及结果。
 8. 进行既有代码批量迁移时，先同步 Mapper、Service、ServiceImpl、Controller 和 XML 的方法签名，再处理 Convert 和 Excel

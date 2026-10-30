@@ -18,4 +18,5 @@
 - 检查新增或修改的依赖注入字段上没有多余 JavaDoc，避免把 Bean 注册说明误当成业务属性说明。
 - 批量 SQL 是单条多值 INSERT 或单条 CASE UPDATE，并由 `BatchMapper` 默认方法分片调用。
 - 生成页面时，SQL 同时包含 `sys_page`、`sys_btn`、`sys_column`；引入菜单时还要包含 `sys_menu` 和 `sys_system_menu`。
+- SQL 仅修改对应功能的 `DDL.sql`、`DML.sql`，没有新增日期或升级 SQL 文件；最终结构、历史数据修正、初始化入口、文档和校验清单一致。所有 `SOURCE` 指向实际文件，各功能先建表后处理数据。
 - 编译或测试使用项目可用的最窄命令；若依赖或环境阻塞，必须在交付说明中明确原因。

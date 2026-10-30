@@ -1,7 +1,7 @@
 {
-  "snapshot_date": "2026-10-16",
-  "last_partial_update": "2026-10-20：同步 BOM 删除虚拟件；2026-10-26：同步物料字段、页面资源与计量单位字典；2026-10-27：同步 hk、hk-basic 物料维护有效期字段更名、产品组 product_family 表结构、DDL 哈希和页面列配置；2026-10-27：同步跨业务模块关联快照字段及历史数据回填；2026-10-28：新增物料仓库关系及页面、按钮、列；2026-10-28：新增计划地点及页面、按钮、列；2026-10-28：客户迁移至需求，新增Sales_order、demand表和三页资源",
-  "server": "192.168.164.69",
+  "organized_at": "2026-10-30",
+  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收",
+  "ddl_hash_format": "移除 SQL 注释并保留语句内格式、使用 LF，以分号和换行结尾的 CREATE TABLE 语句的 SHA-256",
   "scope": [
     "hk",
     "hk-basic",
@@ -9,7 +9,7 @@
   ],
   "databases": {
     "hk": {
-      "tables": 118,
+      "tables": 133,
       "categories": [
         "01_身份与组织",
         "02_页面与资源",
@@ -24,29 +24,637 @@
         "08_工作流业务",
         "09_工作流引擎",
         "10_基础数据兼容",
-        "99_历史调度兼容",
-        "11_需求管理"
-      ],
-      "seed_rows": 1239
+        "11_需求管理",
+        "99_历史调度兼容"
+      ]
     },
     "hk-basic": {
-      "tables": 18,
+      "tables": 33,
       "categories": [
         "01_基础主数据",
-        "05_算法执行",
-        "02_需求管理"
-      ],
-      "seed_rows": 0
+        "02_需求管理",
+        "05_算法执行"
+      ]
     },
     "nacos": {
       "tables": 13,
       "categories": [
         "01_配置中心"
-      ],
-      "seed_rows": 2
+      ]
     }
   },
+  "files": [
+    {
+      "path": "sql/mysql/00_初始化全部.sql",
+      "sha256": "d0905f60d4bb805d8b4c64d4b2a2b46857a3526217241b59cf1896b67ef2cd81"
+    },
+    {
+      "path": "sql/mysql/hk-basic/00_初始化.sql",
+      "sha256": "df0668d0c698fb56b1fb4c1eaa1a2f44704c4a5f0a439c5343f963296a8c4cc8"
+    },
+    {
+      "path": "sql/mysql/hk-basic/00_创建数据库.sql",
+      "sha256": "23d692cd816cc591e9bce8ae92c752385193fe174f75ccfe1bc95d1d93c3e565"
+    },
+    {
+      "path": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "sha256": "0b0017433c864e57b6fee92a6ee39f28cd8cdf90fa199b06e4d5d9599bc4697c"
+    },
+    {
+      "path": "sql/mysql/hk-basic/01_基础主数据/DML.sql",
+      "sha256": "81dbc53d23cda47e18b3234b62097c803b80978427c87ec455b9fea5419ee33d"
+    },
+    {
+      "path": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
+      "sha256": "2dbf3c5a69e3ae526b3a7391822b8f6a767ec51298da79a3aef7e329c1bb6beb"
+    },
+    {
+      "path": "sql/mysql/hk-basic/02_需求管理/DML.sql",
+      "sha256": "99f4e0336690a10ef978c4a7c766e648b0c5ee436e443e9603fd9ff9d719ad1a"
+    },
+    {
+      "path": "sql/mysql/hk-basic/05_算法执行/DDL.sql",
+      "sha256": "6b04c9b7dc76495e8701f19b04a57b0a47dcc9b2e1bb6ca90b9fb31957ce5154"
+    },
+    {
+      "path": "sql/mysql/hk-basic/05_算法执行/DML.sql",
+      "sha256": "bf345a52a9a7fdda9343ad454490f55f7dcbd34f3364c064f34160d7bed99e13"
+    },
+    {
+      "path": "sql/mysql/hk/00_初始化.sql",
+      "sha256": "33395839ea64f657e05ad787e823d1883ca573140284feaf73142170cc52e350"
+    },
+    {
+      "path": "sql/mysql/hk/00_创建数据库.sql",
+      "sha256": "557ed132e23f47110ef0dcd0696efb62c18b64e3aea01eb3b08bfd24fbb17788"
+    },
+    {
+      "path": "sql/mysql/hk/01_身份与组织/DDL.sql",
+      "sha256": "60a7e23161268ba0dd3494d06f02518ddf862b33cdb441b102044ec2206f9695"
+    },
+    {
+      "path": "sql/mysql/hk/01_身份与组织/DML.sql",
+      "sha256": "4774585c3b84cac92a49fb0dbaddd0693bd6473be86d2474805ffea809fd670a"
+    },
+    {
+      "path": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "sha256": "39f8272e75b50b08c43b3ea4e7810b982cb9833cdf5c23f1f87e6fe3149b60e8"
+    },
+    {
+      "path": "sql/mysql/hk/02_页面与资源/DML.sql",
+      "sha256": "b39ab971468f1ffdee1e153db54cacce1e3affafdc059630fac6b3846aeba5cb"
+    },
+    {
+      "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "sha256": "23c8521cd74a0e87c71dc0cb672f85dd6844448d068d58cf9b82ab93036777d0"
+    },
+    {
+      "path": "sql/mysql/hk/03_角色与数据权限/DML.sql",
+      "sha256": "0b915ddbf2e631b011f917e87fd50e86a3ee10e0c6cfdd8b447ff77394d20aad"
+    },
+    {
+      "path": "sql/mysql/hk/03_租户与数据源/DDL.sql",
+      "sha256": "c109f527da4d007039cf2eebf9caf0568ff19e8ba09e6743d83893dcba75f3fe"
+    },
+    {
+      "path": "sql/mysql/hk/03_租户与数据源/DML.sql",
+      "sha256": "a26799475cb0683d2bd6bfee0b2fac94312be110b3795741c90b393a411183ea"
+    },
+    {
+      "path": "sql/mysql/hk/04_公共日志/DDL.sql",
+      "sha256": "27d8d58fd856c1d0ce0998e31bfdad2c3c50da3bc82205d510938c28ef4d4a9b"
+    },
+    {
+      "path": "sql/mysql/hk/04_公共日志/DML.sql",
+      "sha256": "6663b3d5f63f6af0124c5bb26b019264c71e9638b7a646ce69743e89590ccd07"
+    },
+    {
+      "path": "sql/mysql/hk/04_公共消息/DDL.sql",
+      "sha256": "4b3769a326fbb5596977f449a9e88fd7c1a089e71c96af766c7c0f01570c5dba"
+    },
+    {
+      "path": "sql/mysql/hk/04_公共消息/DML.sql",
+      "sha256": "9289bf6d2e78185cc5ffcacaab84a7d7fda9467d6ba920e5b24a32cf88cf7af9"
+    },
+    {
+      "path": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "sha256": "65acc9458dcb32c716c1074463478489e1e9aee609f04fd376e5479dbe1f7691"
+    },
+    {
+      "path": "sql/mysql/hk/04_系统工具/DML.sql",
+      "sha256": "e0a123f9cc92b60d85b004dad24b4752cb4a5882364e1e6a2d9b0b8d8e3871cf"
+    },
+    {
+      "path": "sql/mysql/hk/05_算法执行/DDL.sql",
+      "sha256": "b3a476466f822d4035b81ee655d3d6e1f4674c16089c5815a24213d0fc817675"
+    },
+    {
+      "path": "sql/mysql/hk/05_算法执行/DML.sql",
+      "sha256": "dadb10bd9edb611b004697d2f13f141f52fa878d3655ad770d17c1c60d6efb53"
+    },
+    {
+      "path": "sql/mysql/hk/06_接口集成/DDL.sql",
+      "sha256": "613a1725aee72b315e0534a0512d6283cd8f8504ef060935e6605a3045ec3a6e"
+    },
+    {
+      "path": "sql/mysql/hk/06_接口集成/DML.sql",
+      "sha256": "a0759eebd5f1e6cda3d8b7920c69a81ddb8807a666f6f6583ac85f7fe53dec64"
+    },
+    {
+      "path": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "sha256": "d9b4f9f331ab5eae5a6e7c6d6abedd03afbbe35eeb1c18775af8ee67e657ef17"
+    },
+    {
+      "path": "sql/mysql/hk/07_任务调度/DML.sql",
+      "sha256": "0cc2c228d4dcc1106559990bebea05d3dfb363a5d3f0d58255ec062da6f2c2ff"
+    },
+    {
+      "path": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "sha256": "41373d7b58916c86f6fb3c7271fae6563f5fdcb6eb629655ef0be4283b01f320"
+    },
+    {
+      "path": "sql/mysql/hk/08_工作流业务/DML.sql",
+      "sha256": "2d0ad3260c7c464f5e79f8e120b6a2a5f6ccef02ff39c49cfa36c9a89b15835d"
+    },
+    {
+      "path": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "sha256": "2470766ebdf74ccd548542d49da05f0111747d1e463ec862b00eb732ced4c0ea"
+    },
+    {
+      "path": "sql/mysql/hk/09_工作流引擎/DML.sql",
+      "sha256": "5868b0acbba81c92f2524a1bc8ed39ae9ceb3d7c6b23d55c8a6628559317684c"
+    },
+    {
+      "path": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "sha256": "94ee73a249274bba36ef01bff69945a0c903eef6b42388dc3fec272c0a7065ea"
+    },
+    {
+      "path": "sql/mysql/hk/10_基础数据兼容/DML.sql",
+      "sha256": "cd39a821bda7db9bf9bb07deee4c31a16eaf4be590b03c67fc73f21ffa074329"
+    },
+    {
+      "path": "sql/mysql/hk/11_需求管理/DDL.sql",
+      "sha256": "e6fe5bd4ec071d3ae5dddf50662f60acc74caf071c9716e23a5f0cfe5cf00fa9"
+    },
+    {
+      "path": "sql/mysql/hk/11_需求管理/DML.sql",
+      "sha256": "efee04a17e75b31f60223b93b5c97ec00326821c754080102b30145cfa00b5eb"
+    },
+    {
+      "path": "sql/mysql/hk/99_历史调度兼容/DDL.sql",
+      "sha256": "64c1e1c7295b7ea213aebad53f0565c5bdda5e92aa0a5671c6e0ba26692445bf"
+    },
+    {
+      "path": "sql/mysql/hk/99_历史调度兼容/DML.sql",
+      "sha256": "4bfeaf2fa58dd6e0199303c8ab35b619c54407ce0c2f1bc2457e504f07eb80b3"
+    },
+    {
+      "path": "sql/mysql/nacos/00_初始化.sql",
+      "sha256": "7a815a06aa69bca404900b84ae6cd0512682b1d762056dd9608d558ab51d4cfd"
+    },
+    {
+      "path": "sql/mysql/nacos/00_创建数据库.sql",
+      "sha256": "019c701f42d6e4e68f38388ea2c0fa48eb7274c0b827ec2ef8f4eed70d62dab3"
+    },
+    {
+      "path": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "sha256": "d5c4d22d0aa7b9e6146361cc0e2234a34b5fa9ef96626d2c04440e106c69975b"
+    },
+    {
+      "path": "sql/mysql/nacos/01_配置中心/DML.sql",
+      "sha256": "895ef8bd70b74f96640e2951e57aaf77b3492908a268c9452e819d2f8ae2c45b"
+    }
+  ],
   "tables": [
+    {
+      "database": "hk-basic",
+      "table": "algorithm_execution_config",
+      "category": "05_算法执行",
+      "comment": "算法执行配置",
+      "columns": 19,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "67812ac7fadeee3e9e389ed8229168340d840b857244a32086d79fcc31827cf1",
+      "ddl_file": "sql/mysql/hk-basic/05_算法执行/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/05_算法执行/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "algorithm_execution_log",
+      "category": "05_算法执行",
+      "comment": "算法执行日志",
+      "columns": 22,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "88d8418859fea4d02b379c263d3ab2b90aada5fe7fe0adb2942ee59840a2b6a8",
+      "ddl_file": "sql/mysql/hk-basic/05_算法执行/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/05_算法执行/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "bom",
+      "category": "01_基础主数据",
+      "comment": "标准BOM数据表",
+      "columns": 15,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "5cd1c2e83fd13b7ec45be54a640a5582c650b6dd15bfa221ee2bd1a75c1b5f8f",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "customer",
+      "category": "02_需求管理",
+      "comment": "客户信息表",
+      "columns": 12,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "db7855f1e38c0420c69226c80dfff32f53eed322b474ac8bc775c5206c6fe376",
+      "ddl_file": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/02_需求管理/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "demand",
+      "category": "02_需求管理",
+      "comment": "其他需求",
+      "columns": 15,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "a464e8271932755a98c128cc209a3f300a7f3e9652e7af11493865a4010cc747",
+      "ddl_file": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/02_需求管理/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "equipment",
+      "category": "01_基础主数据",
+      "comment": "设备信息表",
+      "columns": 10,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "daaaa48dd792d3c7a6271c66328861ee164e89c33a75297f94b4ac0fce5c0dd6",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "exception_calendar",
+      "category": "01_基础主数据",
+      "comment": "异常日历",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "188ccbee3f1b8e52dc990d306b88c71887ca3bf3cdd72ac38b6dafcc8ebc83cd",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "holiday_rule",
+      "category": "01_基础主数据",
+      "comment": "假日规则",
+      "columns": 12,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "640e9fcbfb2d344c68ffab5994cdf91e4a3535004af7fba790accac1e6eefde4",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "in_transit_inventory",
+      "category": "01_基础主数据",
+      "comment": "在途库存",
+      "columns": 19,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "81885160c772c8af6005bfb28359b82b613d577d8cfee5b0973fb5912b496e93",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "inventory_balance",
+      "category": "01_基础主数据",
+      "comment": "库存余额",
+      "columns": 26,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "9a03f6e8dde7ec33bd028a39f457d45877dd434ff855fe7de3e4525fe4602746",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "item",
+      "category": "01_基础主数据",
+      "comment": "物料主数据表",
+      "columns": 26,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "0004d26733ee44327986ef5502f4c4393afa226936b9e216135469f72ee16644",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "item_specification",
+      "category": "01_基础主数据",
+      "comment": "物料规格表",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "e0684d497cad57b35552415ecc4eab01bcb583f6008bbf6f2fc4bbd6f91fa609",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "item_substitute",
+      "category": "01_基础主数据",
+      "comment": "物料替代料关系表",
+      "columns": 19,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "02882324a8fca97df52632a1c56e3915c093133dae2e619a672b7f6632259c2a",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "item_warehouse",
+      "category": "01_基础主数据",
+      "comment": "物料仓库关系",
+      "columns": 16,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "c2ee3ac32f13dc31706eccfa0f699a2936b5f5312d1acb07a4426a7c354d8e89",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "plan_location",
+      "category": "01_基础主数据",
+      "comment": "计划地点",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "d6af3b8815a3cefc69580d60adfa18251b95996641cfdadbbe4e987dc7d1e4e3",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "plan_parameter",
+      "category": "01_基础主数据",
+      "comment": "计划参数",
+      "columns": 19,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "22bae833e1ed71db532486ffb82d56a9129bac9732317338a10d1b4fa3178b0b",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "plan_unit",
+      "category": "01_基础主数据",
+      "comment": "计划单元",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "86c30fbc888737d6f336c0de7de749823c1b7fb965d04eb44b6bb8652dc943d6",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "pool_capacity_bucket",
+      "category": "01_基础主数据",
+      "comment": "池产能桶",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "cc7fb89abbe5f84ebc7acd7cf934da3a7737573d514355bedcfd579715960589",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "pool_consumable",
+      "category": "01_基础主数据",
+      "comment": "资源池耗材消耗",
+      "columns": 20,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "5b8592fbd4908e64e49307da6bc9bd85b25e96a0d07cd08fb7fbd5a3f3456519",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "pool_item_matrix",
+      "category": "01_基础主数据",
+      "comment": "消耗矩阵",
+      "columns": 17,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "8417d66996863e7649df64b6ce034b2809c2da77de55f8ab0f7b9fba076c007b",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "product_family",
+      "category": "01_基础主数据",
+      "comment": "产品组（大类）",
+      "columns": 10,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "b7b649246907ecf21f5a313c6407f27581fe713dd570c594a6bddc036489aa98",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "product_group_specification",
+      "category": "01_基础主数据",
+      "comment": "产品组规格表",
+      "columns": 12,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "e7485dc12246cf9c348710627187ccf591945c8ec6814c16e0b3d52587f22a21",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "production_line",
+      "category": "01_基础主数据",
+      "comment": "产线信息表",
+      "columns": 12,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "466bed8a5ad723c8093f5b53057957697aa82a7680c53b71a993542fbd104de5",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "production_org",
+      "category": "01_基础主数据",
+      "comment": "生产组织",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "43d675d08dc76200ed9fe96bbe9ac5dc6b466fa26779c7f3ffb87dec57a9efea",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "resource",
+      "category": "01_基础主数据",
+      "comment": "资源",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "196dd44351ed6ea552b9df9ed9cda064cceb4b2f72414b93e856348961876c7e",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "resource_pool",
+      "category": "01_基础主数据",
+      "comment": "资源池",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "25c4e0ee39415ac33494234ad31ada92995c18dfd7f216fd89078ba6a2cdf68f",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "Sales_order",
+      "category": "02_需求管理",
+      "comment": "客户订单行",
+      "columns": 20,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "0c35ec12a95c5d0a7922189625e0f7a1e618c4a80f62cedd34cc5b4c6e9fb9f2",
+      "ddl_file": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/02_需求管理/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "shift_rule",
+      "category": "01_基础主数据",
+      "comment": "班次规则",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "3021ae35d1ac1d051548f46fdd419508cbf4519cd7f57e10601d5ba69dac9fed",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "supply_method",
+      "category": "01_基础主数据",
+      "comment": "物料供应方法",
+      "columns": 27,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "34564f2e0949acf125611663b4b20b75d3cebc70ea7e0a91de4343f2a7c1b7a0",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "tool",
+      "category": "01_基础主数据",
+      "comment": "工具信息表",
+      "columns": 10,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "7b791a10909854b0aa818ac56e8f3b52636c902892d5d8ec4c067cb820e1a753",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "transfer_path",
+      "category": "01_基础主数据",
+      "comment": "转运路径",
+      "columns": 22,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "2ad44aeb84388bb64e134a213ce2b18f20be44e0acdd9bcf3035f1ac73595e73",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "warehouse",
+      "category": "01_基础主数据",
+      "comment": "仓库信息表",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "68bd7f5203ae985ea8d9251371c03f2a2ee26ea8e438d1586dc0ea0cc177889b",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "wip_inventory",
+      "category": "01_基础主数据",
+      "comment": "在制库存",
+      "columns": 18,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "23a9ef1b7574100929df8f3d774160e43b2c99817bfdbe1b1bdf220d8bc8625b",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
     {
       "database": "hk",
       "table": "ACT_EVT_LOG",
@@ -56,8 +664,9 @@
       "primary_key": [
         "LOG_NR_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "c79981f963ac3fc2759f86b4c2937a1fc8477e4f7f5c025929f59eb751e48751"
+      "ddl_sha256": "ac795033298f73c3a00d0b29c641323115260f23fcb6eee84e049d32482c5cfe",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -68,8 +677,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "b74b0755a93be889db2a099ad0fd0649c61e1bf615ee19a87018283758897c2f"
+      "ddl_sha256": "87035fbcb4689991d683e4e9bc3c66953b666476b28a98ac3f2b6b96a2731d2e",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -80,8 +690,9 @@
       "primary_key": [
         "NAME_"
       ],
-      "seed_rows": 6,
-      "ddl_sha256": "0848b75d4eb6d5b5e3c8b98f6250372e586141985342d32b87bfc176249368dc"
+      "ddl_sha256": "36831327035886a7d54f8c0c67731346e4a6f93af159e9f79a3a2b6a25e89d3c",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -92,8 +703,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "2c74bb4cb74787b3003304d3f1132c999b7617adc12e66c2f47e4c406cdd37a4"
+      "ddl_sha256": "9504b93ae796c55bbbc24873598dff13841873bd9f859e97ca009f18895c1e62",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -104,8 +716,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "0c60f1112da095bac16a67ba88f547b590d7382eacdd777a02189da868394908"
+      "ddl_sha256": "8f63462309aa0c8a40cff2fe629c37713dbca41f16436e031f0b9f5fbafae731",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -116,8 +729,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "932a148c61c4be0bd888e85ba1430afc9622f0b64431091beebb8220d9cb830d"
+      "ddl_sha256": "d79cb8c712cc216af0f4a78594cb8f60625782d39cbf437a94677e2016091b70",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -128,8 +742,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e25b353114fbae903c6646fb3eef2eacaa34585d7c18cde2a624d54bfa0e8386"
+      "ddl_sha256": "5ee49dd5177598525e5295489bc2c6fab8bd033f5806ed8b9033f08973024c10",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -140,8 +755,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "687b3a09e690e1f34e73e2a5c58423d211d3641ffb3e1c0a4089453b056c7f1c"
+      "ddl_sha256": "7563da1558210add67307f07bd69d182b7fa58bce8d2ecba64a69018d81423cd",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -152,8 +768,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "170a61414702cb1bf627507d1d8b4af1659b445b95acd54c342dd98a931580da"
+      "ddl_sha256": "c83802a8b7f7020299ae95e91d0ce8aa02a6489ca9c46b900d1988cfce342a89",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -164,8 +781,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e256f3742abb4d105e3f1d2f7fc946df16916eca6ba5e8b8e5a63f78076fbccf"
+      "ddl_sha256": "39ceb68b66068efe439b640795a91a5550b9680a8d9cda8a1996afd5365df357",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -176,8 +794,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "ac99838755a0b63ca63be10fb0c91dde710e929144f8d5a9d3c5c8e3fee8eea8"
+      "ddl_sha256": "b4ec4c585583f3090b4de9329933def803df3a70402f881083d085ad33db5bc2",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -188,8 +807,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e28aa82c7e095e598b6702cae22fd8d576eff06eb4f43cd9a8498cc2306bab45"
+      "ddl_sha256": "f1399c68b37b7bbd3798a0fba1d569c684f9655cf3918615b39d8aedbbe6a040",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -200,8 +820,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "f0ec9d6770732ce8a7311f705e62802a4e198e79fd8d0372f9f95410d3991ad5"
+      "ddl_sha256": "246d3fe66a4ef00f3c66dda299651c034b49787871c04f5a66891ea01e089a85",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -212,8 +833,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "52dbc26b2124321de91a06e37df225fef70009a3d8b43547d1298cc186b0ce25"
+      "ddl_sha256": "305b7e083a13863b953d993b99c25820136bc2e0b3b28a189c3e0161a2302d0c",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -224,8 +846,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "92cb2c1745e77b10c3320060661024838bbd71cc54702bd3e2433f0890948eea"
+      "ddl_sha256": "24068f031cc4ed70e5d183082afb6f0279af537d7a8153bd7ad6609218572f5b",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -236,8 +859,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "5199af586eaaa0730a98b15cff44633c90892a323f2e6327dc7ea600e1b99197"
+      "ddl_sha256": "22acbbe37b4c3cd57be160f34e8a6590ae25fb95b0975e4c84ee1bf89a3bdba6",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -249,8 +873,9 @@
         "USER_ID_",
         "GROUP_ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "1d7eec78e686ad2db3898b189ca0f14e12573fe989d7bbd02363c5a114e16cf5"
+      "ddl_sha256": "541477fc6e00234886938fc0913052f17885efd3c16abb1691f112350a30085a",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -261,8 +886,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "f967ca2fb1a043d0209c043fadcfe50a45f98173b323288834439a16b6d408cf"
+      "ddl_sha256": "22c97e2a5f13b57c56210adb0d75bc557d3f81a0efac1b46cd9995000c865646",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -273,8 +899,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "2e89fb9f3372e075316dccefe79176ef513fc5fe010e8c32d42fe055bcea702c"
+      "ddl_sha256": "c3090dbb910041676067199b23dc2f508511ef9ac34d040be981dbddc7638d60",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -285,8 +912,9 @@
       "primary_key": [
         "NAME_"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "a06889fefaba85e92eaf2fe33026d2a63acea0856d99e9ba96aa0b80f23270d8"
+      "ddl_sha256": "a5d517782fb132962887f673dd1955da5f7e5a61857acb0afe124d7d824929c5",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -297,8 +925,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e2e6c0ef6bcb941275c35d219579bc9f92c8d73f720010094a25eda7b0bee276"
+      "ddl_sha256": "25aa93af7481f6d627a9e7352a8189e73659e7ec4800846947a2885f6fa0929c",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -309,8 +938,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "f8847bb5ee575586b173d6174c3f5d773b2f50a246c0bb7638f5494c4a5f441a"
+      "ddl_sha256": "30673cee8b610f06dbef72cc5ea5b79ebeedbacd737a90b8b251c87a499463ca",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -321,8 +951,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "053730e1d2c255f78c8661524c03d9eb5f99e4e2ab3194c096ef184d1f85cf7c"
+      "ddl_sha256": "fc55ba9625145826d9c4c341120d1b0fafd0e30594c5ef96dee12c0dc3e8d0d3",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -333,8 +964,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "98680158b5bb5e196ad18c63c04a2b5fbe3d76c2c30aa67c19b1e023a747b0b8"
+      "ddl_sha256": "a09cc47ab403bd36c4df7d14a127cccb7190b62e59525370dfdbb8a661295bcd",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -345,8 +977,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "ed8ef5a79038650192f097653ae7db35e07684e3b75accc8dac4ad52160ca596"
+      "ddl_sha256": "b13341fbe517beb85be1d186e9895f10fd5c9b68a8f2a96c45b5e7b4274700da",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -357,8 +990,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "873e75ab4d2de0ad0f1d4e8cd788f2e3a82f13aefd2515dd1c340e28041d8d92"
+      "ddl_sha256": "6097dc55544fedac06df32522b389e1d33c1c1bc546095cbbce2c61b9d8412aa",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -369,8 +1003,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "75a6abd308cd5c6ffe8f64e49237586a2c041f42bb438c2db973d94c87a635bc"
+      "ddl_sha256": "d7ed93e6b4f91ac7a1aa088a2630e001b7fa8d0dbfaa44cffd5a3198938a824c",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -381,8 +1016,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "3a73c9d0c63960a1d98d683506ce2c7b8278371be06f85920a56dca8ba802612"
+      "ddl_sha256": "7b928ace7da0ea84474e11ca10e0b66810aab3806eea9a0817329938496e936c",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -393,8 +1029,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "34a911e57923b61f3189b06c4d88dc144314e7014740e1767c282daf4dcc7991"
+      "ddl_sha256": "9cd2827003c22cfdd85fd6a408213ecb1f896242306252c8fa3f26c81377ff00",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -405,8 +1042,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "61031db24ce4b8f2d8bd4e53e7069b68d15abb901dac67387b5f3b2a6b6f5798"
+      "ddl_sha256": "fe0e17ea142f8ffe13835d6f739f3cddc518c4ec829337d9077ad35b73a6a16f",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -417,8 +1055,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "54710956f98d320f0e71d14e0b848124a3ca6222d534ebc31259494b4cf91eb1"
+      "ddl_sha256": "062f2bb4967e353b2ba727ae794cdac0fc15d750fe3d513a896145fe69414e57",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -429,8 +1068,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "45ed881a808b9504612ec0786684942e0e84224b8d357b4897c1349652635f97"
+      "ddl_sha256": "47f9aed34d8b3205e4b31333f498dadbf7313879c6c200526319d525f02a25c4",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -441,8 +1081,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e76f2b061ac25adca44f86ab541d4d023be91386c907ee62b2cd49309d7ba6bc"
+      "ddl_sha256": "a1d12f2348e1a6318c58b3ac585873b668a0e44f87b0b5ce49e4eb32b36dc8cb",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -453,8 +1094,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "a62c113b5233d0be865271b06047fee2efccd72481acc80a1c5629946959c47c"
+      "ddl_sha256": "3ba0413ea02c2388339750a145693755c0e53719c78c3c9b264b80e54f3da6fa",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -465,8 +1107,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "3b10a0c74e654757bc5f90be1165319857d5a1ea8e3e6fbe32808fde9fa4ef96"
+      "ddl_sha256": "2313e0441cc72f04748671323b44646d5e18390d5051fe5f6e08d2fb410ad662",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -477,8 +1120,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "940ae2eab725da79c86633076611c957bb1ae90173ae55d38c71a0bb6f364772"
+      "ddl_sha256": "7ca14dae0296aa0fe16524395209c33be64faef905ce13567b1fac0a93524603",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -489,8 +1133,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "3a9df2664efe14fe1c6dc2380b43ac19ac81c6085f28c969fb0e2fc6d6ba16ba"
+      "ddl_sha256": "518c4d8b5fb5e4008b2ad7fcd48917335441492532e633ed14e874f2975724d5",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -501,8 +1146,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e10fe330cc8ad8cc4e5634ce63a9d75a2a2ac601bdbfe5822d8df406720cfd14"
+      "ddl_sha256": "6a0dd9b8d472ba2468c0606efcb64a16719acb547c1ab53ff316e0343810a62e",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -513,32 +1159,9 @@
       "primary_key": [
         "ID_"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "582c3a105d168950c804aaff035aad53adf463441c57001c613b528765dd78fd"
-    },
-    {
-      "database": "hk",
-      "table": "FLW_RU_BATCH",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 10,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "bc1a1eebb62ae3627f988fe3ab46d20465598d3ae3ebcc044a47f37f1f299bee"
-    },
-    {
-      "database": "hk",
-      "table": "FLW_RU_BATCH_PART",
-      "category": "09_工作流引擎",
-      "comment": "",
-      "columns": 14,
-      "primary_key": [
-        "ID_"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "83df030861a01188e83345a7281d38788f9955c8353d7f1879c2f8c9a8b19950"
+      "ddl_sha256": "e9fb3282da8c03bb0998f376111fef827004de8f3122d918a75ff49ed79018c5",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
     },
     {
       "database": "hk",
@@ -547,10 +1170,11 @@
       "comment": "算法执行配置",
       "columns": 19,
       "primary_key": [
-        "config_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "5a12e8a048118b6c7f1b633e2d31c4e23ecb03023b8a556751b9bebc8a305277"
+      "ddl_sha256": "f4a20be4584ce2234bd1a973cca85728eb50a4834f9dc681fe2fe1b644321396",
+      "ddl_file": "sql/mysql/hk/05_算法执行/DDL.sql",
+      "dml_file": "sql/mysql/hk/05_算法执行/DML.sql"
     },
     {
       "database": "hk",
@@ -559,10 +1183,11 @@
       "comment": "算法执行日志",
       "columns": 22,
       "primary_key": [
-        "execution_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "9b8f6c1c32b3b77ac0caeb9b271428b39ea7b627fea8b2f6a6ed3667e5363c09"
+      "ddl_sha256": "a390ede2409496a8b3fc677a47866d3faafdadc0556f421e88a5d35e60cdecbe",
+      "ddl_file": "sql/mysql/hk/05_算法执行/DDL.sql",
+      "dml_file": "sql/mysql/hk/05_算法执行/DML.sql"
     },
     {
       "database": "hk",
@@ -573,20 +1198,35 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "02e7086e0bc766c2bc01e7907d3a42a886092f4a383d1cbe0da7bbb3e4edae95"
+      "ddl_sha256": "19fc3b589a91e262038c8b6f240443d81ec84107d265950fb5475cfaf082de86",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
       "table": "customer",
       "category": "11_需求管理",
-      "comment": "客户信息",
-      "columns": 13,
+      "comment": "客户信息表",
+      "columns": 12,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e546347a3c09d43b48595e1cceee67fe1fc7947232d78cd34d1f1f31f7b5266b"
+      "ddl_sha256": "f8a6f4ac150cec36df37f7304f3e00085855d37935e53c276bea18472938d7c0",
+      "ddl_file": "sql/mysql/hk/11_需求管理/DDL.sql",
+      "dml_file": "sql/mysql/hk/11_需求管理/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "demand",
+      "category": "11_需求管理",
+      "comment": "其他需求",
+      "columns": 15,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "a464e8271932755a98c128cc209a3f300a7f3e9652e7af11493865a4010cc747",
+      "ddl_file": "sql/mysql/hk/11_需求管理/DDL.sql",
+      "dml_file": "sql/mysql/hk/11_需求管理/DML.sql"
     },
     {
       "database": "hk",
@@ -597,20 +1237,100 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "a7dc6f8bf4e9020f437c303f29ede1b4aadd8083249b54cdcc76309de158ea81"
+      "ddl_sha256": "902298274009cfde073a2edc6d1600c09bf47c80972009fe1a698f079d74158f",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "exception_calendar",
+      "category": "10_基础数据兼容",
+      "comment": "异常日历",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "188ccbee3f1b8e52dc990d306b88c71887ca3bf3cdd72ac38b6dafcc8ebc83cd",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "FLW_RU_BATCH",
+      "category": "09_工作流引擎",
+      "comment": "",
+      "columns": 10,
+      "primary_key": [
+        "ID_"
+      ],
+      "ddl_sha256": "7de5e8d3ffe85839ab7dd00ce29bf8f6d2db8c0763d01b0918bc62d27304d4e0",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "FLW_RU_BATCH_PART",
+      "category": "09_工作流引擎",
+      "comment": "",
+      "columns": 14,
+      "primary_key": [
+        "ID_"
+      ],
+      "ddl_sha256": "3f93400d9998f16dc39112e93481ad65584876bc705eedbcbc2a4ed16d713874",
+      "ddl_file": "sql/mysql/hk/09_工作流引擎/DDL.sql",
+      "dml_file": "sql/mysql/hk/09_工作流引擎/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "holiday_rule",
+      "category": "10_基础数据兼容",
+      "comment": "假日规则",
+      "columns": 12,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "640e9fcbfb2d344c68ffab5994cdf91e4a3535004af7fba790accac1e6eefde4",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "in_transit_inventory",
+      "category": "10_基础数据兼容",
+      "comment": "在途库存",
+      "columns": 19,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "81885160c772c8af6005bfb28359b82b613d577d8cfee5b0973fb5912b496e93",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "inventory_balance",
+      "category": "10_基础数据兼容",
+      "comment": "库存余额",
+      "columns": 26,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "9a03f6e8dde7ec33bd028a39f457d45877dd434ff855fe7de3e4525fe4602746",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
       "table": "item",
       "category": "10_基础数据兼容",
       "comment": "物料主数据表",
-      "columns": 27,
+      "columns": 26,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "4c201d9476b9c0709deb4a557fe2c1fe1670611eab9db7cce61a81003a295c7b"
+      "ddl_sha256": "e8fc695a140e0c6d089bf7f92f1b401e7d1641aaeeeea98c350d048dbc1e7fba",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -621,128 +1341,217 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "2224167686f39dc7b543d488809fa56df2ee33332c5bc974689db11c07b27c50"
+      "ddl_sha256": "50bf4bc535ee844f07fefee3087b75d6e9b7a2cc10fe93af4e24f3a525294997",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
       "table": "item_substitute",
       "category": "10_基础数据兼容",
       "comment": "物料替代料关系表",
-      "columns": 20,
+      "columns": 19,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "f0177a5b3f6ac4dd7dc0a9a0352ded9aaf622915fee053a90a0cc0200b2f45e3"
+      "ddl_sha256": "e6c40c64f65d0db3926f5ca7ff461630b7d968b87db64d1077076a65cb9898f1",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "item_warehouse",
+      "category": "10_基础数据兼容",
+      "comment": "物料仓库关系",
+      "columns": 16,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "c2ee3ac32f13dc31706eccfa0f699a2936b5f5312d1acb07a4426a7c354d8e89",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
       "table": "job_group",
       "category": "07_任务调度",
       "comment": "",
-      "columns": 7,
+      "columns": 12,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "8093bea4f3a451197bf30d1252f87acfa18ecc39482c1448bfb141994cf5b02d"
+      "ddl_sha256": "42e3d40cee0ed847398dde4d71eddfb7e172fbc5505ab7f313028e893ea0ac16",
+      "ddl_file": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "dml_file": "sql/mysql/hk/07_任务调度/DML.sql"
     },
     {
       "database": "hk",
       "table": "job_info",
       "category": "07_任务调度",
       "comment": "",
-      "columns": 26,
+      "columns": 30,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "cc6f3d3e73c36cb6978a3f940e980b5974639d452c46b4807cd496dfcf4b9d67"
+      "ddl_sha256": "2226e4451f38bb2097f49dca614325693c0024ef982ac0ca36a4589462f0238c",
+      "ddl_file": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "dml_file": "sql/mysql/hk/07_任务调度/DML.sql"
     },
     {
       "database": "hk",
       "table": "job_lock",
       "category": "07_任务调度",
       "comment": "",
-      "columns": 1,
+      "columns": 8,
       "primary_key": [
-        "lock_name"
+        "id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "af0d760002e8ffc7a91f0fe4442cfb92aa42c0b3a9cbc6a436f65a601b6c9c01"
+      "ddl_sha256": "68ad1af169c97766ce8f8ff6eee2411a32b806e9cabe2e987f9ffe48a3b4a240",
+      "ddl_file": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "dml_file": "sql/mysql/hk/07_任务调度/DML.sql"
     },
     {
       "database": "hk",
       "table": "job_log",
       "category": "07_任务调度",
       "comment": "",
-      "columns": 18,
+      "columns": 24,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "cefdad4c8a2a3363f6770d11eb13ad53e627a783749a0aaed7b98a8c7c20aafa"
+      "ddl_sha256": "4a5305009e9461a8a6484f2700cf9e255ba7c595acd1b16f8013ee001873e505",
+      "ddl_file": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "dml_file": "sql/mysql/hk/07_任务调度/DML.sql"
     },
     {
       "database": "hk",
       "table": "job_log_report",
       "category": "07_任务调度",
       "comment": "",
-      "columns": 6,
+      "columns": 11,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "a9a220d003d0cd149f6fbb731e874434b2ca087b55f8f5d319f919ada5b02830"
+      "ddl_sha256": "662f1f81efb4169888e58321b92257e7484914f633c9f109ceaabf184be9644a",
+      "ddl_file": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "dml_file": "sql/mysql/hk/07_任务调度/DML.sql"
     },
     {
       "database": "hk",
       "table": "job_logglue",
       "category": "07_任务调度",
       "comment": "",
-      "columns": 8,
+      "columns": 12,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "77c3571ed21bb9eed6ca2fffca1adc21119a554de9d06a02e0389031df682248"
+      "ddl_sha256": "02c610baa48abe36d2716d74600db7366d1fe9ff81da68bcef3472cdb3abb24a",
+      "ddl_file": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "dml_file": "sql/mysql/hk/07_任务调度/DML.sql"
     },
     {
       "database": "hk",
       "table": "job_registry",
       "category": "07_任务调度",
       "comment": "",
-      "columns": 5,
+      "columns": 10,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "2b34e85011308848552687e8e7a113b0063d7b726f557067f9930015e22a8d6e"
+      "ddl_sha256": "eedf972d87f08e7db7ce1ae50eb792eb4aa1b0163a64df25c378071f504bec71",
+      "ddl_file": "sql/mysql/hk/07_任务调度/DDL.sql",
+      "dml_file": "sql/mysql/hk/07_任务调度/DML.sql"
     },
     {
       "database": "hk",
-      "table": "production_org",
+      "table": "plan_location",
       "category": "10_基础数据兼容",
-      "comment": "生产组织",
+      "comment": "计划地点",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "d6af3b8815a3cefc69580d60adfa18251b95996641cfdadbbe4e987dc7d1e4e3",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "plan_parameter",
+      "category": "10_基础数据兼容",
+      "comment": "计划参数",
+      "columns": 19,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "22bae833e1ed71db532486ffb82d56a9129bac9732317338a10d1b4fa3178b0b",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "plan_unit",
+      "category": "10_基础数据兼容",
+      "comment": "计划单元",
       "columns": 14,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e159cd45a3490f403430d6ba79c4c3bd8fab71f9d90434369046cca4aac4fbff"
+      "ddl_sha256": "86c30fbc888737d6f336c0de7de749823c1b7fb965d04eb44b6bb8652dc943d6",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "pool_capacity_bucket",
+      "category": "10_基础数据兼容",
+      "comment": "池产能桶",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "cc7fb89abbe5f84ebc7acd7cf934da3a7737573d514355bedcfd579715960589",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "pool_consumable",
+      "category": "10_基础数据兼容",
+      "comment": "资源池耗材消耗",
+      "columns": 20,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "5b8592fbd4908e64e49307da6bc9bd85b25e96a0d07cd08fb7fbd5a3f3456519",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "pool_item_matrix",
+      "category": "10_基础数据兼容",
+      "comment": "消耗矩阵",
+      "columns": 17,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "8417d66996863e7649df64b6ce034b2809c2da77de55f8ab0f7b9fba076c007b",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
       "table": "product_family",
       "category": "10_基础数据兼容",
       "comment": "产品组（大类）",
-      "columns": 11,
+      "columns": 10,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e963b0a48d09615229a4505c56ee5d1ef3572460cc935a074b7279609de2521c"
+      "ddl_sha256": "965286c28937c508873874bc4047a8ecbcd8653aabc99009221b5b6dcc18e254",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -753,8 +1562,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "62c1bc74a48c6547ab01bfd853ebc8792325246f1b48c73ab2f9d28c8d707017"
+      "ddl_sha256": "7ebbcb2fd9116604f9bec0f9b1729adb749464901c7a42415af1b5e59c0983e7",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -765,8 +1575,87 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "0daa513ce3d8323489b06bb4093534b356fa5ca98190f854756a6615e82cfc9c"
+      "ddl_sha256": "0a1499ed24cc390f3b30981fe88d4c1e959fb605af538f68f8fffdf9936b1e43",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "production_org",
+      "category": "10_基础数据兼容",
+      "comment": "生产组织",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "67618fe536cab4a0f3aeef1167c5dd8cdb44927f31f9ee12709e5ad6b3861d14",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "resource",
+      "category": "10_基础数据兼容",
+      "comment": "资源",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "196dd44351ed6ea552b9df9ed9cda064cceb4b2f72414b93e856348961876c7e",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "resource_pool",
+      "category": "10_基础数据兼容",
+      "comment": "资源池",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "25c4e0ee39415ac33494234ad31ada92995c18dfd7f216fd89078ba6a2cdf68f",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "Sales_order",
+      "category": "11_需求管理",
+      "comment": "客户订单行",
+      "columns": 20,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "0c35ec12a95c5d0a7922189625e0f7a1e618c4a80f62cedd34cc5b4c6e9fb9f2",
+      "ddl_file": "sql/mysql/hk/11_需求管理/DDL.sql",
+      "dml_file": "sql/mysql/hk/11_需求管理/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "shift_rule",
+      "category": "10_基础数据兼容",
+      "comment": "班次规则",
+      "columns": 13,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "3021ae35d1ac1d051548f46fdd419508cbf4519cd7f57e10601d5ba69dac9fed",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "supply_method",
+      "category": "10_基础数据兼容",
+      "comment": "物料供应方法",
+      "columns": 27,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "34564f2e0949acf125611663b4b20b75d3cebc70ea7e0a91de4343f2a7c1b7a0",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -775,10 +1664,11 @@
       "comment": "按钮权限表",
       "columns": 11,
       "primary_key": [
-        "btn_id"
+        "id"
       ],
-      "seed_rows": 291,
-      "ddl_sha256": "5f59d9878fffbae72143b17685f0937a69f17453697bc4110cb92248303dbf0f"
+      "ddl_sha256": "f13093ef7e56edb9c430fd1b714e69ecaa469aa9a63e6d3ebaf2bd0846d05215",
+      "ddl_file": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "dml_file": "sql/mysql/hk/02_页面与资源/DML.sql"
     },
     {
       "database": "hk",
@@ -787,10 +1677,11 @@
       "comment": "计算规则表",
       "columns": 12,
       "primary_key": [
-        "rule_id"
+        "id"
       ],
-      "seed_rows": 2,
-      "ddl_sha256": "01107cde2952f6534102f2ed4bb32550a0377af01a267d074559df6617eb646a"
+      "ddl_sha256": "da751ddb7e9664830b02e0a01416ec4177a40d448f05b55f2c21f2d9160926b0",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -799,10 +1690,11 @@
       "comment": "计算规则输入参数表",
       "columns": 17,
       "primary_key": [
-        "input_id"
+        "id"
       ],
-      "seed_rows": 2,
-      "ddl_sha256": "38233ac0aa96baa0f811901518288edf70e418c2d801505dda8b09c664a6d902"
+      "ddl_sha256": "d996b3ca1db016f66c64206a88e7b49511fd7629714192ec4955f408b7b6db13",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -811,10 +1703,11 @@
       "comment": "页面列定义表",
       "columns": 18,
       "primary_key": [
-        "column_id"
+        "id"
       ],
-      "seed_rows": 656,
-      "ddl_sha256": "3547fd908672da4478d477b78287e4473ee635ca548d63ee338a14fbdb5d9fe9"
+      "ddl_sha256": "e207a47c841b7255b466aedc5bf8adac1121b98f31232aa561347a131125438d",
+      "ddl_file": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "dml_file": "sql/mysql/hk/02_页面与资源/DML.sql"
     },
     {
       "database": "hk",
@@ -823,10 +1716,11 @@
       "comment": "参数配置表",
       "columns": 10,
       "primary_key": [
-        "config_id"
+        "id"
       ],
-      "seed_rows": 8,
-      "ddl_sha256": "8040e2e7d31282dac41527d69d976c043b6f9a5d0edfee529eec9b41b1a2d7dc"
+      "ddl_sha256": "56eb387be00d2006fb428506c592e67b72cf266c5818cc183ec41c27c1efb679",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -837,8 +1731,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "020414b12c76ac3f444917426bc54e11c99eb309c7aea4b394a0730917ced5f3"
+      "ddl_sha256": "66814a30d0b73397278bbf9194e75f1f1e0240172bb4f9a4fabde54e97afabeb",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -849,8 +1744,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "138c83a012adccac8cf5f52389a6110a64457a2a8f518aaf8229b334c3b7d791"
+      "ddl_sha256": "cd887c8c13ed7978388aa5f633f7e757738fb02f63005e00727a2c4db268ab2b",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -861,8 +1757,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "28314fbc51e8a2cf04cf07fe399a269756f0790bdeb99de5da4315f8ec92829f"
+      "ddl_sha256": "5eb7e5d1330c84b91d551d303aa8dddd5dbe01553df714b74da72cab08f03e5f",
+      "ddl_file": "sql/mysql/hk/03_租户与数据源/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_租户与数据源/DML.sql"
     },
     {
       "database": "hk",
@@ -871,10 +1768,11 @@
       "comment": "部门表",
       "columns": 15,
       "primary_key": [
-        "dept_id"
+        "id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "d14d706ab7d58d012f81065365e8b029c4ca028bc463c65858d3891d64782553"
+      "ddl_sha256": "7ce557a02fb91104f0812b00b8f5b69ce2e373f4fc2ad41eb2fc3d32fb97f01d",
+      "ddl_file": "sql/mysql/hk/01_身份与组织/DDL.sql",
+      "dml_file": "sql/mysql/hk/01_身份与组织/DML.sql"
     },
     {
       "database": "hk",
@@ -883,10 +1781,11 @@
       "comment": "字典数据表",
       "columns": 16,
       "primary_key": [
-        "dict_code"
+        "id"
       ],
-      "seed_rows": 39,
-      "ddl_sha256": "b8f30503cc503baef7887ad40825d8f39f80d09811500c0ffe9951659f3fb300"
+      "ddl_sha256": "3a3de132f5a11a6809b3672cbaa52cf512ec1520571c2ab92fcd09d72ac076c5",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -895,10 +1794,11 @@
       "comment": "字典类型表",
       "columns": 9,
       "primary_key": [
-        "dict_id"
+        "id"
       ],
-      "seed_rows": 12,
-      "ddl_sha256": "8c7426533ecb452957da972337c53f8591fef2ae3fad021c209b1106cf94d22c"
+      "ddl_sha256": "b8f1c66a280581b87e06206a6184b7ea89e2a7fd133dab702aff91bb768f789c",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -907,10 +1807,11 @@
       "comment": "文件操作日志表",
       "columns": 21,
       "primary_key": [
-        "file_log_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "5fafd6a0eb9ef1da940d6250f6efc0dcf9ae4aca5bce7638932c09dd3c88fb91"
+      "ddl_sha256": "2b472e8ab196c294b26acb765dbd750c59cbb5d2a0743ab6e3e9ad12424925e6",
+      "ddl_file": "sql/mysql/hk/04_公共日志/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_公共日志/DML.sql"
     },
     {
       "database": "hk",
@@ -919,10 +1820,11 @@
       "comment": "导入日志表",
       "columns": 11,
       "primary_key": [
-        "import_log_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "4846c0e23f38cb95699f2e54ea4c32b7625fdca47f432c4ba71b65660dbba89d"
+      "ddl_sha256": "c3acf53fd86eafd0735242e137e51b4cbd40466773a6b8fd3eddeb423872be48",
+      "ddl_file": "sql/mysql/hk/04_公共日志/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_公共日志/DML.sql"
     },
     {
       "database": "hk",
@@ -933,8 +1835,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "1c7dc2876259f400b63750cbb9ab71069eb1313a8bdf9821fc074618c9c45607"
+      "ddl_sha256": "f27ae1567017ab30c6f87055a66fd282327fb5d66ee9cf4a74d833bfa9bdc500",
+      "ddl_file": "sql/mysql/hk/06_接口集成/DDL.sql",
+      "dml_file": "sql/mysql/hk/06_接口集成/DML.sql"
     },
     {
       "database": "hk",
@@ -945,8 +1848,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "9e7506ad03b38f88e91855213c96da1b2bb19d2066beca4956c58ff5b420916e"
+      "ddl_sha256": "30a37e1f699711667a8fbc285f1adab8e1b84a35a6b7a642fdf435204f7603e5",
+      "ddl_file": "sql/mysql/hk/06_接口集成/DDL.sql",
+      "dml_file": "sql/mysql/hk/06_接口集成/DML.sql"
     },
     {
       "database": "hk",
@@ -957,8 +1861,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "76a75935cf45717fde09e9710c4217abbbdd109be206dd7c1899c4b489eab430"
+      "ddl_sha256": "38c2c925fafce11e8f4cc5866d3e47bfd950ca144ea252b721a8b37ce656a031",
+      "ddl_file": "sql/mysql/hk/06_接口集成/DDL.sql",
+      "dml_file": "sql/mysql/hk/06_接口集成/DML.sql"
     },
     {
       "database": "hk",
@@ -971,8 +1876,9 @@
         "job_name",
         "job_group"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e5c4b2a186d7e7c0d8ad251923c9ca06c21f4bc0c74853cd8c3adc767ca716a9"
+      "ddl_sha256": "0f59a5a976ba8fc39d276271993dcb90459e98e5da0b0fe19caa3a8fc1f3381d",
+      "ddl_file": "sql/mysql/hk/99_历史调度兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/99_历史调度兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -983,8 +1889,9 @@
       "primary_key": [
         "job_log_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "314618ad503a06619c1eea4b84d0817674e6196ca5bee6cd115434e632452998"
+      "ddl_sha256": "ac1432f0115ae806e04793d634f1a5dbb89021ec4831682e498937e3234b2c39",
+      "ddl_file": "sql/mysql/hk/99_历史调度兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/99_历史调度兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -993,10 +1900,11 @@
       "comment": "系统访问记录",
       "columns": 11,
       "primary_key": [
-        "info_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "666cf358eb7b6d9b6ed6d7437407b5aece70c25bc0f04d917cef0aca823e8c57"
+      "ddl_sha256": "e7f3b1109b4f7b816a60f09cbdcb66d21355be1cdc1a65a229a9c3c1c99722af",
+      "ddl_file": "sql/mysql/hk/04_公共日志/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_公共日志/DML.sql"
     },
     {
       "database": "hk",
@@ -1005,10 +1913,11 @@
       "comment": "菜单权限表",
       "columns": 17,
       "primary_key": [
-        "menu_id"
+        "id"
       ],
-      "seed_rows": 17,
-      "ddl_sha256": "2bab6b4da816d3deab9ffce88307b7d3e3d229ff22b0da26ca0c2a67441badde"
+      "ddl_sha256": "485205b718419ca462e818af88b49f3c7cfa48272d8a2dc347923647f181a586",
+      "ddl_file": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "dml_file": "sql/mysql/hk/02_页面与资源/DML.sql"
     },
     {
       "database": "hk",
@@ -1020,8 +1929,9 @@
         "menu_id",
         "page_id"
       ],
-      "seed_rows": 82,
-      "ddl_sha256": "08834a0cdc574e6142be2e4cfb79dc674b3ba4619bdbaebed4d231a155aa6a31"
+      "ddl_sha256": "9f5327ccfee2fe2bd6ed28ac5572294671f530ca2158db5f0146dab2a94062a0",
+      "ddl_file": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "dml_file": "sql/mysql/hk/02_页面与资源/DML.sql"
     },
     {
       "database": "hk",
@@ -1030,10 +1940,11 @@
       "comment": "消息消费记录表",
       "columns": 10,
       "primary_key": [
-        "consume_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "905f6b1f315f8226fdfe198fc46740326acf4a371621a2097ca654e89bfcb2f5"
+      "ddl_sha256": "ccebf2b3cce3187ff52af62b23c3f97f289ef931e021830bb8c4254eba5cf043",
+      "ddl_file": "sql/mysql/hk/04_公共消息/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_公共消息/DML.sql"
     },
     {
       "database": "hk",
@@ -1042,10 +1953,11 @@
       "comment": "消息发件箱表",
       "columns": 25,
       "primary_key": [
-        "outbox_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "fa6430cc4838b80775e78739c3f6387c6bc301a1a34b367d0fadf4bef6921daa"
+      "ddl_sha256": "dc5bafc6894f4c80c11d3730a6a5b64131fbf7bfa51dc095a99fc594a657901c",
+      "ddl_file": "sql/mysql/hk/04_公共消息/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_公共消息/DML.sql"
     },
     {
       "database": "hk",
@@ -1054,10 +1966,11 @@
       "comment": "消息模板表",
       "columns": 12,
       "primary_key": [
-        "template_id"
+        "id"
       ],
-      "seed_rows": 3,
-      "ddl_sha256": "cefda2ab39b8c34a687f80a01c336bd719f6ae85aa787c2abe5f7b7edb4ae8d1"
+      "ddl_sha256": "5461295091e1988fe712d35525ba8c358a6050c630b3bb6331bb9358692337e8",
+      "ddl_file": "sql/mysql/hk/04_公共消息/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_公共消息/DML.sql"
     },
     {
       "database": "hk",
@@ -1066,10 +1979,11 @@
       "comment": "通知公告表",
       "columns": 10,
       "primary_key": [
-        "notice_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "9e8071418f74a47a6771454d8e8daf202207969d7b034e79fc31062f3458a9bd"
+      "ddl_sha256": "7974447dbf09029c5384014671b791b16dc2662ce454bc3c47ba83ec3586687a",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -1078,10 +1992,11 @@
       "comment": "公告已读记录表",
       "columns": 12,
       "primary_key": [
-        "read_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "9b60b105c1d892eb6ef17a852dcf2e30103a75b818d07f19c87a9f6a49698019"
+      "ddl_sha256": "d3fee64e59dc656b848abe71956a337d29a23706460e83d38ef6691816ccea93",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -1090,10 +2005,11 @@
       "comment": "操作日志记录",
       "columns": 22,
       "primary_key": [
-        "oper_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "ac5d7d08244bc5d5c752951468c4e79e3791cf0c5a17d3b4d7e107f21a3c0b88"
+      "ddl_sha256": "2d75774ae84ceac074eddf106818036f6d5685cbc5b4ce9ffd7477ff56485b82",
+      "ddl_file": "sql/mysql/hk/04_公共日志/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_公共日志/DML.sql"
     },
     {
       "database": "hk",
@@ -1102,10 +2018,11 @@
       "comment": "页面信息表",
       "columns": 20,
       "primary_key": [
-        "page_id"
+        "id"
       ],
-      "seed_rows": 84,
-      "ddl_sha256": "88eeeea216cb1545145e62a5f9ef240c1a15368754c9dbcd23167a8e6b875ec0"
+      "ddl_sha256": "5b3bbae578d75050db0e6014cd989990bd669fdf2cffc64ad1e0ab30488124d0",
+      "ddl_file": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "dml_file": "sql/mysql/hk/02_页面与资源/DML.sql"
     },
     {
       "database": "hk",
@@ -1114,10 +2031,11 @@
       "comment": "岗位信息表",
       "columns": 10,
       "primary_key": [
-        "post_id"
+        "id"
       ],
-      "seed_rows": 4,
-      "ddl_sha256": "73b19106e8f57861c9cb6e5b20983a6db051ce3d66985a4a505353e9e6460715"
+      "ddl_sha256": "a2c74249f1776e4e38bd63c51bce0482bc2c9d6a725f4a87a11ec957dcf7e5e2",
+      "ddl_file": "sql/mysql/hk/01_身份与组织/DDL.sql",
+      "dml_file": "sql/mysql/hk/01_身份与组织/DML.sql"
     },
     {
       "database": "hk",
@@ -1126,10 +2044,11 @@
       "comment": "角色信息表",
       "columns": 14,
       "primary_key": [
-        "role_id"
+        "id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "b61ac922bba1d853e58619b9aa7535a930dc12eeeca3659cce6956554a9ac340"
+      "ddl_sha256": "edae1d8bb78c6f663603c1b6deb2ec6f48811378ca4e53092b01a9682ebcc5a4",
+      "ddl_file": "sql/mysql/hk/01_身份与组织/DDL.sql",
+      "dml_file": "sql/mysql/hk/01_身份与组织/DML.sql"
     },
     {
       "database": "hk",
@@ -1144,8 +2063,9 @@
         "page_id",
         "btn_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "95de2b0b82d85e67904bfe83acc8f55ac725c4d8bedad7beff6a51761c91ece1"
+      "ddl_sha256": "8227d63afa2ff66e871e11d20f43a0bf12236251edc2ad3723f467b09fedf42d",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -1160,8 +2080,9 @@
         "page_id",
         "column_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "3ab8658234a344df169b6f3a4fcfebe47c6aaff8e57f51ff15d823b34a2521ad"
+      "ddl_sha256": "b227523d9564e9a1bfa17df8d2db151d97d8caf77523fbe17af7d96b245842ca",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -1173,8 +2094,9 @@
         "role_id",
         "dept_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "544992af53fdad20cd44f2d75375b7d5909f825e4b6d4935457d985f045c8ada"
+      "ddl_sha256": "248824366f0242d98a0b71fc477124d6b90a2d6efbfe1885eeb76077c7fe5d0a",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -1187,8 +2109,9 @@
         "system_id",
         "menu_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "c5afad700ca957c7a0278d741d2e7a6683e234e68efcbcecc0747dae04003e00"
+      "ddl_sha256": "f1b268029b88abca00cd53ffb6a48539c35ddf8cb9c0cfc6ab3f49261ddbfe38",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -1202,8 +2125,9 @@
         "menu_id",
         "page_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "53049922ec7de90f8b8384c6c5be594f7141f8c489c5b383ae705e8bf53aeda3"
+      "ddl_sha256": "0cb5d58189ed4a690fe6f6b3bae11264f88a8484bc9f833009f29a3113ee912f",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -1215,8 +2139,9 @@
         "role_id",
         "system_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "a3970705f16d8aa7b604d0e7ba33059585e67a8374e99763c241fd9cbfeb911c"
+      "ddl_sha256": "18161e277514ef55e0c82df00632aa27772a0c19777ca4b6b46efc53477a8ecd",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -1228,8 +2153,9 @@
         "role_id",
         "tenant_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "8e925b7cf604d546f5bf9925a1a7670c55074fc20dc0a93a7c6c8ebb18ff0f38"
+      "ddl_sha256": "fea4d56f746d99f8acdae23a5b45547de600783c7a097258c79390295013ddee",
+      "ddl_file": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_角色与数据权限/DML.sql"
     },
     {
       "database": "hk",
@@ -1238,10 +2164,11 @@
       "comment": "系统信息表",
       "columns": 13,
       "primary_key": [
-        "system_id"
+        "id"
       ],
-      "seed_rows": 5,
-      "ddl_sha256": "02c7a6244cbd481d2c7e19b22425ccc2c001366e285ed7b53630826abc0f546c"
+      "ddl_sha256": "cb84abc7f16e88f7954c36bf1321fd9a9916d6c3abb6b4552d2b46f7bb54f2de",
+      "ddl_file": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "dml_file": "sql/mysql/hk/02_页面与资源/DML.sql"
     },
     {
       "database": "hk",
@@ -1253,8 +2180,9 @@
         "system_id",
         "menu_id"
       ],
-      "seed_rows": 19,
-      "ddl_sha256": "fc2a35ba17bd772617318ad06d073ec783202a78dbd562e7483dbba40caf9ef0"
+      "ddl_sha256": "5d4a8e530935b3e9eac1881f49da37d675a99ce5760fb373f30e5617ea764866",
+      "ddl_file": "sql/mysql/hk/02_页面与资源/DDL.sql",
+      "dml_file": "sql/mysql/hk/02_页面与资源/DML.sql"
     },
     {
       "database": "hk",
@@ -1263,10 +2191,11 @@
       "comment": "租户目录表",
       "columns": 12,
       "primary_key": [
-        "tenant_id"
+        "id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "7ef85298b7839a8037f1634c11c2bca3f70f4a2de62978e3f72e8ef614168f07"
+      "ddl_sha256": "488d54997c76b649b55d60cf778e52171eed6802d43d852774384508c78af51d",
+      "ddl_file": "sql/mysql/hk/03_租户与数据源/DDL.sql",
+      "dml_file": "sql/mysql/hk/03_租户与数据源/DML.sql"
     },
     {
       "database": "hk",
@@ -1275,10 +2204,11 @@
       "comment": "用户信息表",
       "columns": 21,
       "primary_key": [
-        "user_id"
+        "id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "f9bedb26cc5f64873a6e901bf504cb79cf8aa884b11035abf7e689efc581aeb6"
+      "ddl_sha256": "a07c0ac61a6ba79363c062c88aeaa73da7177d6adaaac13f1187828f1973bdbb",
+      "ddl_file": "sql/mysql/hk/01_身份与组织/DDL.sql",
+      "dml_file": "sql/mysql/hk/01_身份与组织/DML.sql"
     },
     {
       "database": "hk",
@@ -1287,10 +2217,11 @@
       "comment": "用户页面收藏表",
       "columns": 17,
       "primary_key": [
-        "favorite_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "e7a67c9b5e79411b529546b00deb66fcb9778da715756bfdeeb1fa1be07c7fee"
+      "ddl_sha256": "fb2ceb96bd831363902c3c23c0b52b3987de00b612a8fc453a5e59399d21e6d6",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -1302,8 +2233,9 @@
         "user_id",
         "post_id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "edb8e7cbc7fb394b7afcb9c0f4509a9641d9694c962cc662eff279ce31eaaf6c"
+      "ddl_sha256": "2ec35b9f5fb98bc58539809ebdc6832d6ad619cab2ab010228741878f5692086",
+      "ddl_file": "sql/mysql/hk/01_身份与组织/DDL.sql",
+      "dml_file": "sql/mysql/hk/01_身份与组织/DML.sql"
     },
     {
       "database": "hk",
@@ -1312,10 +2244,11 @@
       "comment": "用户个性化配置表",
       "columns": 11,
       "primary_key": [
-        "preference_id"
+        "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "4f591ae400a2c43cce65290ff0d00cf0e20c454f782cbbc8cd9f8fd845f25eed"
+      "ddl_sha256": "92e9ed78e98a4ac40c0187c16dc36a71dd5db2f1ad312b5d216ee93044eaf48d",
+      "ddl_file": "sql/mysql/hk/04_系统工具/DDL.sql",
+      "dml_file": "sql/mysql/hk/04_系统工具/DML.sql"
     },
     {
       "database": "hk",
@@ -1327,8 +2260,9 @@
         "user_id",
         "role_id"
       ],
-      "seed_rows": 1,
-      "ddl_sha256": "ae433f9f470913f9ab1b90f665c624a0f2a56a7218d1d44d5f08a44e84bda72e"
+      "ddl_sha256": "fb005e5b85b7d2d225b20624596d65cd85f22416c8b92bf2418778df13129355",
+      "ddl_file": "sql/mysql/hk/01_身份与组织/DDL.sql",
+      "dml_file": "sql/mysql/hk/01_身份与组织/DML.sql"
     },
     {
       "database": "hk",
@@ -1339,8 +2273,22 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "4aa85febff751bf8e7a6bdeaa5988417c1af0c50f8a36e5f9f61d0e7f862679a"
+      "ddl_sha256": "7668ebd34e84157d829520b65b0a971cd3b13c4544c5e2ee9b2dbe83cfaf7966",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
+    },
+    {
+      "database": "hk",
+      "table": "transfer_path",
+      "category": "10_基础数据兼容",
+      "comment": "转运路径",
+      "columns": 22,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "2ad44aeb84388bb64e134a213ce2b18f20be44e0acdd9bcf3035f1ac73595e73",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -1351,8 +2299,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "73757feb9249ce3dcd31e20981032d235c7b758bd84af1e80b2c766309ef323e"
+      "ddl_sha256": "6dfe9931e7d6aea7393e1f971f538e516f5a49e957b6032275a290b241bd9cf3",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
@@ -1363,8 +2312,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "019b65ddc307a4ad3be68e9c36b6e9294312464a955b07e0644aa484882c1fc5"
+      "ddl_sha256": "cbcf951d90faf8f402a77649233ee89b1479fad2211533e60a463d2abf8e8d0c",
+      "ddl_file": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "dml_file": "sql/mysql/hk/08_工作流业务/DML.sql"
     },
     {
       "database": "hk",
@@ -1375,8 +2325,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "80888b69f3a38c37859eb0deef37f1b0f549b50b4eb4b4edea8b129edd8a4f90"
+      "ddl_sha256": "bc9299557e734594ef1d6aee6c6f9b85bed34de3679ad51a8b5f5c62ecdfcc86",
+      "ddl_file": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "dml_file": "sql/mysql/hk/08_工作流业务/DML.sql"
     },
     {
       "database": "hk",
@@ -1387,8 +2338,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "41051dfa959564ff25bdf4881350ce23c1b5b2591073eceb5d0fb0b16d641485"
+      "ddl_sha256": "dac8143b50eb363297ee4a3047f3ebe4c4bb0bdcae6e1d8b2fd60bacc8358978",
+      "ddl_file": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "dml_file": "sql/mysql/hk/08_工作流业务/DML.sql"
     },
     {
       "database": "hk",
@@ -1399,8 +2351,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "2702e6efb879e9e05e015be10f1b7b3ce26ffd6b5d37126bfd639db9cb60ba6c"
+      "ddl_sha256": "81b9419cd8d540dbc23eb839b1e63182baf72af7289aeff24fdd684f93eca421",
+      "ddl_file": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "dml_file": "sql/mysql/hk/08_工作流业务/DML.sql"
     },
     {
       "database": "hk",
@@ -1411,8 +2364,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "da00449308fa56ffda13d72f13f1c84268e6db6438adc2b20565d83d48c088cf"
+      "ddl_sha256": "71d8abb566b8d8051a49e589380e214150a295031b8e47393845b258b331413a",
+      "ddl_file": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "dml_file": "sql/mysql/hk/08_工作流业务/DML.sql"
     },
     {
       "database": "hk",
@@ -1423,8 +2377,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "3fdf881e7f355005f8442e7aa3b221a096697845dfc19b9a4d72f213a87f94bf"
+      "ddl_sha256": "8204e9020dd0a4919b007407cacf8bef7c3ca3dd677f73fc980b59186f4f43bb",
+      "ddl_file": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "dml_file": "sql/mysql/hk/08_工作流业务/DML.sql"
     },
     {
       "database": "hk",
@@ -1435,176 +2390,22 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "9866b7f00a37278a14081615937cefdd524aa33b2a83a20c9849a181c52bd3a4"
+      "ddl_sha256": "9d757a9287d6bb565bb6fb1ddcc725237eafad112694b5ff4b09010c3a630a62",
+      "ddl_file": "sql/mysql/hk/08_工作流业务/DDL.sql",
+      "dml_file": "sql/mysql/hk/08_工作流业务/DML.sql"
     },
     {
-      "database": "hk-basic",
-      "table": "algorithm_execution_config",
-      "category": "05_算法执行",
-      "comment": "算法执行配置",
-      "columns": 19,
-      "primary_key": [
-        "config_id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "3f2c162de1787186cb6faecd2ecbbcd497c77be855266579b623ebb7cfbe5680"
-    },
-    {
-      "database": "hk-basic",
-      "table": "algorithm_execution_log",
-      "category": "05_算法执行",
-      "comment": "算法执行日志",
-      "columns": 22,
-      "primary_key": [
-        "execution_id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "b4b0e50c7c67de8e2b776dc66731c6eeba4a1a5e75ac2b2dbcf7a9de92cd27fa"
-    },
-    {
-      "database": "hk-basic",
-      "table": "bom",
-      "category": "01_基础主数据",
-      "comment": "标准BOM数据表",
-      "columns": 15,
+      "database": "hk",
+      "table": "wip_inventory",
+      "category": "10_基础数据兼容",
+      "comment": "在制库存",
+      "columns": 18,
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "de614f9abd71458eb87b52bfaaf880ce433ee693a8fdf51efdaa41127e108a94"
-    },
-    {
-      "database": "hk-basic",
-      "table": "customer",
-      "category": "02_需求管理",
-      "comment": "客户信息",
-      "columns": 13,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "0be8c6dd5ea70a033da491bf4fb2e68f7203b049474c3e187c00158e5d8b43bc"
-    },
-    {
-      "database": "hk-basic",
-      "table": "equipment",
-      "category": "01_基础主数据",
-      "comment": "设备信息表",
-      "columns": 10,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "bc2c6403ede2dd8b8922d9b0e72872803aa020b1e5e1bf7bd5404b17cb1a51d1"
-    },
-    {
-      "database": "hk-basic",
-      "table": "item",
-      "category": "01_基础主数据",
-      "comment": "物料主数据表",
-      "columns": 27,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "99290f46bedfa987cf7837975594c709cc3d7cbc6f89b9a92929dcca90adf4b6"
-    },
-    {
-      "database": "hk-basic",
-      "table": "item_specification",
-      "category": "01_基础主数据",
-      "comment": "物料规格表",
-      "columns": 14,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e823099286241bdf00b341e716410c8757ff8e479bcd645f35fe707a294670e3"
-    },
-    {
-      "database": "hk-basic",
-      "table": "item_substitute",
-      "category": "01_基础主数据",
-      "comment": "物料替代料关系表",
-      "columns": 20,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "e1a7e13354d15532247ddecfda982fbde979f0f35e0cd814d5358a5c18acc0dd"
-    },
-    {
-      "database": "hk-basic",
-      "table": "production_org",
-      "category": "01_基础主数据",
-      "comment": "生产组织",
-      "columns": 14,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "08b33b5ee5bebbd02aebd874ce525eb7b96c22aa0c7e94d719dc42ed0f6f700a"
-    },
-    {
-      "database": "hk-basic",
-      "table": "product_family",
-      "category": "01_基础主数据",
-      "comment": "产品组（大类）",
-      "columns": 11,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "2753b535c37c684ea7d980d7702bd227de4aa33542bfe5ca5371f89e56a9079b"
-    },
-    {
-      "database": "hk-basic",
-      "table": "product_group_specification",
-      "category": "01_基础主数据",
-      "comment": "产品组规格表",
-      "columns": 12,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "3d15c0860e329511daa69b6e452422290d662a7d5658e94721d5c83daf8371d4"
-    },
-    {
-      "database": "hk-basic",
-      "table": "production_line",
-      "category": "01_基础主数据",
-      "comment": "产线信息表",
-      "columns": 12,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "96d5556f3721c779fc3c78c9c2f90d91199212a7ab47f8d6cb9c2068c5fd4544"
-    },
-    {
-      "database": "hk-basic",
-      "table": "tool",
-      "category": "01_基础主数据",
-      "comment": "工具信息表",
-      "columns": 10,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "bc866b3d344bea337d5304d5c348685839dbac06b6dc61571172daacbe7d0598"
-    },
-    {
-      "database": "hk-basic",
-      "table": "warehouse",
-      "category": "01_基础主数据",
-      "comment": "仓库信息表",
-      "columns": 13,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "d16e3d4981393a624778aebe7bad61bccd5acc775e77cdccf65a4a4664ac74a6"
+      "ddl_sha256": "23a9ef1b7574100929df8f3d774160e43b2c99817bfdbe1b1bdf220d8bc8625b",
+      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
+      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "nacos",
@@ -1615,8 +2416,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "b6c77b8c93d0a87e5ff73b866500cd880086f4e9e6118a6f21d18198c6fcfd5c"
+      "ddl_sha256": "65f3702e8f2c452ca36bcfae6ee4c74d15a5b87c84ad52d5b69407f85eec96fa",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1627,8 +2429,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "b0bdaa114cbba5b5f22caba6719ccc4853cb1167588acbd18bc16fe7dc62e4be"
+      "ddl_sha256": "5ec8268e190341356048094c7db22a3326e7192dc24997c8d45ef4510d4a99e6",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1639,8 +2442,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "827a0ed5294955451898a2b9fe33ed80e74eed273d5db0266ca4f031d5bed5df"
+      "ddl_sha256": "a939b36ab86b3e0bd55cc401132d95684c4ea30903dbb50ccfdcbe1b564b29ca",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1651,8 +2455,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "9abb64780403a691eb54734f2400cb9aff1e74d75f81c1b3c6fef4a7bb9b5ddd"
+      "ddl_sha256": "d629a506988aefed88900588ab65b65f0a1a67d60718e201d726d5dd9d9da397",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1663,8 +2468,9 @@
       "primary_key": [
         "nid"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "41f05c359d5f0bb5c7a489e0d4ffbe89a451f00f2434462515a5b28b0dd618e1"
+      "ddl_sha256": "b049b6d8d1258edb0f29314300540b3cc0a27373eb4a4a9501f79b380c27b6bf",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1675,8 +2481,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "8e4ff72983a45e8a7ee7fa5fef0d7e9123f91b42cdc21d64b6ba37faa46278c4"
+      "ddl_sha256": "bb8a94f01053af14706fd173b3bd8a51804a93189e182f3dcb651c5c574ce6e9",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1687,8 +2494,9 @@
       "primary_key": [
         "nid"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "abd6d71bb317d5595244b78cb4db80a45cabf0f0d51be8a107ae490a95bbc07b"
+      "ddl_sha256": "096c93db2379861376662119314e516bd32099282f159ca3af254451975fa0c3",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1697,8 +2505,9 @@
       "comment": "",
       "columns": 3,
       "primary_key": [],
-      "seed_rows": 0,
-      "ddl_sha256": "935c181a5991959b8bdbe40d2ef4e2fe061c757d06272bf03ba74601017b0e59"
+      "ddl_sha256": "0e0deccf5f484c8ff8bda2159949771720dfb41533ebd64eac92eccf5c3d751e",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1709,8 +2518,9 @@
       "primary_key": [
         "execution_id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "6e5f70ca4e140cad59d29b495926159bc178d63f6a05ad5b9cb555675744d1fb"
+      "ddl_sha256": "bd3f0080ea16a143b5357f6f81c32b5bdafa961fed27a6337ab631b365521b23",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1719,8 +2529,9 @@
       "comment": "",
       "columns": 2,
       "primary_key": [],
-      "seed_rows": 0,
-      "ddl_sha256": "95236099c6ba93d75e5cf83b291eb760b92424d4f5f6776651764c73e92bf9e7"
+      "ddl_sha256": "c210547017f5d2ddd3e8b7c64a2574602f963fac560eff4aa2bc8bb2740b66e4",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1731,8 +2542,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "ff6f4a4506f2a85eff46c1b83516678fcd36d57bcd006132993b06581a77b410"
+      "ddl_sha256": "bc992faf5b327c96fd7cd20f521194a74d93853454173244cd29705d2445d778",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1743,8 +2555,9 @@
       "primary_key": [
         "id"
       ],
-      "seed_rows": 2,
-      "ddl_sha256": "15169a0d2f61b0a36fedac5b3bc463c135e197c6d27dc58044cd03211788e6a3"
+      "ddl_sha256": "c8710c71db6fa8aac6ed3fffdcb967f686774485c92d733b58e11d56e536311b",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     },
     {
       "database": "nacos",
@@ -1755,105 +2568,9 @@
       "primary_key": [
         "username"
       ],
-      "seed_rows": 0,
-      "ddl_sha256": "5a8ded0e79e30785cdfa774297a50765af866edd593a89bb71d561374e75625e"
-    },
-    {
-      "database": "hk",
-      "table": "item_warehouse",
-      "category": "10_基础数据兼容",
-      "comment": "物料仓库关系",
-      "columns": 16,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "ca3560a886984762e79a363f32019f4a04bf74baeae60d7d70d51e3b7fa7c5cc"
-    },
-    {
-      "database": "hk-basic",
-      "table": "item_warehouse",
-      "category": "01_基础主数据",
-      "comment": "物料仓库关系",
-      "columns": 16,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "ca3560a886984762e79a363f32019f4a04bf74baeae60d7d70d51e3b7fa7c5cc"
-    },
-    {
-      "database": "hk",
-      "table": "plan_location",
-      "category": "10_基础数据兼容",
-      "comment": "计划地点",
-      "columns": 14,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "47f7aa5fe2f4b782fcd5d1f452b6c652dbf3e4c8aa8d388960d2f05c14bd4ccf"
-    },
-    {
-      "database": "hk-basic",
-      "table": "plan_location",
-      "category": "01_基础主数据",
-      "comment": "计划地点",
-      "columns": 14,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "47f7aa5fe2f4b782fcd5d1f452b6c652dbf3e4c8aa8d388960d2f05c14bd4ccf"
-    },
-    {
-      "database": "hk",
-      "table": "Sales_order",
-      "category": "11_需求管理",
-      "comment": "客户订单行",
-      "columns": 20,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "6bb5186f0984fd050661ada55d5d23db71213f20a8262f60b3965e4788c8ba3c"
-    },
-    {
-      "database": "hk",
-      "table": "demand",
-      "category": "11_需求管理",
-      "comment": "其他需求",
-      "columns": 15,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "b4dec90fd851137432900898bea6969a455db0a88c7395b8833716ca294757b1"
-    },
-    {
-      "database": "hk-basic",
-      "table": "Sales_order",
-      "category": "02_需求管理",
-      "comment": "客户订单行",
-      "columns": 20,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "6bb5186f0984fd050661ada55d5d23db71213f20a8262f60b3965e4788c8ba3c"
-    },
-    {
-      "database": "hk-basic",
-      "table": "demand",
-      "category": "02_需求管理",
-      "comment": "其他需求",
-      "columns": 15,
-      "primary_key": [
-        "id"
-      ],
-      "seed_rows": 0,
-      "ddl_sha256": "b4dec90fd851137432900898bea6969a455db0a88c7395b8833716ca294757b1"
+      "ddl_sha256": "24c652d4ff5a65932618ff9c2688696d993e6de15f0e5fd4bd33f5d37c22af68",
+      "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
+      "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
     }
-  ],
-  "mysql_version": "8.0.46"
+  ]
 }

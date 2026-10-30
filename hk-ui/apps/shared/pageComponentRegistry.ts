@@ -1,3 +1,4 @@
+import PoolConsumablesPage from '../basic-data/src/pages/PoolConsumablesPage.vue'
 import TransferPathsPage from '../basic-data/src/pages/TransferPathsPage.vue'
 import SupplyMethodsPage from '../basic-data/src/pages/SupplyMethodsPage.vue'
 import ResourcePoolsPage from '../basic-data/src/pages/ResourcePoolsPage.vue'
@@ -75,6 +76,8 @@ const WorkflowApplicationDetailPage = defineAsyncComponent(() => import('../work
 const WorkflowOutboxAdminPage = defineAsyncComponent(() => import('../workflow/src/pages/WorkflowOutboxAdminPage.vue'))
 
 const pageComponents: Record<string, Component> = {
+    'pool-consumables': PoolConsumablesPage,
+    'hk-basic-data/pool-consumables/index': PoolConsumablesPage,
     'transfer-paths': TransferPathsPage,
     'hk-basic-data/transfer-paths/index': TransferPathsPage,
     'supply-methods': SupplyMethodsPage,

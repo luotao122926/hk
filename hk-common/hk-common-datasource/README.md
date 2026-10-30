@@ -65,5 +65,5 @@ public SysUser selectReadOnly(Long userId) {
 当前代码仍从 sys_data_source_config 加载租户运行时数据源，不能删除该表。本文件前述主从方案属于历史说明，当前设计以
 [动态数据源文档](../../doc/公共组件/动态数据源.md) 为准。
 
-数据库最终结构见 [`sql/mysql/hk/03_租户与数据源/表结构.sql`](../../sql/mysql/hk/03_租户与数据源/表结构.sql)，
+数据库最终结构见 [`sql/mysql/hk/03_租户与数据源/DDL.sql`](../../sql/mysql/hk/03_租户与数据源/DDL.sql)，
 空库初始化、部署连接参数和各库执行顺序见 [SQL 使用说明](../../sql/使用说明.md)。旧删除配置表脚本已经移除，不作为当前迁移步骤。
