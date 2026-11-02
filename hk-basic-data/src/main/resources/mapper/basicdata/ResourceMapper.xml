@@ -29,10 +29,12 @@
     <resultMap id="ResourceVOResult" type="com.hk.basicdata.domain.vo.ResourceVO" extends="ResourceResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="resourceColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.resourceCode},
@@ -141,7 +143,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into resource (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

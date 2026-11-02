@@ -27,6 +27,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         equipment_code,
         equipment_name,
         arrival_time,
@@ -38,7 +39,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.equipmentCode},
+            (#{item.id}, #{item.equipmentCode},
             #{item.equipmentName},
             #{item.arrivalTime},
             #{item.status},

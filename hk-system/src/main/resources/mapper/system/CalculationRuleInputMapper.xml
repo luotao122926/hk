@@ -39,6 +39,7 @@
         rule_name
     </sql>
     <sql id="batchInsertColumns">
+        id,
         rule_id,
         input_name,
         input_label,
@@ -57,7 +58,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.ruleId},
+            (#{item.id}, #{item.ruleId},
             #{item.inputName},
             #{item.inputLabel},
             #{item.inputType},

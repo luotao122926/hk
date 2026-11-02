@@ -2,6 +2,7 @@ package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.core.utils.sql.SqlUtil;
 import com.hk.system.domain.Notice;
 import com.hk.system.domain.NoticeRead;
 import com.hk.system.domain.vo.NoticeReadVO;
@@ -36,6 +37,7 @@ public class NoticeReadServiceImpl extends BaseServiceImpl<NoticeReadMapper, Not
         NoticeRead record = new NoticeRead();
         record.setNoticeId(noticeId);
         record.setUserId(userId);
+        SqlUtil.fillInsertFields(record);
         noticeReadMapper.insertNoticeRead(record);
     }
 
@@ -71,6 +73,7 @@ public class NoticeReadServiceImpl extends BaseServiceImpl<NoticeReadMapper, Not
             record.setUserId(userId);
             records.add(record);
         }
+        SqlUtil.fillInsertFields(records);
         for (int offset = 0; offset < records.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
             noticeReadMapper.insertNoticeReadBatch(records.subList(offset,
                     Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, records.size())));

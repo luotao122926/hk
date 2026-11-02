@@ -1,6 +1,7 @@
 package com.hk.common.file.log;
 
 import com.hk.common.file.mapper.FileOperationLogMapper;
+import com.github.pagehelper.Page;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -66,7 +67,8 @@ public class FileOperationLogService {
      * @return 文件日志视图集合
      */
     public List<FileOperationLogVO> selectList(FileOperationLogQuery query) {
-        return logMapperProvider.getObject().selectFileOperationLogList(query).stream().map(entity -> {
+        List<FileOperationLog> rows = logMapperProvider.getObject().selectFileOperationLogList(query);
+        List<FileOperationLogVO> result = rows.stream().map(entity -> {
             FileOperationLogVO vo = new FileOperationLogVO();
             vo.setId(entity.getId());
             vo.setBusinessType(entity.getBusinessType());
@@ -86,5 +88,12 @@ public class FileOperationLogService {
             vo.setRemark(entity.getRemark());
             return vo;
         }).toList();
+        if (rows instanceof Page<?> source) {
+            Page<FileOperationLogVO> page = new Page<>(source.getPageNum(), source.getPageSize());
+            page.setTotal(source.getTotal());
+            page.addAll(result);
+            return page;
+        }
+        return result;
     }
 }

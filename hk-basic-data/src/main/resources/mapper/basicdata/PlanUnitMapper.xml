@@ -31,10 +31,12 @@
     <resultMap id="PlanUnitVOResult" type="com.hk.basicdata.domain.vo.PlanUnitVO" extends="PlanUnitResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="planUnitColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.itemId},
@@ -152,7 +154,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into plan_unit (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

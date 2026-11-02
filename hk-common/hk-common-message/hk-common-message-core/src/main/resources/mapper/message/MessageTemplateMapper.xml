@@ -2,6 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.common.message.core.persistence.mapper.MessageTemplateMapper">
     <sql id="batchInsertColumns">
+        id,
         template_code,
         channel,
         title,
@@ -15,6 +16,7 @@
         remark
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.templateCode},
             #{item.channel},
             #{item.title},
@@ -92,7 +94,7 @@
             <property name="ignoreNull" value="true"/>
         </include>
     </sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_message_template (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

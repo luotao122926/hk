@@ -44,8 +44,7 @@
         )
         values
         <foreach collection="list" item="item" separator=",">
-            (
-            #{item.id}, #{item.applicationId}, #{item.eventId}, #{item.eventType}, #{item.seq},
+            (#{item.id}, #{item.applicationId}, #{item.eventId}, #{item.eventType}, #{item.seq},
             #{item.eventVersion}, #{item.targetService}, #{item.payloadJson}, #{item.status},
             #{item.retryCount}, #{item.lastError}, #{item.deliveredAt}, #{item.createBy}, #{item.createTime},
             #{item.updateBy}, #{item.updateTime}, #{item.remark}, #{item.applicationBusinessId},

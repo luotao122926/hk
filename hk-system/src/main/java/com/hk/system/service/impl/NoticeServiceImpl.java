@@ -58,7 +58,8 @@ public class NoticeServiceImpl extends BaseServiceImpl<NoticeMapper, Notice, Not
      */
     @Override
     public List<Notice> selectNoticeList(NoticeDTO notice) {
-        return noticeMapper.selectNoticeList(notice);
+        return queryWithDataPermission(NoticeMapper.class, "selectNoticeList",
+                () -> noticeMapper.selectNoticeList(notice));
     }
 
     /**

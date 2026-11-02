@@ -31,10 +31,12 @@
     <resultMap id="ResourcePoolVOResult" type="com.hk.basicdata.domain.vo.ResourcePoolVO" extends="ResourcePoolResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="resourcePoolColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.poolCode},
@@ -152,7 +154,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into resource_pool (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

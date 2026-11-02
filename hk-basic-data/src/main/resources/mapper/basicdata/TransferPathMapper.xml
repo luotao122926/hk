@@ -112,7 +112,7 @@
 
         </where>
     </select>
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into transfer_path (<include refid="transferPathColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.fromPlanLocationId}, #{item.fromPlanLocation}, #{item.fromPlanLocationName}, #{item.toPlanLocationId}, #{item.toPlanLocation}, #{item.toPlanLocationName}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.transitTimeDays}, #{item.unitTransferCost}, #{item.minTransferQty}, #{item.maxTransferQty}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})

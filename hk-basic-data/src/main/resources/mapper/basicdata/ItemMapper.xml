@@ -84,6 +84,7 @@
         i.product_family_code
     </sql>
     <sql id="batchInsertColumns">
+        id,
         item_code,
         item_name,
         product_family_id,
@@ -110,7 +111,7 @@
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.itemCode},
+            (#{item.id}, #{item.itemCode},
             #{item.itemName},
             #{item.productFamilyId},
             #{item.itemCategory},

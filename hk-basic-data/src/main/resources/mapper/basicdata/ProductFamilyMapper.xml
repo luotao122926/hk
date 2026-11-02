@@ -28,6 +28,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         product_family_code,
         product_family_name,
         agg_level,
@@ -39,7 +40,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.productFamilyCode},
+            (#{item.id}, #{item.productFamilyCode},
             #{item.productFamilyName},
             #{item.aggLevel},
             #{item.status},

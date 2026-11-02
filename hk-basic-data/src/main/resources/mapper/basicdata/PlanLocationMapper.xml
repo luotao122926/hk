@@ -29,10 +29,12 @@
     <resultMap id="PlanLocationVOResult" type="com.hk.basicdata.domain.vo.PlanLocationVO" extends="PlanLocationResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="planLocationColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.planLocationCode},
@@ -141,7 +143,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into plan_location (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

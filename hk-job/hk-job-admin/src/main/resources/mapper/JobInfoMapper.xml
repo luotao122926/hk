@@ -127,8 +127,8 @@
         </trim>
     </select>
 
-    <insert id="save" parameterType="com.hk.job.admin.domain.JobInfo" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO job_info (job_group,
+    <insert id="save" parameterType="com.hk.job.admin.domain.JobInfo">
+        INSERT INTO job_info (id, job_group,
                               name,
                               create_time,
                               update_time,
@@ -152,7 +152,7 @@
                               trigger_status,
                               trigger_last_time,
                               trigger_next_time, job_group_appname, job_group_name)
-        VALUES (#{jobGroup},
+        VALUES (#{id}, #{jobGroup},
                 #{name},
                 #{createTime},
                 #{updateTime},

@@ -32,6 +32,7 @@
             r.remark
     </sql>
     <sql id="batchInsertColumns">
+        id,
         role_name,
         role_key,
         role_sort,
@@ -47,7 +48,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.roleName},
+            (#{item.id}, #{item.roleName},
             #{item.roleKey},
             #{item.roleSort},
             #{item.dataScope},

@@ -131,7 +131,7 @@
             </if>
         </where>
     </select>
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into supply_method (<include refid="supplyMethodColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.bomVersion}, #{item.routingId}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.methodType}, #{item.sourceCode}, #{item.lotSizeMin}, #{item.lotSizeInc}, #{item.lotSizeMax}, #{item.fixedLeadTimeDays}, #{item.yieldRate}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.methodPriority}, #{item.defaultFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})

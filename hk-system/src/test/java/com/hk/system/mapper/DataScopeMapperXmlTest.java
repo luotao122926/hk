@@ -3,7 +3,7 @@ package com.hk.system.mapper;
 import com.hk.common.core.mybatis.mapper.BaseSql;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
-import org.apache.ibatis.executor.keygen.Jdbc3KeyGenerator;
+import org.apache.ibatis.executor.keygen.NoKeyGenerator;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.mapping.MappedStatement;
@@ -104,7 +104,7 @@ class DataScopeMapperXmlTest {
     }
 
     /**
-     * 验证插入和更新各使用单条 SQL，且新增可回填列表元素的主键。
+     * 验证插入和更新各使用单条 SQL，新增显式写入代码生成的主键。
      *
      * @param configuration MyBatis 配置
      * @param mapperName    Mapper 完整名称
@@ -112,10 +112,10 @@ class DataScopeMapperXmlTest {
      */
     private void verifyBatch(Configuration configuration, String mapperName, String tableName) {
         MappedStatement insert = configuration.getMappedStatement(mapperName + ".executeBatchInsert");
-        assertInstanceOf(Jdbc3KeyGenerator.class, insert.getKeyGenerator());
-        assertEquals("list.id", insert.getKeyProperties()[0]);
+        assertInstanceOf(NoKeyGenerator.class, insert.getKeyGenerator());
         BoundSql insertSql = insert.getBoundSql(Map.of("list", List.of(Map.of("id", 1), Map.of("id", 2))));
         assertTrue(insertSql.getSql().contains("insert into " + tableName));
+        assertTrue(insertSql.getSql().matches("(?s).*insert into " + tableName + "\\s*\\(\\s*id\\s*,.*"));
         assertTrue(insertSql.getSql().matches("(?s).*values\\s*\\(.*\\)\\s*,\\s*\\(.*\\).*"));
 
         BoundSql updateSql = configuration.getMappedStatement(mapperName + ".executeBatchUpdate")

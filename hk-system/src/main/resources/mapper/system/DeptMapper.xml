@@ -39,6 +39,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         parent_id,
         ancestors,
         dept_name,
@@ -55,7 +56,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.parentId},
+            (#{item.id}, #{item.parentId},
             #{item.ancestors},
             #{item.deptName},
             #{item.orderNum},

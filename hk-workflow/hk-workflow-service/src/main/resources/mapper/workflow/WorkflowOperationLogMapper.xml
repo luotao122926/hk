@@ -47,8 +47,7 @@
         )
         values
         <foreach collection="list" item="item" separator=",">
-            (
-            #{item.id}, #{item.applicationId}, #{item.actionId}, #{item.taskId}, #{item.nodeCode},
+            (#{item.id}, #{item.applicationId}, #{item.actionId}, #{item.taskId}, #{item.nodeCode},
             #{item.action}, #{item.resultJson}, #{item.comment}, #{item.fileIdsJson},
             #{item.fieldChangesJson}, #{item.operatorId}, #{item.operatorName}, #{item.occurredAt},
             #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark},

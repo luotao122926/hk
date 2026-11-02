@@ -45,6 +45,7 @@
         </include>
     </sql>
     <sql id="batchInsertColumns">
+        id,
         primary_item_code,
         substitute_item_code,
         alt_priority,
@@ -64,7 +65,7 @@
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.primaryItemCode},
+            (#{item.id}, #{item.primaryItemCode},
             #{item.substituteItemCode},
             #{item.altPriority},
             #{item.drawQty},

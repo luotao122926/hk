@@ -42,10 +42,12 @@
     </sql>
 
     <sql id="batchInsertColumns">
+
         <include refid="inTransitInventoryColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.planUnitId},
@@ -215,7 +217,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into in_transit_inventory (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

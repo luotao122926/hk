@@ -36,10 +36,12 @@
                extends="ItemWarehouseResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="itemWarehouseColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.itemId},
@@ -175,7 +177,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into item_warehouse (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

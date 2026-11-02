@@ -24,7 +24,7 @@ public class BaseEntity implements Serializable {
     /**
      * 数据库实体统一主键。
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
     /**

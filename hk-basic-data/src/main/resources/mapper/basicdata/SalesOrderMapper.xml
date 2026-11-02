@@ -43,10 +43,12 @@
     <resultMap id="SalesOrderVOResult" type="com.hk.basicdata.domain.vo.SalesOrderVO" extends="SalesOrderResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="salesOrderColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.orderLineId},
@@ -225,7 +227,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into `Sales_order` (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

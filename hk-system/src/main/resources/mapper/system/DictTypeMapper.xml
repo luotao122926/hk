@@ -60,6 +60,7 @@
     </select>
 
     <sql id="batchInsertColumns">
+        id,
         dict_name,
         dict_type,
         status,
@@ -70,6 +71,7 @@
         remark
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.dictName},
             #{item.dictType},
             #{item.status},
@@ -116,7 +118,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_dict_type (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

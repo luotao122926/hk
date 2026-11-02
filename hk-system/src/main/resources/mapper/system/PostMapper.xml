@@ -81,6 +81,7 @@
     </select>
 
     <sql id="batchInsertColumns">
+        id,
         post_code,
         post_name,
         post_sort,
@@ -92,6 +93,7 @@
         remark
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.postCode},
             #{item.postName},
             #{item.postSort},
@@ -142,7 +144,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_post (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

@@ -112,6 +112,7 @@
     </delete>
 
     <sql id="batchInsertColumns">
+        id,
         tenant_code,
         tenant_name,
         data_source_key,
@@ -125,6 +126,7 @@
         data_source_id
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.tenantCode},
             #{item.tenantName},
             #{item.dataSourceKey},
@@ -185,7 +187,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_tenant (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

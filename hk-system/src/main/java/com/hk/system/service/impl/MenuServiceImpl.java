@@ -71,14 +71,15 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
     private MenuConvert menuConvert;
 
     /**
-     * 根据查询条件查询全部菜单，不限制当前用户权限。
+     * 根据查询条件及当前页面列值权限查询菜单。
      *
      * @param query 菜单查询条件
      * @return 菜单列表
      */
     @Override
     public List<Menu> selectMenuList(MenuDTO query) {
-        return menuMapper.selectMenuList(query);
+        return queryWithDataPermission(MenuMapper.class, "selectMenuList",
+                () -> menuMapper.selectMenuList(query));
     }
 
     /**

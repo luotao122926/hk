@@ -54,7 +54,7 @@
 
         </where>
     </select>
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into exception_calendar (<include refid="exceptionCalendarColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.resourceId}, #{item.resourceCode}, #{item.resourceName}, #{item.rule}, #{item.maintenanceHours}, #{item.sourceType}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})

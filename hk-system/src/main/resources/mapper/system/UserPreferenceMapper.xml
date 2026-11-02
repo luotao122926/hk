@@ -24,6 +24,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         user_id,
         preference_key,
         preference_value,
@@ -37,6 +38,7 @@
     </sql>
 
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.userId},
             #{item.preferenceKey},
             #{item.preferenceValue},
@@ -104,8 +106,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List"
-            useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_user_preference (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

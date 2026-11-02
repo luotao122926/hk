@@ -42,9 +42,9 @@
         ORDER BY t.app_name, t.name, t.id ASC
     </select>
 
-    <insert id="save" parameterType="com.hk.job.admin.domain.JobGroup" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO job_group (`app_name`, `name`, `address_type`, `address_list`, `access_token`, `update_time`)
-        values (#{appname}, #{name}, #{addressType}, #{addressList}, #{accessToken}, #{updateTime});
+    <insert id="save" parameterType="com.hk.job.admin.domain.JobGroup">
+        INSERT INTO job_group (id, `app_name`, `name`, `address_type`, `address_list`, `access_token`, `update_time`)
+        values (#{id}, #{appname}, #{name}, #{addressType}, #{addressList}, #{accessToken}, #{updateTime});
     </insert>
 
     <update id="update" parameterType="com.hk.job.admin.domain.JobGroup">

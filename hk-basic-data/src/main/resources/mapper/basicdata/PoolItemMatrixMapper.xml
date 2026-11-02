@@ -76,7 +76,7 @@
 
         </where>
     </select>
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into pool_item_matrix (<include refid="poolItemMatrixColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.poolId}, #{item.poolCode}, #{item.poolName}, #{item.itemId}, #{item.itemCode},

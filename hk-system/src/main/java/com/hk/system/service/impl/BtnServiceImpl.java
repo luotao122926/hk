@@ -35,7 +35,8 @@ public class BtnServiceImpl extends BaseServiceImpl<BtnMapper, Btn, BtnVO> imple
     private PageBtnMapper pageBtnMapper;
 
     public List<Btn> selectBtnList(BtnDTO query) {
-        return btnMapper.selectBtnList(query);
+        return queryWithDataPermission(BtnMapper.class, "selectBtnList",
+                () -> btnMapper.selectBtnList(query));
     }
 
     public List<Btn> selectBtnAll() {

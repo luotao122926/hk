@@ -15,8 +15,8 @@
     <!-- 新增已读记录并忽略重复提交。 -->
     <insert id="insertNoticeRead" parameterType="com.hk.system.domain.NoticeRead">
         insert
-        ignore into sys_notice_read (notice_id, user_id, read_time, notice_title, user_name, nick_name)
-        values (
+        ignore into sys_notice_read (id, notice_id, user_id, read_time, notice_title, user_name, nick_name)
+        values (#{id},
         #{noticeId},
         #{userId},
         sysdate
@@ -72,10 +72,10 @@
 
     <!-- 閹靛綊鍣洪弽鍥唶瀹歌尪顕?-->
     <insert id="insertNoticeReadBatch">
-        insert ignore into sys_notice_read (notice_id, user_id, read_time, notice_title, user_name, nick_name)
+        insert ignore into sys_notice_read (id, notice_id, user_id, read_time, notice_title, user_name, nick_name)
         values
         <foreach collection="list" item="item" separator=",">
-            (#{item.noticeId}, #{item.userId}, sysdate(), #{item.noticeTitle}, #{item.userName}, #{item.nickName})
+            (#{item.id}, #{item.noticeId}, #{item.userId}, sysdate(), #{item.noticeTitle}, #{item.userName}, #{item.nickName})
         </foreach>
     </insert>
 
@@ -111,6 +111,7 @@
     </select>
 
     <sql id="batchInsertColumns">
+        id,
         notice_id,
         user_id,
         read_time,
@@ -124,6 +125,7 @@
         nick_name
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.noticeId},
             #{item.userId},
             #{item.readTime},
@@ -184,7 +186,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_notice_read (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

@@ -20,14 +20,13 @@
         t.update_time
     </sql>
 
-    <insert id="saveOrUpdate" parameterType="com.hk.job.admin.domain.JobLogReport" useGeneratedKeys="true"
-            keyProperty="id">
-        INSERT INTO job_log_report (`trigger_day`,
+    <insert id="saveOrUpdate" parameterType="com.hk.job.admin.domain.JobLogReport">
+        INSERT INTO job_log_report (id, `trigger_day`,
                                     `running_count`,
                                     `suc_count`,
                                     `fail_count`,
                                     `update_time`)
-        VALUES (#{triggerDay},
+        VALUES (#{id}, #{triggerDay},
                 #{runningCount},
                 #{sucCount},
                 #{failCount},

@@ -42,6 +42,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         role_id,
         scope_name,
         data_scope,
@@ -58,6 +59,7 @@
     </sql>
 
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.roleId},
             #{item.scopeName},
             #{item.dataScope},
@@ -129,7 +131,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="list.id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into sys_data_scope
         (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">

@@ -2,15 +2,19 @@ package com.hk.system.controller;
 
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.page.TableDataInfo;
+import com.hk.common.core.mybatis.service.BaseServiceImpl.PermissionQueryExecutor;
 import com.hk.common.file.log.FileOperationLogQuery;
 import com.hk.common.file.log.FileOperationLogService;
 import com.hk.common.file.log.FileOperationLogVO;
+import com.hk.common.file.mapper.FileOperationLogMapper;
+import org.apache.ibatis.session.SqlSessionFactory;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 文件操作日志查询接口。
@@ -22,11 +26,14 @@ import java.util.List;
 @RequestMapping("/fileOperationLog")
 public class FileOperationLogController extends BaseController {
 
-    /**
-     * 文件操作日志服务。
-     */
     @Resource
     private FileOperationLogService fileOperationLogService;
+
+    @Resource
+    private PermissionQueryExecutor permissionQueryExecutor;
+
+    @Resource
+    private SqlSessionFactory sqlSessionFactory;
 
     /**
      * 分页查询文件操作日志。
@@ -37,7 +44,9 @@ public class FileOperationLogController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(FileOperationLogQuery query) {
         startPage();
-        List<FileOperationLogVO> rows = fileOperationLogService.selectList(query);
+        List<FileOperationLogVO> rows = permissionQueryExecutor.execute(sqlSessionFactory.getConfiguration(),
+                FileOperationLogMapper.class, "selectFileOperationLogList", null, null, Map.of(),
+                () -> fileOperationLogService.selectList(query));
         return getDataTable(rows);
     }
 }

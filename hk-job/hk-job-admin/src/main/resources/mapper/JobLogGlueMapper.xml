@@ -29,15 +29,15 @@
         t.job_name
     </sql>
 
-    <insert id="save" parameterType="com.hk.job.admin.domain.JobLogGlue" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO job_logglue (`job_id`,
+    <insert id="save" parameterType="com.hk.job.admin.domain.JobLogGlue">
+        INSERT INTO job_logglue (id, `job_id`,
                                  `glue_type`,
                                  `glue_source`,
                                  `glue_remark`,
                                  `create_time`,
                                  `update_time`,
                                  `remark`, job_name)
-        VALUES (#{jobId},
+        VALUES (#{id}, #{jobId},
                 #{glueType},
                 #{glueSource},
                 #{glueRemark},

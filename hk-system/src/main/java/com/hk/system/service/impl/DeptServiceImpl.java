@@ -47,7 +47,8 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
      */
     @Override
     public List<Dept> selectDeptList(DeptDTO dept) {
-        return deptMapper.selectDeptList(dept);
+        return queryWithDataPermission(DeptMapper.class, "selectDeptList",
+                () -> deptMapper.selectDeptList(dept));
     }
 
     /**
@@ -58,7 +59,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
      */
     @Override
     public List<TreeSelect> selectDeptTreeList(DeptDTO dept) {
-        List<Dept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
+        List<Dept> depts = deptMapper.selectDeptList(dept);
         return buildDeptTreeSelect(depts);
     }
 

@@ -30,6 +30,7 @@
         remark
     </sql>
     <sql id="batchInsertColumns">
+        id,
         data_source_key,
         url,
         username,
@@ -46,6 +47,7 @@
         remark
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.dataSourceKey},
             #{item.url},
             #{item.username},
@@ -148,7 +150,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_data_source_config (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

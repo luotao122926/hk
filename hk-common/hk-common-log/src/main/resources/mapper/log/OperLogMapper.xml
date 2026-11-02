@@ -97,12 +97,12 @@
     <update id="cleanOperLog">
         truncate table sys_oper_log
     </update>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
-        insert into sys_oper_log (title, business_type, method, request_method, operator_type, oper_name, dept_name,
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_oper_log (id, title, business_type, method, request_method, operator_type, oper_name, dept_name,
         oper_url, oper_ip, oper_location, oper_param, json_result, status, error_msg, oper_time, cost_time, create_by,
         create_time, update_by, update_time, remark) values
         <foreach collection="list" item="item" separator=",">
-            (#{item.title}, #{item.businessType}, #{item.method}, #{item.requestMethod}, #{item.operatorType},
+            (#{item.id}, #{item.title}, #{item.businessType}, #{item.method}, #{item.requestMethod}, #{item.operatorType},
             #{item.operName}, #{item.deptName}, #{item.operUrl}, #{item.operIp}, #{item.operLocation},
             #{item.operParam}, #{item.jsonResult}, #{item.status}, #{item.errorMsg}, #{item.operTime}, #{item.costTime},
             #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})

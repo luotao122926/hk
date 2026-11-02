@@ -31,7 +31,8 @@ public class OperLogServiceImpl extends BaseServiceImpl<OperLogMapper, OperLog, 
      */
     @Override
     public List<OperLogVO> selectOperLogList(OperLogDTO query) {
-        return operLogMapper.selectOperLogList(query);
+        return queryWithDataPermission(OperLogMapper.class, "selectOperLogList",
+                () -> operLogMapper.selectOperLogList(query));
     }
 
     /**

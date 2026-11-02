@@ -53,6 +53,7 @@
     </select>
 
     <sql id="batchInsertColumns">
+        id,
         notice_title,
         notice_type,
         notice_content,
@@ -68,6 +69,7 @@
         remark
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.noticeTitle},
             #{item.noticeType},
             #{item.noticeContent},
@@ -122,7 +124,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_notice (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

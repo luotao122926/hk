@@ -63,6 +63,7 @@
         u.dept_name
     </sql>
     <sql id="batchInsertColumns">
+        id,
         dept_id,
         user_name,
         user_type,
@@ -126,7 +127,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.deptId},
+            (#{item.id}, #{item.deptId},
             #{item.userName},
             #{item.userType},
             #{item.nickName},

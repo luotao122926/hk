@@ -36,6 +36,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         item_id,
         item_code,
         item_name,
@@ -51,7 +52,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.itemId},
+            (#{item.id}, #{item.itemId},
             #{item.itemCode},
             #{item.itemName},
             #{item.materialType},

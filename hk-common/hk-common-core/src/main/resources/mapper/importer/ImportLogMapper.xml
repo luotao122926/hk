@@ -22,6 +22,7 @@
         error_log
     </sql>
     <sql id="batchInsertColumns">
+        id,
         business_type,
         total_count,
         error_count,
@@ -34,6 +35,7 @@
         remark
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.businessType},
         #{item.totalCount},
         #{item.errorCount},
@@ -45,7 +47,7 @@
             #{item.updateTime},
             #{item.remark}
     </sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_import_log (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

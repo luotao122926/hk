@@ -101,6 +101,7 @@
     </update>
 
     <sql id="batchInsertColumns">
+        id,
         dict_sort,
         dict_label,
         dict_value,
@@ -118,6 +119,7 @@
         dict_type_name
     </sql>
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.dictSort},
             #{item.dictLabel},
             #{item.dictValue},
@@ -196,7 +198,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_dict_data (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

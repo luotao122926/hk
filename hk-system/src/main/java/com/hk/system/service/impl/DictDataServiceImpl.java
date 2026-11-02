@@ -40,7 +40,8 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
      */
     @Override
     public List<DictData> selectDictDataList(DictDataDTO dictData) {
-        return dictDataMapper.selectDictDataList(dictData);
+        return queryWithDataPermission(DictDataMapper.class, "selectDictDataList",
+                () -> dictDataMapper.selectDictDataList(dictData));
     }
 
     /**

@@ -235,7 +235,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      */
     @Override
     public List<User> selectAllocatedList(UserDTO user, Long roleId) {
-        return userMapper.selectAllocatedList(user, roleId);
+        return queryWithDataPermission(UserMapper.class, "selectAllocatedList",
+                () -> userMapper.selectAllocatedList(user, roleId));
     }
 
     /**
@@ -246,7 +247,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      */
     @Override
     public List<User> selectUnallocatedList(UserDTO user, Long roleId) {
-        return userMapper.selectUnallocatedList(user, roleId);
+        return queryWithDataPermission(UserMapper.class, "selectUnallocatedList",
+                () -> userMapper.selectUnallocatedList(user, roleId));
     }
 
     /**

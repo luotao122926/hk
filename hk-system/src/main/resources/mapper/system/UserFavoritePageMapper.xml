@@ -78,6 +78,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         user_id,
         system_id,
         menu_id,
@@ -98,7 +99,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.userId},
+            (#{item.id}, #{item.userId},
             #{item.systemId},
             #{item.menuId},
             #{item.pageId},

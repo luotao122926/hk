@@ -57,7 +57,8 @@ public class TenantServiceImpl extends BaseServiceImpl<TenantMapper, Tenant, Ten
      */
     @Override
     public List<Tenant> selectTenantList(TenantDTO tenant) {
-        return tenantMapper.selectTenantList(tenant);
+        return queryWithDataPermission(TenantMapper.class, "selectTenantList",
+                () -> tenantMapper.selectTenantList(tenant));
     }
 
     /**

@@ -98,7 +98,8 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
 
     @Override
     public List<Role> selectRoleList(RoleDTO role) {
-        return roleMapper.selectRoleList(role);
+        return queryWithDataPermission(RoleMapper.class, "selectRoleList",
+                () -> roleMapper.selectRoleList(role));
     }
 
     @Override
@@ -130,7 +131,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
 
     @Override
     public List<Role> selectRoleAll() {
-        return SpringUtils.getAopProxy(this).selectRoleList(new RoleDTO());
+        return roleMapper.selectRoleList(new RoleDTO());
     }
 
     @Override

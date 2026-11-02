@@ -62,7 +62,8 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
 
     @Override
     public List<System> selectSystemList(SystemDTO system) {
-        return systemMapper.selectSystemList(system);
+        return queryWithDataPermission(SystemMapper.class, "selectSystemList",
+                () -> systemMapper.selectSystemList(system));
     }
 
     @Override

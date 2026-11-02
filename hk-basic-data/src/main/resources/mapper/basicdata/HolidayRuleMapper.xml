@@ -49,7 +49,7 @@
 
         </where>
     </select>
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into holiday_rule (<include refid="holidayRuleColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.orgId}, #{item.orgCode}, #{item.orgName}, #{item.holidayRule}, #{item.isHolidayFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})

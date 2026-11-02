@@ -61,6 +61,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        id,
         data_scope_id,
         page_id,
         page_name,
@@ -84,6 +85,7 @@
     </sql>
 
     <sql id="batchInsertValues">
+        #{item.id},
         #{item.dataScopeId},
             #{item.pageId},
             #{item.pageName},
@@ -202,7 +204,7 @@
         </include>
     </sql>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="list.id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into sys_data_scope_column
         (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">

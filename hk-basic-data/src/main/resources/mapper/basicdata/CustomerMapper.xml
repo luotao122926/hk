@@ -27,10 +27,12 @@
     <resultMap id="CustomerVOResult" type="com.hk.basicdata.domain.vo.CustomerVO" extends="CustomerResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="customerColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.customerCode},
@@ -130,7 +132,7 @@
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into `customer` (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
