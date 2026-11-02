@@ -36,7 +36,7 @@ export function useNoticeReadUsers() {
     async function openDialog(notice: NoticeRow) {
         currentNotice.value = notice
         title.value = notice.noticeTitle || '公告'
-        query.noticeId = String(notice.id || '')
+        query.noticeId = String(notice.noticeId || '')
         query.searchValue = ''
         query.pageNum = 1
         open.value = true

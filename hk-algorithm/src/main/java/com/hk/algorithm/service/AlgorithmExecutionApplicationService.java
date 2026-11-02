@@ -105,15 +105,15 @@ public class AlgorithmExecutionApplicationService {
      */
     private AlgorithmSubmitResult submit(AlgorithmExecutionLog execution) {
         AlgorithmMessage message = new AlgorithmMessage();
-        message.setExecutionId(execution.getId());
+        message.setExecutionId(execution.getExecutionId());
         message.setScene(AlgorithmMessageScene.SUBMITTED);
         try {
             messageService.send(execution, message);
         } catch (RuntimeException exception) {
-            executionService.completeAssemblyFailure(execution.getId(), trim(exception.getMessage()));
+            executionService.completeAssemblyFailure(execution.getExecutionId(), trim(exception.getMessage()));
             throw new ServiceException("算法消息失败：" + exception.getMessage());
         }
-        return new AlgorithmSubmitResult(execution.getId(), execution.getExecutionStatus());
+        return new AlgorithmSubmitResult(execution.getExecutionId(), execution.getExecutionStatus());
     }
 
     /**
@@ -127,7 +127,7 @@ public class AlgorithmExecutionApplicationService {
         try {
             executionPipeline.prepareInput(execution, businessData);
         } catch (Exception exception) {
-            executionService.completeAssemblyFailure(execution.getId(), trim(exception.getMessage()));
+            executionService.completeAssemblyFailure(execution.getExecutionId(), trim(exception.getMessage()));
             throw new ServiceException("算法输入文件处理失败：" + exception.getMessage());
         }
     }
@@ -168,8 +168,8 @@ public class AlgorithmExecutionApplicationService {
             AlgorithmInputType inputType,
             AlgorithmExecutionConfig config) {
         AlgorithmExecutionLog execution = new AlgorithmExecutionLog();
-        execution.setId(executionId);
-        execution.setConfigId(config.getId());
+        execution.setExecutionId(executionId);
+        execution.setConfigId(config.getConfigId());
         execution.setAlgorithmCode(config.getAlgorithmCode());
         execution.setBusinessType(businessType.getCode());
         execution.setInputType(inputType.getCode());

@@ -15,11 +15,10 @@ import java.util.Date;
 @Getter
 @Setter
 public class OperLogVO extends BaseVO {
-
     /**
      * 操作日志标识。
      */
-    private Long id;
+    private Long operId;
 
     /**
      * 操作模块标题。

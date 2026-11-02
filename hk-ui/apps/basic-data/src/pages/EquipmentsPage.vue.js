@@ -1,5 +1,4 @@
-/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
-/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
+/// <reference types="C:/project/hk/hk-ui/node_modules/.vue-global-types/vue_3.5_0.d.ts" />
 import {runtimeEnv} from '@hk/config/runtime';
 import {onMounted} from 'vue';
 import {formatDisplayTime, showNotice} from '@hk/core';
@@ -10,7 +9,6 @@ import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQ
 import SystemExcelActions from '../../../system/src/components/SystemExcelActions.vue';
 import {useEquipments} from '../composables/useEquipments';
 
-const {defineProps, withDefaults,} = {};
 const {
     loading,
     saving,
@@ -50,26 +48,17 @@ async function handleDelete(id, equipmentName) {
 }
 
 onMounted(fetchEquipments);
+debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {embedded: false};
-void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
+    ...{},
 };
+let __VLS_elements;
 let __VLS_components;
-let __VLS_intrinsics;
 let __VLS_directives;
-void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
-// @ts-ignore
-__VLS_withDotValue(runtimeEnv, {});
-// @ts-ignore
-__VLS_withDotValue(loading, {});
-// @ts-ignore
-__VLS_withDotValue(hasRows, {});
-// @ts-ignore
-__VLS_withDotValue(query, {});
-void {};
 /** @type {__VLS_StyleScopedClasses['equipment-page__header']} */
 ;
 /** @type {__VLS_StyleScopedClasses['equipment-page__header']} */
@@ -102,10 +91,325 @@ void {};
 ;
 /** @type {__VLS_StyleScopedClasses['equipment-filter-band__actions']} */
 ;
-__VLS_asFunctionalElement1(__VLS_intrinsics.main, __VLS_intrinsics.main)({
+__VLS_asFunctionalElement(__VLS_elements.main, __VLS_elements.main)({
     ...{class: ({'is-embedded': props.embedded})},
     ...{class: "equipment-page basic-data-page system-standard-page"},
 });
+if (!props.embedded) {
+    __VLS_asFunctionalElement(__VLS_elements.header, __VLS_elements.header)({
+        ...{class: "equipment-page__header"},
+    });
+    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({});
+    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+    __VLS_asFunctionalElement(__VLS_elements.h1, __VLS_elements.h1)({});
+    __VLS_asFunctionalElement(__VLS_elements.p, __VLS_elements.p)({});
+    const __VLS_0 = {}.SystemButton;
+    /** @type {[typeof __VLS_components.SystemButton, typeof __VLS_components.SystemButton, ]} */
+    ;
+    // @ts-ignore
+    SystemButton;
+    // @ts-ignore
+    const __VLS_1 = __VLS_asFunctionalComponent(__VLS_0, new __VLS_0({
+        ...{'onClick': {}},
+        variant: "primary",
+    }));
+    const __VLS_2 = __VLS_1({
+        ...{'onClick': {}},
+        variant: "primary",
+    }, ...__VLS_functionalComponentArgsRest(__VLS_1));
+    let __VLS_4;
+    let __VLS_5;
+    const __VLS_6 = ({click: {}},
+        {onClick: (__VLS_ctx.openCreateForm)});
+    const {default: __VLS_7} = __VLS_3.slots;
+    // @ts-ignore
+    [openCreateForm,];
+    var __VLS_3;
+}
+__VLS_asFunctionalElement(__VLS_elements.section, __VLS_elements.section)({
+    ...{class: "equipment-filter-band hk-panel basic-data-toolbar system-standard-filter-panel"},
+});
+/** @type {[typeof SystemDynamicQueryBar, typeof SystemDynamicQueryBar, ]} */
+;
+// @ts-ignore
+const __VLS_8 = __VLS_asFunctionalComponent(SystemDynamicQueryBar, new SystemDynamicQueryBar({
+    ...{'onReset': {}},
+    ...{'onSearch': {}},
+    enumServicePrefix: (__VLS_ctx.runtimeEnv.prefixes.basicData),
+    loading: (__VLS_ctx.loading),
+    query: (__VLS_ctx.query),
+}));
+const __VLS_9 = __VLS_8({
+    ...{'onReset': {}},
+    ...{'onSearch': {}},
+    enumServicePrefix: (__VLS_ctx.runtimeEnv.prefixes.basicData),
+    loading: (__VLS_ctx.loading),
+    query: (__VLS_ctx.query),
+}, ...__VLS_functionalComponentArgsRest(__VLS_8));
+let __VLS_11;
+let __VLS_12;
+const __VLS_13 = ({reset: {}},
+    {onReset: (__VLS_ctx.handleReset)});
+const __VLS_14 = ({search: {}},
+    {onSearch: (__VLS_ctx.handleSearch)});
+const {default: __VLS_15} = __VLS_10.slots;
+// @ts-ignore
+[runtimeEnv, loading, query, handleReset, handleSearch,];
+{
+    const {actions: __VLS_16} = __VLS_10.slots;
+    const __VLS_17 = {}.SystemButton;
+    /** @type {[typeof __VLS_components.SystemButton, typeof __VLS_components.SystemButton, ]} */
+    ;
+    // @ts-ignore
+    SystemButton;
+    // @ts-ignore
+    const __VLS_18 = __VLS_asFunctionalComponent(__VLS_17, new __VLS_17({
+        ...{'onClick': {}},
+        dataButtonName: "新增",
+        variant: "primary",
+    }));
+    const __VLS_19 = __VLS_18({
+        ...{'onClick': {}},
+        dataButtonName: "新增",
+        variant: "primary",
+    }, ...__VLS_functionalComponentArgsRest(__VLS_18));
+    let __VLS_21;
+    let __VLS_22;
+    const __VLS_23 = ({click: {}},
+        {onClick: (__VLS_ctx.openCreateForm)});
+    const {default: __VLS_24} = __VLS_20.slots;
+    // @ts-ignore
+    [openCreateForm,];
+    var __VLS_20;
+}
+{
+    const {moreActions: __VLS_25} = __VLS_10.slots;
+    /** @type {[typeof SystemExcelActions, ]} */
+    ;
+    // @ts-ignore
+    const __VLS_26 = __VLS_asFunctionalComponent(SystemExcelActions, new SystemExcelActions({
+        ...{'onImported': {}},
+        hasRows: (__VLS_ctx.hasRows),
+        query: (__VLS_ctx.query),
+        businessType: "equipment",
+        embedded: true,
+        filename: "设备.xlsx",
+        serviceName: "basic-data",
+        updateSupport: true,
+    }));
+    const __VLS_27 = __VLS_26({
+        ...{'onImported': {}},
+        hasRows: (__VLS_ctx.hasRows),
+        query: (__VLS_ctx.query),
+        businessType: "equipment",
+        embedded: true,
+        filename: "设备.xlsx",
+        serviceName: "basic-data",
+        updateSupport: true,
+    }, ...__VLS_functionalComponentArgsRest(__VLS_26));
+    let __VLS_29;
+    let __VLS_30;
+    const __VLS_31 = ({imported: {}},
+        {onImported: (__VLS_ctx.fetchEquipments)});
+    // @ts-ignore
+    [query, hasRows, fetchEquipments,];
+    var __VLS_28;
+}
+var __VLS_10;
+__VLS_asFunctionalElement(__VLS_elements.section, __VLS_elements.section)({
+    ...{class: "equipment-results hk-panel basic-data-results system-standard-results-panel"},
+});
+__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    ...{class: "equipment-table-wrap basic-data-table-wrap system-table-layout-wrap"},
+});
+__VLS_asFunctionalElement(__VLS_elements.table, __VLS_elements.table)({
+    ...{class: "equipment-table"},
+});
+__VLS_asFunctionalElement(__VLS_elements.thead, __VLS_elements.thead)({});
+__VLS_asFunctionalElement(__VLS_elements.tr, __VLS_elements.tr)({});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    'data-column-code': "id",
+});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    'data-column-code': "equipmentCode",
+});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    'data-column-code': "equipmentName",
+});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    'data-column-code': "arrivalTime",
+});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    'data-column-code': "status",
+});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    'data-column-code': "createTime",
+});
+__VLS_asFunctionalElement(__VLS_elements.th, __VLS_elements.th)({
+    ...{class: "equipment-table__operation system-table-operation-column"},
+});
+__VLS_asFunctionalElement(__VLS_elements.tbody, __VLS_elements.tbody)({});
+for (const [row] of __VLS_getVForSourceType((__VLS_ctx.rows))) {
+    // @ts-ignore
+    [rows,];
+    __VLS_asFunctionalElement(__VLS_elements.tr, __VLS_elements.tr)({
+        key: (row.id),
+    });
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
+    (row.id);
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
+    (row.equipmentCode);
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
+    (row.equipmentName);
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
+    (__VLS_ctx.formatDisplayTime(row.arrivalTime) || '-');
+    // @ts-ignore
+    [formatDisplayTime,];
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
+    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+        ...{class: (row.status === '0' ? 'is-enabled' : 'is-disabled')},
+        ...{class: "equipment-status"},
+    });
+    (row.status === '0' ? '启用' : '停用');
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({});
+    (__VLS_ctx.formatDisplayTime(row.createTime) || '-');
+    // @ts-ignore
+    [formatDisplayTime,];
+    __VLS_asFunctionalElement(__VLS_elements.td, __VLS_elements.td)({
+        ...{class: "system-table-operation-cell"},
+    });
+    const __VLS_33 = {}.SystemRowActions;
+    /** @type {[typeof __VLS_components.SystemRowActions, typeof __VLS_components.SystemRowActions, ]} */
+    ;
+    // @ts-ignore
+    SystemRowActions;
+    // @ts-ignore
+    const __VLS_34 = __VLS_asFunctionalComponent(__VLS_33, new __VLS_33({}));
+    const __VLS_35 = __VLS_34({}, ...__VLS_functionalComponentArgsRest(__VLS_34));
+    const {default: __VLS_37} = __VLS_36.slots;
+    const __VLS_38 = {}.SystemButton;
+    /** @type {[typeof __VLS_components.SystemButton, typeof __VLS_components.SystemButton, ]} */
+    ;
+    // @ts-ignore
+    SystemButton;
+    // @ts-ignore
+    const __VLS_39 = __VLS_asFunctionalComponent(__VLS_38, new __VLS_38({
+        ...{'onClick': {}},
+        dataButtonName: "编辑",
+        variant: "ghost",
+    }));
+    const __VLS_40 = __VLS_39({
+        ...{'onClick': {}},
+        dataButtonName: "编辑",
+        variant: "ghost",
+    }, ...__VLS_functionalComponentArgsRest(__VLS_39));
+    let __VLS_42;
+    let __VLS_43;
+    const __VLS_44 = ({click: {}},
+        {
+            onClick: (...[$event]) => {
+                __VLS_ctx.openEditForm(row.id || '');
+                // @ts-ignore
+                [openEditForm,];
+            }
+        });
+    const {default: __VLS_45} = __VLS_41.slots;
+    var __VLS_41;
+    const __VLS_46 = {}.SystemButton;
+    /** @type {[typeof __VLS_components.SystemButton, typeof __VLS_components.SystemButton, ]} */
+    ;
+    // @ts-ignore
+    SystemButton;
+    // @ts-ignore
+    const __VLS_47 = __VLS_asFunctionalComponent(__VLS_46, new __VLS_46({
+        ...{'onClick': {}},
+        dataButtonName: "删除",
+        variant: "danger",
+    }));
+    const __VLS_48 = __VLS_47({
+        ...{'onClick': {}},
+        dataButtonName: "删除",
+        variant: "danger",
+    }, ...__VLS_functionalComponentArgsRest(__VLS_47));
+    let __VLS_50;
+    let __VLS_51;
+    const __VLS_52 = ({click: {}},
+        {
+            onClick: (...[$event]) => {
+                __VLS_ctx.handleDelete(row.id || 0, row.equipmentName);
+                // @ts-ignore
+                [handleDelete,];
+            }
+        });
+    const {default: __VLS_53} = __VLS_49.slots;
+    var __VLS_49;
+    var __VLS_36;
+}
+if (__VLS_ctx.loading) {
+    // @ts-ignore
+    [loading,];
+    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+        ...{class: "equipment-empty"},
+    });
+} else if (!__VLS_ctx.hasRows) {
+    // @ts-ignore
+    [hasRows,];
+    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+        ...{class: "equipment-empty"},
+    });
+}
+/** @type {[typeof SystemPagination, ]} */
+;
+// @ts-ignore
+const __VLS_54 = __VLS_asFunctionalComponent(SystemPagination, new SystemPagination({
+    ...{'onChange': {}},
+    pageNum: (__VLS_ctx.query.pageNum),
+    pageSize: (__VLS_ctx.query.pageSize),
+    total: (__VLS_ctx.total),
+}));
+const __VLS_55 = __VLS_54({
+    ...{'onChange': {}},
+    pageNum: (__VLS_ctx.query.pageNum),
+    pageSize: (__VLS_ctx.query.pageSize),
+    total: (__VLS_ctx.total),
+}, ...__VLS_functionalComponentArgsRest(__VLS_54));
+let __VLS_57;
+let __VLS_58;
+const __VLS_59 = ({change: {}},
+    {onChange: (__VLS_ctx.fetchEquipments)});
+// @ts-ignore
+[query, query, fetchEquipments, total,];
+var __VLS_56;
+/** @type {[typeof EquipmentFormDialog, ]} */
+;
+// @ts-ignore
+const __VLS_61 = __VLS_asFunctionalComponent(EquipmentFormDialog, new EquipmentFormDialog({
+    ...{'onClose': {}},
+    ...{'onSubmit': {}},
+    errorMessage: (__VLS_ctx.dialogError),
+    loading: (__VLS_ctx.saving),
+    modelValue: (__VLS_ctx.formModel),
+    open: (__VLS_ctx.formOpen),
+    title: (__VLS_ctx.formTitle),
+}));
+const __VLS_62 = __VLS_61({
+    ...{'onClose': {}},
+    ...{'onSubmit': {}},
+    errorMessage: (__VLS_ctx.dialogError),
+    loading: (__VLS_ctx.saving),
+    modelValue: (__VLS_ctx.formModel),
+    open: (__VLS_ctx.formOpen),
+    title: (__VLS_ctx.formTitle),
+}, ...__VLS_functionalComponentArgsRest(__VLS_61));
+let __VLS_64;
+let __VLS_65;
+const __VLS_66 = ({close: {}},
+    {onClose: (__VLS_ctx.closeForm)});
+const __VLS_67 = ({submit: {}},
+    {onSubmit: (__VLS_ctx.submitForm)});
+// @ts-ignore
+[dialogError, saving, formModel, formOpen, formTitle, closeForm, submitForm,];
+var __VLS_63;
 /** @type {__VLS_StyleScopedClasses['is-embedded']} */
 ;
 /** @type {__VLS_StyleScopedClasses['equipment-page']} */
@@ -114,43 +418,8 @@ __VLS_asFunctionalElement1(__VLS_intrinsics.main, __VLS_intrinsics.main)({
 ;
 /** @type {__VLS_StyleScopedClasses['system-standard-page']} */
 ;
-if (!props.embedded) {
-    __VLS_asFunctionalElement1(__VLS_intrinsics.header, __VLS_intrinsics.header)({
-        ...{class: "equipment-page__header"},
-    });
-    /** @type {__VLS_StyleScopedClasses['equipment-page__header']} */
-    ;
-    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({});
-    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-    __VLS_asFunctionalElement1(__VLS_intrinsics.h1, __VLS_intrinsics.h1)({});
-    __VLS_asFunctionalElement1(__VLS_intrinsics.p, __VLS_intrinsics.p)({});
-    let __VLS_0;
-    /** @ts-ignore @type { | typeof __VLS_components.SystemButton | typeof __VLS_components.SystemButton} */
-    SystemButton;
-    // @ts-ignore
-    const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
-        // @ts-ignore
-        ...{'onClick': {}}, variant: "primary",
-    }));
-    const __VLS_2 = __VLS_1({
-        ...{'onClick': {}},
-        variant: "primary",
-    }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-    let __VLS_5;
-    const __VLS_6 = {
-        /** @type {typeof __VLS_5.click} */
-        onClick: (__VLS_unwrap(openCreateForm, {})),
-    };
-    void __VLS_6;
-    const {default: __VLS_7} = __VLS_nonNull(__VLS_3.slots);
-    // @ts-ignore
-    [openCreateForm,];
-    var __VLS_3;
-    var __VLS_4;
-}
-__VLS_asFunctionalElement1(__VLS_intrinsics.section, __VLS_intrinsics.section)({
-    ...{class: "equipment-filter-band hk-panel basic-data-toolbar system-standard-filter-panel"},
-});
+/** @type {__VLS_StyleScopedClasses['equipment-page__header']} */
+;
 /** @type {__VLS_StyleScopedClasses['equipment-filter-band']} */
 ;
 /** @type {__VLS_StyleScopedClasses['hk-panel']} */
@@ -159,106 +428,6 @@ __VLS_asFunctionalElement1(__VLS_intrinsics.section, __VLS_intrinsics.section)({
 ;
 /** @type {__VLS_StyleScopedClasses['system-standard-filter-panel']} */
 ;
-const __VLS_8 = SystemDynamicQueryBar || SystemDynamicQueryBar;
-// @ts-ignore
-const __VLS_9 = __VLS_asFunctionalComponent1(__VLS_8, new __VLS_8({
-    // @ts-ignore
-    ...{'onReset': {}}, ...{'onSearch': {}},
-    enumServicePrefix: (runtimeEnv.value.prefixes.basicData),
-    loading: (loading.value),
-    query: (query.value),
-}));
-const __VLS_10 = __VLS_9({
-    ...{'onReset': {}},
-    ...{'onSearch': {}},
-    enumServicePrefix: (runtimeEnv.value.prefixes.basicData),
-    loading: (loading.value),
-    query: (query.value),
-}, ...__VLS_functionalComponentArgsRest(__VLS_9));
-let __VLS_13;
-const __VLS_14 = {
-    /** @type {typeof __VLS_13.reset} */
-    onReset: (handleReset),
-};
-void __VLS_14;
-const __VLS_15 = {
-    /** @type {typeof __VLS_13.search} */
-    onSearch: (handleSearch),
-};
-void __VLS_15;
-const {default: __VLS_16} = __VLS_nonNull(__VLS_11.slots);
-{
-    const {actions: __VLS_17} = __VLS_nonNull(__VLS_11.slots);
-    let __VLS_18;
-    /** @ts-ignore @type { | typeof __VLS_components.SystemButton | typeof __VLS_components.SystemButton} */
-    SystemButton;
-    // @ts-ignore
-    const __VLS_19 = __VLS_asFunctionalComponent1(__VLS_18, new __VLS_18({
-        // @ts-ignore
-        ...{'onClick': {}}, dataButtonName: "新增", variant: "primary",
-    }));
-    const __VLS_20 = __VLS_19({
-        ...{'onClick': {}},
-        dataButtonName: "新增",
-        variant: "primary",
-    }, ...__VLS_functionalComponentArgsRest(__VLS_19));
-    let __VLS_23;
-    const __VLS_24 = {
-        /** @type {typeof __VLS_23.click} */
-        onClick: (__VLS_unwrap(openCreateForm, {})),
-    };
-    void __VLS_24;
-    const {default: __VLS_25} = __VLS_nonNull(__VLS_21.slots);
-    // @ts-ignore
-    [openCreateForm, runtimeEnv, loading, query,];
-    var __VLS_21;
-    var __VLS_22;
-    // @ts-ignore
-    [];
-}
-{
-    const {moreActions: __VLS_26} = __VLS_nonNull(__VLS_11.slots);
-    const __VLS_27 = SystemExcelActions;
-    // @ts-ignore
-    const __VLS_28 = __VLS_asFunctionalComponent1(__VLS_27, new __VLS_27({
-        // @ts-ignore
-        ...{'onImported': {}},
-        hasRows: (hasRows.value),
-        query: (query.value),
-        businessType: "equipment",
-        embedded: true,
-        filename: "设备.xlsx",
-        serviceName: "basic-data",
-        updateSupport: true,
-    }));
-    const __VLS_29 = __VLS_28({
-        ...{'onImported': {}},
-        hasRows: (hasRows.value),
-        query: (query.value),
-        businessType: "equipment",
-        embedded: true,
-        filename: "设备.xlsx",
-        serviceName: "basic-data",
-        updateSupport: true,
-    }, ...__VLS_functionalComponentArgsRest(__VLS_28));
-    let __VLS_32;
-    const __VLS_33 = {
-        /** @type {typeof __VLS_32.imported} */
-        onImported: (__VLS_unwrap(fetchEquipments, {})),
-    };
-    void __VLS_33;
-    var __VLS_30;
-    var __VLS_31;
-    // @ts-ignore
-    [query, hasRows, fetchEquipments,];
-}
-// @ts-ignore
-[];
-var __VLS_11;
-var __VLS_12;
-__VLS_asFunctionalElement1(__VLS_intrinsics.section, __VLS_intrinsics.section)({
-    ...{class: "equipment-results hk-panel basic-data-results system-standard-results-panel"},
-});
 /** @type {__VLS_StyleScopedClasses['equipment-results']} */
 ;
 /** @type {__VLS_StyleScopedClasses['hk-panel']} */
@@ -267,217 +436,26 @@ __VLS_asFunctionalElement1(__VLS_intrinsics.section, __VLS_intrinsics.section)({
 ;
 /** @type {__VLS_StyleScopedClasses['system-standard-results-panel']} */
 ;
-__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-    ...{class: "equipment-table-wrap basic-data-table-wrap system-table-layout-wrap"},
-});
 /** @type {__VLS_StyleScopedClasses['equipment-table-wrap']} */
 ;
 /** @type {__VLS_StyleScopedClasses['basic-data-table-wrap']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-table-layout-wrap']} */
 ;
-__VLS_asFunctionalElement1(__VLS_intrinsics.table, __VLS_intrinsics.table)({
-    ...{class: "equipment-table"},
-});
 /** @type {__VLS_StyleScopedClasses['equipment-table']} */
 ;
-__VLS_asFunctionalElement1(__VLS_intrinsics.thead, __VLS_intrinsics.thead)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.tr, __VLS_intrinsics.tr)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
-    'data-column-code': "equipmentCode",
-});
-__VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
-    'data-column-code': "equipmentName",
-});
-__VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
-    'data-column-code': "arrivalTime",
-});
-__VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
-    'data-column-code': "status",
-});
-__VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
-    'data-column-code': "createTime",
-});
-__VLS_asFunctionalElement1(__VLS_intrinsics.th, __VLS_intrinsics.th)({
-    ...{class: "equipment-table__operation system-table-operation-column"},
-});
 /** @type {__VLS_StyleScopedClasses['equipment-table__operation']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-table-operation-column']} */
 ;
-__VLS_asFunctionalElement1(__VLS_intrinsics.tbody, __VLS_intrinsics.tbody)({});
-const __VLS_34 = __VLS_tryAsConstant((__VLS_unwrap(rows, {})));
-for (const [row] of __VLS_vFor(__VLS_nonNull(__VLS_34))) {
-    __VLS_asFunctionalElement1(__VLS_intrinsics.tr, __VLS_intrinsics.tr)({
-        key: (row.id),
-    });
-    __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({});
-    (row.equipmentCode);
-    __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({});
-    (row.equipmentName);
-    __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({});
-    (__VLS_unwrap(formatDisplayTime, {})(row.arrivalTime) || '-');
-    __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({});
-    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
-        ...{class: (row.status === '0' ? 'is-enabled' : 'is-disabled')},
-        ...{class: "equipment-status"},
-    });
-    /** @type {__VLS_StyleScopedClasses['equipment-status']} */
-    ;
-    (row.status === '0' ? '启用' : '停用');
-    __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({});
-    (__VLS_unwrap(formatDisplayTime, {})(row.createTime) || '-');
-    __VLS_asFunctionalElement1(__VLS_intrinsics.td, __VLS_intrinsics.td)({
-        ...{class: "system-table-operation-cell"},
-    });
-    /** @type {__VLS_StyleScopedClasses['system-table-operation-cell']} */
-    ;
-    let __VLS_35;
-    /** @ts-ignore @type { | typeof __VLS_components.SystemRowActions | typeof __VLS_components.SystemRowActions} */
-    SystemRowActions;
-    // @ts-ignore
-    const __VLS_36 = __VLS_asFunctionalComponent1(__VLS_35, new __VLS_35({
-        // @ts-ignore
-    }));
-    const __VLS_37 = __VLS_36({}, ...__VLS_functionalComponentArgsRest(__VLS_36));
-    const {default: __VLS_40} = __VLS_nonNull(__VLS_38.slots);
-    let __VLS_41;
-    /** @ts-ignore @type { | typeof __VLS_components.SystemButton | typeof __VLS_components.SystemButton} */
-    SystemButton;
-    // @ts-ignore
-    const __VLS_42 = __VLS_asFunctionalComponent1(__VLS_41, new __VLS_41({
-        // @ts-ignore
-        ...{'onClick': {}}, dataButtonName: "编辑", variant: "ghost",
-    }));
-    const __VLS_43 = __VLS_42({
-        ...{'onClick': {}},
-        dataButtonName: "编辑",
-        variant: "ghost",
-    }, ...__VLS_functionalComponentArgsRest(__VLS_42));
-    let __VLS_46;
-    const __VLS_47 = {
-        /** @type {typeof __VLS_46.click} */
-        onClick: // @ts-ignore
-            (...[$event]) => {
-                void $event;
-                return (__VLS_unwrap(openEditForm, {})(row.id || ''));
-                // @ts-ignore
-                [rows, formatDisplayTime, formatDisplayTime, openEditForm,];
-            },
-    };
-    void __VLS_47;
-    const {default: __VLS_48} = __VLS_nonNull(__VLS_44.slots);
-    // @ts-ignore
-    [];
-    var __VLS_44;
-    var __VLS_45;
-    let __VLS_49;
-    /** @ts-ignore @type { | typeof __VLS_components.SystemButton | typeof __VLS_components.SystemButton} */
-    SystemButton;
-    // @ts-ignore
-    const __VLS_50 = __VLS_asFunctionalComponent1(__VLS_49, new __VLS_49({
-        // @ts-ignore
-        ...{'onClick': {}}, dataButtonName: "删除", variant: "danger",
-    }));
-    const __VLS_51 = __VLS_50({
-        ...{'onClick': {}},
-        dataButtonName: "删除",
-        variant: "danger",
-    }, ...__VLS_functionalComponentArgsRest(__VLS_50));
-    let __VLS_54;
-    const __VLS_55 = {
-        /** @type {typeof __VLS_54.click} */
-        onClick: // @ts-ignore
-            (...[$event]) => {
-                void $event;
-                return (handleDelete(row.id || 0, row.equipmentName));
-                // @ts-ignore
-                [];
-            },
-    };
-    void __VLS_55;
-    const {default: __VLS_56} = __VLS_nonNull(__VLS_52.slots);
-    // @ts-ignore
-    [];
-    var __VLS_52;
-    var __VLS_53;
-    // @ts-ignore
-    [];
-    var __VLS_38;
-    // @ts-ignore
-    [];
-}
-if (loading.value) {
-    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-        ...{class: "equipment-empty"},
-    });
-    /** @type {__VLS_StyleScopedClasses['equipment-empty']} */
-    ;
-} else if (!hasRows.value) {
-    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-        ...{class: "equipment-empty"},
-    });
-    /** @type {__VLS_StyleScopedClasses['equipment-empty']} */
-    ;
-}
-const __VLS_57 = SystemPagination;
-// @ts-ignore
-const __VLS_58 = __VLS_asFunctionalComponent1(__VLS_57, new __VLS_57({
-    // @ts-ignore
-    ...{'onChange': {}},
-    pageNum: (query.value.pageNum),
-    pageSize: (query.value.pageSize),
-    total: (__VLS_unwrap(total, {})),
-}));
-const __VLS_59 = __VLS_58({
-    ...{'onChange': {}},
-    pageNum: (query.value.pageNum),
-    pageSize: (query.value.pageSize),
-    total: (__VLS_unwrap(total, {})),
-}, ...__VLS_functionalComponentArgsRest(__VLS_58));
-let __VLS_62;
-const __VLS_63 = {
-    /** @type {typeof __VLS_62.change} */
-    onChange: (__VLS_unwrap(fetchEquipments, {})),
-};
-void __VLS_63;
-var __VLS_60;
-var __VLS_61;
-const __VLS_64 = EquipmentFormDialog;
-// @ts-ignore
-const __VLS_65 = __VLS_asFunctionalComponent1(__VLS_64, new __VLS_64({
-    // @ts-ignore
-    ...{'onClose': {}}, ...{'onSubmit': {}},
-    errorMessage: (__VLS_unwrap(dialogError, {})),
-    loading: (__VLS_unwrap(saving, {})),
-    modelValue: (__VLS_unwrap(formModel, {})),
-    open: (__VLS_unwrap(formOpen, {})),
-    title: (__VLS_unwrap(formTitle, {})),
-}));
-const __VLS_66 = __VLS_65({
-    ...{'onClose': {}},
-    ...{'onSubmit': {}},
-    errorMessage: (__VLS_unwrap(dialogError, {})),
-    loading: (__VLS_unwrap(saving, {})),
-    modelValue: (__VLS_unwrap(formModel, {})),
-    open: (__VLS_unwrap(formOpen, {})),
-    title: (__VLS_unwrap(formTitle, {})),
-}, ...__VLS_functionalComponentArgsRest(__VLS_65));
-let __VLS_69;
-const __VLS_70 = {
-    /** @type {typeof __VLS_69.close} */
-    onClose: (__VLS_unwrap(closeForm, {})),
-};
-void __VLS_70;
-const __VLS_71 = {
-    /** @type {typeof __VLS_69.submit} */
-    onSubmit: (__VLS_unwrap(submitForm, {})),
-};
-void __VLS_71;
-var __VLS_67;
-var __VLS_68;
-// @ts-ignore
-[loading, query, query, hasRows, fetchEquipments, total, dialogError, saving, formModel, formOpen, formTitle, closeForm, submitForm,];
+/** @type {__VLS_StyleScopedClasses['equipment-status']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-table-operation-cell']} */
+;
+/** @type {__VLS_StyleScopedClasses['equipment-empty']} */
+;
+/** @type {__VLS_StyleScopedClasses['equipment-empty']} */
+;
 const __VLS_export = (await import('vue')).defineComponent({
     __typeProps: {},
     props: {},

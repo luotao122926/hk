@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.mapper.ProductGroupMapper">
+    <resultMap id="ProductGroupResult" type="com.hk.basicdata.domain.ProductGroup">
+        <id property="id" column="id"/>
+        <result property="productGroupCode" column="product_group_code"/>
+        <result property="productGroupName" column="product_group_name"/>
+        <result property="customSpecEnabled" column="custom_spec_enabled"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <resultMap id="ProductGroupVOResult" type="com.hk.basicdata.domain.vo.ProductGroupVO" extends="ProductGroupResult"/>
+
+    <sql id="productGroupColumns">
+        id
+        ,
+               product_group_code,
+               product_group_name,
+               custom_spec_enabled,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+    </sql>
+    <sql id="ProductGroupVOColumns">
+        <include refid="productGroupColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        product_group_code
+        , product_group_name, custom_spec_enabled, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.productGroupCode}, #{item.productGroupName}, #{item.customSpecEnabled}, #{item.status},
+            #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        product_group_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupCode}
+        </foreach>
+        end,
+        product_group_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productGroupName}
+        </foreach>
+        end,
+        custom_spec_enabled = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customSpecEnabled}
+        </foreach>
+        end,
+        status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        end,
+        update_by = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
+        end
+    </sql>
+
+    <select id="selectProductGroupList" parameterType="com.hk.basicdata.domain.dto.ProductGroupDTO"
+            resultMap="ProductGroupVOResult">
+        select
+        <include refid="productGroupColumns"/>
+        from product_group
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="productGroupCode != null and productGroupCode != ''">
+                and product_group_code like concat('%', #{productGroupCode}, '%')
+            </if>
+            <if test="productGroupName != null and productGroupName != ''">
+                and product_group_name like concat('%', #{productGroupName}, '%')
+            </if>
+            <if test="customSpecEnabled != null and customSpecEnabled != ''">
+                and custom_spec_enabled = #{customSpecEnabled}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByProductGroupCode" parameterType="java.lang.String" resultMap="ProductGroupVOResult">
+        select
+        <include refid="productGroupColumns"/>
+        from product_group
+        where product_group_code = #{productGroupCode}
+        limit 1
+    </select>
+
+    <select id="selectProductGroupOptions" resultMap="ProductGroupVOResult">
+        select
+        <include refid="productGroupColumns"/>
+        from product_group
+        order by product_group_name asc, id asc
+    </select>
+
+    <select id="countItemsByProductGroupIds" resultType="java.lang.Integer">
+        select count(1)
+        from item
+        where product_group_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countSpecificationsByProductGroupIds" resultType="java.lang.Integer">
+        select count(1)
+        from product_group_specification
+        where product_group_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into product_group (<include refid="batchInsertColumns"/>)
+        values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update product_group
+        set
+        <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<RoleRow>({
-  id: undefined,
+  roleId: undefined,
   roleName: '',
   roleKey: '',
   roleSort: 0,
@@ -30,7 +30,7 @@ const form = reactive<RoleRow>({
 watch(
     () => props.modelValue,
     (value) => {
-      form.id = value.id
+      form.roleId = value.roleId
       form.roleName = value.roleName || ''
       form.roleKey = value.roleKey || ''
       form.roleSort = value.roleSort ?? 0

@@ -4,9 +4,8 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.DeptMapper">
     <resultMap type="com.hk.system.domain.Dept" id="SysDeptResult">
-        <id property="id" column="id"/>
+        <id property="deptId" column="dept_id"/>
         <result property="parentId" column="parent_id"/>
-        <result property="parentDeptName" column="parent_dept_name"/>
         <result property="ancestors" column="ancestors"/>
         <result property="deptName" column="dept_name"/>
         <result property="orderNum" column="order_num"/>
@@ -26,7 +25,7 @@
     <sql id="deptColumns">
         d
         .
-        id
+        dept_id
         ,
                d.parent_id,
                d.ancestors,
@@ -40,7 +39,7 @@
                d.create_by,
                d.create_time,
                d.update_by,
-               d.update_time, d.parent_dept_name
+               d.update_time
     </sql>
     <sql id="DeptVOColumns">
         <include refid="deptColumns"/>
@@ -48,70 +47,65 @@
 
     <sql id="batchInsertColumns">
         parent_id
-        , ancestors, dept_name, order_num, leader, phone, email, status, del_flag, create_by, create_time, parent_dept_name
+        , ancestors, dept_name, order_num, leader, phone, email, status, del_flag, create_by, create_time
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.parentId}, #{item.ancestors}, #{item.deptName}, #{item.orderNum}, #{item.leader}, #{item.phone},
-            #{item.email}, #{item.status}, #{item.delFlag}, #{item.createBy}, current_timestamp, #{item.parentDeptName})
+            #{item.email}, #{item.status}, #{item.delFlag}, #{item.createBy}, current_timestamp)
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        parent_dept_name = case id
+        parent_id = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.parentDeptName}
+            when #{item.deptId} then #{item.parentId}
         </foreach>
         end,
-        parent_id = case id
+        ancestors = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.parentId}
+            when #{item.deptId} then #{item.ancestors}
         </foreach>
         end,
-        ancestors = case id
+        dept_name = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.ancestors}
+            when #{item.deptId} then #{item.deptName}
         </foreach>
         end,
-        dept_name = case id
+        order_num = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.deptName}
+            when #{item.deptId} then #{item.orderNum}
         </foreach>
         end,
-        order_num = case id
+        leader = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.orderNum}
+            when #{item.deptId} then #{item.leader}
         </foreach>
         end,
-        leader = case id
+        phone = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.leader}
+            when #{item.deptId} then #{item.phone}
         </foreach>
         end,
-        phone = case id
+        email = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.phone}
+            when #{item.deptId} then #{item.email}
         </foreach>
         end,
-        email = case id
+        status = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.email}
+            when #{item.deptId} then #{item.status}
         </foreach>
         end,
-        status = case id
+        del_flag = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
+            when #{item.deptId} then #{item.delFlag}
         </foreach>
         end,
-        del_flag = case id
+        update_by = case dept_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.delFlag}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
+            when #{item.deptId} then #{item.updateBy}
         </foreach>
         end,
         update_time = current_timestamp
@@ -122,8 +116,8 @@
         <include refid="deptColumns"/>
         from sys_dept d
         where d.del_flag = '0'
-        <if test="id != null and id != 0">
-            AND id = #{id}
+        <if test="deptId != null and deptId != 0">
+            AND dept_id = #{deptId}
         </if>
         <if test="parentId != null and parentId != 0">
             AND parent_id = #{parentId}
@@ -152,12 +146,12 @@
     </select>
 
     <select id="selectDeptListByRoleId" resultType="java.lang.Long">
-        select d.id
+        select d.dept_id
         from sys_dept d
-        left join sys_role_dept rd on d.id = rd.dept_id
+        left join sys_role_dept rd on d.dept_id = rd.dept_id
         where rd.role_id = #{roleId}
         <if test="deptCheckStrictly">
-            and d.id not in (select d.parent_id from sys_dept d inner join sys_role_dept rd on d.id =
+            and d.dept_id not in (select d.parent_id from sys_dept d inner join sys_role_dept rd on d.dept_id =
             rd.dept_id and rd.role_id = #{roleId})
         </if>
     </select>
@@ -200,18 +194,18 @@
     <update id="updateDeptChildren" parameterType="java.util.List">
         update sys_dept set ancestors =
         <foreach collection="depts" item="item" index="index"
-                 separator=" " open="case id" close="end">
-            when #{item.id} then #{item.ancestors}
+                 separator=" " open="case dept_id" close="end">
+            when #{item.deptId} then #{item.ancestors}
         </foreach>
-        where id in
+        where dept_id in
         <foreach collection="depts" item="item" index="index"
                  separator="," open="(" close=")">
-            #{item.id}
+            #{item.deptId}
         </foreach>
     </update>
 
     <update id="updateDeptStatusNormal" parameterType="java.lang.Long">
-        update sys_dept set status = '0' where id in
+        update sys_dept set status = '0' where dept_id in
         <foreach collection="array" item="deptId" open="(" separator="," close=")">
             #{deptId}
         </foreach>
@@ -220,13 +214,13 @@
     <update id="updateDeptSort" parameterType="com.hk.system.domain.Dept">
         update sys_dept
         set order_num = #{orderNum}
-        where id = #{id}
+        where dept_id = #{deptId}
     </update>
 
     <delete id="deleteDeptById" parameterType="java.lang.Long">
         update sys_dept
         set del_flag = '2'
-        where id = #{deptId}
+        where dept_id = #{deptId}
     </delete>
 
     <insert id="executeBatchInsert">
@@ -239,9 +233,9 @@
         update sys_dept
         set
         <include refid="batchUpdateSet"/>
-        where id in
+        where dept_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.deptId}
         </foreach>
     </update>
 </mapper>

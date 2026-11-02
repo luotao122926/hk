@@ -23,7 +23,7 @@ public class ProfileVO {
     /**
      * 用户标识。
      */
-    private Long id;
+    private Long userId;
 
     /**
      * 用户账号。
@@ -76,7 +76,7 @@ public class ProfileVO {
         if (user == null) {
             return profile;
         }
-        profile.setId(user.getId());
+        profile.setUserId(user.getUserId());
         profile.setUserName(user.getUserName());
         profile.setNickName(user.getNickName());
         profile.setEmail(user.getEmail());

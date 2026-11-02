@@ -126,7 +126,7 @@ function openProfilePage() {
 }
 
 async function handleToggleStatus(userId: string | number) {
-  const row = rows.value.find((item) => item.id === userId)
+  const row = rows.value.find((item) => item.userId === userId)
   if (!row) {
     return
   }
@@ -234,10 +234,10 @@ onMounted(fetchUsers)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.id">
+            <tr v-for="row in rows" :key="row.userId">
               <td v-for="column in visibleUserColumns" :key="column.key">
                 <SystemButton v-if="column.key === 'userName' && canViewUserDetail" data-button-name="详情"
-                              variant="ghost" @click="openDetail(row.id)">
+                              variant="ghost" @click="openDetail(row.userId)">
                   {{ row.userName }}
                 </SystemButton>
                 <span v-else-if="column.key === 'userName'">{{ row.userName || '-' }}</span>
@@ -249,18 +249,18 @@ onMounted(fetchUsers)
               </td>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id)">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.userId)">编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id)">删除
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.userId)">删除
                   </SystemButton>
                   <SystemMoreActions>
-                    <SystemButton data-button-name="启用|停用" variant="ghost" @click="handleToggleStatus(row.id)">
+                    <SystemButton data-button-name="启用|停用" variant="ghost" @click="handleToggleStatus(row.userId)">
                       {{ row.status === '0' ? '停用' : '启用' }}
                     </SystemButton>
                     <SystemButton data-button-name="重置密码" variant="ghost" @click="openPasswordDialog(row)">
                       重置密码
                     </SystemButton>
-                    <SystemButton data-button-name="分配角色" variant="ghost" @click="openRoleDialog(row.id)">
+                    <SystemButton data-button-name="分配角色" variant="ghost" @click="openRoleDialog(row.userId)">
                       分配角色
                     </SystemButton>
                   </SystemMoreActions>

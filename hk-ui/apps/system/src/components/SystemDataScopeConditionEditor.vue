@@ -11,19 +11,19 @@ import {useDataScopeConditionOptions} from '../composables/useDataScopeCondition
 const props = defineProps<{ modelValue: DataScopeCondition; metadata: DataScopeMetadata; disabled: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: DataScopeCondition]; remove: [] }>()
 const column = computed(() => props.metadata.columns.find(item => String(item.pageId) === String(props.modelValue.pageId)
-    && String(item.id) === String(props.modelValue.columnId)))
+    && String(item.columnId) === String(props.modelValue.columnId)))
 const unavailable = computed(() => Boolean(props.modelValue.pageId)
-    && (!props.metadata.pages.some(page => String(page.id) === String(props.modelValue.pageId))
+    && (!props.metadata.pages.some(page => String(page.pageId) === String(props.modelValue.pageId))
         || Boolean(props.modelValue.columnId) && !column.value))
 const pageOptions = computed(() => props.metadata.pages.map(item => ({
-  value: String(item.id),
+  value: String(item.pageId),
   label: item.pageName
 })))
 const columnOptions = computed(() => props.metadata.columns.filter(item => String(item.pageId) === String(props.modelValue.pageId))
-    .map(item => ({value: String(item.id), label: item.columnName})))
+    .map(item => ({value: String(item.columnId), label: item.columnName})))
 const selectedPageId = computed(() => pageOptions.value.some(page => page.value === String(props.modelValue.pageId))
     ? String(props.modelValue.pageId) : null)
-const selectedColumnId = computed(() => column.value ? String(column.value.id) : null)
+const selectedColumnId = computed(() => column.value ? String(column.value.columnId) : null)
 const {options, loading, hasMore, optionError, loadMore, reload} = useDataScopeConditionOptions(props)
 const multi = computed(() => new Set<string>([DataPermissionOperator.IN, DataPermissionOperator.NOT_IN]).has(props.modelValue.operator))
 const noValue = computed(() => new Set<string>([DataPermissionOperator.IS_NULL, DataPermissionOperator.IS_NOT_NULL]).has(props.modelValue.operator))
@@ -80,7 +80,7 @@ function selectPage(value: unknown) {
 }
 
 function selectColumn(value: unknown) {
-  const selected = props.metadata.columns.find(item => String(item.id) === String(value))
+  const selected = props.metadata.columns.find(item => String(item.columnId) === String(value))
   update({
     columnId: value ? String(value) : undefined,
     fieldCode: selected?.columnCode,
@@ -140,8 +140,7 @@ function setValueAt(index: number, value: unknown) {
       <span>过滤值{{
           multi ? '（多个值）' : modelValue.operator === DataPermissionOperator.BETWEEN ? '（开始、结束）' : ''
         }}</span>
-      <SystemPagedSelectField v-if="usesOptions" :disabled="disabled || !modelValue.columnId" :has-more="hasMore"
-                              :loading-more="loading"
+      <SystemPagedSelectField v-if="usesOptions" :disabled="disabled || !modelValue.columnId" :has-more="hasMore" :loading-more="loading"
                               :model-value="selectedValues" :multiple="multi" :options="options"
                               @load-more="loadMore" @update:model-value="setValues"/>
       <div v-else-if="isDate" class="scope-value-pair">
@@ -159,8 +158,7 @@ function setValueAt(index: number, value: unknown) {
         <input :disabled="disabled" :value="modelValue.valueContent[1]" aria-label="结束值" type="number"
                @input="setValueAt(1, ($event.target as HTMLInputElement).value)"/>
       </div>
-      <input v-else :disabled="disabled"
-             :placeholder="multi ? '多个值以逗号分隔' : modelValue.operator === DataPermissionOperator.LIKE ? '使用 % 作为通配符' : '请输入过滤值'"
+      <input v-else :disabled="disabled" :placeholder="multi ? '多个值以逗号分隔' : modelValue.operator === DataPermissionOperator.LIKE ? '使用 % 作为通配符' : '请输入过滤值'"
              :type="dataType === DataType.NUMBER && !multi ? 'number' : 'text'"
              :value="textValue"
              @input="setValues(multi ? ($event.target as HTMLInputElement).value.split(',').map(value => value.trim()) : ($event.target as HTMLInputElement).value)"/>

@@ -126,7 +126,7 @@ public class MessageOutboxServiceImpl extends BaseServiceImpl<MessageOutboxMappe
                 .like(safe.getTopic() != null && !safe.getTopic().isBlank(), MessageOutbox::getTopic, safe.getTopic())
                 .eq(safe.getChannel() != null && !safe.getChannel().isBlank(), MessageOutbox::getChannel, safe.getChannel())
                 .eq(safe.getStatus() != null && !safe.getStatus().isBlank(), MessageOutbox::getStatus, safe.getStatus())
-                .orderByDesc(MessageOutbox::getCreateTime).orderByDesc(MessageOutbox::getId));
+                .orderByDesc(MessageOutbox::getCreateTime).orderByDesc(MessageOutbox::getOutboxId));
     }
 
     /**
@@ -185,7 +185,7 @@ public class MessageOutboxServiceImpl extends BaseServiceImpl<MessageOutboxMappe
     @Override
     public boolean claimFailure(Long outboxId) {
         return mapper.update(null, new LambdaUpdateWrapper<MessageOutbox>()
-                .eq(MessageOutbox::getId, outboxId)
+                .eq(MessageOutbox::getOutboxId, outboxId)
                 .eq(MessageOutbox::getStatus, MessageSendStatus.FAILED.getCode())
                 .set(MessageOutbox::getStatus, MessageSendStatus.SENDING.getCode())
                 .set(MessageOutbox::getErrorMessage, null)

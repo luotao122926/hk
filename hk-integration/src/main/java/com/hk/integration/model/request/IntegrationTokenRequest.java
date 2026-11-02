@@ -7,7 +7,6 @@ package com.hk.integration.model.request;
  * @date 2026-08-04 19:00:00
  */
 public class IntegrationTokenRequest {
-
     /**
      * 第三方系统编码。
      */

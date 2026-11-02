@@ -3,7 +3,7 @@ import {createPost, deletePost, getPost, listPosts, type PostRow, updatePost} fr
 
 function createEmptyPost(): PostRow {
     return {
-        id: undefined,
+        postId: undefined,
         postCode: '',
         postName: '',
         postSort: 0,
@@ -76,7 +76,7 @@ export function useSystemPosts() {
                 throw new Error('请输入岗位顺序')
             }
 
-            if (payload.id) {
+            if (payload.postId) {
                 await updatePost(payload)
             } else {
                 await createPost(payload)

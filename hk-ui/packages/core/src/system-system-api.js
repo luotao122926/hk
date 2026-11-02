@@ -32,7 +32,7 @@ export async function listSystemOptions() {
     const options = await getAllCommonApiOptions('/system/system/options', {}, true);
     return {
         data: options.map(option => ({
-            id: option.value,
+            systemId: option.value,
             systemCode: '',
             systemName: option.label,
             systemType: '0',

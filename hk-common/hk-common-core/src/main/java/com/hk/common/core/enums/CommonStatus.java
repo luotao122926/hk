@@ -1,7 +1,7 @@
 package com.hk.common.core.enums;
 
 /**
- * 全项目通用启停状态枚举，不用于删除标识和业务运行状态。
+ * 基础数据启停状态枚举。
  *
  * @author hk
  * @date 2026-08-20 00:00:00

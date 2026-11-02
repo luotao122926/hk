@@ -1,7 +1,5 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +17,7 @@ public class MenuDTO extends BaseDTO {
     /**
      * 菜单标识。
      */
-    private Long id;
+    private Long menuId;
 
     /**
      * 菜单所属系统上下文，用于维护系统菜单关联。
@@ -40,11 +38,6 @@ public class MenuDTO extends BaseDTO {
      * 父菜单标识。
      */
     private Long parentId;
-
-    /**
-     * 上级菜单名称快照。
-     */
-    private String parentMenuName;
 
     /**
      * 显示顺序。
@@ -75,15 +68,4 @@ public class MenuDTO extends BaseDTO {
      * 菜单图标。
      */
     private String icon;
-
-    /**
-     * 获取通用启停状态，空值由业务默认值或必填约束处理。
-     *
-     * @return 启停状态编码
-     */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
-    }
 }

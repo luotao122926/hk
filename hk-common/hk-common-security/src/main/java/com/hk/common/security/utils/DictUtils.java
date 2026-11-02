@@ -2,17 +2,12 @@ package com.hk.common.security.utils;
 
 import com.alibaba.fastjson2.JSON;
 import com.hk.common.core.constant.CacheConstants;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.redis.service.RedisService;
 import com.hk.system.api.domain.vo.DictCacheVO;
-import com.hk.system.api.domain.vo.DictDataVO;
 
 import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
 /**
  * 字典工具类
@@ -55,34 +50,6 @@ public class DictUtils {
             return dictionary;
         }
         return null;
-    }
-
-    /**
-     * 从共享缓存读取启用字典的有效值，不通过远程接口或数据库补查。
-     *
-     * @param dictType 字典类型编码
-     * @return 去重后的启用字典值
-     * @throws ServiceException 字典缓存未加载、字典停用或无启用选项时抛出
-     */
-    public static Set<String> getRequiredDictValues(String dictType) {
-        DictCacheVO dictionary = getDictCache(dictType);
-        if (dictionary == null) {
-            throw new ServiceException("字典缓存未加载，请在系统字典管理中刷新缓存：" + dictType);
-        }
-        if (!CommonStatus.ENABLED.getCode().equals(dictionary.getStatus())) {
-            throw new ServiceException("字典已停用：" + dictType);
-        }
-        Set<String> values = new LinkedHashSet<>();
-        for (DictDataVO option : dictionary.getDictDataList()) {
-            if (option != null && CommonStatus.ENABLED.getCode().equals(option.getStatus())
-                    && StringUtils.isNotBlank(option.getDictValue())) {
-                values.add(option.getDictValue());
-            }
-        }
-        if (values.isEmpty()) {
-            throw new ServiceException("字典无启用选项，请在系统字典管理中维护：" + dictType);
-        }
-        return values;
     }
 
     /**

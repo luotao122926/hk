@@ -3,13 +3,12 @@ package com.hk.system.service.impl;
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.enums.DeptDataScope;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.model.DataPermissionConditionSnapshot;
 import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.security.enums.DataPermissionValueType;
 import com.hk.common.security.permission.DataPermissionMetadata;
 import com.hk.common.security.utils.SecurityUtils;
@@ -22,7 +21,6 @@ import com.hk.system.domain.*;
 import com.hk.system.domain.dto.DataScopeColumnDTO;
 import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.domain.vo.DataScopeVO;
-import com.hk.system.enums.DeptDataScope;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IDataScopeService;
 import jakarta.annotation.Resource;
@@ -71,15 +69,15 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         }
         List<Long> authorizedPages = rolePageMapper.selectDataScopePageIds(roleId);
         List<Page> pages = authorizedPages.isEmpty() ? List.of() : pageMapper.selectList(Wrappers.<Page>lambdaQuery()
-                .in(Page::getId, authorizedPages)
+                .in(Page::getPageId, authorizedPages)
                 .eq(Page::getStatus, UserConstants.NORMAL)
-                .orderByAsc(Page::getParentId, Page::getOrderNum, Page::getId));
-        List<Long> pageIds = pages.stream().map(Page::getId).toList();
+                .orderByAsc(Page::getParentId, Page::getOrderNum, Page::getPageId));
+        List<Long> pageIds = pages.stream().map(Page::getPageId).toList();
         List<Column> columns = pageIds.isEmpty() ? List.of() : columnMapper.selectList(Wrappers.<Column>lambdaQuery()
                 .in(Column::getPageId, pageIds)
                 .eq(Column::getStatus, UserConstants.NORMAL)
                 .in(Column::getDataType, DataPermissionMetadata.FILTERABLE_DATA_TYPES)
-                .orderByAsc(Column::getOrderNum, Column::getId));
+                .orderByAsc(Column::getOrderNum, Column::getColumnId));
         return Map.of("pages", pageConvert.toVoList(pages), "columns", resourceColumnConvert.toVoList(columns));
     }
 
@@ -104,20 +102,20 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         if (roleId == null || requests == null || requests.size() > 100) {
             throw new ServiceException("角色与规则集合必须填写，最多配置 100 条规则");
         }
-        Role role = roleMapper.selectOne(Wrappers.<Role>lambdaQuery().eq(Role::getId, roleId).last("FOR UPDATE"));
+        Role role = roleMapper.selectOne(Wrappers.<Role>lambdaQuery().eq(Role::getRoleId, roleId).last("FOR UPDATE"));
         if (role == null || role.isAdmin()) {
             throw new ServiceException("角色不存在或不允许修改超级管理员权限");
         }
         List<Long> authorizedPages = rolePageMapper.selectDataScopePageIds(roleId);
         Map<Long, Page> pages = authorizedPages.isEmpty() ? Map.of() : pageMapper.selectByIds(authorizedPages).stream()
-                .collect(Collectors.toMap(Page::getId, page -> page));
+                .collect(Collectors.toMap(Page::getPageId, page -> page));
         Map<Long, Column> columns = authorizedPages.isEmpty() ? Map.of() : columnMapper.selectList(Wrappers.<Column>lambdaQuery()
                         .in(Column::getPageId, authorizedPages)
                         .eq(Column::getStatus, UserConstants.NORMAL)
                         .in(Column::getDataType, DataPermissionMetadata.FILTERABLE_DATA_TYPES)).stream()
-                .collect(Collectors.toMap(Column::getId, column -> column));
+                .collect(Collectors.toMap(Column::getColumnId, column -> column));
         Set<Long> departments = deptMapper.selectList(Wrappers.emptyWrapper()).stream()
-                .map(Dept::getId).collect(Collectors.toSet());
+                .map(Dept::getDeptId).collect(Collectors.toSet());
         List<DataScope> scopes = new ArrayList<>();
         List<List<DataScopeColumn>> conditions = new ArrayList<>();
         Date now = new Date();
@@ -133,7 +131,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             if (request.getRemark() != null && request.getRemark().length() > 500) {
                 throw new ServiceException("备注不能超过 500 字符");
             }
-            request.setStatus(request.getStatus() == null ? CommonStatus.ENABLED.getCode() : request.getStatus());
+            request.setStatus(request.getStatus() == null ? UserConstants.NORMAL : request.getStatus());
             if (!Set.of("0", "1").contains(request.getStatus())) {
                 throw new ServiceException("权限状态不合法");
             }
@@ -158,7 +156,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 Page page = pages.get(input.getPageId());
                 Column column = columns.get(input.getColumnId());
                 if (page == null || column == null || !Objects.equals(column.getPageId(), input.getPageId())
-                        || !CommonStatus.ENABLED.getCode().equals(page.getStatus()) || !CommonStatus.ENABLED.getCode().equals(column.getStatus())
+                        || !UserConstants.NORMAL.equals(page.getStatus()) || !UserConstants.NORMAL.equals(column.getStatus())
                         || !DataPermissionMetadata.FILTERABLE_DATA_TYPES.contains(Objects.toString(column.getDataType(), ""))) {
                     throw new ServiceException("请选择该角色已授权的有效页面及页面内支持过滤的字段");
                 }
@@ -171,7 +169,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 input.setValueType(input.getValueType() == null ? DataPermissionValueType.FIXED.name() : input.getValueType());
                 DataPermissionMetadata.validateValues(input.getDataType(), input.getOperator(),
                         input.getValueType(), input.getValueContent());
-                input.setStatus(CommonStatus.ENABLED.getCode());
+                input.setStatus(UserConstants.NORMAL);
                 input.setOrderNum(children.size());
                 if (input.getValueLabels() != null && (input.getValueLabels().size() > 100
                         || input.getValueLabels().stream().anyMatch(value -> value == null || value.length() > 500))) {
@@ -211,7 +209,6 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             }
             for (DataScopeColumn child : conditions.get(index)) {
                 child.setDataScopeId(scopeId);
-                child.setScopeName(scopes.get(index).getScopeName());
                 children.add(child);
             }
         }
@@ -230,7 +227,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
      */
     @Override
     public DataScopePermission getDataScope(UserVO user, List<Long> roleIds) {
-        Long userId = user.getId();
+        Long userId = user.getUserId();
         DataScopePermission snapshot = new DataScopePermission();
         snapshot.setFormatVersion(DataScopePermission.CURRENT_FORMAT_VERSION);
         snapshot.setUserId(userId);
@@ -281,13 +278,13 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                     for (Dept dept : departments) {
                         if (dept.getAncestors() != null && Arrays.stream(dept.getAncestors().split(","))
                                 .anyMatch(ancestor -> roots.stream().anyMatch(id -> id.toString().equals(ancestor.trim())))) {
-                            branch.getDeptIds().add(dept.getId());
+                            branch.getDeptIds().add(dept.getDeptId());
                         }
                     }
                 }
                 Set<String> deduplicated = new LinkedHashSet<>();
                 for (DataScopeColumn column : scopeColumns) {
-                    if (!CommonStatus.ENABLED.getCode().equals(column.getStatus())) {
+                    if (!UserConstants.NORMAL.equals(column.getStatus())) {
                         throw new ServiceException("数据权限条件已停用，请重新配置规则");
                     }
                     String signature = column.getPageId() + "|" + column.getFieldCode() + "|" + column.getOperator() + "|"
@@ -328,19 +325,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteByRoleId(Long roleId) {
-        deleteByRoleIds(List.of(roleId));
-    }
-
-    /**
-     * 汇总查询角色规则后统一删除主从配置，避免逐角色读取数据库。
-     *
-     * @param roleIds 角色标识集合
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteByRoleIds(Collection<Long> roleIds) {
-        List<DataScope> scopes = BatchQueryUtils.query(roleIds, batch -> baseMapper.selectList(
-                Wrappers.<DataScope>lambdaQuery().in(DataScope::getRoleId, batch)));
+        List<DataScope> scopes = baseMapper.selectList(Wrappers.<DataScope>lambdaQuery().eq(DataScope::getRoleId, roleId));
         if (!scopes.isEmpty()) {
             columnScopeMapper.delete(Wrappers.<DataScopeColumn>lambdaQuery()
                     .in(DataScopeColumn::getDataScopeId, scopes.stream().map(DataScope::getId).toList()));
@@ -361,9 +346,9 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             return;
         }
         Map<Long, Page> pages = pageMapper.selectByIds(references.stream().map(DataScopeColumn::getPageId).distinct().toList())
-                .stream().collect(Collectors.toMap(Page::getId, page -> page));
+                .stream().collect(Collectors.toMap(Page::getPageId, page -> page));
         Map<Long, Column> columns = columnMapper.selectByIds(references.stream().map(DataScopeColumn::getColumnId).distinct().toList())
-                .stream().collect(Collectors.toMap(Column::getId, column -> column));
+                .stream().collect(Collectors.toMap(Column::getColumnId, column -> column));
         for (DataScopeColumn reference : references) {
             Page page = pages.get(reference.getPageId());
             Column column = columns.get(reference.getColumnId());
@@ -371,7 +356,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                     || !Objects.equals(column.getColumnCode(), reference.getFieldCode())
                     || !Objects.equals(column.getDataType(), reference.getDataType())
                     || !Objects.equals(column.getDataSource(), reference.getDataSource())
-                    || !CommonStatus.ENABLED.getCode().equals(column.getStatus()) || !CommonStatus.ENABLED.getCode().equals(page.getStatus())) {
+                    || !"0".equals(column.getStatus()) || !"0".equals(page.getStatus())) {
                 throw new ServiceException("页面或列已被数据权限引用，请先移除对应条件再变更字段语义或停用");
             }
             reference.setPageName(page.getPageName());
@@ -418,7 +403,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 .collect(Collectors.toSet());
         List<DataScope> emptied = scopes.stream().filter(scope -> !remaining.contains(scope.getId())).toList();
         for (DataScope scope : emptied) {
-            scope.setStatus(CommonStatus.DISABLED.getCode());
+            scope.setStatus("1");
             scope.setUpdateBy(SecurityUtils.getUsername());
             scope.setUpdateTime(new Date());
         }
@@ -426,7 +411,6 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             baseMapper.batchUpdate(emptied);
         }
     }
-
 
 }
 

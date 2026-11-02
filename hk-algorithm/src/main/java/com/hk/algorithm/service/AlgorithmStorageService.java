@@ -163,7 +163,7 @@ public class AlgorithmStorageService {
         request.setFileStorage(FileStorageEnum.ALGORITHM);
         request.setStorageType(execution.getFileStorageType());
         String root = executionConfigService.getRequired(execution).getUploadRoot();
-        String path = execution.getBusinessType() + "/" + execution.getId() + "/" + remoteDirectory;
+        String path = execution.getBusinessType() + "/" + execution.getExecutionId() + "/" + remoteDirectory;
         String normalizedRoot = root == null ? "" : root.trim().replace('\\', '/');
         while (normalizedRoot.startsWith("/")) {
             normalizedRoot = normalizedRoot.substring(1);

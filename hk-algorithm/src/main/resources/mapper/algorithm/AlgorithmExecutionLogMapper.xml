@@ -4,11 +4,11 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionLogMapper">
     <sql id="batchInsertColumns">
-        id
+        execution_id
         , config_id, algorithm_code, business_type, input_type, file_storage_type, execution_status, progress, worker_id, pid, lease_expire_time, heartbeat_time, start_time, complete_time, timeout_seconds, archive_file_key, error_message, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
-        #{item.id}
+        #{item.executionId}
         ,
         #{item.configId},
         #{item.algorithmCode},
@@ -33,62 +33,62 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        config_id = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.configId}
+        config_id = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.configId}
     </foreach> else config_id end,
-        algorithm_code = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.algorithmCode}
+        algorithm_code = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.algorithmCode}
     </foreach> else algorithm_code end,
-        business_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.businessType}
+        business_type = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.businessType}
     </foreach> else business_type end,
-        input_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.inputType}
+        input_type = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.inputType}
     </foreach> else input_type end,
-        file_storage_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.fileStorageType}
+        file_storage_type = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.fileStorageType}
     </foreach> else file_storage_type end,
-        execution_status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.executionStatus}
+        execution_status = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.executionStatus}
     </foreach> else execution_status end,
-        progress = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.progress}
+        progress = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.progress}
     </foreach> else progress end,
-        worker_id = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.workerId}
+        worker_id = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.workerId}
     </foreach> else worker_id end,
-        pid = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.pid}
+        pid = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.pid}
     </foreach> else pid end,
-        lease_expire_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.leaseExpireTime}
+        lease_expire_time = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.leaseExpireTime}
     </foreach> else lease_expire_time end,
-        heartbeat_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.heartbeatTime}
+        heartbeat_time = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.heartbeatTime}
     </foreach> else heartbeat_time end,
-        start_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.startTime}
+        start_time = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.startTime}
     </foreach> else start_time end,
-        complete_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.completeTime}
+        complete_time = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.completeTime}
     </foreach> else complete_time end,
-        timeout_seconds = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.timeoutSeconds}
+        timeout_seconds = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.timeoutSeconds}
     </foreach> else timeout_seconds end,
-        archive_file_key = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.archiveFileKey}
+        archive_file_key = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.archiveFileKey}
     </foreach> else archive_file_key end,
-        error_message = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.errorMessage}
+        error_message = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.errorMessage}
     </foreach> else error_message end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case execution_id <foreach collection="list" item="item">
+        when #{item.executionId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
@@ -97,8 +97,8 @@
         select *
         from algorithm_execution_log
         <where>
-            <if test="id != null">
-                and id = #{id}
+            <if test="executionId != null">
+                and execution_id = #{executionId}
             </if>
             <if test="configId != null">
                 and config_id = #{configId}
@@ -152,14 +152,14 @@
                 and complete_time &lt;= #{completeTimeEnd}
             </if>
         </where>
-        order by id desc
+        order by execution_id desc
     </select>
 
     <select id="selectEligibleForUpdate" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
         select current.*
         from algorithm_execution_log current
         where current.execution_status = 'QUEUED'
-        order by current.id
+        order by current.execution_id
             limit 1
             for
         update skip locked
@@ -173,7 +173,7 @@
             heartbeat_time    = now(),
             start_time        = now(),
             update_time       = now()
-        where id = #{executionId}
+        where execution_id = #{executionId}
           and execution_status = 'QUEUED'
     </update>
 
@@ -182,7 +182,7 @@
         from algorithm_execution_log
         where worker_id = #{workerId}
           and execution_status in ('RUNNING', 'TERMINATING')
-        order by id
+        order by execution_id
     </select>
 
     <select id="selectExpiredExecutions" resultType="com.hk.algorithm.domain.AlgorithmExecutionLog">
@@ -198,7 +198,7 @@
         update algorithm_execution_log
         set execution_status = 'FINALIZING',
             update_time      = now()
-        where id = #{executionId}
+        where execution_id = #{executionId}
           and execution_status in ('RUNNING', 'TERMINATING')
     </update>
 
@@ -206,7 +206,7 @@
         update algorithm_execution_log
         set execution_status = 'FINALIZING',
             update_time      = now()
-        where id = #{executionId}
+        where execution_id = #{executionId}
           and execution_status in ('RUNNING', 'TERMINATING')
           and lease_expire_time &lt; now()
     </update>
@@ -223,7 +223,7 @@
                 end,
             error_message    = '用户请求终止算法运算',
             update_time      = now()
-        where id = #{executionId}
+        where execution_id = #{executionId}
           and execution_status in (
                                    'CREATED', 'ASSEMBLING', 'QUEUED', 'RUNNING'
             )
@@ -238,9 +238,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update algorithm_execution_log set
         <include refid="batchUpdateSet"/>
-        where id in
+        where execution_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.executionId}
         </foreach>
     </update>
 </mapper>

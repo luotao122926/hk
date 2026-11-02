@@ -29,7 +29,7 @@ const emit = defineEmits<{
 }>()
 
 const localModel = reactive<MenuMutationPayload>({
-  id: undefined,
+  menuId: undefined,
   systemId: '',
   parentId: 0,
   menuName: '',
@@ -48,7 +48,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(localModel, {
-        id: undefined,
+        menuId: undefined,
         systemId: '',
         parentId: 0,
         menuName: '',
@@ -123,10 +123,10 @@ function handleSubmit() {
       </header>
 
       <div class="dialog-grid">
-        <label v-if="!localModel.id" class="dialog-field">
+        <label v-if="!localModel.menuId" class="dialog-field">
           <span>所属系统</span>
           <SystemSelectField v-model="localModel.systemId" :options="systems" disabled option-label="systemName"
-                             option-value="id" placeholder="请选择"/>
+                             option-value="systemId" placeholder="请选择"/>
         </label>
 
         <label v-if="parentOptions.length" class="dialog-field">

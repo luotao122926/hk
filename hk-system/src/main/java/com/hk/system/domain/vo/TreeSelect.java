@@ -2,7 +2,6 @@ package com.hk.system.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Dept;
 import com.hk.system.domain.Menu;
@@ -16,7 +15,6 @@ import java.util.List;
  * @author hk
  */
 public class TreeSelect implements Serializable {
-
     /**
      * 节点ID
      */
@@ -48,13 +46,13 @@ public class TreeSelect implements Serializable {
     }
 
     public TreeSelect(Dept dept) {
-        this.id = dept.getId();
+        this.id = dept.getDeptId();
         this.label = dept.getDeptName();
-        this.disabled = StringUtils.equals(CommonStatus.DISABLED.getCode(), dept.getStatus());
+        this.disabled = StringUtils.equals(UserConstants.DEPT_DISABLE, dept.getStatus());
     }
 
     public TreeSelect(Menu menu) {
-        this.id = menu.getId();
+        this.id = menu.getMenuId();
         this.label = menu.getMenuName();
         this.menuType = UserConstants.TYPE_DIR;
     }

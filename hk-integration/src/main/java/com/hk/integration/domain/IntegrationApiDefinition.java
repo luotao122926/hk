@@ -1,6 +1,8 @@
 package com.hk.integration.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.hk.common.core.web.domain.BaseEntity;
@@ -21,8 +23,14 @@ import java.util.Map;
  */
 @Getter
 @Setter
-@TableName(value = "sys_integration_api", autoResultMap = true, excludeProperty = {"status"})
+@TableName(value = "sys_integration_api", autoResultMap = true)
 public class IntegrationApiDefinition extends BaseEntity {
+
+    /**
+     * 第三方接口定义标识。
+     */
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
 
     /**
      * 第三方系统编码。

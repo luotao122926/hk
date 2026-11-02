@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
       <i :class="{'is-collapsed': !expanded}" aria-hidden="true"></i>
     </button>
     <div v-show="expanded" class="platform-favorites__pages">
-      <button v-for="favorite in visibleFavorites" :key="favorite.id" type="button"
+      <button v-for="favorite in visibleFavorites" :key="favorite.favoriteId" type="button"
               @click="emit('select', favorite)" @contextmenu.prevent.stop="emit('contextmenu', $event, favorite)">
         <PlatformIcon :value="favorite.pageIcon || favorite.pagePath || favorite.pageName"/>
         <span>{{ favorite.pageName }}</span><b aria-hidden="true">★</b>
@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
     <div v-if="collapsed && popover.open" :style="{left: `${popover.left}px`, top: `${popover.top}px`}"
          class="platform-favorites-popover" @pointerenter="openPopover" @pointerleave="scheduleClose">
       <strong>我的收藏</strong>
-      <button v-for="favorite in visibleFavorites" :key="favorite.id" type="button"
+      <button v-for="favorite in visibleFavorites" :key="favorite.favoriteId" type="button"
               @click="emit('select', favorite)" @contextmenu.prevent.stop="emit('contextmenu', $event, favorite)">
         <PlatformIcon :value="favorite.pageIcon || favorite.pagePath || favorite.pageName"/>
         <span>{{ favorite.pageName }}</span>

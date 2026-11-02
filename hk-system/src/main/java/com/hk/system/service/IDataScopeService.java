@@ -8,7 +8,6 @@ import com.hk.system.domain.dto.DataScopeDTO;
 import com.hk.system.domain.vo.DataScopeVO;
 
 import java.util.List;
-import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
@@ -74,13 +73,6 @@ public interface IDataScopeService extends IService<DataScope> {
      * @param roleId 角色标识
      */
     void deleteByRoleId(Long roleId);
-
-    /**
-     * 汇总删除多个角色的全部数据权限配置。
-     *
-     * @param roleIds 角色标识集合
-     */
-    void deleteByRoleIds(Collection<Long> roleIds);
 
     /**
      * 同步被引用页面与列的展示快照，拒绝改变已有过滤字段的业务语义。

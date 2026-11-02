@@ -343,6 +343,7 @@ public class CommonServiceImpl implements CommonService {
      * @param voClass VO 类型
      * @return VO 集合
      */
+    @SuppressWarnings("unchecked")
     private <V> List<V> convertList(Object result, Class<?> voClass) {
         List<V> rows = new ArrayList<>();
         for (Object item : toList(result)) {

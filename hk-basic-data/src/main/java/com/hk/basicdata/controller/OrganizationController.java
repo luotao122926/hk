@@ -6,8 +6,6 @@ import com.hk.basicdata.domain.dto.OrganizationDTO;
 import com.hk.basicdata.domain.vo.OrganizationVO;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.model.LabelValue;
-import com.hk.common.core.model.LabelValuePage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -19,7 +17,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 组织管理接口。
@@ -73,20 +70,6 @@ public class OrganizationController extends BaseController {
     }
 
     /**
-     * 分页查询以组织编码为值的组织选项。
-     *
-     * @param pageNum 页码
-     * @return 组织名称及业务编码选项
-     */
-    @GetMapping("/codeLabelValueOptions")
-    public AjaxResult<LabelValuePage<String>> codeLabelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
-        int currentPage = startOptionPage(pageNum);
-        List<Organization> rows = organizationService.list(Wrappers.emptyWrapper());
-        return success(getLabelValuePage(rows, currentPage,
-                row -> new LabelValue<>(row.getOrgName() + "（" + row.getOrgCode() + "）", row.getOrgCode())));
-    }
-
-    /**
      * 查询组织详情。
      *
      * @param id 组织标识
@@ -107,7 +90,7 @@ public class OrganizationController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
-        if (!organizationService.checkOrgCodeUnique(dto.getOrgCode())) {
+        if (!organizationService.checkOrgCodeUnique(dto)) {
             return error("新增组织'" + organization.getOrgName() + "'失败，组织代码已存在");
         }
         organizationService.validateParent(organization);
@@ -125,13 +108,7 @@ public class OrganizationController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody OrganizationDTO dto) {
         Organization organization = organizationConvert.toEntity(dto);
-        Organization original = dto.getId() == null ? null
-                : organizationService.getById(dto.getId());
-        if (original == null) {
-            return error("待修改的数据不存在");
-        }
-        if (!Objects.equals(original.getOrgCode(), dto.getOrgCode())
-                && !organizationService.checkOrgCodeUnique(dto.getOrgCode())) {
+        if (!organizationService.checkOrgCodeUnique(dto)) {
             return error("修改组织'" + organization.getOrgName() + "'失败，组织代码已存在");
         }
         organizationService.validateParent(organization);

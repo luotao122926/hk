@@ -20,17 +20,12 @@ public class UserVO extends BaseVO {
     /**
      * 用户标识。
      */
-    private Long id;
+    private Long userId;
 
     /**
      * 部门标识。
      */
     private Long deptId;
-
-    /**
-     * 部门名称。
-     */
-    private String deptName;
 
     /**
      * 用户账号。
@@ -121,6 +116,4 @@ public class UserVO extends BaseVO {
      * 当前角色标识。
      */
     private Long roleId;
-
 }
-

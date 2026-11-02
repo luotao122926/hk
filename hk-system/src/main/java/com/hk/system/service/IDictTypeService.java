@@ -5,7 +5,6 @@ import com.hk.system.domain.DictData;
 import com.hk.system.domain.DictType;
 
 import java.util.List;
-import java.util.Collection;
 
 /**
  * 字典 业务层
@@ -45,13 +44,6 @@ public interface IDictTypeService extends IService<DictType> {
     void refreshDictCache(String dictType);
 
     /**
-     * 汇总查询多个字典及其数据项并刷新缓存，不逐个读取数据库。
-     *
-     * @param dictTypes 待刷新的字典类型
-     */
-    void refreshDictCaches(Collection<String> dictTypes);
-
-    /**
      * 根据字典类型查询信息
      *
      * @param dictType 字典类型
@@ -82,10 +74,10 @@ public interface IDictTypeService extends IService<DictType> {
     void resetDictCache();
 
     /**
-     * 仅根据字典类型校验唯一性，不排除当前记录。
+     * 校验字典类型称是否唯一
      *
      * @param dictType 字典类型
-     * @return 未存在相同唯一字段组合时返回 true
+     * @return 结果
      */
-    boolean checkDictTypeUnique(String dictType);
+    boolean checkDictTypeUnique(DictType dictType);
 }

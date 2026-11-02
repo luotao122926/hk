@@ -13,11 +13,10 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DictDataVO extends BaseVO {
-
     /**
      * 字典数据标识。
      */
-    private Long id;
+    private Long dictCode;
 
     /**
      * 字典排序。
@@ -35,19 +34,9 @@ public class DictDataVO extends BaseVO {
     private String dictValue;
 
     /**
-     * 字典类型标识。
-     */
-    private Long dictTypeId;
-
-    /**
      * 字典类型。
      */
     private String dictType;
-
-    /**
-     * 字典类型名称。
-     */
-    private String dictTypeName;
 
     /**
      * 样式属性。
@@ -68,6 +57,4 @@ public class DictDataVO extends BaseVO {
      * 字典状态。
      */
     private String status;
-
 }
-

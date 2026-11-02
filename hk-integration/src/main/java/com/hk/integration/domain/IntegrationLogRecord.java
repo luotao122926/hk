@@ -1,7 +1,8 @@
 package com.hk.integration.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationStatus;
 import lombok.Getter;
@@ -17,8 +18,14 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName(value = "sys_integration_log", excludeProperty = {"createBy", "updateBy", "updateTime", "remark"})
-public class IntegrationLogRecord extends BaseEntity {
+@TableName("sys_integration_log")
+public class IntegrationLogRecord {
+
+    /**
+     * 第三方接口日志标识。
+     */
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    private Long id;
 
     /**
      * 链路追踪标识。
@@ -31,24 +38,9 @@ public class IntegrationLogRecord extends BaseEntity {
     private String channelCode;
 
     /**
-     * 第三方系统名称快照。
-     */
-    private String channelName;
-
-    /**
-     * 接口标识快照。
-     */
-    private Long apiId;
-
-    /**
      * 第三方接口编码。
      */
     private String apiCode;
-
-    /**
-     * 接口名称快照。
-     */
-    private String apiName;
 
     /**
      * 接口调用方向。
@@ -96,6 +88,11 @@ public class IntegrationLogRecord extends BaseEntity {
     private Long totalCount;
 
     /**
+     * 日志执行状态。
+     */
+    private IntegrationStatus status;
+
+    /**
      * 鉴权状态。
      */
     private IntegrationStatus authStatus;
@@ -130,5 +127,8 @@ public class IntegrationLogRecord extends BaseEntity {
      */
     private Long durationMs;
 
+    /**
+     * 日志创建时间。
+     */
+    private LocalDateTime createTime;
 }
-

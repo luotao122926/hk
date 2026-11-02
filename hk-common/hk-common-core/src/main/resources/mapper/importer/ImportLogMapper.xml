@@ -2,10 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.common.core.excel.importer.mapper.ImportLogMapper">
     <resultMap id="ImportLogResult" type="com.hk.common.core.excel.importer.domain.ImportLog">
-        <id property="id" column="id"/>
+        <id property="importLogId" column="import_log_id"/>
     </resultMap>
     <sql id="baseColumns">
-        id
+        import_log_id
         , business_type, total_count, error_count, success_count, error_log, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertColumns">
@@ -25,7 +25,7 @@
         #{item.updateTime},
         #{item.remark}
     </sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="importLogId">
         insert into sys_import_log (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)

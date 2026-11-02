@@ -36,7 +36,7 @@ export interface RoleMemberSummary {
 
 function createEmptyRole(): RoleRow {
     return {
-        id: undefined,
+        roleId: undefined,
         roleName: '',
         roleKey: '',
         roleSort: 0,
@@ -101,17 +101,17 @@ export function useSystemRoles() {
 
     const hasRows = computed(() => rows.value.length > 0)
     const selectedRole = computed(() => rows.value.find(
-        (row) => String(row.id) === String(selectedRoleId.value)
+        (row) => String(row.roleId) === String(selectedRoleId.value)
     ) || null)
 
     async function loadRoleMembers(items: RoleRow[]) {
         const version = ++memberLoadVersion
         const loadingState = {...roleMembers.value}
         items.forEach((role) => {
-            if (role.id === undefined) {
+            if (role.roleId === undefined) {
                 return
             }
-            const key = String(role.id)
+            const key = String(role.roleId)
             loadingState[key] = {
                 rows: loadingState[key]?.rows || [],
                 total: loadingState[key]?.total || 0,
@@ -122,15 +122,15 @@ export function useSystemRoles() {
         roleMembers.value = loadingState
 
         const summaries = await Promise.all(items.map(async (role) => {
-            if (role.id === undefined) {
+            if (role.roleId === undefined) {
                 return null
             }
-            const key = String(role.id)
+            const key = String(role.roleId)
             try {
                 const response = await listAllocatedRoleUsers({
                     pageNum: 1,
                     pageSize: 3,
-                    roleId: role.id
+                    roleId: role.roleId
                 })
                 return [key, {
                     rows: response.rows || [],
@@ -194,9 +194,9 @@ export function useSystemRoles() {
             rows.value = response.rows || []
             total.value = response.total || 0
             const currentRole = rows.value.find(
-                (row) => String(row.id) === String(selectedRoleId.value)
+                (row) => String(row.roleId) === String(selectedRoleId.value)
             )
-            const nextRoleId = currentRole?.id ?? rows.value[0]?.id
+            const nextRoleId = currentRole?.roleId ?? rows.value[0]?.roleId
             if (nextRoleId !== undefined) {
                 void Promise.all([
                     loadRoleMembers(rows.value),
@@ -220,9 +220,9 @@ export function useSystemRoles() {
 
     async function toggleStatus(row: RoleRow) {
         const nextStatus = row.status === '0' ? '1' : '0'
-        await changeRoleStatus(row.id || '', nextStatus)
+        await changeRoleStatus(row.roleId || '', nextStatus)
         row.status = nextStatus
-        if (String(row.id) === String(permissionRole.value?.id) && permissionRole.value) {
+        if (String(row.roleId) === String(permissionRole.value?.roleId) && permissionRole.value) {
             permissionRole.value.status = nextStatus
         }
     }
@@ -250,7 +250,7 @@ export function useSystemRoles() {
     }
 
     async function savePermissions() {
-        if (!permissionRole.value?.id) {
+        if (!permissionRole.value?.roleId) {
             return
         }
         permissionSaving.value = true
@@ -296,12 +296,12 @@ export function useSystemRoles() {
         dataScopeError.value = ''
         dataScopeRules.value = []
         dataScopeMetadata.value = {pages: [], columns: []}
-        dataScopeModel.value = {...createEmptyRole(), id: roleId}
+        dataScopeModel.value = {...createEmptyRole(), roleId}
         try {
             const [roleResponse, deptResponse, rulesResponse, metadataResponse] = await Promise.all([
                 getRole(roleId), getRoleDeptTree(roleId), getRoleDataScopes(roleId), getDataScopeMetadata(roleId)
             ])
-            if (version !== dataScopeLoadVersion || !dataScopeOpen.value || dataScopeModel.value.id !== roleId) {
+            if (version !== dataScopeLoadVersion || !dataScopeOpen.value || dataScopeModel.value.roleId !== roleId) {
                 return
             }
             deptOptions.value = deptResponse.depts || []
@@ -345,7 +345,7 @@ export function useSystemRoles() {
             if (!payload.roleKey?.trim()) {
                 throw new Error('请输入权限字符')
             }
-            if (payload.id) {
+            if (payload.roleId) {
                 await updateRole(payload)
             } else {
                 await createRole(payload)
@@ -364,10 +364,10 @@ export function useSystemRoles() {
         dataScopeSaving.value = true
         dataScopeError.value = ''
         try {
-            if (!dataScopeReady.value || !dataScopeModel.value.id) {
+            if (!dataScopeReady.value || !dataScopeModel.value.roleId) {
                 throw new Error('角色尚未加载')
             }
-            await updateRoleDataScope(dataScopeModel.value.id, payload)
+            await updateRoleDataScope(dataScopeModel.value.roleId, payload)
             dataScopeOpen.value = false
             await fetchRoles()
         } catch (error) {
@@ -377,7 +377,7 @@ export function useSystemRoles() {
         }
     }
 
-    async function submitTenantScope(payload: Pick<RoleRow, 'id' | 'tenantIds'>) {
+    async function submitTenantScope(payload: Pick<RoleRow, 'roleId' | 'tenantIds'>) {
         tenantScopeSaving.value = true
         tenantScopeError.value = ''
         try {

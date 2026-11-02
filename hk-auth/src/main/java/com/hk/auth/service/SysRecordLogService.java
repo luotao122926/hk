@@ -71,7 +71,7 @@ public class SysRecordLogService {
     @Async
     public void recordUserLogin(Long userId, String loginIp, Date loginDate) {
         UserDTO sysUser = new UserDTO();
-        sysUser.setId(userId);
+        sysUser.setUserId(userId);
         sysUser.setLoginIp(loginIp);
         sysUser.setLoginDate(loginDate);
         try {

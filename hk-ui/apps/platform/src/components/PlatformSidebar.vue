@@ -87,30 +87,30 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
       <SidebarMenuTree
           v-for="entry in menuTree"
           :key="entry.menu.menuId"
-          :collapsed="collapsed"
           :entry="entry"
+          :collapsed="collapsed"
           :is-menu-collapsed="isMenuCollapsed"
       >
         <template #trigger="{entry}">
-          <button
-              :aria-expanded="!isMenuCollapsed(entry.menu)"
-              :title="collapsed ? entry.menu.name : undefined"
-              class="platform-menu__trigger"
-              type="button"
-              @click="toggleMenu(entry.menu)"
+        <button
+            :aria-expanded="!isMenuCollapsed(entry.menu)"
+            :title="collapsed ? entry.menu.name : undefined"
+            class="platform-menu__trigger"
+            type="button"
+            @click="toggleMenu(entry.menu)"
+        >
+          <PlatformIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name"/>
+          <span class="platform-menu__title">{{ entry.menu.name }}</span>
+          <span
+              :class="{'is-collapsed': isMenuCollapsed(entry.menu)}"
+              aria-hidden="true"
+              class="platform-menu__chevron"
           >
-            <PlatformIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name"/>
-            <span class="platform-menu__title">{{ entry.menu.name }}</span>
-            <span
-                :class="{'is-collapsed': isMenuCollapsed(entry.menu)}"
-                aria-hidden="true"
-                class="platform-menu__chevron"
-            >
             <svg viewBox="0 0 24 24">
               <path d="m6 9 6 6 6-6"/>
             </svg>
           </span>
-          </button>
+        </button>
         </template>
         <template #pages="{entry}">
           <div v-if="entry.pages.length" class="platform-menu__pages">

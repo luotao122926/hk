@@ -521,7 +521,9 @@ public class Convert {
             return defaultValue;
         }
         if (clazz.isAssignableFrom(value.getClass())) {
-            return (E) value;
+            @SuppressWarnings("unchecked")
+            E myE = (E) value;
+            return myE;
         }
         final String valueStr = toStr(value, null);
         if (StringUtils.isEmpty(valueStr)) {

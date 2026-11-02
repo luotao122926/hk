@@ -1,6 +1,6 @@
 import {downloadFile, request} from './request'
 
-export type ExcelServiceName = 'system' | 'basic-data' | 'mps'
+export type ExcelServiceName = 'system' | 'basic-data'
 export type ExcelExportScope = 'CURRENT' | 'ALL'
 
 export interface ExcelImportResult {

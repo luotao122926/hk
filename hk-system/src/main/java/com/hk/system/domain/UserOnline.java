@@ -11,7 +11,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserOnline {
-
     /**
      * 会话编号
      */

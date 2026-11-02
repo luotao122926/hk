@@ -124,13 +124,13 @@ public final class AlgorithmExecutionCoordinator {
                         return null;
                     }
                     String workerId = workerIdentity.getWorkerId();
-                    if (!slotSupport.tryAcquire(candidate.getId(), workerId, properties.getMaxConcurrent())) {
+                    if (!slotSupport.tryAcquire(candidate.getExecutionId(), workerId, properties.getMaxConcurrent())) {
                         return null;
                     }
                     candidate.setWorkerId(workerId);
                     acquired.set(candidate);
                     LocalDateTime leaseExpireTime = LocalDateTime.now().plusSeconds(properties.getLeaseSeconds());
-                    boolean claimed = executionService.claim(candidate.getId(), workerId, leaseExpireTime);
+                    boolean claimed = executionService.claim(candidate.getExecutionId(), workerId, leaseExpireTime);
                     if (!claimed) {
                         release(candidate);
                         acquired.set(null);
@@ -152,12 +152,12 @@ public final class AlgorithmExecutionCoordinator {
                     try {
                         executionPipeline.startExecution(execution);
                     } catch (Exception exception) {
-                        completeAbnormal(execution.getId(), AlgorithmResultCode.ABNORMAL_END,
+                        completeAbnormal(execution.getExecutionId(), AlgorithmResultCode.ABNORMAL_END,
                                 "算法进程启动失败: " + exception.getMessage());
                     }
                 });
             } catch (RejectedExecutionException exception) {
-                completeAbnormal(execution.getId(),
+                completeAbnormal(execution.getExecutionId(),
                         AlgorithmResultCode.ABNORMAL_END, "算法进程启动线程池已满");
             }
         }
@@ -267,7 +267,7 @@ public final class AlgorithmExecutionCoordinator {
             }
             AlgorithmExecutionLog completed = executionService.getRequired(executionId);
             AlgorithmMessage completedMessage = new AlgorithmMessage();
-            completedMessage.setExecutionId(completed.getId());
+            completedMessage.setExecutionId(completed.getExecutionId());
             completedMessage.setScene(AlgorithmMessageScene.COMPLETED);
             completedMessage.setResultCode(resultCode.name());
             messageService.send(completed, completedMessage);
@@ -289,7 +289,7 @@ public final class AlgorithmExecutionCoordinator {
      */
     private void release(AlgorithmExecutionLog execution) {
         if (execution != null) {
-            slotSupport.release(execution.getId(), execution.getWorkerId());
+            slotSupport.release(execution.getExecutionId(), execution.getWorkerId());
         }
     }
 

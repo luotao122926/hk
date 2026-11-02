@@ -2,9 +2,8 @@ import { computed, reactive, ref, shallowRef } from 'vue';
 import { createItemSubstitute, deleteItemSubstitute, getItemSubstitute, listItemSubstitutes, updateItemSubstitute } from '@hk/core';
 function createEmptyModel() {
     return {
-        primaryItemCode: '', substituteItemCode: '', altPriority: 1, drawQty: 1,
-        dmdUsageRule: '', effectiveFrom: '', effectiveTo: '', subExtraCost: null,
-        status: '0', remark: ''
+        itemId: undefined, itemCode: '', itemName: '', substituteItemId: undefined,
+        substituteItemCode: '', substituteItemName: '', effectiveTime: '', status: '0', remark: ''
     };
 }
 export function useItemSubstitutes() {
@@ -18,8 +17,8 @@ export function useItemSubstitutes() {
     const formTitle = shallowRef('新增物料替代料');
     const formModel = ref(createEmptyModel());
     const query = reactive({
-        pageNum: 1, pageSize: 10, primaryItemCode: '', substituteItemCode: '',
-        status: ''
+        pageNum: 1, pageSize: 10, itemCode: '', itemName: '', substituteItemCode: '',
+        substituteItemName: '', status: ''
     });
     const hasRows = computed(() => rows.value.length > 0);
     async function fetchRows() {
@@ -59,35 +58,18 @@ export function useItemSubstitutes() {
         saving.value = true;
         dialogError.value = '';
         try {
-            if (!payload.primaryItemCode || !payload.substituteItemCode) {
-                throw new Error('请选择主物料和替代物料');
+            if (payload.itemId === undefined) {
+                throw new Error('请选择物料');
             }
-            if (payload.primaryItemCode.toLowerCase() === payload.substituteItemCode.toLowerCase()) {
-                throw new Error('主物料与替代物料不能相同');
+            if (payload.substituteItemId === undefined) {
+                throw new Error('请选择替代料');
             }
-            if (payload.primaryItemCode.length > 20 || payload.substituteItemCode.length > 20) {
-                throw new Error('物料编码不能超过20字符');
+            if (payload.itemId === payload.substituteItemId) {
+                throw new Error('物料与替代料不能相同');
             }
-            if (!Number.isInteger(payload.altPriority) || payload.altPriority < 0 || payload.altPriority > 99) {
-                throw new Error('优先序必须为0至99的整数');
+            if (!payload.effectiveTime) {
+                throw new Error('请选择生效时间');
             }
-            if (!Number.isFinite(Number(payload.drawQty)) || Number(payload.drawQty) <= 0
-                || !/^\d{1,5}(\.\d{1,4})?$/.test(String(payload.drawQty))) {
-                throw new Error('用量比例必须大于0，最多5位整数和4位小数');
-            }
-            if (payload.subExtraCost != null && payload.subExtraCost !== ''
-                && !/^-?\d{1,16}(\.\d{1,4})?$/.test(String(payload.subExtraCost))) {
-                throw new Error('附加成本最多16位整数和4位小数');
-            }
-            if (payload.dmdUsageRule && payload.dmdUsageRule.length > 20) {
-                throw new Error('需求用法编码不能超过20字符');
-            }
-            if (payload.effectiveFrom && payload.effectiveTo && payload.effectiveTo < payload.effectiveFrom) {
-                throw new Error('失效日期不得早于生效日期');
-            }
-            payload.effectiveFrom = payload.effectiveFrom || undefined;
-            payload.effectiveTo = payload.effectiveTo || undefined;
-            payload.subExtraCost = payload.subExtraCost === '' ? null : payload.subExtraCost;
             if (payload.id) {
                 await updateItemSubstitute(payload);
             }
@@ -120,8 +102,8 @@ export function useItemSubstitutes() {
     }
     function resetFilters() {
         Object.assign(query, {
-            pageNum: 1, pageSize: 10, primaryItemCode: '', substituteItemCode: '',
-            status: ''
+            pageNum: 1, pageSize: 10, itemCode: '', itemName: '', substituteItemCode: '',
+            substituteItemName: '', status: ''
         });
     }
     return {

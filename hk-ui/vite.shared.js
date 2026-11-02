@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue';
 const workspaceAppProxies = {
     '^/hk/?$': 9300,
     '/hk/auth': 9301,
-    '/hk/mps': 9302,
+    '/hk/demand': 9302,
     '/hk/basic-data': 9303,
     '/hk/system': 9305
 };

@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.DictTypeMapper">
     <resultMap type="com.hk.system.domain.DictType" id="SysDictTypeResult">
-        <id property="id" column="id"/>
+        <id property="dictId" column="dict_id"/>
         <result property="dictName" column="dict_name"/>
         <result property="dictType" column="dict_type"/>
         <result property="status" column="status"/>
@@ -15,7 +15,7 @@
     </resultMap>
 
     <sql id="dictTypeColumns">
-        id
+        dict_id
         ,
                dict_name,
                dict_type,
@@ -32,8 +32,8 @@
         <include refid="dictTypeColumns"/>
         from sys_dict_type
         <where>
-            <if test="id != null">
-                AND id = #{id}
+            <if test="dictId != null">
+                AND dict_id = #{dictId}
             </if>
             <if test="dictName != null and dictName != ''">
                 AND dict_name like concat('%', #{dictName}, '%')
@@ -91,27 +91,27 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        dict_name = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.dictName}
+        dict_name = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.dictName}
     </foreach> else dict_name end,
-        dict_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.dictType}
+        dict_type = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.dictType}
     </foreach> else dict_type end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.status}
     </foreach> else status end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case dict_id <foreach collection="list" item="item">
+        when #{item.dictId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="dictId">
         insert into sys_dict_type (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -120,9 +120,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_dict_type set
         <include refid="batchUpdateSet"/>
-        where id in
+        where dict_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.dictId}
         </foreach>
     </update>
 </mapper>

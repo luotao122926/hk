@@ -49,10 +49,10 @@ public class AlgorithmWorkspaceManager {
                                       String statusFileName,
                                       String logFileName) {
         if (config.getAlgorithmRoot() == null || config.getAlgorithmRoot().isBlank()) {
-            throw new ServiceException("算法执行配置缺少算法根目录: " + config.getId());
+            throw new ServiceException("算法执行配置缺少算法根目录: " + config.getConfigId());
         }
         Path root = Path.of(config.getAlgorithmRoot()).toAbsolutePath().normalize();
-        Path workDirectory = root.resolve(String.valueOf(execution.getId())).normalize();
+        Path workDirectory = root.resolve(String.valueOf(execution.getExecutionId())).normalize();
         if (!workDirectory.startsWith(root)) {
             throw new ServiceException("算法执行目录超出受控根目录");
         }

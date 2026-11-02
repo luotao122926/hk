@@ -96,7 +96,7 @@ public class AlgorithmStatusMonitorScheduler {
             try {
                 monitor(execution);
             } catch (Exception exception) {
-                log.warn("监控算法状态文件失败，executionId={}", execution.getId(), exception);
+                log.warn("监控算法状态文件失败，executionId={}", execution.getExecutionId(), exception);
             }
         }
         recoverExpiredExecutions();
@@ -110,8 +110,8 @@ public class AlgorithmStatusMonitorScheduler {
      */
     private void monitor(AlgorithmExecutionLog execution) throws Exception {
         if (AlgorithmExecutionStatus.TERMINATING.name().equals(execution.getExecutionStatus())) {
-            processRegistry.terminate(execution.getId());
-            executionCoordinator.completeAbnormal(execution.getId(),
+            processRegistry.terminate(execution.getExecutionId());
+            executionCoordinator.completeAbnormal(execution.getExecutionId(),
                     AlgorithmResultCode.CANCELLED, "用户请求终止算法运算");
             return;
         }
@@ -121,28 +121,28 @@ public class AlgorithmStatusMonitorScheduler {
             try {
                 statusFile = objectMapper.readValue(statusPath.toFile(), AlgorithmStatusFile.class);
             } catch (Exception exception) {
-                executionService.heartbeat(execution.getId(), execution.getWorkerId());
+                executionService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
                 return;
             }
             validateStatus(execution, statusFile);
             executionService.observeStatus(
-                    execution.getId(), execution.getWorkerId(), statusFile.getProgress());
-            executionCoordinator.completeFromStatus(execution.getId(), statusFile,
+                    execution.getExecutionId(), execution.getWorkerId(), statusFile.getProgress());
+            executionCoordinator.completeFromStatus(execution.getExecutionId(), statusFile,
                     resolveResultCode(statusFile.getStatusCode()));
             return;
         }
-        executionService.heartbeat(execution.getId(), execution.getWorkerId());
+        executionService.heartbeat(execution.getExecutionId(), execution.getWorkerId());
         if (isTimedOut(execution)) {
-            processRegistry.terminate(execution.getId());
-            executionCoordinator.completeAbnormal(execution.getId(),
+            processRegistry.terminate(execution.getExecutionId());
+            executionCoordinator.completeAbnormal(execution.getExecutionId(),
                     AlgorithmResultCode.TIMEOUT, "算法执行超过最大持续时间");
             return;
         }
-        processRegistry.find(execution.getId()).ifPresent(entry -> {
+        processRegistry.find(execution.getExecutionId()).ifPresent(entry -> {
             if (!entry.isAlive() && entry.getExitTime() != null
                     && entry.getExitTime().plusSeconds(properties.getProcessExitGraceSeconds())
                     .isBefore(LocalDateTime.now())) {
-                executionCoordinator.completeAbnormal(execution.getId(),
+                executionCoordinator.completeAbnormal(execution.getExecutionId(),
                         AlgorithmResultCode.ABNORMAL_END,
                         "算法进程已退出但未产生有效终态状态文件，exitCode=" + entry.getExitCode());
             }
@@ -156,7 +156,7 @@ public class AlgorithmStatusMonitorScheduler {
      * @param statusFile 算法状态文件内容
      */
     private void validateStatus(AlgorithmExecutionLog execution, AlgorithmStatusFile statusFile) {
-        if (!Objects.equals(execution.getId(), statusFile.getExecutionId())) {
+        if (!Objects.equals(execution.getExecutionId(), statusFile.getExecutionId())) {
             throw new IllegalArgumentException("算法状态文件的执行标识不匹配");
         }
         if (statusFile.getStatusCode() == null || statusFile.getStatusCode().isBlank()) {
@@ -197,7 +197,7 @@ public class AlgorithmStatusMonitorScheduler {
     private void recoverExpiredExecutions() {
         List<AlgorithmExecutionLog> expired = executionService.selectExpired(properties.getPollingBatchSize());
         for (AlgorithmExecutionLog execution : expired) {
-            executionCoordinator.completeExpired(execution.getId(),
+            executionCoordinator.completeExpired(execution.getExecutionId(),
                     "执行节点租约已过期，任务按异常结束收口");
         }
     }

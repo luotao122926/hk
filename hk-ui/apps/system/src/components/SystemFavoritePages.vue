@@ -78,7 +78,7 @@ watch(() => props.collapsed, (collapsed) => {
       <div v-show="expanded" class="system-favorites__pages">
         <RouterLink
             v-for="favorite in favorites"
-            :key="favorite.id"
+            :key="favorite.favoriteId"
             :title="collapsed ? favorite.pageName : undefined"
             :to="favoritePageLocation(favorite)"
             class="system-favorites__page"
@@ -107,7 +107,7 @@ watch(() => props.collapsed, (collapsed) => {
       <div class="system-favorites-popover__list">
         <RouterLink
             v-for="favorite in favorites"
-            :key="favorite.id"
+            :key="favorite.favoriteId"
             :to="favoritePageLocation(favorite)"
             class="system-favorites-popover__page"
             @contextmenu.prevent.stop="emit('contextmenu', $event, favorite)"

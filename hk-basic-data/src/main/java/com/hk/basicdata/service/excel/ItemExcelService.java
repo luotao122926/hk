@@ -1,128 +1,181 @@
 package com.hk.basicdata.service.excel;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.constant.ItemConstants;
 import com.hk.basicdata.convert.ItemConvert;
 import com.hk.basicdata.domain.Item;
+import com.hk.basicdata.domain.ProductGroup;
 import com.hk.basicdata.domain.excel.ItemExcel;
 import com.hk.basicdata.service.IItemService;
+import com.hk.basicdata.service.IProductGroupService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
-import com.hk.common.core.excel.processor.ExcelProcessorType;
-import com.hk.common.core.excel.processor.UseExcelProcessor;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.datasource.utils.BatchQueryUtils;
-import com.hk.common.security.utils.DictUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
 
 /**
  * 物料主数据 Excel 服务。
  *
  * @author hk
- * @date 2026-10-30 10:30:00
+ * @date 2026-09-09 11:00:00
  */
 @Service
-@UseExcelProcessor(ExcelProcessorType.EASY_EXCEL)
-public class ItemExcelService extends AbstractExcelService<ItemExcel, Item> {
+public class ItemExcelService extends AbstractExcelService<ItemExcel, Item, IItemService> {
 
     @Resource
     private IItemService itemService;
 
-    private final ItemConvert itemConvert;
+    @Resource
+    private ItemConvert itemConvert;
 
-    /**
-     * 注册物料主数据导入导出业务。
-     *
-     * @param itemService 业务持久化服务
-     * @param itemConvert 业务对象转换器
-     */
-    public ItemExcelService(IItemService itemService, ItemConvert itemConvert) {
-        super(itemService, "item", "物料主数据", itemConvert::toDto);
-        this.itemService = itemService;
-        this.itemConvert = itemConvert;
+    @Resource
+    private IProductGroupService productGroupService;
+
+    @Override
+    protected IItemService getService() {
+        return itemService;
     }
 
-    /**
-     * 按当前页面的数据权限查询导出物料。
-     *
-     * @param query 查询条件
-     * @return 待转换的物料集合
-     */
+    @Override
+    public String getBusinessType() {
+        return "item";
+    }
+
+    @Override
+    public String getSheetName() {
+        return "物料主数据";
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Class<ItemExcel> getEntityClass() {
+        return ItemExcel.class;
+    }
+
     @Override
     protected List<Item> selectPersistenceData(Item query) {
         return itemConvert.toEntityListFromVoList(itemService.selectItemList(itemConvert.toDto(query)));
     }
 
+    @Override
+    protected Item convertToPersistence(ItemExcel source) {
+        return ExcelModelMapper.map(source, Item.class);
+    }
+
+    @Override
+    protected ItemExcel convertToExcel(Item source) {
+        return ExcelModelMapper.map(source, ItemExcel.class);
+    }
+
+    @Override
+    protected Class<Item> getPersistenceClass() {
+        return Item.class;
+    }
+
     /**
-     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
+     * 一次性加载物料代码和产品组外键校验所需的数据。
      *
-     * @param context 父类创建的当前导入批次上下文
+     * @param dataList      导入数据集合
+     * @param updateSupport 是否支持更新
+     * @param operName      操作人
+     * @param attributes    批次共享属性
      */
     @Override
-    protected void prepareValidation(ImportValidationContext<Item> context) {
-        List<Item> dataList = context.dataList();
+    protected void prepareValidation(List<Item> dataList, boolean updateSupport, String operName,
+                                     Map<String, Object> attributes) {
         Set<String> materialCodes = new HashSet<>();
+        Set<Long> productGroupIds = new HashSet<>();
         for (Item item : dataList) {
             if (item == null) {
                 continue;
             }
-            if (StringUtils.isNotBlank(item.getItemCode())) {
-                materialCodes.add(item.getItemCode());
+            if (StringUtils.isNotBlank(item.getMaterialCode())) {
+                materialCodes.add(item.getMaterialCode());
+            }
+            if (item.getProductGroupId() != null) {
+                productGroupIds.add(item.getProductGroupId());
             }
         }
 
-        Map<String, String> existingMaterialIds = context.getCache(EXISTING, String.class);
-        List<String> codes = new ArrayList<>(materialCodes);
-        BatchQueryUtils.query(codes, batch -> itemService.list(Wrappers.<Item>lambdaQuery()
-                        .select(Item::getId, Item::getItemCode).in(Item::getItemCode, batch)))
-                .forEach(item -> existingMaterialIds.put(normalize(item.getItemCode()), String.valueOf(item.getId())));
-
-        context.setDictionaryValues(DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE));
-    }
-
-    /**
-     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
-     *
-     * @param item    导入实体
-     * @param context 当前批次上下文
-     * @return 唯一性校验值，不参与校验时返回空
-     */
-    @Override
-    protected Object getBatchUniqueValue(Item item, ImportValidationContext<Item> context) {
-        if (item == null) {
-            return null;
+        Map<String, Long> existingMaterialIds = new HashMap<>();
+        if (!materialCodes.isEmpty()) {
+            itemService.list(Wrappers.<Item>lambdaQuery()
+                            .select(Item::getId, Item::getMaterialCode)
+                            .in(Item::getMaterialCode, materialCodes))
+                    .forEach(item -> existingMaterialIds.put(item.getMaterialCode(), item.getId()));
         }
-        return normalize(item.getItemCode());
+        Set<Long> existingProductGroupIds = new HashSet<>();
+        if (!productGroupIds.isEmpty()) {
+            for (ProductGroup productGroup : productGroupService.listByIds(productGroupIds)) {
+                existingProductGroupIds.add(productGroup.getId());
+            }
+        }
+        attributes.put("itemExistingMaterialIds", existingMaterialIds);
+        attributes.put("itemExistingProductGroupIds", existingProductGroupIds);
     }
 
     /**
-     * 获取重复数据提示中的业务字段名称。
+     * 校验导入物料引用的产品组是否存在。
      *
-     * @return 唯一性规则名称
-     */
-    @Override
-    protected String getBatchUniqueLabel() {
-        return "物料代码";
-    }
-
-    /**
-     * 使用与新增、编辑相同的请求约束校验导入数据。
-     *
-     * @param item    物料数据
-     * @param context 导入上下文
+     * @param item    待校验的物料数据
+     * @param context 导入校验上下文
      * @param errors  当前行错误集合
      */
     @Override
-    protected void validateFieldLegal(Item item, ImportValidationContext<Item> context, List<String> errors) {
-        Set<String> uomValues = context.getDictionaryValues();
-        if (uomValues == null || !uomValues.contains(item.getUom())) {
-            errors.add("计量单位不在启用的数据字典中");
+    protected void validateForeignKey(Item item, ImportValidationContext<Item> context, List<String> errors) {
+        if (item == null || item.getProductGroupId() == null) {
+            return;
         }
-        super.validateFieldLegal(item, context, errors);
+        @SuppressWarnings("unchecked")
+        Set<Long> productGroupIds = (Set<Long>) context.getAttribute("itemExistingProductGroupIds");
+        if (productGroupIds == null || !productGroupIds.contains(item.getProductGroupId())) {
+            errors.add("产品组不存在");
+        }
     }
 
+    /**
+     * 校验当前导入批次内的物料代码是否重复。
+     *
+     * @param item    待校验的物料数据
+     * @param context 导入校验上下文
+     * @param errors  当前行错误集合
+     */
+    @Override
+    protected void validateBatchUnique(Item item, ImportValidationContext<Item> context, List<String> errors) {
+        if (item == null || StringUtils.isBlank(item.getMaterialCode())) {
+            return;
+        }
+        validateBatchUnique("materialCode", item.getMaterialCode(), "物料代码", context, errors);
+    }
+
+    /**
+     * 校验导入物料代码在数据库中的唯一性。
+     *
+     * @param item    待校验的物料数据
+     * @param context 导入校验上下文
+     * @param errors  当前行错误集合
+     */
+    @Override
+    protected void validateUniqueness(Item item, ImportValidationContext<Item> context, List<String> errors) {
+        if (item == null || StringUtils.isBlank(item.getMaterialCode())) {
+            return;
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Long> existingMaterialIds =
+                (Map<String, Long>) context.getAttribute("itemExistingMaterialIds");
+        Long existingId = existingMaterialIds == null ? null : existingMaterialIds.get(item.getMaterialCode());
+        if (existingId == null) {
+            return;
+        }
+        if (context.isUpdateSupport()) {
+            item.setId(existingId);
+            return;
+        }
+        if (!existingId.equals(item.getId())) {
+            errors.add("物料代码已存在");
+        }
+    }
 }

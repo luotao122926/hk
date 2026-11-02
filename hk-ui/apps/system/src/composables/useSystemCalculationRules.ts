@@ -134,7 +134,7 @@ export function useSystemCalculationRules() {
         dialogError.value = ''
         try {
             validatePayload(payload)
-            if (payload.id) {
+            if (payload.ruleId) {
                 await updateCalculationRule(payload)
             } else {
                 await createCalculationRule(payload)

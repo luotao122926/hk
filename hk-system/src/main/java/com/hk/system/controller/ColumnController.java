@@ -32,8 +32,8 @@ public class ColumnController extends BaseController {
         return getDataTable(list, columnConvert.toVoList(list));
     }
 
-    @GetMapping("/optionSelect")
-    public AjaxResult<?> optionSelect() {
+    @GetMapping("/optionselect")
+    public AjaxResult<?> optionselect() {
         return success(columnConvert.toVoList(columnService.selectColumnAll()));
     }
 
@@ -49,7 +49,7 @@ public class ColumnController extends BaseController {
         var list = columnService.selectColumnList(new Column());
         return success(getLabelValuePage(list, currentPage, item ->
                 new ColumnOptionVO(item.getColumnName() + "（" + item.getColumnCode() + "）",
-                        item.getId(), item.getPageId(), item.getParentId(),
+                        item.getColumnId(), item.getPageId(), item.getParentId(),
                         item.getColumnCode(), item.getColumnName())));
     }
 

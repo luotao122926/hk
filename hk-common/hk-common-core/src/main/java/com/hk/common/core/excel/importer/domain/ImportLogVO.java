@@ -9,43 +9,37 @@ import com.hk.common.core.web.domain.BaseVO;
  * @date 2026-08-31 11:00:00
  */
 public class ImportLogVO extends BaseVO {
-
     /**
      * 导入日志主键。
      */
-    private Long id;
-
+    private Long importLogId;
     /**
      * 导入业务类型。
      */
     private String businessType;
-
     /**
      * 导入数据总条数。
      */
     private Integer totalCount;
-
     /**
      * 导入失败条数。
      */
     private Integer errorCount;
-
     /**
      * 导入成功条数。
      */
     private Integer successCount;
-
     /**
      * 导入错误明细。
      */
     private String errorLog;
 
-    public Long getId() {
-        return id;
+    public Long getImportLogId() {
+        return importLogId;
     }
 
-    public void setId(Long value) {
-        id = value;
+    public void setImportLogId(Long value) {
+        importLogId = value;
     }
 
     public String getBusinessType() {

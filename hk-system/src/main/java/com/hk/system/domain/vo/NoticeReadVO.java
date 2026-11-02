@@ -20,17 +20,12 @@ public class NoticeReadVO extends BaseVO {
     /**
      * 主键
      */
-    private Long id;
+    private Long readId;
 
     /**
      * 公告ID
      */
     private Long noticeId;
-
-    /**
-     * 公告标题快照。
-     */
-    private String noticeTitle;
 
     /**
      * 已读公告。
@@ -41,16 +36,6 @@ public class NoticeReadVO extends BaseVO {
      * 用户ID
      */
     private Long userId;
-
-    /**
-     * 用户账号快照。
-     */
-    private String userName;
-
-    /**
-     * 用户名称快照。
-     */
-    private String nickName;
 
     /**
      * 阅读用户。

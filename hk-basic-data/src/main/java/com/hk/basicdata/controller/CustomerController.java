@@ -1,30 +1,27 @@
 package com.hk.basicdata.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.model.LabelValue;
-import com.hk.common.core.model.LabelValuePage;
+import com.hk.basicdata.convert.CustomerConvert;
+import com.hk.basicdata.domain.Customer;
+import com.hk.basicdata.domain.dto.CustomerDTO;
+import com.hk.basicdata.domain.vo.CustomerVO;
+import com.hk.basicdata.service.ICustomerService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.basicdata.domain.Customer;
-import com.hk.basicdata.domain.dto.CustomerDTO;
-import com.hk.basicdata.domain.vo.CustomerVO;
-import com.hk.basicdata.service.ICustomerService;
+import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
- * 客户信息管理接口。
+ * 客户管理接口。
  *
  * @author hk
- * @date 2026-10-28 10:30:00
+ * @date 2026-09-09 11:00:00
  */
 @RestController
 @RequestMapping("/customer")
@@ -32,83 +29,76 @@ public class CustomerController extends BaseController {
 
     @Resource
     private ICustomerService customerService;
+    @Resource
+    private CustomerConvert customerConvert;
 
     /**
      * 分页查询客户信息。
      *
      * @param query 查询条件
-     * @return 分页结果
+     * @return 分页客户信息
      */
     @GetMapping("/list")
     public TableDataInfo list(CustomerDTO query) {
         startPage();
-        List<CustomerVO> rows = customerService.selectCustomerList(query);
-        return getDataTable(rows, rows);
+        List<CustomerVO> list = customerService.selectCustomerList(query);
+        return getDataTable(list, list);
     }
 
     /**
-     * 查询经过页面数据权限过滤的客户信息详情。
+     * 查询客户详情。
      *
-     * @param id 客户信息标识
-     * @return 客户信息详情
+     * @param id 客户标识
+     * @return 客户详情
      */
     @GetMapping("/getInfo/{id}")
-    public AjaxResult<CustomerVO> getInfo(@PathVariable Long id) {
-        CustomerDTO query = new CustomerDTO();
-        query.setId(id);
-        List<CustomerVO> rows = customerService.selectCustomerList(query);
-        return success(rows.isEmpty() ? null : rows.get(0));
+    public AjaxResult<?> getInfo(@PathVariable Long id) {
+        return success(customerConvert.toVo(customerService.getById(id)));
     }
 
     /**
      * 新增客户信息。
      *
-     * @param dto 客户信息数据
+     * @param dto 客户信息
      * @return 操作结果
      */
+    @Log(title = "客户管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
-    @Log(title = "客户信息", businessType = BusinessType.INSERT)
-    public AjaxResult<Integer> add(@Validated @RequestBody CustomerDTO dto) {
-        return toAjax(customerService.insertCustomer(dto));
+    public AjaxResult<?> add(@Validated @RequestBody CustomerDTO dto) {
+        Customer customer = customerConvert.toEntity(dto);
+        if (!customerService.checkCustomerCodeUnique(dto)) {
+            return error("新增客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
+        }
+        customer.setCreateBy(SecurityUtils.getUsername());
+        return toAjax(customerService.save(customer));
     }
 
     /**
      * 修改客户信息。
      *
-     * @param dto 客户信息数据
+     * @param dto 客户信息
      * @return 操作结果
      */
+    @Log(title = "客户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
-    @Log(title = "客户信息", businessType = BusinessType.UPDATE)
-    public AjaxResult<Integer> edit(@Validated @RequestBody CustomerDTO dto) {
-        return toAjax(customerService.updateCustomer(dto));
+    public AjaxResult<?> edit(@Validated @RequestBody CustomerDTO dto) {
+        Customer customer = customerConvert.toEntity(dto);
+        if (!customerService.checkCustomerCodeUnique(dto)) {
+            return error("修改客户'" + customer.getCustomerName() + "'失败，客户编码已存在");
+        }
+        customer.setUpdateBy(SecurityUtils.getUsername());
+        return toAjax(customerService.updateById(customer));
     }
 
     /**
-     * 删除客户信息。
+     * 批量删除客户信息。
      *
-     * @param ids 客户信息标识数组
+     * @param ids 客户标识数组
      * @return 操作结果
      */
+    @Log(title = "客户管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/remove/{ids}")
-    @Log(title = "客户信息", businessType = BusinessType.DELETE)
-    public AjaxResult<Integer> remove(@PathVariable Long[] ids) {
-        return toAjax(customerService.removeBatchByIds(Arrays.asList(ids)));
-    }
-
-
-    /**
-     * 分页获取启用客户选项，每页十条。
-     *
-     * @param pageNum 页码
-     * @return 客户编码及名称选项
-     */
-    @GetMapping("/labelValueOptions")
-    public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
-        int currentPage = startOptionPage(pageNum);
-        List<Customer> rows = customerService.list(Wrappers.<Customer>lambdaQuery()
-                .eq(Customer::getStatus, CommonStatus.ENABLED.getCode()));
-        return success(getLabelValuePage(rows, currentPage,
-                row -> new LabelValue<>(row.getCustomerName() + "（" + row.getCustomerCode() + "）", row.getCustomerCode())));
+    public AjaxResult<?> remove(@PathVariable Long[] ids) {
+        return toAjax(customerService.deleteCustomerByIds(ids));
     }
 }

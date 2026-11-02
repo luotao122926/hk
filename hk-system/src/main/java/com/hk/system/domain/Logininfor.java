@@ -1,8 +1,12 @@
 package com.hk.system.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.converter.ExpressionExcelConverter;
+import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,10 +25,23 @@ import java.util.Date;
 public class Logininfor extends BaseEntity {
 
     /**
+     * ID
+     */
+    @TableId(value = "info_id", type = IdType.AUTO)
+    @Excel(name = "序号", converter = NumericExcelConverter.class)
+    private Long infoId;
+
+    /**
      * 用户账号
      */
     @Excel(name = "用户账号")
     private String userName;
+
+    /**
+     * 状态 0成功 1失败
+     */
+    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=成功,1=失败"})
+    private String status;
 
     /**
      * 地址

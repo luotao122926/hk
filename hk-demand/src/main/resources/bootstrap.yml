@@ -1,0 +1,10 @@
+# Tomcat 服务配置
+server:
+  port: 8205
+
+# Spring 应用配置
+spring:
+  profiles:
+    active: @profileActive@
+  application:
+    name: demand

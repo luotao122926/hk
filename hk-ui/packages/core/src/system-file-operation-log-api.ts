@@ -10,7 +10,7 @@ export interface FileOperationLogListQuery {
 }
 
 export interface FileOperationLogRow {
-    id?: number | string
+    fileLogId?: number | string
     businessType?: string
     operationType?: string
     status?: string
@@ -24,6 +24,7 @@ export interface FileOperationLogRow {
     errorCount?: number
     errorMessage?: string
     costTime?: number
+    operName?: string
     createBy?: string
     createTime?: string
     updateTime?: string

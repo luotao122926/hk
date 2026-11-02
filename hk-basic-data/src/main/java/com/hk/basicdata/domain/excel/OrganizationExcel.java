@@ -17,32 +17,14 @@ public class OrganizationExcel {
     /**
      * 组织编码。
      */
-    @Excel(name = "组织编码", sort = 1)
+    @Excel(name = "组织编码", sort = 2)
     private String orgCode;
 
     /**
      * 组织名称。
      */
-    @Excel(name = "组织名称", sort = 2)
+    @Excel(name = "组织名称", sort = 3)
     private String orgName;
-
-    /**
-     * 上级组织编码，根组织为空。
-     */
-    @Excel(name = "上级组织编码", sort = 3)
-    private String parentOrgCode;
-
-    /**
-     * 上级组织名称快照。
-     */
-    @Excel(name = "上级组织名称")
-    private String parentOrgName;
-
-    /**
-     * 组织层级。
-     */
-    @Excel(name = "层级", sort = 4)
-    private Integer orgLevel;
 
     /**
      * 状态。
@@ -55,7 +37,6 @@ public class OrganizationExcel {
      */
     @Excel(name = "备注", sort = 6)
     private String remark;
-
 }
 
 

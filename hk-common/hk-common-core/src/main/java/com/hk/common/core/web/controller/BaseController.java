@@ -3,7 +3,6 @@ package com.hk.common.core.web.controller;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.hk.common.core.constant.HttpStatus;
-import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.utils.DateUtils;
@@ -38,70 +37,17 @@ public class BaseController {
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
-     * 注册日期转换及业务 Controller 按需声明的枚举转换。
-     *
-     * @param binder 请求参数绑定器
+     * 将前台传递过来的日期格式的字符串，自动转化为Date类型
      */
     @InitBinder
     public void initBinder(WebDataBinder binder) {
+        // Date 类型转换
         binder.registerCustomEditor(Date.class, new PropertyEditorSupport() {
-            /**
-             * 将请求中的日期字符串转换为日期对象。
-             *
-             * @param text 请求中的日期字符串
-             */
             @Override
             public void setAsText(String text) {
                 setValue(DateUtils.parseDate(text));
             }
         });
-        registerEnumBinders(binder);
-    }
-
-    /**
-     * 获取当前 Controller 需要绑定的枚举类型，默认不注册，业务 Controller 可按需重写。
-     *
-     * @return 实现基础枚举接口的枚举类型集合，不需要绑定时返回空集合
-     */
-    protected List<Class<? extends BaseCodeEnum>> getBindableEnumTypes() {
-        return List.of();
-    }
-
-    /**
-     * 为业务声明的枚举注册编码转换器，空输入转为空，未定义编码拒绝绑定。
-     *
-     * @param binder 请求参数绑定器
-     * @throws IllegalArgumentException 声明的类型不是枚举时抛出
-     */
-    protected void registerEnumBinders(WebDataBinder binder) {
-        for (Class<? extends BaseCodeEnum> enumType : getBindableEnumTypes()) {
-            BaseCodeEnum[] values = enumType.getEnumConstants();
-            if (values == null) {
-                throw new IllegalArgumentException("请求参数绑定类型必须是枚举：" + enumType.getSimpleName());
-            }
-            binder.registerCustomEditor(enumType, new PropertyEditorSupport() {
-                /**
-                 * 根据基础枚举编码解析请求参数，不使用枚举常量名替代业务编码。
-                 *
-                 * @param text 请求中的枚举编码
-                 * @throws IllegalArgumentException 编码不属于当前枚举时抛出
-                 */
-                @Override
-                public void setAsText(String text) {
-                    if (text == null || text.isBlank()) {
-                        setValue(null);
-                        return;
-                    }
-                    for (BaseCodeEnum value : values) {
-                        if (value.getCode().equals(text)) {
-                            setValue(value);
-                            return;
-                        }
-                    }
-                    throw new IllegalArgumentException("枚举编码不受支持：" + enumType.getSimpleName() + "=" + text);
-                }
-            });
-        }
     }
 
     /**

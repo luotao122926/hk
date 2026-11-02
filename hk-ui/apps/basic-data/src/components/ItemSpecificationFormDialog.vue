@@ -19,7 +19,7 @@ const localModel = reactive<ItemSpecificationRow>({
 })
 const itemSelectOptions = computed(() => props.items.map(item => ({
   value: item.id || 0,
-  label: `${item.itemName}（${item.itemCode}）`
+  label: `${item.materialName}（${item.materialCode}）`
 })))
 
 watch(
@@ -40,8 +40,8 @@ watch(
 function handleItemChange(value?: string | number | Array<string | number> | null) {
   localModel.itemId = value == null || Array.isArray(value) ? undefined : Number(value)
   const item = props.items.find(option => option.id === localModel.itemId)
-  localModel.itemCode = item?.itemCode || ''
-  localModel.itemName = item?.itemName || ''
+  localModel.itemCode = item?.materialCode || ''
+  localModel.itemName = item?.materialName || ''
 }
 
 function handleSubmit() {

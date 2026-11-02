@@ -2,6 +2,7 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.OrganizationConvert;
+import com.hk.basicdata.convert.WarehouseConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.dto.WarehouseDTO;
@@ -11,14 +12,20 @@ import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IWarehouseService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.datasource.utils.BatchQueryUtils;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 仓库信息服务实现。
@@ -32,6 +39,9 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
 
     @Resource
     private WarehouseMapper warehouseMapper;
+
+    @Resource
+    private WarehouseConvert warehouseConvert;
 
     @Resource
     private OrganizationMapper organizationMapper;
@@ -56,7 +66,7 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
      * 批量组装所属组织，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows           已经过主查询权限过滤的列表数据
+     * @param rows 已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -73,16 +83,19 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
         }
         List<Long> relatedIds = new ArrayList<>(ids);
         Map<Long, OrganizationVO> relatedById = new HashMap<>();
-        List<Organization> related = BatchQueryUtils.query(relatedIds, batch -> {
+        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
+            List<Long> batch = relatedIds.subList(offset,
+                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
+            List<Organization> related;
             if (dataPermission) {
-                return queryWithDataPermission(OrganizationMapper.class, "selectList",
+                related = queryWithDataPermission(OrganizationMapper.class, "selectList",
                         () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch)));
             } else {
-                return organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
+                related = organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
             }
-        });
-        for (Organization record : related) {
-            relatedById.put(record.getId(), organizationConvert.toVo(record));
+            for (Organization record : related) {
+                relatedById.put(record.getId(), organizationConvert.toVo(record));
+            }
         }
         for (WarehouseVO row : rows) {
             row.setOrganization(relatedById.get(row.getOrgId()));
@@ -91,14 +104,19 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
     }
 
     /**
-     * 仅根据仓库代码校验唯一性，不排除当前记录。
+     * 校验仓库代码是否唯一。
      *
-     * @param warehouseCode 仓库代码
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dto 仓库信息
+     * @return 唯一时返回 true
      */
     @Override
-    public boolean checkWarehouseCodeUnique(String warehouseCode) {
-        return warehouseMapper.selectByWarehouseCode(warehouseCode) == null;
+    public boolean checkWarehouseCodeUnique(WarehouseDTO dto) {
+        Warehouse warehouse = warehouseConvert.toEntity(dto);
+        Long warehouseId = StringUtils.isNull(warehouse.getId()) ? -1L : warehouse.getId();
+        WarehouseVO source = warehouseMapper.selectByWarehouseCode(warehouse.getWarehouseCode());
+        Warehouse existingWarehouse = source == null ? null : warehouseConvert.toEntityFromVo(source);
+        return StringUtils.isNull(existingWarehouse)
+                || existingWarehouse.getId().longValue() == warehouseId.longValue();
     }
 
     /**

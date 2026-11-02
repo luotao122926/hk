@@ -14,42 +14,34 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class AlgorithmNotifyPayload {
-
     /**
      * 算法执行日志主键。
      */
     private Long executionId;
-
     /**
      * 算法编码。
      */
     private String algorithmCode;
-
     /**
      * 算法最终结果编码。
      */
     private String algorithmResultCode;
-
     /**
      * 业务解析结果。
      */
     private String parseResult;
-
     /**
      * 消息提示类型。
      */
     private String promptType;
-
     /**
      * 消息标题。
      */
     private String title;
-
     /**
      * 消息正文。
      */
     private String message;
-
     /**
      * 解析完成时间。
      */

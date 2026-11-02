@@ -16,7 +16,7 @@
 | `/hk/basic-data/` 及其页面路由                     | `/opt/hk/ui/hk/basic-data/index.html` |
 | `/hk/job/` 及其页面路由                            | `/opt/hk/ui/hk/job/index.html`        |
 | `/hk/workflow/` 及其页面路由                       | `/opt/hk/ui/hk/workflow/index.html`   |
-| `/hk/mps/` 及其页面路由                         | `/opt/hk/ui/hk/mps/index.html`     |
+| `/hk/demand/` 及其页面路由                         | `/opt/hk/ui/hk/demand/index.html`     |
 | `/hk/api/<服务名>/...`                          | 网关 `http://127.0.0.1:9999/<服务名>/...`  |
 
 平台动态页面按最终 URL 匹配。例如 `/hk/organizations?systemId=100&menuId=2072&pageId=2077`

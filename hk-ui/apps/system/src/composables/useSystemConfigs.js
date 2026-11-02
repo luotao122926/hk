@@ -1,8 +1,8 @@
 import { computed, reactive, ref } from 'vue';
-import { createConfig, deleteConfig, getConfig, listConfigs, refreshConfigCache, showError, updateConfig } from '@hk/core';
+import { createConfig, deleteConfig, getConfig, listConfigs, refreshConfigCache, updateConfig, showError } from '@hk/core';
 function createEmptyConfig() {
     return {
-        id: undefined,
+        configId: undefined,
         configName: '',
         configKey: '',
         configValue: '',
@@ -73,7 +73,7 @@ export function useSystemConfigs() {
             if (!payload.configValue?.trim()) {
                 throw new Error('请输入参数键值');
             }
-            if (payload.id) {
+            if (payload.configId) {
                 await updateConfig(payload);
             }
             else {

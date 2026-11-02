@@ -137,7 +137,7 @@ onMounted(fetchNotices)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.id">
+            <tr v-for="row in rows" :key="row.noticeId">
               <td>{{ row.noticeTitle }}</td>
               <td>{{ row.noticeType === '2' ? '公告' : '通知' }}</td>
               <td>
@@ -149,9 +149,9 @@ onMounted(fetchNotices)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.noticeId || '')">编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.noticeId || '')">
                     删除
                   </SystemButton>
                   <SystemMoreActions>

@@ -43,12 +43,12 @@ public interface ICalculationRuleService extends IService<CalculationRule> {
     CalculationRuleVO selectCalculationRuleById(Long ruleId);
 
     /**
-     * 仅根据规则编码校验唯一性，不排除当前记录。
+     * 校验规则编码是否唯一。
      *
-     * @param ruleCode 规则编码
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param rule 计算规则
+     * @return 唯一时返回 true
      */
-    boolean checkRuleCodeUnique(String ruleCode);
+    boolean checkRuleCodeUnique(CalculationRule rule);
 
     /**
      * 校验计算规则定义。

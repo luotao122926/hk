@@ -14,11 +14,10 @@ import lombok.Setter;
 @Setter
 @TableName("sys_post")
 public class PostVO extends BaseVO {
-
     /**
      * 岗位序号
      */
-    private Long id;
+    private Long postId;
 
     /**
      * 岗位编码

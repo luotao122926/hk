@@ -2,7 +2,7 @@ import { computed, reactive, ref, shallowRef, watch } from 'vue';
 import { copyMenu, createMenu, deleteMenu, getMenu, getMenuPageTree, getMenuTreeSelect, listMenus, listSystemOptions, updateMenu } from '@hk/core';
 function createEmptyMenu(parentId = 0, systemId = '') {
     return {
-        id: undefined,
+        menuId: undefined,
         systemId,
         parentId,
         menuName: '',
@@ -124,7 +124,7 @@ export function useSystemMenus() {
         await loadOptions();
         formTitle.value = '新增菜单';
         await Promise.all([loadParentOptions(query.systemId), loadPageOptions()]);
-        formModel.value = createEmptyMenu(parent?.id || 0, query.systemId);
+        formModel.value = createEmptyMenu(parent?.menuId || 0, query.systemId);
         formOpen.value = true;
     }
     async function openEditForm(menuId) {
@@ -158,7 +158,7 @@ export function useSystemMenus() {
             if (!payload.path?.trim()) {
                 throw new Error('请输入路由地址');
             }
-            if (payload.id) {
+            if (payload.menuId) {
                 await updateMenu(payload);
             }
             else {
@@ -186,7 +186,7 @@ export function useSystemMenus() {
         copyOpen.value = true;
     }
     async function submitCopy(targetSystemId) {
-        const menuId = copySource.value?.id;
+        const menuId = copySource.value?.menuId;
         if (!menuId || !copySourceSystemId.value) {
             copyErrorMessage.value = '缺少来源菜单或来源系统';
             return;

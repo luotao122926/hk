@@ -5,17 +5,17 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * 客户信息视图对象。
+ * 客户信息响应对象。
  *
  * @author hk
- * @date 2026-10-28 15:00:00
+ * @date 2026-08-20 00:00:00
  */
 @Getter
 @Setter
 public class CustomerVO extends BaseVO {
 
     /**
-     * 客户信息标识。
+     * 客户标识。
      */
     private Long id;
 
@@ -32,10 +32,10 @@ public class CustomerVO extends BaseVO {
     /**
      * 客户等级。
      */
-    private String customerGrade;
+    private String customerLevel;
 
     /**
-     * 联系方式。
+     * 联系方式，支持区号和手机号。
      */
     private String contactPhone;
 
@@ -45,7 +45,7 @@ public class CustomerVO extends BaseVO {
     private String address;
 
     /**
-     * 数据状态。
+     * 启用状态，0表示启用，1表示停用。
      */
     private String status;
 }

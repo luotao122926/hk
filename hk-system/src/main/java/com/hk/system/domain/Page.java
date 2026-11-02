@@ -1,9 +1,9 @@
 package com.hk.system.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -21,14 +21,15 @@ import lombok.Setter;
 public class Page extends BaseEntity {
 
     /**
+     * 页面标识。
+     */
+    @TableId(value = "page_id", type = IdType.AUTO)
+    private Long pageId;
+
+    /**
      * 父页面标识。
      */
     private Long parentId;
-
-    /**
-     * 上级页面名称快照。
-     */
-    private String parentPageName;
 
     /**
      * 页面名称。
@@ -79,6 +80,11 @@ public class Page extends BaseEntity {
     private String visible;
 
     /**
+     * 启用状态。
+     */
+    private String status;
+
+    /**
      * 权限标识。
      */
     private String perms;
@@ -88,14 +94,4 @@ public class Page extends BaseEntity {
      */
     private String icon;
 
-    /**
-     * 获取业务状态，并按当前业务规则校验。
-     *
-     * @return 状态编码
-     */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
-    }
 }

@@ -1,17 +1,15 @@
 package com.hk.common.core.validator;
 
 import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.BaseCodeEnum;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import jakarta.validation.ValidationException;
 
 import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 枚举名称或基础枚举业务编码校验器，不重复维护字符串白名单。
+ * 枚举名称约束校验器，不重复维护字符串白名单。
  *
  * @author hk
  * @date 2026-10-15 16:00:00
@@ -30,20 +28,12 @@ public class EnumValueValidator implements ConstraintValidator<EnumValue, String
      */
     @Override
     public void initialize(EnumValue annotation) {
-        if (annotation.useCode() && annotation.useValue()) {
-            throw new ValidationException("枚举编码与展示值校验不能同时启用");
-        }
-        if ((annotation.useCode() || annotation.useValue()) && !BaseCodeEnum.class.isAssignableFrom(annotation.value())) {
-            throw new ValidationException("业务编码校验要求枚举实现 BaseCodeEnum");
-        }
         codes = Arrays.stream(annotation.value().getEnumConstants())
-                .map(value -> annotation.useValue() ? ((BaseCodeEnum) value).getValue()
-                        : annotation.useCode() ? ((BaseCodeEnum) value).getCode() : value.name())
-                .collect(Collectors.toUnmodifiableSet());
+                .map(Enum::name).collect(Collectors.toUnmodifiableSet());
     }
 
     /**
-     * 判断输入是否为允许的枚举名称或业务编码，空值交由必填约束处理。
+     * 判断输入是否为枚举名称，空值交由必填约束处理。
      *
      * @param value   输入编码
      * @param context 校验上下文

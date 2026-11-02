@@ -130,7 +130,7 @@ export function getUserProfile() {
 export function setUserProfile(profile) {
     clearLegacyAuthMetadata();
     const snapshot = {
-        id: profile.id,
+        userId: profile.userId,
         userName: profile.userName,
         nickName: profile.nickName,
         avatar: profile.avatar,

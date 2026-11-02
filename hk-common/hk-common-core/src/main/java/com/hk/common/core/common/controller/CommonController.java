@@ -50,16 +50,6 @@ public class CommonController {
     private ObjectMapper objectMapper;
 
     /**
-     * 检查当前服务是否能够响应请求，不检查数据库及其他外部依赖。
-     *
-     * @return 当前服务可响应时返回真
-     */
-    @GetMapping("/heartbeat")
-    public AjaxResult<Boolean> heartbeat() {
-        return AjaxResult.success(Boolean.TRUE);
-    }
-
-    /**
      * 通过公共 Excel 策略导入文件数据。
      *
      * @param businessType  Excel 业务类型
@@ -106,7 +96,7 @@ public class CommonController {
      * @param updateSupport 是否支持更新
      * @return 导入结果
      */
-    @SuppressWarnings({"rawtypes"})
+    @SuppressWarnings({"rawtypes", "unchecked"})
     private ImportResult importExcelData(ImportStrategy<?> strategy, List<?> excelData,
                                          boolean updateSupport) {
         return ((ImportStrategy) strategy).importData(excelData, updateSupport, resolveOperName());

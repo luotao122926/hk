@@ -2,9 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.PageMapper">
     <resultMap id="SysPageResult" type="com.hk.system.domain.Page">
-        <id property="id" column="id"/>
+        <id property="pageId" column="page_id"/>
         <result property="parentId" column="parent_id"/>
-        <result property="parentPageName" column="parent_page_name"/>
         <result property="pageName" column="page_name"/>
         <result property="orderNum" column="order_num"/>
         <result property="path" column="path"/>
@@ -29,8 +28,8 @@
     </resultMap>
 
     <sql id="pageColumns">
-        id
-        ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark, parent_page_name
+        page_id
+        ,parent_id,page_name,order_num,path,component,`query`,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,update_by,update_time,remark
     </sql>
 
     <sql id="pageVOColumns">
@@ -40,69 +39,63 @@
     <sql id="batchInsertColumns">
         parent_id
         , page_name, order_num, path, component, `query`, route_name, is_frame,
-        is_cache, visible, status, perms, icon, create_by, create_time, remark, parent_page_name
+        is_cache, visible, status, perms, icon, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.parentId}, #{item.pageName}, #{item.orderNum}, #{item.path}, #{item.component},
             #{item.query}, #{item.routeName}, #{item.isFrame}, #{item.isCache}, #{item.visible},
-            #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark},
-            #{item.parentPageName})
+            #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        parent_page_name = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.parentPageName}
-        </foreach>
-        end,
-        parent_id = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.parentId}
+        parent_id = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.parentId}
     </foreach> end,
-        page_name = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.pageName}
+        page_name = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.pageName}
     </foreach> end,
-        order_num = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.orderNum}
+        order_num = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.orderNum}
     </foreach> end,
-        path = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.path}
+        path = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.path}
     </foreach> end,
-        component = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.component}
+        component = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.component}
     </foreach> end,
-        `query` = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.query}
+        `query` = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.query}
     </foreach> end,
-        route_name = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.routeName}
+        route_name = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.routeName}
     </foreach> end,
-        is_frame = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.isFrame}
+        is_frame = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.isFrame}
     </foreach> end,
-        is_cache = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.isCache}
+        is_cache = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.isCache}
     </foreach> end,
-        visible = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.visible}
+        visible = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.visible}
     </foreach> end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.status}
     </foreach> end,
-        perms = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.perms}
+        perms = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.perms}
     </foreach> end,
-        icon = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.icon}
+        icon = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.icon}
     </foreach> end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.updateBy}
     </foreach> end,
         update_time = current_timestamp,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case page_id <foreach collection="list" item="item">
+        when #{item.pageId} then #{item.remark}
     </foreach> end
     </sql>
     <select id="selectPageList" resultMap="SysPageResult">
@@ -110,8 +103,8 @@
         <include refid="pageColumns"/>
         from sys_page
         <where>
-            <if test="query.id != null">
-                and id = #{query.id}
+            <if test="query.pageId != null">
+                and page_id = #{query.pageId}
             </if>
             <if test="query.parentId != null">
                 and parent_id = #{query.parentId}
@@ -158,7 +151,7 @@
                 <if test="query.systemId != null">
                     join sys_system_menu sm on sm.menu_id = mp.menu_id
                 </if>
-                where mp.page_id = sys_page.id
+                where mp.page_id = sys_page.page_id
                 <if test="query.menuId != null">
                     and mp.menu_id = #{query.menuId}
                 </if>
@@ -166,15 +159,12 @@
                     and sm.system_id = #{query.systemId}
                 </if>)
             </if>
-            <if test="query.parentPageName != null and query.parentPageName != ''">
-                and parent_page_name like concat('%', #{query.parentPageName}, '%')
-            </if>
         </where>
     </select>
     <select id="selectPageAll" resultMap="SysPageResult">
         select
         <include refid="pageColumns"/>
-        from sys_page order by parent_id,order_num,id
+        from sys_page order by parent_id,order_num,page_id
     </select>
     <select id="selectPageOptions" resultMap="SysPageResult">
         select
@@ -187,7 +177,7 @@
                 <if test="systemId != null">
                     join sys_system_menu sm on sm.menu_id = mp.menu_id
                 </if>
-                where mp.page_id = sys_page.id
+                where mp.page_id = sys_page.page_id
                 <if test="systemId != null">
                     and sm.system_id = #{systemId}
                 </if>
@@ -196,7 +186,7 @@
                 </if>)
             </if>
         </where>
-        order by parent_id, order_num, id
+        order by parent_id, order_num, page_id
     </select>
     <insert id="executeBatchInsert">
         insert into sys_page (<include refid="batchInsertColumns"/>)
@@ -207,9 +197,9 @@
         update sys_page
         set
         <include refid="batchUpdateSet"/>
-        where id in
+        where page_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.pageId}
         </foreach>
     </update>
     <select id="countByMenuId" resultType="java.lang.Integer">

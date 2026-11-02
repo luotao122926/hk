@@ -18,7 +18,7 @@ export interface RoleUserListQuery {
 }
 
 export interface RoleRow extends SystemAuditFields {
-    id?: number | string
+    roleId?: number | string
     roleName: string
     roleKey: string
     roleSort?: number
@@ -40,7 +40,7 @@ export interface RoleRow extends SystemAuditFields {
 }
 
 export interface TenantOption {
-    id: string | number
+    tenantId: string | number
     tenantCode: string
     tenantName: string
     status?: string
@@ -78,7 +78,7 @@ export interface TreeNode {
 }
 
 export interface RoleUserRow extends SystemAuditFields {
-    id: number | string
+    userId: number | string
     userName: string
     nickName?: string
     deptName?: string
@@ -159,7 +159,7 @@ export function changeRoleStatus(roleId: string | number, status: string) {
     return request<unknown>({
         path: '/system/role/changeStatus',
         method: 'PUT',
-        body: JSON.stringify({id: roleId, status})
+        body: JSON.stringify({roleId, status})
     })
 }
 
@@ -206,7 +206,7 @@ export function getRoleTenantList(roleId: string | number) {
     })
 }
 
-export function updateRoleTenantScope(payload: Pick<RoleRow, 'id' | 'tenantIds'>) {
+export function updateRoleTenantScope(payload: Pick<RoleRow, 'roleId' | 'tenantIds'>) {
     return request<unknown>({
         path: '/system/role/tenantScope',
         method: 'PUT',
@@ -287,9 +287,9 @@ export interface DataScopeRule {
 }
 
 export interface DataScopeMetadata {
-    pages: Array<{ id: number | string; pageName: string; path: string; component?: string }>
+    pages: Array<{ pageId: number | string; pageName: string; path: string }>
     columns: Array<{
-        id: number | string;
+        columnId: number | string;
         pageId: number | string;
         columnCode: string;
         columnName: string;

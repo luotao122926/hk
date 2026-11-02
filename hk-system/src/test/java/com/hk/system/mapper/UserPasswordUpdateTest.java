@@ -40,11 +40,11 @@ class UserPasswordUpdateTest {
         String originalHash = SecurityUtils.encryptPassword("original-password");
         try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute("""
-                    create table sys_user(id bigint primary key, nick_name varchar(30), password varchar(100),
+                    create table sys_user(user_id bigint primary key, nick_name varchar(30), password varchar(100),
                         pwd_update_date timestamp, update_time timestamp)
                     """);
             try (var insert = connection.prepareStatement("""
-                    insert into sys_user(id,nick_name,password,pwd_update_date)
+                    insert into sys_user(user_id,nick_name,password,pwd_update_date)
                     values(?,'原昵称',?,timestamp '2026-01-01 00:00:00')
                     """)) {
                 insert.setLong(1, 1L);
@@ -69,7 +69,7 @@ class UserPasswordUpdateTest {
                 user.setPassword(password);
                 assertEquals(1, mapper.updateUserInfo(user));
                 try (Statement statement = session.getConnection().createStatement(); ResultSet rows = statement.executeQuery(
-                        "select password, pwd_update_date, nick_name from sys_user where id=1")) {
+                        "select password, pwd_update_date, nick_name from sys_user where user_id=1")) {
                     assertTrue(rows.next());
                     assertEquals(originalHash, rows.getString(1));
                     assertEquals("2026-01-01 00:00:00.0", rows.getTimestamp(2).toString());
@@ -79,7 +79,7 @@ class UserPasswordUpdateTest {
             String resetHash = SecurityUtils.encryptPassword("123456");
             assertEquals(1, mapper.resetUserPwd(1L, resetHash));
             try (Statement statement = session.getConnection().createStatement(); ResultSet rows = statement.executeQuery(
-                    "select id,password from sys_user order by id")) {
+                    "select user_id,password from sys_user order by user_id")) {
                 assertTrue(rows.next());
                 assertEquals(1L, rows.getLong(1));
                 assertTrue(SecurityUtils.matchesPassword("123456", rows.getString(2)));

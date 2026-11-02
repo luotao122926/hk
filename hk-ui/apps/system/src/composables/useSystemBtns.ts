@@ -78,7 +78,7 @@ export function useSystemBtns() {
         saving.value = true
         try {
             const payload = {...data, btnName: data.btnName.trim(), pageId: data.pageId || undefined}
-            payload.id ? await updateBtn(payload) : await createBtn(payload)
+            payload.btnId ? await updateBtn(payload) : await createBtn(payload)
             formOpen.value = false
             await fetchBtns()
         } finally {

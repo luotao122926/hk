@@ -137,7 +137,7 @@ onMounted(async () => {
             </tr>
             </thead>
             <tbody>
-            <tr v-for="item in viewRows" :key="item.row.id">
+            <tr v-for="item in viewRows" :key="item.row.menuId">
               <td>
                 <div :style="{ paddingLeft: `${item.depth * 18}px` }" class="menu-name">
                   <span>{{ item.row.menuName }}</span>
@@ -159,11 +159,11 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="item.row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.id || '')">
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.menuId || '')">
                     编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger"
-                                @click="handleDelete(item.row.id || '', item.row.menuName)">删除
+                                @click="handleDelete(item.row.menuId || '', item.row.menuName)">删除
                   </SystemButton>
                   <SystemMoreActions>
                     <SystemButton data-button-name="新增下级" variant="ghost" @click="openCreateForm(item.row)">

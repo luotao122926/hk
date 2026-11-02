@@ -18,7 +18,7 @@ export function getPermissionResource() {
         path: '/system/permission/resource',
         method: 'GET'
     }).then((response) => {
-        setPermissionResourceSnapshot(response.data, getUserProfile()?.id);
+        setPermissionResourceSnapshot(response.data, getUserProfile()?.userId);
         return response;
     }).finally(() => {
         permissionResourceRequest = null;
@@ -26,7 +26,7 @@ export function getPermissionResource() {
     return permissionResourceRequest;
 }
 export function getCachedPermissionResource(options = {}) {
-    return getPermissionResourceSnapshot(getUserProfile()?.id, options);
+    return getPermissionResourceSnapshot(getUserProfile()?.userId, options);
 }
 export function resolvePageDisplayPermission(resource, context) {
     const system = resource?.systems.find(item => String(item.systemId) === String(context.systemId));

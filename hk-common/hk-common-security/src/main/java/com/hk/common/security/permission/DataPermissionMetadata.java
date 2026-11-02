@@ -36,11 +36,7 @@ public final class DataPermissionMetadata {
     /**
      * 用户主键属性。
      */
-    private static final String USER_PROPERTY = "id";
-    /**
-     * 用户实体对应的表名，用于区别其他同样使用 id 的业务实体。
-     */
-    private static final String USER_TABLE = "sys_user";
+    private static final String USER_PROPERTY = "userId";
     /**
      * 创建者属性。
      */
@@ -125,8 +121,7 @@ public final class DataPermissionMetadata {
      * @return 用户主键作为本人字段时返回真
      */
     public static boolean usesUserId(TableInfo table) {
-        return USER_TABLE.equalsIgnoreCase(table.getTableName())
-                && USER_PROPERTY.equals(table.getKeyProperty());
+        return USER_PROPERTY.equals(table.getKeyProperty());
     }
 
     /**

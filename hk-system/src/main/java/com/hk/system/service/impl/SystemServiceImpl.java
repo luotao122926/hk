@@ -1,11 +1,12 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.api.domain.vo.SystemVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.SystemDTO;
-import com.hk.system.api.domain.vo.SystemVO;
 import com.hk.system.convert.SystemConvert;
 import com.hk.system.domain.Menu;
 import com.hk.system.domain.System;
@@ -106,7 +107,7 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
 
         for (Menu menu : menus) {
             SystemResourceTreeNode node = new SystemResourceTreeNode(
-                    menuKey(menu.getId()), menu.getMenuName(), "M", false);
+                    menuKey(menu.getMenuId()), menu.getMenuName(), "M", false);
             nodeMap.put(node.getId(), node);
             childrenByParent.computeIfAbsent(menuKey(menu.getParentId()), key -> new ArrayList<>()).add(node);
         }
@@ -143,36 +144,32 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
         return system;
     }
 
-    /**
-     * 仅根据系统名称校验唯一性，不排除当前记录。
-     *
-     * @param systemName 系统名称
-     * @return 未存在相同唯一字段组合时返回 true
-     */
     @Override
-    public boolean checkSystemNameUnique(String systemName) {
-        return systemMapper.checkSystemNameUnique(systemName) == null;
+    public boolean checkSystemNameUnique(System system) {
+        Long systemId = StringUtils.isNull(system.getSystemId()) ? -1L : system.getSystemId();
+        System info = systemMapper.checkSystemNameUnique(system.getSystemName());
+        return StringUtils.isNull(info) || info.getSystemId().longValue() == systemId.longValue()
+                ? UserConstants.UNIQUE
+                : UserConstants.NOT_UNIQUE;
     }
 
-    /**
-     * 仅根据系统编码校验唯一性，不排除当前记录。
-     *
-     * @param systemCode 系统编码
-     * @return 未存在相同唯一字段组合时返回 true
-     */
     @Override
-    public boolean checkSystemCodeUnique(String systemCode) {
-        return systemMapper.checkSystemCodeUnique(systemCode) == null;
+    public boolean checkSystemCodeUnique(System system) {
+        Long systemId = StringUtils.isNull(system.getSystemId()) ? -1L : system.getSystemId();
+        System info = systemMapper.checkSystemCodeUnique(system.getSystemCode());
+        return StringUtils.isNull(info) || info.getSystemId().longValue() == systemId.longValue()
+                ? UserConstants.UNIQUE
+                : UserConstants.NOT_UNIQUE;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSystem(SystemDTO system) {
-        normalizeAndValidateSystemType(system, null);
+        normalizeAndValidateSystemType(system);
         System entity = systemConvert.toEntity(system);
         int rows = systemMapper.insert(entity);
-        system.setId(entity.getId());
-        insertSystemMenu(system.getId(), resolveValidMenuIds(system));
+        system.setSystemId(entity.getSystemId());
+        insertSystemMenu(system.getSystemId(), resolveValidMenuIds(system));
         return rows;
     }
 
@@ -195,7 +192,7 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
             }
         }
         if (managementCount > 1 || managementCount == 1
-                && systemMapper.countSystemByType(SYSTEM_MANAGEMENT_TYPE) > 0) {
+                && systemMapper.countSystemByTypeExcludingId(SYSTEM_MANAGEMENT_TYPE, null) > 0) {
             throw new ServiceException("Only one system-management system is allowed");
         }
         return systemMapper.batchInsert(list);
@@ -204,12 +201,8 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSystem(SystemDTO system) {
-        System original = system.getId() == null ? null : getById(system.getId());
-        if (original == null) {
-            throw new ServiceException("待修改的系统不存在");
-        }
-        normalizeAndValidateSystemType(system, original.getSystemType());
-        List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getId());
+        normalizeAndValidateSystemType(system);
+        List<Long> previousMenuIds = systemMenuMapper.selectMenuListBySystemId(system.getSystemId());
         List<Long> currentMenuIds = resolveValidMenuIds(system);
         int rows = systemMapper.updateById(systemConvert.toEntity(system));
         if (previousMenuIds != null && !previousMenuIds.isEmpty()) {
@@ -217,14 +210,14 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
             List<Long> removedMenuIds = previousMenuIds.stream()
                     .filter(menuId -> !currentMenuSet.contains(menuId)).distinct().toList();
             if (!removedMenuIds.isEmpty()) {
-                roleColumnMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
-                roleBtnMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
-                rolePageMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
-                roleMenuMapper.deleteBySystemAndMenuIds(system.getId(), removedMenuIds);
+                roleColumnMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+                roleBtnMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+                rolePageMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
+                roleMenuMapper.deleteBySystemAndMenuIds(system.getSystemId(), removedMenuIds);
             }
         }
-        systemMenuMapper.deleteSystemMenuBySystemId(system.getId());
-        insertSystemMenu(system.getId(), currentMenuIds);
+        systemMenuMapper.deleteSystemMenuBySystemId(system.getSystemId());
+        insertSystemMenu(system.getSystemId(), currentMenuIds);
         return rows;
     }
 
@@ -292,21 +285,19 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
     /**
      * 补充系统类型默认值并校验系统管理平台唯一性。
      *
-     * @param system       待新增或修改的系统信息
-     * @param originalType 原系统类型，新增时为空
+     * @param system 待新增或修改的系统信息
      */
-    private void normalizeAndValidateSystemType(SystemDTO system, String originalType) {
+    private void normalizeAndValidateSystemType(SystemDTO system) {
         if (StringUtils.isEmpty(system.getSystemType())) {
             system.setSystemType(BUSINESS_PLATFORM_TYPE);
         }
         if (!SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())
                 && !BUSINESS_PLATFORM_TYPE.equals(system.getSystemType())) {
-            throw new ServiceException("不支持的系统类型");
+            throw new ServiceException("Unsupported system type");
         }
         if (SYSTEM_MANAGEMENT_TYPE.equals(system.getSystemType())
-                && !SYSTEM_MANAGEMENT_TYPE.equals(originalType)
-                && systemMapper.countSystemByType(system.getSystemType()) > 0) {
-            throw new ServiceException("只能存在一个系统管理平台");
+                && systemMapper.countSystemByTypeExcludingId(system.getSystemType(), system.getSystemId()) > 0) {
+            throw new ServiceException("Only one system-management system is allowed");
         }
     }
 

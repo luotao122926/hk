@@ -5,7 +5,6 @@ import com.hk.common.calculation.model.CalculationInputDefinition;
 import com.hk.common.calculation.model.CalculationResult;
 import com.hk.common.calculation.model.CalculationRuleDefinition;
 import com.hk.common.calculation.service.CalculationExpressionExecutor;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
@@ -102,7 +101,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     public List<CalculationRuleVO> assembleCalculationRuleVos(List<CalculationRule> rules) {
         Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
         return rules.stream().map(rule -> assembleRuleVo(rule,
-                inputGroups.getOrDefault(rule.getId(), List.of()))).toList();
+                inputGroups.getOrDefault(rule.getRuleId(), List.of()))).toList();
     }
 
     /**
@@ -118,14 +117,16 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     }
 
     /**
-     * 仅根据规则编码校验唯一性，不排除当前记录。
+     * 校验规则编码是否唯一。
      *
-     * @param ruleCode 规则编码
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param rule 计算规则
+     * @return 唯一时返回 true
      */
     @Override
-    public boolean checkRuleCodeUnique(String ruleCode) {
-        return calculationRuleMapper.selectByRuleCode(ruleCode) == null;
+    public boolean checkRuleCodeUnique(CalculationRule rule) {
+        long currentId = StringUtils.isNull(rule.getRuleId()) ? -1L : rule.getRuleId();
+        CalculationRule existing = calculationRuleMapper.selectByRuleCode(rule.getRuleCode());
+        return StringUtils.isNull(existing) || existing.getRuleId() == currentId;
     }
 
     /**
@@ -162,7 +163,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         if (!super.save(rule)) {
             return false;
         }
-        List<CalculationRuleInput> inputs = buildInputs(rule.getId(), request.getInputDefinitions(), username);
+        List<CalculationRuleInput> inputs = buildInputs(rule.getRuleId(), request.getInputDefinitions(), username);
         calculationRuleInputService.insertBatch(inputs);
         afterCommit(() -> synchronizeRuleCache(rule, inputs));
         return true;
@@ -178,17 +179,17 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateCalculationRule(CalculationRuleDTO request, String username) {
-        CalculationRule original = getById(request.getId());
+        CalculationRule original = getById(request.getRuleId());
         CalculationRule rule = calculationRuleConvert.toEntity(request);
         normalizeDecimalScale(rule);
         rule.setUpdateBy(username);
         if (!super.updateById(rule)) {
             return false;
         }
-        calculationRuleInputService.deleteByRuleIds(List.of(rule.getId()));
-        List<CalculationRuleInput> inputs = buildInputs(rule.getId(), request.getInputDefinitions(), username);
+        calculationRuleInputService.deleteByRuleIds(List.of(rule.getRuleId()));
+        List<CalculationRuleInput> inputs = buildInputs(rule.getRuleId(), request.getInputDefinitions(), username);
         calculationRuleInputService.insertBatch(inputs);
-        CalculationRule current = getById(rule.getId());
+        CalculationRule current = getById(rule.getRuleId());
         afterCommit(() -> {
             if (original != null && !Objects.equals(original.getRuleCode(), current.getRuleCode())) {
                 ruleCache.evict(original.getRuleCode());
@@ -211,7 +212,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         definition.setInputDefinitions(toInputDefinitions(request.getInputDefinitions()));
         definition.setResultType(request.getResultType());
         definition.setDecimalScale(request.getDecimalScale());
-        definition.setStatus(CommonStatus.ENABLED.getCode());
+        definition.setStatus("0");
         return toResultVo(expressionExecutor.execute(definition, request.getInput()));
     }
 
@@ -252,13 +253,13 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     @Override
     public void reloadEnabledRules() {
         CalculationRule query = new CalculationRule();
-        query.setStatus(CommonStatus.ENABLED.getCode());
+        query.setStatus("0");
         List<CalculationRule> rules = calculationRuleMapper.selectCalculationRuleList(query);
         Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
         List<CalculationRuleDefinition> definitions = new ArrayList<>();
         for (CalculationRule rule : rules) {
             CalculationRuleDefinition definition = toDefinition(rule,
-                    inputGroups.getOrDefault(rule.getId(), List.of()));
+                    inputGroups.getOrDefault(rule.getRuleId(), List.of()));
             expressionExecutor.validate(definition);
             definitions.add(definition);
         }
@@ -286,7 +287,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      * @return 规则标识与输入参数集合映射
      */
     private Map<Long, List<CalculationRuleInput>> groupInputs(List<CalculationRule> rules) {
-        List<Long> ruleIds = rules.stream().map(CalculationRule::getId).filter(Objects::nonNull).toList();
+        List<Long> ruleIds = rules.stream().map(CalculationRule::getRuleId).filter(Objects::nonNull).toList();
         if (ruleIds.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -309,7 +310,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         List<CalculationRuleInput> inputs = new ArrayList<>(source.size());
         for (int index = 0; index < source.size(); index++) {
             CalculationRuleInput input = calculationRuleInputConvert.toEntity(source.get(index));
-            input.setId(null);
+            input.setInputId(null);
             input.setRuleId(ruleId);
             if (!DataType.NUMBER.name().equalsIgnoreCase(input.getInputType())) {
                 input.setDecimalScale(null);
@@ -317,7 +318,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
                 input.setDecimalScale(2);
             }
             input.setOrderNum(index + 1);
-            input.setStatus(StringUtils.isEmpty(input.getStatus()) ? CommonStatus.ENABLED.getCode() : input.getStatus());
+            input.setStatus(StringUtils.isEmpty(input.getStatus()) ? "0" : input.getStatus());
             input.setCreateBy(username);
             inputs.add(input);
         }
@@ -331,7 +332,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      * @param inputs 输入参数集合
      */
     private void synchronizeRuleCache(CalculationRule rule, List<CalculationRuleInput> inputs) {
-        if (rule != null && CommonStatus.ENABLED.getCode().equals(rule.getStatus())) {
+        if (rule != null && "0".equals(rule.getStatus())) {
             ruleCache.put(toDefinition(rule, inputs));
         } else if (rule != null) {
             ruleCache.evict(rule.getRuleCode());

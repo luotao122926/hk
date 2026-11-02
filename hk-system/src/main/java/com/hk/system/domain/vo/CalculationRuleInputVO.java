@@ -17,22 +17,12 @@ public class CalculationRuleInputVO extends BaseVO {
     /**
      * 输入参数标识。
      */
-    private Long id;
+    private Long inputId;
 
     /**
      * 所属计算规则标识。
      */
     private Long ruleId;
-
-    /**
-     * 计算规则编码快照。
-     */
-    private String ruleCode;
-
-    /**
-     * 计算规则名称快照。
-     */
-    private String ruleName;
 
     /**
      * 所属计算规则。
@@ -78,5 +68,4 @@ public class CalculationRuleInputVO extends BaseVO {
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
-
 }

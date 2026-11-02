@@ -1,8 +1,8 @@
 package com.hk.system.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -21,6 +21,12 @@ import lombok.Setter;
 public class Tenant extends BaseEntity {
 
     /**
+     * 租户标识。
+     */
+    @TableId(value = "tenant_id", type = IdType.AUTO)
+    private Long tenantId;
+
+    /**
      * 租户编码。
      */
     @NotBlank(message = "租户编码不能为空")
@@ -35,11 +41,6 @@ public class Tenant extends BaseEntity {
     private String tenantName;
 
     /**
-     * 数据源配置标识快照。
-     */
-    private Long dataSourceId;
-
-    /**
      * 关联的数据源键。
      */
     @NotBlank(message = "数据源键不能为空")
@@ -52,13 +53,7 @@ public class Tenant extends BaseEntity {
     private Integer orderNum;
 
     /**
-     * 获取业务状态，并按当前业务规则校验。
-     *
-     * @return 状态编码
+     * 启用状态，0表示正常，1表示停用。
      */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
-    }
+    private String status;
 }

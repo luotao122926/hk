@@ -13,11 +13,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
-  submit: [payload: Pick<RoleRow, 'id' | 'tenantIds'>]
+  submit: [payload: Pick<RoleRow, 'roleId' | 'tenantIds'>]
 }>()
 
-const form = reactive<Pick<RoleRow, 'id' | 'roleName' | 'roleKey' | 'tenantIds'>>({
-  id: undefined,
+const form = reactive<Pick<RoleRow, 'roleId' | 'roleName' | 'roleKey' | 'tenantIds'>>({
+  roleId: undefined,
   roleName: '',
   roleKey: '',
   tenantIds: []
@@ -27,7 +27,7 @@ const tenantSearch = shallowRef('')
 watch(
     () => props.modelValue,
     (value) => {
-      form.id = value.id
+      form.roleId = value.roleId
       form.roleName = value.roleName || ''
       form.roleKey = value.roleKey || ''
       form.tenantIds = Array.isArray(value.tenantIds) ? [...value.tenantIds] : []
@@ -40,7 +40,7 @@ const selectedTenantIds = computed(() => new Set((form.tenantIds || []).map(Stri
 const selectedTenantCount = computed(() => form.tenantIds?.length || 0)
 const enabledTenantIds = computed(() => props.tenantOptions
     .filter((tenant) => tenant.status === '0')
-    .map((tenant) => tenant.id))
+    .map((tenant) => tenant.tenantId))
 const allEnabledSelected = computed(() => enabledTenantIds.value.length > 0
     && enabledTenantIds.value.every((tenantId) => selectedTenantIds.value.has(String(tenantId))))
 const filteredTenantOptions = computed(() => {
@@ -62,7 +62,7 @@ function toggleTenant(tenantId: string | number, checked: boolean) {
 
 function toggleAll(checked: boolean) {
   const disabledSelected = (form.tenantIds || []).filter((tenantId) => {
-    const tenant = props.tenantOptions.find((item) => String(item.id) === String(tenantId))
+    const tenant = props.tenantOptions.find((item) => String(item.tenantId) === String(tenantId))
     return tenant?.status !== '0'
   })
   form.tenantIds = checked ? [...disabledSelected, ...enabledTenantIds.value] : disabledSelected
@@ -70,7 +70,7 @@ function toggleAll(checked: boolean) {
 
 function submit() {
   emit('submit', {
-    id: form.id,
+    roleId: form.roleId,
     tenantIds: [...(form.tenantIds || [])]
   })
 }
@@ -127,15 +127,15 @@ function submit() {
       <div v-if="filteredTenantOptions.length" class="tenant-scope-list">
         <label
             v-for="tenant in filteredTenantOptions"
-            :key="tenant.id"
-            :class="{'is-unavailable': tenant.status !== '0' && !selectedTenantIds.has(String(tenant.id))}"
+            :key="tenant.tenantId"
+            :class="{'is-unavailable': tenant.status !== '0' && !selectedTenantIds.has(String(tenant.tenantId))}"
             class="tenant-scope-item"
         >
           <input
-              :checked="selectedTenantIds.has(String(tenant.id))"
-              :disabled="tenant.status !== '0' && !selectedTenantIds.has(String(tenant.id))"
+              :checked="selectedTenantIds.has(String(tenant.tenantId))"
+              :disabled="tenant.status !== '0' && !selectedTenantIds.has(String(tenant.tenantId))"
               type="checkbox"
-              @change="toggleTenant(tenant.id, ($event.target as HTMLInputElement).checked)"
+              @change="toggleTenant(tenant.tenantId, ($event.target as HTMLInputElement).checked)"
           />
           <span class="tenant-scope-item__content">
             <strong>{{ tenant.tenantName }}</strong>

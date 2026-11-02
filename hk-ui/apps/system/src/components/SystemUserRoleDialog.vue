@@ -22,7 +22,7 @@ watch(
     () => props.open,
     (open) => {
       if (open) {
-        selectedRoleIds.value = props.roles.filter((item) => item.flag).map((item) => item.id)
+        selectedRoleIds.value = props.roles.filter((item) => item.flag).map((item) => item.roleId)
       }
     },
     {immediate: true}
@@ -49,10 +49,10 @@ function handleSubmit() {
     <p class="dialog-desc">当前用户：<strong>{{ user?.nickName || user?.userName || '-' }}</strong></p>
 
     <div class="role-list">
-      <label v-for="role in availableRoles" :key="role.id"
-             :class="{ 'is-selected': selectedRoleIds.includes(role.id) }"
+      <label v-for="role in availableRoles" :key="role.roleId"
+             :class="{ 'is-selected': selectedRoleIds.includes(role.roleId) }"
              class="role-card">
-        <input :checked="selectedRoleIds.includes(role.id)" type="checkbox" @change="handleToggle(role.id)"/>
+        <input :checked="selectedRoleIds.includes(role.roleId)" type="checkbox" @change="handleToggle(role.roleId)"/>
         <div>
           <strong>{{ role.roleName }}</strong>
           <p>{{ role.roleKey || '无权限标识' }}</p>

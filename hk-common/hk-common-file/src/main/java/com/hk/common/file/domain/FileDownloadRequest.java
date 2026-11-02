@@ -14,7 +14,6 @@ import lombok.Setter;
 @Setter
 @Getter
 public class FileDownloadRequest {
-
     /**
      * 文件存储唯一标识。
      */

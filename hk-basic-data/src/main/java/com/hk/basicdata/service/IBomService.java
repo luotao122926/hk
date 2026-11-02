@@ -44,14 +44,12 @@ public interface IBomService extends IService<Bom> {
     List<BomVO> selectBomListByParentMaterialCode(String parentMaterialCode);
 
     /**
-     * 仅根据父件编码、物料编码、版本号校验唯一性，不排除当前记录。
+     * 校验父件、物料和版本组合是否唯一。
      *
-     * @param parentMaterialCode 父件编码
-     * @param materialCode       物料编码
-     * @param version            版本号
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dto 标准BOM数据
+     * @return 唯一时返回 true
      */
-    boolean checkBusinessKeyUnique(String parentMaterialCode, String materialCode, String version);
+    boolean checkBusinessKeyUnique(BomDTO dto);
 
     /**
      * 批量删除标准BOM数据。

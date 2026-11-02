@@ -12,7 +12,7 @@ public class FileOperationLogVO extends BaseVO {
     /**
      * 文件日志主键。
      */
-    private Long id;
+    private Long fileLogId;
     /**
      * 业务类型。
      */
@@ -62,12 +62,12 @@ public class FileOperationLogVO extends BaseVO {
      */
     private Long costTime;
 
-    public Long getId() {
-        return id;
+    public Long getFileLogId() {
+        return fileLogId;
     }
 
-    public void setId(Long value) {
-        id = value;
+    public void setFileLogId(Long value) {
+        fileLogId = value;
     }
 
     public String getBusinessType() {

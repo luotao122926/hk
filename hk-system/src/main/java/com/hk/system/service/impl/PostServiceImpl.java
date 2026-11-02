@@ -1,11 +1,11 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.datasource.utils.BatchQueryUtils;
-import com.hk.system.domain.Post;
 import com.hk.system.domain.vo.PostVO;
+import com.hk.common.core.utils.StringUtils;
+import com.hk.system.domain.Post;
 import com.hk.system.mapper.PostMapper;
 import com.hk.system.mapper.UserPostMapper;
 import com.hk.system.service.IPostService;
@@ -14,8 +14,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * 岗位信息 服务层处理
@@ -45,26 +43,24 @@ public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> i
         return postMapper.selectPostListByUserId(userId);
     }
 
-    /**
-     * 仅根据岗位名称校验唯一性，不排除当前记录。
-     *
-     * @param postName 岗位名称
-     * @return 未存在相同唯一字段组合时返回 true
-     */
     @Override
-    public boolean checkPostNameUnique(String postName) {
-        return postMapper.checkPostNameUnique(postName) == null;
+    public boolean checkPostNameUnique(Post post) {
+        Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
+        Post info = postMapper.checkPostNameUnique(post.getPostName());
+        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue()) {
+            return UserConstants.NOT_UNIQUE;
+        }
+        return UserConstants.UNIQUE;
     }
 
-    /**
-     * 仅根据岗位编码校验唯一性，不排除当前记录。
-     *
-     * @param postCode 岗位编码
-     * @return 未存在相同唯一字段组合时返回 true
-     */
     @Override
-    public boolean checkPostCodeUnique(String postCode) {
-        return postMapper.checkPostCodeUnique(postCode) == null;
+    public boolean checkPostCodeUnique(Post post) {
+        Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
+        Post info = postMapper.checkPostCodeUnique(post.getPostCode());
+        if (StringUtils.isNotNull(info) && info.getPostId().longValue() != postId.longValue()) {
+            return UserConstants.NOT_UNIQUE;
+        }
+        return UserConstants.UNIQUE;
     }
 
     @Override
@@ -74,12 +70,9 @@ public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> i
 
     @Override
     public int deletePostByIds(Long[] postIds) {
-        List<Long> ids = Arrays.asList(postIds);
-        List<Post> posts = BatchQueryUtils.query(ids, batch -> postMapper.selectList(
-                Wrappers.<Post>lambdaQuery().in(Post::getId, batch)));
-        Set<Long> assigned = new HashSet<>(BatchQueryUtils.query(ids, userPostMapper::selectAssignedPostIds));
-        for (Post post : posts) {
-            if (assigned.contains(post.getId())) {
+        for (Long postId : postIds) {
+            Post post = getById(postId);
+            if (countUserPostById(postId) > 0) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", post.getPostName()));
             }
         }

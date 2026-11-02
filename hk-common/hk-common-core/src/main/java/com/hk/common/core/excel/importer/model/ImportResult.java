@@ -4,35 +4,16 @@ package com.hk.common.core.excel.importer.model;
  * 导入结果
  */
 public class ImportResult {
-
-    /**
-     * 业务类型。
-     */
     private String businessType;
 
-    /**
-     * 数据总条数。
-     */
     private Integer totalCount;
 
-    /**
-     * 成功条数。
-     */
     private Integer successCount;
 
-    /**
-     * 失败条数。
-     */
     private Integer errorCount;
 
-    /**
-     * 导入错误明细。
-     */
     private String errorLog;
 
-    /**
-     * 处理结果说明。
-     */
     private String message;
 
     public String getBusinessType() {

@@ -5,13 +5,13 @@ import com.baomidou.dynamic.datasource.aop.DynamicDataSourceAnnotationAdvisor;
 import com.baomidou.dynamic.datasource.aop.DynamicDataSourceAnnotationInterceptor;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.hk.common.core.constant.Constants;
+import com.hk.common.core.enums.DeptDataScope;
 import com.hk.common.core.model.DataScopePermission;
 import com.hk.system.api.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.convert.DataScopeConvert;
 import com.hk.system.domain.*;
 import com.hk.system.domain.System;
-import com.hk.system.enums.DeptDataScope;
 import com.hk.system.mapper.*;
 import com.hk.system.service.IDataScopeService;
 import com.hk.system.service.IPermissionService;
@@ -90,7 +90,7 @@ class PermissionServiceImplTest {
         ReflectionTestUtils.setField(service, "menuMapper", menuMapper);
 
         UserVO user = new UserVO();
-        user.setId(101L);
+        user.setUserId(101L);
         user.setUserName("hk");
         user.setUserType("01");
         loginUser = new LoginUser();
@@ -109,19 +109,19 @@ class PermissionServiceImplTest {
         systemGrant.setSystemId(100L);
         when(roleSystemMapper.selectByRoleIds(List.of(2L))).thenReturn(List.of(systemGrant));
         System system = new System();
-        system.setId(100L);
+        system.setSystemId(100L);
         system.setSystemName("业务平台");
         system.setSystemType("1");
         system.setStatus("0");
         when(systemMapper.selectByIds(any())).thenReturn(List.of(system));
 
         Menu parent = new Menu();
-        parent.setId(200L);
+        parent.setMenuId(200L);
         parent.setMenuName("基础数据");
         parent.setParentId(0L);
         parent.setStatus("0");
         Menu child = new Menu();
-        child.setId(201L);
+        child.setMenuId(201L);
         child.setMenuName("物料管理");
         child.setParentId(200L);
         child.setStatus("0");
@@ -207,7 +207,7 @@ class PermissionServiceImplTest {
      */
     @Test
     void keepsAdministratorAccessWithoutRoleQueries() {
-        loginUser.getSysUser().setId(1L);
+        loginUser.getSysUser().setUserId(1L);
 
         service.loadPermissions(loginUser);
 

@@ -1,14 +1,12 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.common.core.enums.CommonStatus;
-
+import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.datasource.utils.BatchQueryUtils;
+import com.hk.system.api.domain.vo.DictTypeVO;
+import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.DictUtils;
 import com.hk.system.api.domain.vo.DictCacheVO;
-import com.hk.system.api.domain.vo.DictTypeVO;
 import com.hk.system.convert.DictDataConvert;
 import com.hk.system.convert.DictTypeConvert;
 import com.hk.system.domain.DictData;
@@ -22,11 +20,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -109,30 +104,6 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     }
 
     /**
-     * 汇总读取字典和启用的数据项，保留排序并移除已删除字典的缓存。
-     *
-     * @param dictTypes 待刷新的字典类型
-     */
-    @Override
-    public void refreshDictCaches(Collection<String> dictTypes) {
-        Map<String, DictType> types = BatchQueryUtils.query(dictTypes, batch -> dictTypeMapper.selectList(
-                        Wrappers.<DictType>lambdaQuery().in(DictType::getDictType, batch)))
-                .stream().collect(Collectors.toMap(DictType::getDictType, type -> type));
-        Map<String, List<DictData>> data = BatchQueryUtils.query(types.keySet(), batch -> dictDataMapper.selectList(
-                        Wrappers.<DictData>lambdaQuery().in(DictData::getDictType, batch)
-                                .eq(DictData::getStatus, CommonStatus.ENABLED.getCode()).orderByAsc(DictData::getDictSort)))
-                .stream().collect(Collectors.groupingBy(DictData::getDictType));
-        for (String code : dictTypes) {
-            DictType type = types.get(code);
-            if (type == null) {
-                DictUtils.removeDictCache(code);
-            } else {
-                DictUtils.setDictCache(createDictCache(type, data.getOrDefault(code, List.of())));
-            }
-        }
-    }
-
-    /**
      * 根据字典类型查询信息
      *
      * @param dictType 字典类型
@@ -150,20 +121,13 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
      */
     @Override
     public void deleteDictTypeByIds(Long[] dictIds) {
-        List<DictType> dictionaries = BatchQueryUtils.query(Arrays.asList(dictIds), batch ->
-                dictTypeMapper.selectList(Wrappers.<DictType>lambdaQuery().in(DictType::getId, batch)));
-        List<String> types = dictionaries.stream().map(DictType::getDictType).toList();
-        Set<String> usedTypes = BatchQueryUtils.query(types, batch -> dictDataMapper.selectList(
-                        Wrappers.<DictData>lambdaQuery().select(DictData::getDictType)
-                                .in(DictData::getDictType, batch).groupBy(DictData::getDictType)))
-                .stream().map(DictData::getDictType).collect(Collectors.toSet());
-        for (DictType dictType : dictionaries) {
-            if (usedTypes.contains(dictType.getDictType())) {
+        for (Long dictId : dictIds) {
+            DictType dictType = getById(dictId);
+            if (dictDataMapper.countDictDataByType(dictType.getDictType()) > 0) {
                 throw new ServiceException(String.format("%1$s已分配,不能删除", dictType.getDictName()));
             }
-        }
-        if (removeBatchByIds(Arrays.asList(dictIds))) {
-            dictionaries.forEach(dictType -> DictUtils.removeDictCache(dictType.getDictType()));
+            removeById(dictId);
+            DictUtils.removeDictCache(dictType.getDictType());
         }
     }
 
@@ -173,7 +137,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     @Override
     public void loadingDictCache() {
         DictData dictData = new DictData();
-        dictData.setStatus(CommonStatus.ENABLED.getCode());
+        dictData.setStatus("0");
         Map<String, List<DictData>> dictDataMap = dictDataMapper.selectDictDataList(dictData).stream().collect(Collectors.groupingBy(DictData::getDictType));
         for (DictType dictType : dictTypeMapper.selectDictTypeAll()) {
             List<DictData> dictDatas = dictDataMap.getOrDefault(dictType.getDictType(), List.of()).stream()
@@ -224,7 +188,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateById(DictType dict) {
-        DictType oldDict = getById(dict.getId());
+        DictType oldDict = getById(dict.getDictId());
         dictDataMapper.updateDictDataType(oldDict.getDictType(), dict.getDictType());
         boolean result = super.updateById(dict);
         if (result) {
@@ -268,14 +232,19 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     }
 
     /**
-     * 仅根据字典类型校验唯一性，不排除当前记录。
+     * 校验字典类型名称是否唯一
      *
-     * @param dictType 字典类型
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dict 字典类型
+     * @return 结果
      */
     @Override
-    public boolean checkDictTypeUnique(String dictType) {
-        return dictTypeMapper.checkDictTypeUnique(dictType) == null;
+    public boolean checkDictTypeUnique(DictType dict) {
+        Long dictId = StringUtils.isNull(dict.getDictId()) ? -1L : dict.getDictId();
+        DictType dictType = dictTypeMapper.checkDictTypeUnique(dict.getDictType());
+        if (StringUtils.isNotNull(dictType) && dictType.getDictId().longValue() != dictId.longValue()) {
+            return UserConstants.NOT_UNIQUE;
+        }
+        return UserConstants.UNIQUE;
     }
 }
 

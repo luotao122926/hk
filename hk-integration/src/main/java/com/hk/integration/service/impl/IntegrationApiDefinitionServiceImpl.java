@@ -1,9 +1,9 @@
 package com.hk.integration.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.integration.domain.vo.IntegrationApiDefinitionVO;
 import com.hk.integration.domain.IntegrationApiDefinition;
 import com.hk.integration.domain.dto.IntegrationApiDefinitionDTO;
-import com.hk.integration.domain.vo.IntegrationApiDefinitionVO;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.enums.IntegrationParameterPosition;

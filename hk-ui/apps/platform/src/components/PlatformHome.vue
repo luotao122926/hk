@@ -207,7 +207,7 @@ onMounted(() => {
       :title="pageTitle"
       :user-avatar="profile?.avatar"
       :user-href="systemProfileHref"
-      :user-id="profile?.id"
+      :user-id="profile?.userId"
       :user-label="profile?.nickName || profile?.userName || '用户'"
       @logout="emit('logout')"
   >

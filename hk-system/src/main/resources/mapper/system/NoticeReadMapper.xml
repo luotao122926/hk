@@ -4,28 +4,22 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.NoticeReadMapper">
     <resultMap type="com.hk.system.domain.NoticeRead" id="SysNoticeReadResult">
-        <id property="id" column="id"/>
+        <id property="readId" column="read_id"/>
         <result property="noticeId" column="notice_id"/>
-        <result property="noticeTitle" column="notice_title"/>
         <result property="userId" column="user_id"/>
-        <result property="userName" column="user_name"/>
-        <result property="nickName" column="nick_name"/>
         <result property="readTime" column="read_time"/>
     </resultMap>
 
     <!-- 新增已读记录并忽略重复提交。 -->
     <insert id="insertNoticeRead" parameterType="com.hk.system.domain.NoticeRead">
         insert
-        ignore into sys_notice_read (notice_id, user_id, read_time, notice_title, user_name, nick_name)
+        ignore into sys_notice_read (notice_id, user_id, read_time)
         values (
         #{noticeId},
         #{userId},
         sysdate
         (
-        ),
-        #{noticeTitle},
-        #{userName},
-        #{nickName}
+        )
         )
     </insert>
 
@@ -37,7 +31,7 @@
           and (n.receiver_ids_json is null
             or n.receiver_ids_json = ''
             or json_contains(n.receiver_ids_json, json_quote(cast(#{userId} as char)), '$'))
-          and not exists (select 1 from sys_notice_read r where r.notice_id = n.id and r.user_id = #{userId})
+          and not exists (select 1 from sys_notice_read r where r.notice_id = n.notice_id and r.user_id = #{userId})
     </select>
 
     <!-- 閺屻儴顕楅弰顖氭儊瀹歌尪顕?-->
@@ -50,7 +44,7 @@
 
     <!-- 閺屻儴顕楃敮锕€鍑＄拠鑽ゅЦ閹胶娈戦崗顒€鎲￠崚妤勩€冮敍鍫㈡纯閹恒儱婀猄QL娑擃參妾洪崚鑸垫蒋閺佸府绱?-->
     <select id="selectNoticeListWithReadStatus" resultType="com.hk.system.domain.Notice">
-        select n.id                                                as id,
+        select n.notice_id                                                as noticeId,
                n.notice_title                                             as noticeTitle,
                n.notice_type                                              as noticeType,
                cast(n.notice_content as char)                             as noticeContent,
@@ -62,21 +56,21 @@
                case when r.notice_id is not null then true else false end as isRead
         from sys_notice n
                  left join sys_notice_read r
-                           on r.notice_id = n.id and r.user_id = #{userId}
+                           on r.notice_id = n.notice_id and r.user_id = #{userId}
         where n.status = '0'
           and (n.receiver_ids_json is null
             or n.receiver_ids_json = ''
             or json_contains(n.receiver_ids_json, json_quote(cast(#{userId} as char)), '$'))
-        order by n.create_time desc, n.id desc
+        order by n.create_time desc, n.notice_id desc
             limit #{limit}
     </select>
 
     <!-- 閹靛綊鍣洪弽鍥唶瀹歌尪顕?-->
     <insert id="insertNoticeReadBatch">
-        insert ignore into sys_notice_read (notice_id, user_id, read_time, notice_title, user_name, nick_name)
+        insert ignore into sys_notice_read (notice_id, user_id, read_time)
         values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.noticeId}, #{item.userId}, sysdate(), #{item.noticeTitle}, #{item.userName}, #{item.nickName})
+        <foreach collection="noticeIds" item="noticeId" separator=",">
+            (#{noticeId}, #{userId}, sysdate())
         </foreach>
     </insert>
 
@@ -91,15 +85,15 @@
     <!-- 閺屻儴顕楀鏌ユ鐠囩粯鐓囬崗顒€鎲￠惃鍕暏閹村嘲鍨悰顭掔礉閺€顖涘瘮閹稿娅ヨぐ鏇炴倳/閻劍鍩涢崥宥喣佺化濠勭摣闁?-->
     <select id="selectReadUsersByNoticeId" resultType="java.util.Map">
         select
-        u.id as userId,
+        u.user_id as userId,
         u.user_name as userName,
         u.nick_name as nickName,
         d.dept_name as deptName,
         u.phonenumber as phonenumber,
         r.read_time as readTime
         from sys_notice_read r
-        inner join sys_user u on u.id = r.user_id and u.del_flag = '0'
-        left join sys_dept d on d.id = u.dept_id
+        inner join sys_user u on u.user_id = r.user_id and u.del_flag = '0'
+        left join sys_dept d on d.dept_id = u.dept_id
         where r.notice_id = #{noticeId}
         <if test="searchValue != null and searchValue != ''">
             and (
@@ -112,7 +106,7 @@
 
     <sql id="batchInsertColumns">
         notice_id
-        , user_id, read_time, create_by, create_time, update_by, update_time, remark, notice_title, user_name, nick_name
+        , user_id, read_time, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
         #{item.noticeId}
@@ -124,48 +118,29 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
-        ,
-        #{item.noticeTitle},
-        #{item.userName},
-        #{item.nickName}
     </sql>
     <sql id="batchUpdateSet">
-        notice_title = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.noticeTitle}
-        </foreach>
-        end,
-        user_name = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.userName}
-        </foreach>
-        end,
-        nick_name = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.nickName}
-        </foreach>
-        end,
-        notice_id = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.noticeId}
+        notice_id = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.noticeId}
     </foreach> else notice_id end,
-        user_id = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.userId}
+        user_id = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.userId}
     </foreach> else user_id end,
-        read_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.readTime}
+        read_time = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.readTime}
     </foreach> else read_time end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case read_id <foreach collection="list" item="item">
+        when #{item.readId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="readId">
         insert into sys_notice_read (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -174,9 +149,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_notice_read set
         <include refid="batchUpdateSet"/>
-        where id in
+        where read_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.readId}
         </foreach>
     </update>
 </mapper>

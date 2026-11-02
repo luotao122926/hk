@@ -13,7 +13,7 @@
 
 - `apps/platform`: service hub and platform entry
 - `apps/auth`: auth frontend
-- `apps/mps`: MPS frontend
+- `apps/demand`: demand frontend
 - `apps/basic-data`: 基础数据前端
 - `apps/system`: system frontend
 - `packages/config`: env and gateway prefix helpers
@@ -44,7 +44,7 @@ prefix from the environment files:
 - `/system`
 - `/file`
 - `/basic-data`
-- `/mps`
+- `/demand`
 - `/algorithm`
 - `/monitor`
 
@@ -54,7 +54,7 @@ The workspace uses HTML5 history routes. Production web servers must return the 
 when a browser directly requests or refreshes a frontend route.
 
 - `/hk/auth/*` falls back to `/hk/auth/index.html`.
-- `/hk/mps/*` falls back to `/hk/mps/index.html`.
+- `/hk/demand/*` falls back to `/hk/demand/index.html`.
 - `/hk/basic-data/*` falls back to `/hk/basic-data/index.html`.
 - `/hk/system/*` falls back to `/hk/system/index.html`.
 - Other `/hk/*` routes, including permission-driven paths such as `/hk/organizations`, fall back to `/hk/index.html`.

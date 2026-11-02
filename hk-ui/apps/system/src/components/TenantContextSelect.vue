@@ -15,7 +15,7 @@ const emit = defineEmits<{
 }>()
 
 const options = computed(() => props.tenants.map((tenant) => ({
-  value: tenant.id,
+  value: tenant.tenantId,
   label: `${tenant.tenantName} (${tenant.tenantCode})`
 })))
 

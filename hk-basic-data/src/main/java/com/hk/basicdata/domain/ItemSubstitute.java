@@ -1,21 +1,20 @@
 package com.hk.basicdata.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
- * 替代料数据实体。
+ * 物料替代料关系实体。
  *
  * @author hk
- * @date 2026-10-27 14:30:00
+ * @date 2026-08-18 17:18:38
  */
 @Getter
 @Setter
@@ -23,75 +22,49 @@ import java.time.LocalDate;
 public class ItemSubstitute extends BaseEntity {
 
     /**
-     * 主物料标识快照。
+     * 替代关系标识。
      */
-    private Long primaryItemId;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
 
     /**
-     * 主物料代码。
+     * 原物料标识。
      */
-    private String primaryItemCode;
+    private Long itemId;
 
     /**
-     * 主物料名称快照。
+     * 原物料代码。
      */
-    private String primaryItemName;
+    private String itemCode;
 
     /**
-     * 替代物料标识快照。
+     * 原物料名称。
+     */
+    private String itemName;
+
+    /**
+     * 替代料标识。
      */
     private Long substituteItemId;
 
     /**
-     * 替代物料代码。
+     * 替代料代码。
      */
     private String substituteItemCode;
 
     /**
-     * 替代物料名称快照。
+     * 替代料名称。
      */
     private String substituteItemName;
 
     /**
-     * 优先序，数值越小越优先。
+     * 替代关系生效时间。
      */
-    private Integer altPriority;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime effectiveTime;
 
     /**
-     * 用量比例，必须大于零。
+     * 启用状态，0表示启用，1表示停用。
      */
-    private BigDecimal drawQty;
-
-    /**
-     * 需求用法字典编码。
-     */
-    private String dmdUsageRule;
-
-    /**
-     * 生效日期。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate effectiveFrom;
-
-    /**
-     * 失效日期。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate effectiveTo;
-
-    /**
-     * 替代附加成本，允许为空。
-     */
-    private BigDecimal subExtraCost;
-
-    /**
-     * 获取业务状态，并按当前业务规则校验。
-     *
-     * @return 状态编码
-     */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
-    }
+    private String status;
 }

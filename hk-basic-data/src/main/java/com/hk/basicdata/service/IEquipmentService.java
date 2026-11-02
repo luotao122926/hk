@@ -24,12 +24,12 @@ public interface IEquipmentService extends IService<Equipment> {
     List<EquipmentVO> selectEquipmentList(EquipmentDTO query);
 
     /**
-     * 仅根据设备代码校验唯一性，不排除当前记录。
+     * 校验设备代码是否唯一。
      *
-     * @param equipmentCode 设备代码
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dto 设备信息
+     * @return 唯一时返回 true
      */
-    boolean checkEquipmentCodeUnique(String equipmentCode);
+    boolean checkEquipmentCodeUnique(EquipmentDTO dto);
 
     /**
      * 批量删除设备信息。

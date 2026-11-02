@@ -95,7 +95,7 @@ export function getPermissionResource() {
         path: '/system/permission/resource',
         method: 'GET'
     }).then((response) => {
-        setPermissionResourceSnapshot(response.data, getUserProfile()?.id)
+        setPermissionResourceSnapshot(response.data, getUserProfile()?.userId)
         return response
     }).finally(() => {
         permissionResourceRequest = null
@@ -104,7 +104,7 @@ export function getPermissionResource() {
 }
 
 export function getCachedPermissionResource(options: { allowExpired?: boolean } = {}) {
-    return getPermissionResourceSnapshot<PermissionResource>(getUserProfile()?.id, options)
+    return getPermissionResourceSnapshot<PermissionResource>(getUserProfile()?.userId, options)
 }
 
 export function resolvePageDisplayPermission(

@@ -2,9 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.BtnMapper">
     <resultMap id="SysBtnResult" type="com.hk.system.domain.Btn">
-        <id property="id" column="id"/>
+        <id property="btnId" column="btn_id"/>
         <result property="pageId" column="page_id"/>
-        <result property="pageName" column="page_name"/>
         <result property="btnName" column="btn_name"/>
         <result property="orderNum" column="order_num"/>
         <result property="status" column="status"/>
@@ -18,8 +17,8 @@
     <resultMap id="BtnVOResult" type="com.hk.system.domain.vo.BtnVO" extends="SysBtnResult"/>
 
     <sql id="btnColumns">
-        id
-        ,page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark, page_name
+        btn_id
+        ,page_id,btn_name,order_num,status,create_by,create_time,update_by,update_time,remark
     </sql>
 
     <sql id="btnVOColumns">
@@ -28,51 +27,46 @@
 
     <sql id="batchInsertColumns">
         page_id
-        , btn_name, order_num, status, create_by, create_time, remark, page_name
+        , btn_name, order_num, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.pageId}, #{item.btnName}, #{item.orderNum}, #{item.status},
-            #{item.createBy}, current_timestamp, #{item.remark}, #{item.pageName})
+            #{item.createBy}, current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        page_name = case id
+        page_id = case btn_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.pageName}
+            when #{item.btnId} then #{item.pageId}
         </foreach>
         end,
-        page_id = case id
+        btn_name = case btn_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.pageId}
+            when #{item.btnId} then #{item.btnName}
         </foreach>
         end,
-        btn_name = case id
+        order_num = case btn_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.btnName}
+            when #{item.btnId} then #{item.orderNum}
         </foreach>
         end,
-        order_num = case id
+        status = case btn_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.orderNum}
+            when #{item.btnId} then #{item.status}
         </foreach>
         end,
-        status = case id
+        update_by = case btn_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
+            when #{item.btnId} then #{item.updateBy}
         </foreach>
         end,
         update_time = current_timestamp,
-        remark = case id
+        remark = case btn_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
+            when #{item.btnId} then #{item.remark}
         </foreach>
         end
     </sql>
@@ -82,8 +76,8 @@
         <include refid="btnColumns"/>
         from sys_btn
         <where>
-            <if test="query.id != null">
-                and id = #{query.id}
+            <if test="query.btnId != null">
+                and btn_id = #{query.btnId}
             </if>
             <if test="query.btnName != null and query.btnName != ''">
                 and btn_name like concat('%',#{query.btnName},'%')
@@ -100,16 +94,13 @@
             <if test="query.remark != null and query.remark != ''">
                 and remark like concat('%', #{query.remark}, '%')
             </if>
-            <if test="query.pageName != null and query.pageName != ''">
-                and page_name like concat('%', #{query.pageName}, '%')
-            </if>
         </where>
     </select>
 
     <select id="selectBtnAll" resultMap="SysBtnResult">
         select
         <include refid="btnColumns"/>
-        from sys_btn order by order_num,id
+        from sys_btn order by order_num,btn_id
     </select>
 
     <insert id="executeBatchInsert">
@@ -122,9 +113,9 @@
         update sys_btn
         set
         <include refid="batchUpdateSet"/>
-        where id in
+        where btn_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.btnId}
         </foreach>
     </update>
 </mapper>

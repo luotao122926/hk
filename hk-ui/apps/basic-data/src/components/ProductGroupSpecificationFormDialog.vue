@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {computed, reactive, watch} from 'vue'
-import type {ProductFamilyRow, ProductGroupSpecificationRow} from '@hk/core'
+import type {ProductGroupRow, ProductGroupSpecificationRow} from '@hk/core'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
@@ -11,16 +11,16 @@ const props = defineProps<{
   title: string
   errorMessage: string
   modelValue: ProductGroupSpecificationRow
-  productFamilies: ProductFamilyRow[]
+  productGroups: ProductGroupRow[]
 }>()
 const emit = defineEmits<{ close: []; submit: [payload: ProductGroupSpecificationRow] }>()
 const localModel = reactive<ProductGroupSpecificationRow>({
   productGroupId: undefined, productGroupCode: '', productGroupName: '', specification: '',
   specificationData: '', status: '0', remark: ''
 })
-const productFamilySelectOptions = computed(() => props.productFamilies.map(productFamily => ({
-  value: productFamily.id || 0,
-  label: `${productFamily.productFamilyName}（${productFamily.productFamilyCode}）`
+const productGroupSelectOptions = computed(() => props.productGroups.map(productGroup => ({
+  value: productGroup.id || 0,
+  label: `${productGroup.productGroupName}（${productGroup.productGroupCode}）`
 })))
 
 watch(
@@ -32,11 +32,11 @@ watch(
     {immediate: true, deep: true}
 )
 
-function handleProductFamilyChange(value?: string | number | Array<string | number> | null) {
+function handleProductGroupChange(value?: string | number | Array<string | number> | null) {
   localModel.productGroupId = value == null || Array.isArray(value) ? undefined : Number(value)
-  const productFamily = props.productFamilies.find(option => option.id === localModel.productGroupId)
-  localModel.productGroupCode = productFamily?.productFamilyCode || ''
-  localModel.productGroupName = productFamily?.productFamilyName || ''
+  const productGroup = props.productGroups.find(option => option.id === localModel.productGroupId)
+  localModel.productGroupCode = productGroup?.productGroupCode || ''
+  localModel.productGroupName = productGroup?.productGroupName || ''
 }
 
 function handleSubmit() {
@@ -50,8 +50,8 @@ function handleSubmit() {
     <div class="group-specification-dialog__grid system-dialog-grid">
       <label>
         <span>产品组</span>
-        <SystemSelectField :model-value="localModel.productGroupId" :options="productFamilySelectOptions"
-                           placeholder="请选择产品组" @update:model-value="handleProductFamilyChange"/>
+        <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
+                           placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
       </label>
       <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
       <label><span>产品组名称</span><input :value="localModel.productGroupName" disabled/></label>

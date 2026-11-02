@@ -4,10 +4,8 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.CalculationRuleInputMapper">
     <resultMap id="CalculationRuleInputResult" type="com.hk.system.domain.CalculationRuleInput">
-        <id property="id" column="id"/>
+        <id property="inputId" column="input_id"/>
         <result property="ruleId" column="rule_id"/>
-        <result property="ruleCode" column="rule_code"/>
-        <result property="ruleName" column="rule_name"/>
         <result property="inputName" column="input_name"/>
         <result property="inputLabel" column="input_label"/>
         <result property="inputType" column="input_type"/>
@@ -27,7 +25,7 @@
                extends="CalculationRuleInputResult"/>
 
     <sql id="calculationRuleInputColumns">
-        id
+        input_id
         ,
                rule_id,
                input_name,
@@ -42,86 +40,76 @@
                create_time,
                update_by,
                update_time,
-               remark, rule_code, rule_name
+               remark
     </sql>
     <sql id="batchInsertColumns">
         rule_id
-        , input_name, input_label, input_type, decimal_scale, required_flag, default_value, order_num, status, create_by, create_time, remark, rule_code, rule_name
+        , input_name, input_label, input_type, decimal_scale, required_flag, default_value, order_num, status, create_by, create_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.ruleId}, #{item.inputName}, #{item.inputLabel}, #{item.inputType}, #{item.decimalScale},
             #{item.required}, #{item.defaultValue}, #{item.orderNum}, #{item.status}, #{item.createBy},
-            current_timestamp, #{item.remark}, #{item.ruleCode}, #{item.ruleName})
+            current_timestamp, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        rule_code = case id
+        rule_id = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.ruleCode}
+            when #{item.inputId} then #{item.ruleId}
         </foreach>
         end,
-        rule_name = case id
+        input_name = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.ruleName}
+            when #{item.inputId} then #{item.inputName}
         </foreach>
         end,
-        rule_id = case id
+        input_label = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.ruleId}
+            when #{item.inputId} then #{item.inputLabel}
         </foreach>
         end,
-        input_name = case id
+        input_type = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.inputName}
+            when #{item.inputId} then #{item.inputType}
         </foreach>
         end,
-        input_label = case id
+        decimal_scale = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.inputLabel}
+            when #{item.inputId} then #{item.decimalScale}
         </foreach>
         end,
-        input_type = case id
+        required_flag = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.inputType}
+            when #{item.inputId} then #{item.required}
         </foreach>
         end,
-        decimal_scale = case id
+        default_value = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.decimalScale}
+            when #{item.inputId} then #{item.defaultValue}
         </foreach>
         end,
-        required_flag = case id
+        order_num = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.required}
+            when #{item.inputId} then #{item.orderNum}
         </foreach>
         end,
-        default_value = case id
+        status = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.defaultValue}
+            when #{item.inputId} then #{item.status}
         </foreach>
         end,
-        order_num = case id
+        update_by = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.orderNum}
-        </foreach>
-        end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
+            when #{item.inputId} then #{item.updateBy}
         </foreach>
         end,
         update_time = current_timestamp,
-        remark = case id
+        remark = case input_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
+            when #{item.inputId} then #{item.remark}
         </foreach>
         end
     </sql>
@@ -134,7 +122,7 @@
         <foreach collection="ruleIds" item="ruleId" open="(" separator="," close=")">
             #{ruleId}
         </foreach>
-        order by rule_id, order_num, id
+        order by rule_id, order_num, input_id
     </select>
 
     <delete id="deleteByRuleIds">
@@ -155,9 +143,9 @@
         update sys_calculation_rule_input
         set
         <include refid="batchUpdateSet"/>
-        where id in
+        where input_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.inputId}
         </foreach>
     </update>
 </mapper>

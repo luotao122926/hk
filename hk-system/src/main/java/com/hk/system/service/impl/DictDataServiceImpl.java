@@ -1,8 +1,6 @@
 package com.hk.system.service.impl;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.system.api.domain.vo.DictDataVO;
 import com.hk.system.domain.DictData;
 import com.hk.system.mapper.DictDataMapper;
@@ -11,9 +9,9 @@ import com.hk.system.service.IDictTypeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 /**
  * 字典 业务层处理
@@ -23,8 +21,6 @@ import java.util.stream.Collectors;
  */
 @Service
 public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictData, DictDataVO> implements IDictDataService {
-
-
     @Resource
     private DictDataMapper dictDataMapper;
 
@@ -61,11 +57,13 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
      */
     @Override
     public void deleteDictDataByIds(Long[] dictCodes) {
-        List<DictData> data = BatchQueryUtils.query(Arrays.asList(dictCodes), batch -> dictDataMapper.selectList(
-                Wrappers.<DictData>lambdaQuery().in(DictData::getId, batch)));
-        if (removeBatchByIds(Arrays.asList(dictCodes))) {
-            dictTypeService.refreshDictCaches(data.stream().map(DictData::getDictType).collect(Collectors.toSet()));
+        Set<String> dictTypes = new HashSet<>();
+        for (Long dictCode : dictCodes) {
+            DictData data = getById(dictCode);
+            removeById(dictCode);
+            dictTypes.add(data.getDictType());
         }
+        dictTypes.forEach(dictTypeService::refreshDictCache);
     }
 
     /**
@@ -91,7 +89,7 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
      */
     @Override
     public boolean updateById(DictData data) {
-        DictData oldData = getById(data.getId());
+        DictData oldData = getById(data.getDictCode());
         boolean result = super.updateById(data);
         if (result) {
             if (oldData != null && !oldData.getDictType().equals(data.getDictType())) {
@@ -101,7 +99,5 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
         }
         return result;
     }
-
-
 }
 

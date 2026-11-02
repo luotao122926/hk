@@ -1,32 +1,34 @@
-/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
-/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
+/// <reference types="C:/project/hk/hk-ui/node_modules/.vue-global-types/vue_3.5_0.d.ts" />
 import {SystemButton as SharedSystemButton} from '@hk/ui';
 
-const {defineProps, withDefaults,} = {};
 const __VLS_props = withDefaults(defineProps(), {
     variant: 'secondary',
     size: 'compact',
     type: 'button',
     disabled: false
 });
+debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {variant: 'secondary', size: 'compact', type: 'button', disabled: false};
-void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
+    ...{},
 };
+let __VLS_elements;
 let __VLS_components;
-let __VLS_intrinsics;
 let __VLS_directives;
-void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
-let __VLS_0;
-/** @ts-ignore @type { | typeof __VLS_components.SharedSystemButton | typeof __VLS_components.SharedSystemButton} */
+const __VLS_0 = {}.SharedSystemButton;
+/** @type {[typeof __VLS_components.SharedSystemButton, typeof __VLS_components.SharedSystemButton, ]} */
+;
+// @ts-ignore
 SharedSystemButton;
 // @ts-ignore
-const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
-    // @ts-ignore
-    disabled: (__VLS_ctx.disabled), size: (__VLS_ctx.size), type: (__VLS_ctx.type), variant: (__VLS_ctx.variant),
+const __VLS_1 = __VLS_asFunctionalComponent(__VLS_0, new __VLS_0({
+    disabled: (__VLS_ctx.disabled),
+    size: (__VLS_ctx.size),
+    type: (__VLS_ctx.type),
+    variant: (__VLS_ctx.variant),
 }));
 const __VLS_2 = __VLS_1({
     disabled: (__VLS_ctx.disabled),
@@ -34,14 +36,14 @@ const __VLS_2 = __VLS_1({
     type: (__VLS_ctx.type),
     variant: (__VLS_ctx.variant),
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const {default: __VLS_5} = __VLS_nonNull(__VLS_3.slots);
-var __VLS_6 = {};
+var __VLS_4 = {};
+const {default: __VLS_5} = __VLS_3.slots;
 // @ts-ignore
 [disabled, size, type, variant,];
+var __VLS_6 = {};
 var __VLS_3;
-var __VLS_7 = __VLS_6;
 // @ts-ignore
-[];
+var __VLS_7 = __VLS_6;
 const __VLS_base = (await import('vue')).defineComponent({
     __typeProps: {},
     props: {},

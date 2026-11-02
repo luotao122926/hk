@@ -71,8 +71,7 @@ export function usePermissionSidebarTree(options) {
             const parent = parentId ? byId.get(parentId) : undefined;
             if (parent) {
                 parent.children.push(entry);
-            }
-            else {
+            } else {
                 roots.push(entry);
             }
         }
@@ -83,8 +82,8 @@ export function usePermissionSidebarTree(options) {
     }
     const visibleMenus = computed(() => menuIndex.value
         .filter((entry) => options.collapsed.value
-        ? entry.depth === 0
-        : entry.ancestorIds.every((id) => !collapsedMenus[id]))
+            ? entry.depth === 0
+            : entry.ancestorIds.every((id) => !collapsedMenus[id]))
         .map((entry) => ({ ...entry, pages: options.collapsed.value ? [] : visiblePages(entry) })));
     function isMenuCollapsed(menu) {
         return Boolean(collapsedMenus[String(menu.menuId)]);

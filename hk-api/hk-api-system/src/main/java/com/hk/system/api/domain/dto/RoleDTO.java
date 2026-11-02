@@ -1,8 +1,6 @@
 package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +17,6 @@ import java.util.List;
 @Getter
 @Setter
 public class RoleDTO extends BaseDTO {
-
     /**
      * 创建者账号。
      */
@@ -45,7 +42,7 @@ public class RoleDTO extends BaseDTO {
     /**
      * 角色标识。
      */
-    private Long id;
+    private Long roleId;
 
     /**
      * 角色名称。
@@ -126,15 +123,4 @@ public class RoleDTO extends BaseDTO {
      * 部门标识集合。
      */
     private Long[] deptIds;
-
-    /**
-     * 获取通用启停状态，空值由业务默认值或必填约束处理。
-     *
-     * @return 启停状态编码
-     */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
-    }
 }

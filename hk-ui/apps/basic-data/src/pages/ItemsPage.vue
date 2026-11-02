@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {runtimeEnv} from '@hk/config/runtime'
-import {onMounted} from 'vue'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {onMounted, ref} from 'vue'
+import {formatDisplayTime, listProductGroupOptions, type ProductGroupRow, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import ItemFormDialog from '../components/ItemFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -15,10 +15,23 @@ const props = withDefaults(defineProps<{
   embedded: false
 })
 
+const categoryLabels: Record<string, string> = {
+  FINISHED: '成品', SEMI_FINISHED: '半成品', RAW_MATERIAL: '原材料'
+}
+const productGroups = ref<ProductGroupRow[]>([])
 const {
   loading, saving, dialogError, rows, total, query, hasRows, formOpen, formTitle, formModel,
   fetchItems, openCreateForm, openEditForm, submitForm, removeItem, closeForm, resetFilters
 } = useItems()
+
+async function fetchProductGroups() {
+  try {
+    const response = await listProductGroupOptions()
+    productGroups.value = response.data || []
+  } catch {
+    productGroups.value = []
+  }
+}
 
 async function handleSearch() {
   query.pageNum = 1;
@@ -36,7 +49,7 @@ async function handleDelete(id: number, materialName: string) {
   }
 }
 
-onMounted(fetchItems)
+onMounted(() => Promise.all([fetchItems(), fetchProductGroups()]))
 </script>
 
 <template>
@@ -61,57 +74,51 @@ onMounted(fetchItems)
         <table class="material-table">
           <thead>
           <tr>
-            <th data-column-code="itemCode">物料代码</th>
-            <th data-column-code="itemName">物料名称</th>
-            <th data-column-code="productFamilyName">产品组名称</th>
-            <th data-column-code="itemCategory">物料类别</th>
-            <th data-column-code="uom">计量单位编码</th>
-            <th data-column-code="makeOrBuy">获取方式</th>
-            <th data-column-code="mfgLeadTimeDays">制造周期（天）</th>
-            <th data-column-code="purLeadTimeDays">采购周期（天）</th>
-            <th data-column-code="maintainValidFrom">维护有效期起</th>
-            <th data-column-code="maintainValidTo">维护有效期止</th>
-            <th data-column-code="substituteFlag">替代标识</th>
-            <th data-column-code="shelfLife">保质期</th>
-            <th data-column-code="phantomFlag">虚拟件</th>
-            <th data-column-code="packagingFlag">包装类型标识</th>
-            <th data-column-code="criticalItemFlag">关键物料</th>
-            <th data-column-code="expiryCostRate">过期成本率（元/件·天）</th>
-            <th data-column-code="unitCost">单位生产成本（元/件）</th>
+            <th data-column-code="materialCode">物料代码</th>
+            <th data-column-code="materialName">物料名称</th>
+            <th data-column-code="productGroupCode">产品组代码</th>
+            <th data-column-code="productGroupName">产品组名称</th>
+            <th data-column-code="manufacturingEnabled">制造</th>
+            <th data-column-code="purchasingEnabled">采购</th>
+            <th data-column-code="materialCategory">物料类别</th>
+            <th data-column-code="unit">单位</th>
+            <th data-column-code="grade">等级</th>
+            <th data-column-code="packagingType">包装类型</th>
+            <th data-column-code="manufacturingCycle">制造周期</th>
+            <th data-column-code="purchasingCycle">采购周期</th>
+            <th data-column-code="keyMaterial">关键物料</th>
+            <th data-column-code="customSpecEnabled">自定义规格</th>
             <th data-column-code="status">状态</th>
             <th data-column-code="createTime">创建时间</th>
-            <th data-column-code="remark">备注</th>
             <th class="material-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.itemCode }}</td>
-            <td>{{ row.itemName }}</td>
-            <td>{{ row.productFamilyName }}</td>
-            <td>{{ row.itemCategory }}</td>
-            <td>{{ row.uom }}</td>
-            <td>{{ row.makeOrBuy }}</td>
-            <td>{{ row.mfgLeadTimeDays }}</td>
-            <td>{{ row.purLeadTimeDays }}</td>
-            <td>{{ row.maintainValidFrom ? formatDisplayTime(row.maintainValidFrom).slice(0, 10) : '-' }}</td>
-            <td>{{ row.maintainValidTo ? formatDisplayTime(row.maintainValidTo).slice(0, 10) : '-' }}</td>
-            <td>{{ row.substituteFlag }}</td>
-            <td>{{ row.shelfLife }}</td>
-            <td>{{ row.phantomFlag ? '是' : '否' }}</td>
-            <td>{{ row.packagingFlag ? '是' : '否' }}</td>
-            <td>{{ row.criticalItemFlag ? '是' : '否' }}</td>
-            <td>{{ row.expiryCostRate ?? '-' }}</td>
-            <td>{{ row.unitCost ?? '-' }}</td>
-            <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
+            <td>{{ row.materialCode }}</td>
+            <td>{{ row.materialName }}</td>
+            <td>{{ row.productGroupCode }}</td>
+            <td>{{ row.productGroupName }}</td>
+            <td>{{ row.manufacturingEnabled === '1' ? '是' : '否' }}</td>
+            <td>{{ row.purchasingEnabled === '1' ? '是' : '否' }}</td>
+            <td>{{ categoryLabels[row.materialCategory] || row.materialCategory }}</td>
+            <td>{{ row.unit }}</td>
+            <td>{{ row.grade }}</td>
+            <td>{{ row.packagingType }}</td>
+            <td>{{ row.manufacturingCycle }}</td>
+            <td>{{ row.purchasingCycle }}</td>
+            <td><span :class="row.keyMaterial === '1' ? 'is-enabled' : 'is-disabled'"
+                      class="material-status">{{ row.keyMaterial === '1' ? '是' : '否' }}</span></td>
+            <td>{{ row.customSpecEnabled === '1' ? '已启用' : '未启用' }}</td>
+            <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
+                      class="material-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>{{ row.remark || '-' }}</td>
             <td class="system-table-operation-cell">
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
                 </SystemButton>
                 <SystemButton data-button-name="删除" variant="danger"
-                              @click="handleDelete(row.id || 0, row.itemName)">删除
+                              @click="handleDelete(row.id || 0, row.materialName)">删除
                 </SystemButton>
               </SystemRowActions>
             </td>
@@ -126,7 +133,7 @@ onMounted(fetchItems)
     </section>
 
     <ItemFormDialog :error-message="dialogError" :loading="saving" :model-value="formModel"
-                    :open="formOpen" :title="formTitle"
+                    :open="formOpen" :product-groups="productGroups" :title="formTitle"
                     @close="closeForm" @submit="submitForm"/>
   </main>
 </template>

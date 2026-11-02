@@ -50,10 +50,10 @@ public interface IConfigService extends IService<Config> {
     void resetConfigCache();
 
     /**
-     * 仅根据配置键校验唯一性，不排除当前记录。
+     * 校验参数键名是否唯一
      *
-     * @param configKey 配置键
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param config 参数信息
+     * @return 结果
      */
-    boolean checkConfigKeyUnique(String configKey);
+    boolean checkConfigKeyUnique(Config config);
 }

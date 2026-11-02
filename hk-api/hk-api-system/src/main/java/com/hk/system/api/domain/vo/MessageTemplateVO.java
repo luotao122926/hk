@@ -10,7 +10,6 @@ import lombok.Data;
  */
 @Data
 public class MessageTemplateVO {
-
     /**
      * 模板编码。
      */

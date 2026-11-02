@@ -19,7 +19,7 @@ public class UserPreferenceDTO extends BaseDTO {
     /**
      * 配置标识。
      */
-    private Long id;
+    private Long preferenceId;
 
     /**
      * 配置键。
@@ -34,15 +34,4 @@ public class UserPreferenceDTO extends BaseDTO {
     @NotBlank(message = "配置值不能为空")
     @Size(max = 65535, message = "配置值长度不能超过65535个字符")
     private String preferenceValue;
-
-    /**
-     * 用户账号快照。
-     */
-    private String userName;
-
-    /**
-     * 用户名称快照。
-     */
-    private String nickName;
-
 }

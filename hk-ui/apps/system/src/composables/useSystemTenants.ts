@@ -12,7 +12,7 @@ import {
 
 function createEmptyTenant(): TenantRow {
     return {
-        id: undefined,
+        tenantId: undefined,
         tenantCode: '',
         tenantName: '',
         dataSourceKey: '',
@@ -111,7 +111,7 @@ export function useSystemTenants() {
                 throw new Error('请选择数据源键')
             }
 
-            if (payload.id) {
+            if (payload.tenantId) {
                 await updateTenant(payload)
             } else {
                 await createTenant(payload)

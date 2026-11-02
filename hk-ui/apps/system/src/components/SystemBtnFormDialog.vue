@@ -34,7 +34,7 @@ watch(
         <span>绑定页面</span>
         <SystemPagedSelectField v-model="form.pageId" :has-more="pagesHasMore" :loading-more="pagesLoadingMore"
                                 :options="pages"
-                                option-label="pageName" option-value="id" placeholder="请选择"
+                                option-label="pageName" option-value="pageId" placeholder="请选择"
                                 @load-more="emit('load-more-pages')"/>
       </label>
       <label class="system-dialog-field">

@@ -16,7 +16,6 @@ import java.util.List;
  */
 @Data
 public class FileUploadRequest {
-
     /**
      * 表单上传文件对象。
      */

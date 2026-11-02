@@ -2,6 +2,7 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.OrganizationConvert;
+import com.hk.basicdata.convert.ProductionLineConvert;
 import com.hk.basicdata.domain.Organization;
 import com.hk.basicdata.domain.ProductionLine;
 import com.hk.basicdata.domain.dto.ProductionLineDTO;
@@ -10,13 +11,20 @@ import com.hk.basicdata.domain.vo.ProductionLineVO;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.mapper.ProductionLineMapper;
 import com.hk.basicdata.service.IProductionLineService;
-import com.hk.common.datasource.utils.BatchQueryUtils;
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 产线信息服务实现。
@@ -30,6 +38,9 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
 
     @Resource
     private ProductionLineMapper productionLineMapper;
+
+    @Resource
+    private ProductionLineConvert productionLineConvert;
 
     @Resource
     private OrganizationMapper organizationMapper;
@@ -54,7 +65,7 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
      * 批量组装所属组织，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows           已经过主查询权限过滤的列表数据
+     * @param rows 已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -71,16 +82,19 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
         }
         List<Long> relatedIds = new ArrayList<>(ids);
         Map<Long, OrganizationVO> relatedById = new HashMap<>();
-        List<Organization> related = BatchQueryUtils.query(relatedIds, batch -> {
+        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
+            List<Long> batch = relatedIds.subList(offset,
+                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
+            List<Organization> related;
             if (dataPermission) {
-                return queryWithDataPermission(OrganizationMapper.class, "selectList",
+                related = queryWithDataPermission(OrganizationMapper.class, "selectList",
                         () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch)));
             } else {
-                return organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
+                related = organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
             }
-        });
-        for (Organization record : related) {
-            relatedById.put(record.getId(), organizationConvert.toVo(record));
+            for (Organization record : related) {
+                relatedById.put(record.getId(), organizationConvert.toVo(record));
+            }
         }
         for (ProductionLineVO row : rows) {
             row.setOrganization(relatedById.get(row.getOrgId()));
@@ -89,15 +103,21 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
     }
 
     /**
-     * 仅根据产线代码、组织代码校验唯一性，不排除当前记录。
+     * 校验产线编码是否唯一。
      *
-     * @param lineCode 产线代码
-     * @param orgCode  组织代码
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dto 产线信息
+     * @return 唯一时返回 true
      */
     @Override
-    public boolean checkLineCodeUnique(String lineCode, String orgCode) {
-        return productionLineMapper.selectByLineAndOrg(lineCode, orgCode) == null;
+    public boolean checkLineCodeUnique(ProductionLineDTO dto) {
+        ProductionLine productionLine = productionLineConvert.toEntity(dto);
+        Long productionLineId = StringUtils.isNull(productionLine.getId()) ? -1L : productionLine.getId();
+        ProductionLineVO source = productionLineMapper.selectByLineAndOrg(
+                productionLine.getLineCode(), productionLine.getOrgCode());
+        ProductionLine existingProductionLine = source == null
+                ? null : productionLineConvert.toEntityFromVo(source);
+        return StringUtils.isNull(existingProductionLine)
+                || existingProductionLine.getId().longValue() == productionLineId.longValue();
     }
 
     /**

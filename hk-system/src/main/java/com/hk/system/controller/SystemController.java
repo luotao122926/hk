@@ -17,7 +17,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 系统信息
@@ -51,9 +50,9 @@ public class SystemController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody SystemDTO system) {
         System entity = systemConvert.toEntity(system);
-        if (!systemService.checkSystemNameUnique(entity.getSystemName())) {
+        if (!systemService.checkSystemNameUnique(entity)) {
             return error("新增系统'" + system.getSystemName() + "'失败，系统名称已存在");
-        } else if (!systemService.checkSystemCodeUnique(entity.getSystemCode())) {
+        } else if (!systemService.checkSystemCodeUnique(entity)) {
             return error("新增系统'" + system.getSystemName() + "'失败，系统编码已存在");
         }
         system.setCreateBy(SecurityUtils.getUsername());
@@ -64,16 +63,9 @@ public class SystemController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody SystemDTO system) {
         System entity = systemConvert.toEntity(system);
-        System original = entity.getId() == null ? null
-                : systemService.getById(entity.getId());
-        if (original == null) {
-            return error("待修改的数据不存在");
-        }
-        if (!Objects.equals(original.getSystemName(), entity.getSystemName())
-                && !systemService.checkSystemNameUnique(entity.getSystemName())) {
+        if (!systemService.checkSystemNameUnique(entity)) {
             return error("修改系统'" + system.getSystemName() + "'失败，系统名称已存在");
-        } else if (!Objects.equals(original.getSystemCode(), entity.getSystemCode())
-                && !systemService.checkSystemCodeUnique(entity.getSystemCode())) {
+        } else if (!systemService.checkSystemCodeUnique(entity)) {
             return error("修改系统'" + system.getSystemName() + "'失败，系统编码已存在");
         }
         system.setUpdateBy(SecurityUtils.getUsername());
@@ -86,8 +78,8 @@ public class SystemController extends BaseController {
         return toAjax(systemService.deleteSystemByIds(systemIds));
     }
 
-    @GetMapping("/optionSelect")
-    public AjaxResult<?> optionSelect() {
+    @GetMapping("/optionselect")
+    public AjaxResult<?> optionselect() {
         return success(systemConvert.toVoList(systemService.selectSystemAll()));
     }
 
@@ -102,7 +94,7 @@ public class SystemController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<System> list = systemService.selectSystemList(new System());
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getSystemName() + "（" + item.getSystemCode() + "）", item.getId())));
+                new LabelValue<>(item.getSystemName() + "（" + item.getSystemCode() + "）", item.getSystemId())));
     }
 
     @GetMapping("/menuList/{systemId}")

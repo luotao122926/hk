@@ -16,7 +16,6 @@ import java.util.Date;
 @Getter
 @Setter
 public class OperLogDTO extends BaseDTO {
-
     /**
      * 创建者账号。
      */
@@ -42,7 +41,7 @@ public class OperLogDTO extends BaseDTO {
     /**
      * 操作日志标识。
      */
-    private Long id;
+    private Long operId;
 
     /**
      * 操作模块标题。

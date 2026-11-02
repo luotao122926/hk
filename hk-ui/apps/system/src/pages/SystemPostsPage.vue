@@ -100,7 +100,7 @@ onMounted(fetchPosts)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.id">
+            <tr v-for="row in rows" :key="row.postId">
               <td>{{ row.postCode }}</td>
               <td>{{ row.postName }}</td>
               <td>{{ row.postSort ?? 0 }}</td>
@@ -112,9 +112,9 @@ onMounted(fetchPosts)
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.postId || '')">编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">删除
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.postId || '')">删除
                   </SystemButton>
                 </SystemRowActions>
               </td>

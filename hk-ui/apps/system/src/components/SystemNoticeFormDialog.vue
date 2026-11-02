@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const localModel = reactive<NoticeRow>({
-  id: undefined,
+  noticeId: undefined,
   noticeTitle: '',
   noticeType: '1',
   noticeContent: '',
@@ -30,7 +30,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(localModel, {
-        id: undefined,
+        noticeId: undefined,
         noticeTitle: '',
         noticeType: '1',
         noticeContent: '',

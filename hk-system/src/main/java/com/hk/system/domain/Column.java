@@ -1,9 +1,10 @@
 package com.hk.system.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
@@ -22,10 +23,9 @@ import lombok.Setter;
 @Setter
 @TableName("sys_column")
 public class Column extends BaseEntity {
+    @TableId(value = "column_id", type = IdType.AUTO)
+    private Long columnId;
 
-    /**
-     * 所属页面标识。
-     */
     @NotNull(message = "页面不能为空")
     private Long pageId;
 
@@ -35,26 +35,10 @@ public class Column extends BaseEntity {
     @Excel(name = "父节点编号")
     private Long parentId;
 
-    /**
-     * 上级列编码快照。
-     */
-    private String parentColumnCode;
-
-    /**
-     * 上级列名称快照。
-     */
-    private String parentColumnName;
-
-    /**
-     * 列编码。
-     */
     @Excel(name = "列编码")
     @NotBlank(message = "列编码不能为空")
     private String columnCode;
 
-    /**
-     * 列名称。
-     */
     @Excel(name = "列名称")
     @NotBlank(message = "列名称不能为空")
     private String columnName;
@@ -80,24 +64,7 @@ public class Column extends BaseEntity {
     @Excel(name = "数据来源参数")
     private String dataSourceParams;
 
-    /**
-     * 显示顺序。
-     */
     private Integer orderNum;
 
-    /**
-     * 页面名称快照。
-     */
-    private String pageName;
-
-    /**
-     * 获取业务状态，并按当前业务规则校验。
-     *
-     * @return 状态编码
-     */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
-    }
+    private String status;
 }

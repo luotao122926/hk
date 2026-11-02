@@ -14,18 +14,11 @@ const props = defineProps<{
   options: OrganizationRow[]
 }>()
 const emit = defineEmits<{ close: []; submit: [payload: OrganizationRow] }>()
-const localModel = reactive<OrganizationRow>({
-  orgCode: '',
-  orgName: '',
-  parentOrgCode: '',
-  orgLevel: 1,
-  status: '0',
-  remark: ''
-})
+const localModel = reactive<OrganizationRow>({orgCode: '', orgName: '', parentId: 0, status: '0', remark: ''})
 const parentOptions = computed(() => props.options.filter(option => option.id !== localModel.id))
 const parentSelectOptions = computed(() => [
-  {value: '', label: '根组织'},
-  ...parentOptions.value.map(option => ({value: option.orgCode, label: `${option.orgName}（${option.orgCode}）`}))
+  {value: 0, label: '根组织'},
+  ...parentOptions.value.map(option => ({value: option.id || 0, label: `${option.orgName}（${option.orgCode}）`}))
 ])
 
 watch(
@@ -45,16 +38,13 @@ function handleSubmit() {
   <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
                        eyebrow="组织资料" @close="emit('close')" @submit="handleSubmit">
     <div class="organization-dialog__grid system-dialog-grid">
-      <label data-column-code="orgCode"><span>组织代码</span><input v-model.trim="localModel.orgCode" maxlength="20"
-                                                                    placeholder="请输入组织代码"/></label>
-      <label data-column-code="orgName"><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="50"
-                                                                    placeholder="请输入组织名称"/></label>
-      <label data-column-code="parentOrgCode">
+      <label><span>组织代码</span><input v-model.trim="localModel.orgCode" maxlength="64"
+                                         placeholder="请输入组织代码"/></label>
+      <label><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="100"
+                                         placeholder="请输入组织名称"/></label>
+      <label>
         <span>上级组织</span>
-        <SystemSelectField v-model="localModel.parentOrgCode" :clearable="false" :options="parentSelectOptions"/>
-      </label>
-      <label data-column-code="orgLevel"><span>层级</span>
-        <input v-model.number="localModel.orgLevel" max="99" min="1" step="1" type="number"/>
+        <SystemSelectField v-model="localModel.parentId" :clearable="false" :options="parentSelectOptions"/>
       </label>
       <label><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>

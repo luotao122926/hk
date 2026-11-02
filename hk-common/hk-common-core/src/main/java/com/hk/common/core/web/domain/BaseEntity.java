@@ -1,8 +1,6 @@
 package com.hk.common.core.web.domain;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -20,17 +18,6 @@ import java.util.Map;
  * @date 2026-07-27 00:00:00
  */
 public class BaseEntity implements Serializable {
-
-    /**
-     * 数据库实体统一主键。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
-
-    /**
-     * 数据状态编码，具体取值及校验规则由所属业务定义。
-     */
-    private String status;
 
     /**
      * 搜索值
@@ -76,42 +63,6 @@ public class BaseEntity implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     @TableField(exist = false)
     private Map<String, Object> params;
-
-    /**
-     * 获取统一主键。
-     *
-     * @return 主键
-     */
-    public Long getId() {
-        return id;
-    }
-
-    /**
-     * 设置统一主键。
-     *
-     * @param id 主键
-     */
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    /**
-     * 获取数据状态编码。
-     *
-     * @return 状态编码
-     */
-    public String getStatus() {
-        return status;
-    }
-
-    /**
-     * 设置数据状态编码。
-     *
-     * @param status 状态编码
-     */
-    public void setStatus(String status) {
-        this.status = status;
-    }
 
     public String getSearchValue() {
         return searchValue;

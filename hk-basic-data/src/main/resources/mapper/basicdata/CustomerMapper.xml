@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.CustomerMapper">
     <resultMap id="CustomerResult" type="com.hk.basicdata.domain.Customer">
         <id property="id" column="id"/>
         <result property="customerCode" column="customer_code"/>
         <result property="customerName" column="customer_name"/>
-        <result property="customerGrade" column="customer_grade"/>
+        <result property="customerLevel" column="customer_level"/>
         <result property="contactPhone" column="contact_phone"/>
         <result property="address" column="address"/>
         <result property="status" column="status"/>
@@ -15,101 +17,103 @@
         <result property="updateTime" column="update_time"/>
         <result property="remark" column="remark"/>
     </resultMap>
+    <resultMap id="CustomerVOResult" type="com.hk.basicdata.domain.vo.CustomerVO" extends="CustomerResult"/>
 
     <sql id="customerColumns">
         id
-        , customer_code, customer_name, customer_grade, contact_phone, address, status, create_by, create_time, update_by, update_time, remark
+        ,
+               customer_code,
+               customer_name,
+               customer_level,
+               contact_phone,
+               address,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
     </sql>
-
-    <resultMap id="CustomerVOResult" type="com.hk.basicdata.domain.vo.CustomerVO" extends="CustomerResult"/>
-
-    <sql id="batchInsertColumns">
+    <sql id="CustomerVOColumns">
         <include refid="customerColumns"/>
     </sql>
 
-    <sql id="batchInsertValues">
-        #{item.id}
-        ,
-        #{item.customerCode},
-        #{item.customerName},
-        #{item.customerGrade},
-        #{item.contactPhone},
-        #{item.address},
-        #{item.status},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime},
-        #{item.remark}
+    <sql id="batchInsertColumns">
+        customer_code
+        , customer_name, customer_level, contact_phone, address, status, create_by, create_time, remark
     </sql>
 
-    <sql id="batchUpdateColumns">
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.customerCode}, #{item.customerName}, #{item.customerLevel}, #{item.contactPhone}, #{item.address},
+            #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
         customer_code = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.customerCode}
         </foreach>
-        else customer_code end,
+        end,
         customer_name = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.customerName}
         </foreach>
-        else customer_name end,
-        customer_grade = case id
+        end,
+        customer_level = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.customerGrade}
+            when #{item.id} then #{item.customerLevel}
         </foreach>
-        else customer_grade end,
+        end,
         contact_phone = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.contactPhone}
         </foreach>
-        else contact_phone end,
+        end,
         address = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.address}
         </foreach>
-        else address end,
+        end,
         status = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.status}
         </foreach>
-        else status end,
+        end,
         update_by = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.updateBy}
         </foreach>
-        else update_by end,
-        update_time = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateTime}
-        </foreach>
-        else update_time end,
+        end,
+        update_time = current_timestamp,
         remark = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.remark}
         </foreach>
-        else remark end
+        end
     </sql>
 
-    <select id="selectCustomerList" resultMap="CustomerVOResult">
+    <select id="selectCustomerList" parameterType="com.hk.basicdata.domain.dto.CustomerDTO"
+            resultMap="CustomerVOResult">
         select
         <include refid="customerColumns"/>
-        from `customer`
+        from customer
         <where>
             <if test="id != null">
                 and id = #{id}
             </if>
             <if test="customerCode != null and customerCode != ''">
-                and customer_code = #{customerCode}
+                and customer_code like concat('%', #{customerCode}, '%')
             </if>
             <if test="customerName != null and customerName != ''">
                 and customer_name like concat('%', #{customerName}, '%')
             </if>
-            <if test="customerGrade != null and customerGrade != ''">
-                and customer_grade = #{customerGrade}
+            <if test="customerLevel != null and customerLevel != ''">
+                and customer_level = #{customerLevel}
             </if>
             <if test="contactPhone != null and contactPhone != ''">
-                and contact_phone = #{contactPhone}
+                and contact_phone like concat('%', #{contactPhone}, '%')
             </if>
             <if test="address != null and address != ''">
                 and address like concat('%', #{address}, '%')
@@ -117,46 +121,30 @@
             <if test="status != null and status != ''">
                 and status = #{status}
             </if>
-            <if test="createBy != null and createBy != ''">
-                and create_by = #{createBy}
-            </if>
-            <if test="createTime != null">
-                and create_time = #{createTime}
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                and update_by = #{updateBy}
-            </if>
-            <if test="updateTime != null">
-                and update_time = #{updateTime}
-            </if>
             <if test="remark != null and remark != ''">
                 and remark like concat('%', #{remark}, '%')
-            </if>
-            <if test="createTimeStart != null">
-                and create_time &gt;= #{createTimeStart}
-            </if>
-            <if test="createTimeEnd != null">
-                and create_time &lt;= #{createTimeEnd}
-            </if>
-            <if test="updateTimeStart != null">
-                and update_time &gt;= #{updateTimeStart}
-            </if>
-            <if test="updateTimeEnd != null">
-                and update_time &lt;= #{updateTimeEnd}
             </if>
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
-        insert into `customer` (<include refid="batchInsertColumns"/>) values
-        <foreach collection="list" item="item" separator=",">
-            (<include refid="batchInsertValues"/>)
-        </foreach>
+    <select id="selectByCustomerCode" parameterType="java.lang.String" resultMap="CustomerVOResult">
+        select
+        <include refid="customerColumns"/>
+        from customer
+        where customer_code = #{customerCode}
+        limit 1
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into customer (<include refid="batchInsertColumns"/>)
+        values
+        <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update `customer` set
-        <include refid="batchUpdateColumns"/>
+        update customer
+        set
+        <include refid="batchUpdateSet"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

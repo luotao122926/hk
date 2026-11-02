@@ -48,7 +48,7 @@
     <select id="selectMenuIdsBySystemAndMenuIds" resultType="java.lang.Long">
         select sm.menu_id
         from sys_system_menu sm
-        join sys_menu m on m.id=sm.menu_id and m.status='0'
+        join sys_menu m on m.menu_id=sm.menu_id and m.status='0'
         where sm.system_id=#{systemId} and sm.menu_id in
         <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
             #{menuId}

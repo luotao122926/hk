@@ -30,19 +30,9 @@ public class OrganizationVO extends BaseVO {
     private String orgName;
 
     /**
-     * 上级组织标识快照。
+     * 上级组织标识，0表示根组织。
      */
-    private Long parentOrgId;
-
-    /**
-     * 上级组织编码，空值表示根组织。
-     */
-    private String parentOrgCode;
-
-    /**
-     * 上级组织名称快照。
-     */
-    private String parentOrgName;
+    private Long parentId;
 
     /**
      * 上级组织。
@@ -53,10 +43,4 @@ public class OrganizationVO extends BaseVO {
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
-
-    /**
-     * 组织层级，取值为1至99。
-     */
-    private Integer orgLevel;
-
 }

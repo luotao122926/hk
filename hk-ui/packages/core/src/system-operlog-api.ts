@@ -15,7 +15,7 @@ export interface OperlogListQuery {
 }
 
 export interface OperlogRow {
-    id?: number | string
+    operId?: number | string
     title?: string
     businessType?: string | number
     operatorType?: string | number

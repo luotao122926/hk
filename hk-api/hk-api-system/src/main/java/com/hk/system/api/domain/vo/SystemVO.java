@@ -17,7 +17,7 @@ public class SystemVO extends BaseVO {
     /**
      * 系统标识。
      */
-    private Long id;
+    private Long systemId;
 
     /**
      * 系统编码。

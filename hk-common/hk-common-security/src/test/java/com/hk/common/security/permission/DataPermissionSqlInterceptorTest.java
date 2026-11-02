@@ -2,6 +2,7 @@ package com.hk.common.security.permission;
 
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -15,7 +16,6 @@ import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.system.api.model.LoginUser;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.apache.ibatis.builder.StaticSqlSource;
@@ -87,7 +87,7 @@ class DataPermissionSqlInterceptorTest {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute("create table item(id bigint, material_code varchar(100), status varchar(10), create_by varchar(100))");
             statement.execute("insert into item values(1,'A','0','alice'),(2,'B','1','bob'),(3,'C','0','alice'),(4,'D','0','bob')");
-            statement.execute("create table sys_user(id bigint, dept_id bigint, status varchar(10))");
+            statement.execute("create table sys_user(user_id bigint, dept_id bigint, status varchar(10))");
             statement.execute("insert into sys_user values(1,10,'0'),(2,10,'1'),(3,20,'1'),(4,20,'0')");
         }
         configuration = new Configuration(new Environment("test", new JdbcTransactionFactory(), dataSource));
@@ -102,13 +102,13 @@ class DataPermissionSqlInterceptorTest {
                         new ParameterMapping.Builder(configuration, "right", String.class).build()));
         mapped("all", "select id from item order by id", List.of());
         mapped("unmarked", "select id from item order by id", List.of());
-        mapped("auxiliary", "select id from sys_user order by id", List.of());
-        mapped("users", "select id from sys_user order by id", List.of());
+        mapped("auxiliary", "select user_id from sys_user order by user_id", List.of());
+        mapped("users", "select user_id from sys_user order by user_id", List.of());
         mapped("helper", "select 1", List.of());
         mapped("nested", "select id from item where id in (select id from item)", List.of());
         mapped("union", "select id from item union all select id from item", List.of());
         mapped("joined", "select a.id from item a left join item b on a.id=b.id", List.of());
-        mapped("mixed", "select item.id from item join sys_user on item.id=sys_user.id", List.of());
+        mapped("mixed", "select item.id from item join sys_user on item.id=sys_user.user_id", List.of());
         session = new DefaultSqlSessionFactory(configuration).openSession();
         permissionService = new PermissionService();
         ReflectionTestUtils.setField(permissionService, "permissionQueryExecutor", new DataPermissionSqlUtils.QueryExecutor());
@@ -495,7 +495,7 @@ class DataPermissionSqlInterceptorTest {
     @Test
     void filtersJoinedTablesAndSelfJoinsBeforePagination() {
         mapped("joinOutput", "select a.id, b.status from item a left join item b on a.id=b.id order by a.id", List.of());
-        mapped("wildcard", "select a.* from item a join sys_user u on a.id=u.id order by a.id", List.of());
+        mapped("wildcard", "select a.* from item a join sys_user u on a.id=u.user_id order by a.id", List.of());
         PageHelper.startPage(1, 2);
         List<Long> rows = selectList("joinOutput");
         assertEquals(List.of(1L, 3L), rows);
@@ -509,8 +509,8 @@ class DataPermissionSqlInterceptorTest {
     @Test
     void resolvesResultMapFieldsWithoutCrossRoleEscalation() {
         configuration.addMappedStatement(new MappedStatement.Builder(configuration, QueryMapper.class.getName() + "." + "resultMapJoin",
-                new StaticSqlSource(configuration, "select u.id as id, i.status as item_state "
-                        + "from sys_user u join item i on u.id=i.id order by u.id"),
+                new StaticSqlSource(configuration, "select u.user_id as id, i.status as item_state "
+                        + "from sys_user u join item i on u.user_id=i.id order by u.user_id"),
                 SqlCommandType.SELECT)
                 .resultMaps(List.of(new ResultMap.Builder(configuration, "joinResult", Map.class, List.of(
                         new ResultMapping.Builder(configuration, "id", "id", Long.class).build(),
@@ -529,8 +529,8 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void preservesLeftJoinNullSemantics() {
-        mapped("leftNull", "select u.id, i.status from sys_user u left join item i "
-                + "on u.id=i.id+1 order by u.id", List.of());
+        mapped("leftNull", "select u.user_id, i.status from sys_user u left join item i "
+                + "on u.user_id=i.id+1 order by u.user_id", List.of());
         DataScopePermissionBranch branch = branch(1L, 10L, true, false, List.of(), "0");
         branch.getConditions().get(0).setOperator("IS_NULL");
         branch.getConditions().get(0).setValues(List.of());
@@ -562,8 +562,8 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void rejectsAmbiguousProjectionAndWindowResults() {
-        mapped("duplicate", "select i.id, i.status, u.status from item i join sys_user u on i.id=u.id", List.of());
-        mapped("unqualified", "select i.id, status from item i join sys_user u on i.id=u.id", List.of());
+        mapped("duplicate", "select i.id, i.status, u.status from item i join sys_user u on i.id=u.user_id", List.of());
+        mapped("unqualified", "select i.id, status from item i join sys_user u on i.id=u.user_id", List.of());
         mapped("window", "select id, row_number() over(order by id) as rowNumber from item", List.of());
         assertThrows(RuntimeException.class, () -> selectList("duplicate"));
         assertThrows(RuntimeException.class, () -> selectList("unqualified"));
@@ -619,12 +619,12 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void mapsAssembledFieldsBackToMainQueryBeforePagination() {
-        mapped("assembled", "select u.id from sys_user u order by u.id", List.of());
+        mapped("assembled", "select u.user_id from sys_user u order by u.user_id", List.of());
         DataScopePermissionBranch rule = branch(1L, 10L, false, false, List.of(10L), "0");
         rule.getConditions().get(0).setFieldCode("derivedStatus");
         login(List.of(rule));
         Map<String, String> expressions = Map.of("derivedStatus",
-                "(select i.status from item i where i.id = u.id)");
+                "(select i.status from item i where i.id = u.user_id)");
         PageHelper.startPage(1, 1);
         List<Long> rows = permissionService.selectMapped("assembled", UserRow.class, "u", expressions);
         assertEquals(List.of(1L), rows);
@@ -640,7 +640,7 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void rejectsIncompleteAssembledFieldMapping() {
-        mapped("assembled", "select u.id from sys_user u order by u.id", List.of());
+        mapped("assembled", "select u.user_id from sys_user u order by u.user_id", List.of());
         DataScopePermissionBranch rule = branch(1L, 10L, true, false, List.of(), "0");
         rule.getConditions().get(0).setFieldCode("derivedStatus");
         login(List.of(rule));
@@ -785,7 +785,7 @@ class DataPermissionSqlInterceptorTest {
     @Test
     void filtersDistinctJoinResultsBeforeCount() {
         mapped("distinctJoin", "select distinct u.dept_id, i.status from sys_user u "
-                + "join item i on u.id=i.id order by u.dept_id", List.of());
+                + "join item i on u.user_id=i.id order by u.dept_id", List.of());
         PageHelper.startPage(1, 1);
         List<Long> rows = selectList("distinctJoin");
         assertEquals(List.of(10L), rows);
@@ -797,8 +797,8 @@ class DataPermissionSqlInterceptorTest {
      */
     @Test
     void filtersMainDepartmentWhileReturningJoinedDepartment() {
-        mapped("joinedDepartment", "select u.id, other.dept_id as relatedDept from sys_user u "
-                + "join sys_user other on other.id=1 order by u.id", List.of());
+        mapped("joinedDepartment", "select u.user_id, other.dept_id as relatedDept from sys_user u "
+                + "join sys_user other on other.user_id=1 order by u.user_id", List.of());
         DataScopePermissionBranch branch = branch(1L, 10L, false, false, List.of(20L), "10");
         branch.getConditions().get(0).setFieldCode("relatedDept");
         branch.getConditions().get(0).setDataType("NUMBER");
@@ -1119,7 +1119,13 @@ class DataPermissionSqlInterceptorTest {
      * @date 2026-10-15 11:00:00
      */
     @TableName("item")
-    static class ItemRow extends BaseEntity {
+    static class ItemRow {
+
+        /**
+         * 记录标识。
+         */
+        @TableId
+        private Long id;
 
         /**
          * 物料编码。
@@ -1144,7 +1150,13 @@ class DataPermissionSqlInterceptorTest {
      * @date 2026-10-15 11:00:00
      */
     @TableName("sys_user")
-    static class UserRow extends BaseEntity {
+    static class UserRow {
+
+        /**
+         * 用户标识。
+         */
+        @TableId
+        private Long userId;
 
         /**
          * 部门标识。

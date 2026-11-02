@@ -4,14 +4,14 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionConfigMapper">
     <sql id="batchInsertColumns">
-        id
+        config_id
         , business_type, input_type, algorithm_code, algorithm_root, upload_root, file_storage_type,
         timeout_seconds, message_channel,
         message_send_type, notify_enabled, upload_enabled, message_prompt_type, status,
         create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
-        #{item.id}
+        #{item.configId}
         ,
         #{item.businessType},
         #{item.inputType},
@@ -33,53 +33,53 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        business_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.businessType}
+        business_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.businessType}
     </foreach> else business_type end,
-        input_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.inputType}
+        input_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.inputType}
     </foreach> else input_type end,
-        algorithm_code = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.algorithmCode}
+        algorithm_code = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.algorithmCode}
     </foreach> else algorithm_code end,
-        algorithm_root = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.algorithmRoot}
+        algorithm_root = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.algorithmRoot}
     </foreach> else algorithm_root end,
-        upload_root = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.uploadRoot}
+        upload_root = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.uploadRoot}
     </foreach> else upload_root end,
-        file_storage_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.fileStorageType}
+        file_storage_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.fileStorageType}
     </foreach> else file_storage_type end,
-        timeout_seconds = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.timeoutSeconds}
+        timeout_seconds = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.timeoutSeconds}
     </foreach> else timeout_seconds end,
-        message_channel = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.messageChannel}
+        message_channel = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.messageChannel}
     </foreach> else message_channel end,
-        message_send_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.messageSendType}
+        message_send_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.messageSendType}
     </foreach> else message_send_type end,
-        notify_enabled = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.notifyEnabled}
+        notify_enabled = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.notifyEnabled}
     </foreach> else notify_enabled end,
-        upload_enabled = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.uploadEnabled}
+        upload_enabled = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.uploadEnabled}
     </foreach> else upload_enabled end,
-        message_prompt_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.messagePromptType}
+        message_prompt_type = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.messagePromptType}
     </foreach> else message_prompt_type end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.status}
     </foreach> else status end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case config_id <foreach collection="list" item="item">
+        when #{item.configId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
@@ -92,9 +92,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update algorithm_execution_config set
         <include refid="batchUpdateSet"/>
-        where id in
+        where config_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.configId}
         </foreach>
     </update>
 </mapper>

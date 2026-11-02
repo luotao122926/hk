@@ -2,10 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.UserPreferenceMapper">
     <resultMap id="UserPreferenceResult" type="com.hk.system.domain.UserPreference">
-        <id property="id" column="id"/>
+        <id property="preferenceId" column="preference_id"/>
         <result property="userId" column="user_id"/>
-        <result property="userName" column="user_name"/>
-        <result property="nickName" column="nick_name"/>
         <result property="preferenceKey" column="preference_key"/>
         <result property="preferenceValue" column="preference_value"/>
         <result property="createBy" column="create_by"/>
@@ -16,15 +14,15 @@
     </resultMap>
 
     <sql id="userPreferenceColumns">
-        id
+        preference_id
         , user_id, preference_key, preference_value,
-        create_by, create_time, update_by, update_time, remark, user_name, nick_name
+        create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertColumns">
         user_id
         , preference_key, preference_value,
-        create_by, create_time, update_by, update_time, remark, user_name, nick_name
+        create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertValues">
@@ -37,68 +35,55 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
-        ,
-        #{item.userName},
-        #{item.nickName}
     </sql>
 
     <sql id="batchUpdateSet">
-        user_name = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.userName}
-        </foreach>
-        end,
-        nick_name = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.nickName}
-        </foreach>
-        end,
-        user_id = case id
+        user_id = case preference_id
         <foreach collection="list" item="item">
             <if test="item.userId != null">
-                when #{item.id} then #{item.userId}
+                when #{item.preferenceId} then #{item.userId}
             </if>
         </foreach>
         else user_id end,
-        preference_key = case id
+        preference_key = case preference_id
         <foreach collection="list" item="item">
             <if test="item.preferenceKey != null">
-                when #{item.id} then #{item.preferenceKey}
+                when #{item.preferenceId} then #{item.preferenceKey}
             </if>
         </foreach>
         else preference_key end,
-        preference_value = case id
+        preference_value = case preference_id
         <foreach collection="list" item="item">
             <if test="item.preferenceValue != null">
-                when #{item.id} then #{item.preferenceValue}
+                when #{item.preferenceId} then #{item.preferenceValue}
             </if>
         </foreach>
         else preference_value end,
-        update_by = case id
+        update_by = case preference_id
         <foreach collection="list" item="item">
             <if test="item.updateBy != null">
-                when #{item.id} then #{item.updateBy}
+                when #{item.preferenceId} then #{item.updateBy}
             </if>
         </foreach>
         else update_by end,
-        update_time = case id
+        update_time = case preference_id
         <foreach collection="list" item="item">
             <if test="item.updateTime != null">
-                when #{item.id} then #{item.updateTime}
+                when #{item.preferenceId} then #{item.updateTime}
             </if>
         </foreach>
         else update_time end,
-        remark = case id
+        remark = case preference_id
         <foreach collection="list" item="item">
             <if test="item.remark != null">
-                when #{item.id} then #{item.remark}
+                when #{item.preferenceId} then #{item.remark}
             </if>
         </foreach>
         else remark end
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List"
-            useGeneratedKeys="true" keyProperty="id">
+            useGeneratedKeys="true" keyProperty="preferenceId">
         insert into sys_user_preference (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -109,9 +94,9 @@
         update sys_user_preference
         set
         <include refid="batchUpdateSet"/>
-        where id in
+        where preference_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.preferenceId}
         </foreach>
     </update>
 </mapper>

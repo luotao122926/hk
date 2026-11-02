@@ -13,7 +13,6 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.service.IBomService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
-import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
@@ -130,7 +129,7 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
      * 无权限或不存在的关联对象保持为空；权限字段与物料属性不一致时需显式补充查询映射，
      * 不得绕过权限查询回退到未过滤数据。原列表实例、顺序及分页总数保持不变。
      *
-     * @param rows           已经过主查询权限过滤的 BOM 分页数据
+     * @param rows 已经过主查询权限过滤的 BOM 分页数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原 BOM 集合
      */
@@ -150,15 +149,18 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
         }
         List<String> materialCodes = new ArrayList<>(codes);
         Map<String, ItemVO> materials = new HashMap<>();
-        List<Item> related = BatchQueryUtils.query(materialCodes, batch -> {
+        for (int offset = 0; offset < materialCodes.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
+            List<String> batch = materialCodes.subList(offset,
+                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, materialCodes.size()));
+            List<Item> related;
             if (dataPermission) {
-                return queryWithDataPermission(ItemMapper.class, "selectList",
-                        () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch)));
+                related = queryWithDataPermission(ItemMapper.class, "selectList",
+                        () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getMaterialCode, batch)));
             } else {
-                return itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, batch));
+                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getMaterialCode, batch));
             }
-        });
-        related.forEach(item -> materials.put(item.getItemCode(), itemConvert.toVo(item)));
+            related.forEach(item -> materials.put(item.getMaterialCode(), itemConvert.toVo(item)));
+        }
         for (BomVO row : rows) {
             row.setMaterial(materials.get(row.getMaterialCode()));
             row.setParentMaterial(materials.get(row.getParentMaterialCode()));
@@ -167,16 +169,19 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
     }
 
     /**
-     * 仅根据父件编码、物料编码、版本号校验唯一性，不排除当前记录。
+     * 校验父件、物料和版本组合是否唯一。
      *
-     * @param parentMaterialCode 父件编码
-     * @param materialCode       物料编码
-     * @param version            版本号
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dto 标准BOM数据
+     * @return 唯一时返回 true
      */
     @Override
-    public boolean checkBusinessKeyUnique(String parentMaterialCode, String materialCode, String version) {
-        return bomMapper.selectByBusinessKey(parentMaterialCode, materialCode, version) == null;
+    public boolean checkBusinessKeyUnique(BomDTO dto) {
+        Bom bom = bomConvert.toEntity(dto);
+        Long currentId = StringUtils.isNull(bom.getId()) ? -1L : bom.getId();
+        BomVO source = bomMapper.selectByBusinessKey(
+                bom.getParentMaterialCode(), bom.getMaterialCode(), bom.getVersion());
+        Bom existing = source == null ? null : bomConvert.toEntityFromVo(source);
+        return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
     }
 
     /**
@@ -190,6 +195,4 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
     public int deleteBomByIds(Long[] ids) {
         return removeBatchByIds(Arrays.asList(ids)) ? ids.length : 0;
     }
-
-
 }

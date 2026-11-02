@@ -1,8 +1,8 @@
 package com.hk.algorithm.domain;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.file.enums.FileStorageType;
 import lombok.Getter;
@@ -19,6 +19,12 @@ import lombok.Setter;
 @Setter
 @TableName(value = "algorithm_execution_config", autoResultMap = true)
 public class AlgorithmExecutionConfig extends BaseEntity {
+
+    /**
+     * 配置主键。
+     */
+    @TableId(value = "config_id", type = IdType.ASSIGN_ID)
+    private Long configId;
 
     /**
      * 算法业务类型。
@@ -81,13 +87,7 @@ public class AlgorithmExecutionConfig extends BaseEntity {
     private String messagePromptType;
 
     /**
-     * 获取业务状态，并按当前业务规则校验。
-     *
-     * @return 状态编码
+     * 配置状态，0表示启用，1表示停用。
      */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
-    }
+    private String status;
 }

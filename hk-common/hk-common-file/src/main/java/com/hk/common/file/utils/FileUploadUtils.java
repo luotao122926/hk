@@ -420,7 +420,7 @@ public final class FileUploadUtils {
         FileOperationLog operationLog = new FileOperationLog();
         operationLog.setBusinessType(context.getBusinessType());
         operationLog.setOperationType(context.getOperationType());
-        operationLog.setStatus(status == null ? null : status.getCode());
+        operationLog.setStatus(status);
         operationLog.setStorageType(fileProperties.getStorageType());
         operationLog.setDownloadType(fileProperties.getDownloadType());
         operationLog.setFileName(context.getFileName());

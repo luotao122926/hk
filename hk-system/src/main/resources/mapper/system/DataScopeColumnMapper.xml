@@ -4,7 +4,6 @@
     <resultMap id="DataScopeColumnResult" type="com.hk.system.domain.DataScopeColumn">
         <id property="id" column="id"/>
         <result property="dataScopeId" column="data_scope_id"/>
-        <result property="scopeName" column="scope_name"/>
         <result property="pageId" column="page_id"/>
         <result property="pageName" column="page_name"/>
         <result property="columnId" column="column_id"/>
@@ -43,7 +42,6 @@
         <result property="createTime" column="create_time"/>
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
-        <result property="scopeName" column="scope_name"/>
     </resultMap>
 
     <sql id="dataScopeColumnColumns">
@@ -66,7 +64,7 @@
         , create_by
         , create_time
         , update_by
-        , update_time, scope_name
+        , update_time
     </sql>
 
     <sql id="dataScopeColumnVoColumns">
@@ -92,7 +90,7 @@
         , create_by
         , create_time
         , update_by
-        , update_time, scope_name
+        , update_time
     </sql>
 
     <sql id="batchInsertValues">
@@ -116,8 +114,6 @@
         #{item.createTime},
         #{item.updateBy},
         #{item.updateTime}
-        ,
-        #{item.scopeName}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -218,9 +214,7 @@
 
     <update id="executeBatchUpdate">
         update sys_data_scope_column
-        set scope_name=case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.scopeName}
-    </foreach> else scope_name end,
+        set
         <include refid="batchUpdateColumns"/>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">

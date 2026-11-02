@@ -15,11 +15,10 @@ import java.util.Date;
 @Getter
 @Setter
 public class NoticeReadDTO extends BaseDTO {
-
     /**
      * 阅读记录标识。
      */
-    private Long id;
+    private Long readId;
 
     /**
      * 公告标识。
@@ -27,24 +26,9 @@ public class NoticeReadDTO extends BaseDTO {
     private Long noticeId;
 
     /**
-     * 公告标题快照。
-     */
-    private String noticeTitle;
-
-    /**
      * 用户标识。
      */
     private Long userId;
-
-    /**
-     * 用户账号快照。
-     */
-    private String userName;
-
-    /**
-     * 用户名称快照。
-     */
-    private String nickName;
 
     /**
      * 阅读时间。

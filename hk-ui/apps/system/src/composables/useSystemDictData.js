@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { createDictData, deleteDictData, getDictData, getDictType, listDictData, listDictTypeOptions, updateDictData } from '@hk/core';
 function createEmptyDictData(dictType = '') {
     return {
-        id: undefined,
+        dictCode: undefined,
         dictSort: 0,
         dictLabel: '',
         dictValue: '',
@@ -102,7 +102,7 @@ export function useSystemDictData(dictId) {
             if (payload.dictSort === undefined || payload.dictSort === null) {
                 throw new Error('请输入数据排序');
             }
-            if (payload.id) {
+            if (payload.dictCode) {
                 await updateDictData(payload);
             }
             else {

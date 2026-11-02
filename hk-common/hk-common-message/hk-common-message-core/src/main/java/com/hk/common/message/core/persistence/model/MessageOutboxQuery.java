@@ -12,22 +12,18 @@ public class MessageOutboxQuery {
      * 消息标识。
      */
     private String messageId;
-
     /**
      * 业务类型。
      */
     private String businessType;
-
     /**
      * 消息主题。
      */
     private String topic;
-
     /**
      * 消息通道。
      */
     private String channel;
-
     /**
      * 发送状态。
      */

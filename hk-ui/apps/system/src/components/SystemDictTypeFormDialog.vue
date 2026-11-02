@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const localModel = reactive<DictTypeRow>({
-  id: undefined,
+  dictId: undefined,
   dictName: '',
   dictType: '',
   status: '0',
@@ -30,7 +30,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(localModel, {
-        id: undefined,
+        dictId: undefined,
         dictName: '',
         dictType: '',
         status: '0',

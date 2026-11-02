@@ -81,7 +81,7 @@ onMounted(fetchRules)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.id">
+            <tr v-for="row in rows" :key="row.ruleId">
               <td>{{ row.ruleCode }}</td>
               <td>{{ row.ruleName }}</td>
               <td class="calculation-rule-expression">{{ row.expression }}</td>
@@ -93,10 +93,10 @@ onMounted(fetchRules)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td class="system-table-operation-cell">
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.ruleId || '')">编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger"
-                                @click="handleDelete(row.id || '', row.ruleName)">删除
+                                @click="handleDelete(row.ruleId || '', row.ruleName)">删除
                   </SystemButton>
                 </SystemRowActions>
               </td>

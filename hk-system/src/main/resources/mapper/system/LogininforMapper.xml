@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.LogininforMapper">
     <resultMap type="com.hk.system.domain.Logininfor" id="SysLogininforResult">
-        <id property="id" column="id"/>
+        <id property="infoId" column="info_id"/>
         <result property="userName" column="user_name"/>
         <result property="status" column="status"/>
         <result property="ipaddr" column="ipaddr"/>
@@ -14,10 +14,10 @@
 
     <select id="selectLogininforList" parameterType="com.hk.system.api.domain.dto.LogininforDTO"
             resultMap="SysLogininforResult">
-        select id, user_name, ipaddr, status, msg, access_time from sys_logininfor
+        select info_id, user_name, ipaddr, status, msg, access_time from sys_logininfor
         <where>
-            <if test="id != null">
-                AND id = #{id}
+            <if test="infoId != null">
+                AND info_id = #{infoId}
             </if>
             <if test="ipaddr != null and ipaddr != ''">
                 AND ipaddr like concat('%', #{ipaddr}, '%')
@@ -60,24 +60,24 @@
         #{item.accessTime}
     </sql>
     <sql id="batchUpdateSet">
-        user_name = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.userName}
+        user_name = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.userName}
     </foreach> else user_name end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.status}
     </foreach> else status end,
-        ipaddr = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.ipaddr}
+        ipaddr = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.ipaddr}
     </foreach> else ipaddr end,
-        msg = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.msg}
+        msg = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.msg}
     </foreach> else msg end,
-        access_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.accessTime}
+        access_time = case info_id <foreach collection="list" item="item">
+        when #{item.infoId} then #{item.accessTime}
     </foreach> else access_time end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="infoId">
         insert into sys_logininfor (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -86,9 +86,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_logininfor set
         <include refid="batchUpdateSet"/>
-        where id in
+        where info_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.infoId}
         </foreach>
     </update>
 </mapper>

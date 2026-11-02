@@ -22,7 +22,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.ResolverStyle;
 import java.util.*;
 
 /**
@@ -293,21 +292,14 @@ public class EasyExcelProcessor implements ExcelProcessor {
             return com.hk.common.core.utils.DateUtils.parseDate(source);
         }
         if (LocalDateTime.class == fieldType) {
-            if (source.isBlank()) {
-                return null;
-            }
             return LocalDateTime.parse(source, DateTimeFormatter.ofPattern(
                     excel.dateFormat().isEmpty()
                             ? "yyyy-MM-dd HH:mm:ss" : excel.dateFormat()));
         }
         if (LocalDate.class == fieldType) {
-            if (source.isBlank()) {
-                return null;
-            }
             return LocalDate.parse(source, DateTimeFormatter.ofPattern(
-                            excel.dateFormat().isEmpty()
-                                    ? "uuuu-MM-dd" : excel.dateFormat().replace("yyyy", "uuuu"))
-                    .withResolverStyle(ResolverStyle.STRICT));
+                    excel.dateFormat().isEmpty()
+                            ? "yyyy-MM-dd" : excel.dateFormat()));
         }
         return source;
     }

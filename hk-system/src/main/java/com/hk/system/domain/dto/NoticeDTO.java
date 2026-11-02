@@ -1,8 +1,6 @@
 package com.hk.system.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -22,7 +20,7 @@ public class NoticeDTO extends BaseDTO {
     /**
      * 公告标识。
      */
-    private Long id;
+    private Long noticeId;
 
     /**
      * 公告标题。
@@ -53,16 +51,5 @@ public class NoticeDTO extends BaseDTO {
 
     public void setIsRead(boolean isRead) {
         this.isRead = isRead;
-    }
-
-    /**
-     * 获取通用启停状态，空值由业务默认值或必填约束处理。
-     *
-     * @return 启停状态编码
-     */
-    @Override
-    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
-    public String getStatus() {
-        return super.getStatus();
     }
 }

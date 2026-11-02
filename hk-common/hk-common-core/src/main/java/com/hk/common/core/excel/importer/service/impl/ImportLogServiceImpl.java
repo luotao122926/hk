@@ -74,7 +74,7 @@ public class ImportLogServiceImpl extends BaseServiceImpl<ImportLogMapper, Impor
     public List<ImportLogVO> selectList(ImportLogQuery query) {
         return importLogMapper.selectImportLogList(query).stream().map(entity -> {
             ImportLogVO vo = new ImportLogVO();
-            vo.setId(entity.getId());
+            vo.setImportLogId(entity.getImportLogId());
             vo.setBusinessType(entity.getBusinessType());
             vo.setTotalCount(entity.getTotalCount());
             vo.setErrorCount(entity.getErrorCount());

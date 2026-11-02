@@ -13,7 +13,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const PERMISSION_RESOURCE_CACHE_TTL = 5 * 60 * 1000
 
 export interface UserProfile {
-    id?: string | number
+    userId?: string | number
     userName?: string
     nickName?: string
     avatar?: string
@@ -177,7 +177,7 @@ export function getUserProfile(): UserProfile | null {
 export function setUserProfile(profile: UserProfile) {
     clearLegacyAuthMetadata()
     const snapshot: UserProfile = {
-        id: profile.id,
+        userId: profile.userId,
         userName: profile.userName,
         nickName: profile.nickName,
         avatar: profile.avatar,

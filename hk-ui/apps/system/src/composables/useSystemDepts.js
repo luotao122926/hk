@@ -2,7 +2,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { createDept, deleteDept, getDept, getDeptTreeSelect, listDeptExcludeChild, listDepts, updateDept, updateDeptSort } from '@hk/core';
 function createEmptyDept(parentId = 0) {
     return {
-        id: undefined,
+        deptId: undefined,
         parentId,
         deptName: '',
         orderNum: 0,
@@ -15,7 +15,7 @@ function createEmptyDept(parentId = 0) {
 function flattenOptions(nodes, level = 0) {
     return nodes.flatMap((node) => {
         const prefix = level > 0 ? `${'  '.repeat(level)}- ` : '';
-        const value = node.id || 0;
+        const value = 'id' in node ? node.id : node.deptId || 0;
         const label = 'label' in node ? node.label : node.deptName;
         return [
             { value, label: `${prefix}${label}` },
@@ -32,7 +32,7 @@ function flattenRows(nodes, level = 0) {
 function collectSortPayload(nodes) {
     return nodes.flatMap((node) => [
         {
-            id: node.id,
+            deptId: node.deptId,
             orderNum: node.orderNum
         },
         ...collectSortPayload(node.children || [])
@@ -87,7 +87,7 @@ export function useSystemDepts() {
     async function openCreateForm(parent) {
         formTitle.value = '新增部门';
         await loadParentOptions('create');
-        formModel.value = createEmptyDept(parent?.id || 0);
+        formModel.value = createEmptyDept(parent?.deptId || 0);
         formOpen.value = true;
     }
     async function openEditForm(deptId) {
@@ -112,7 +112,7 @@ export function useSystemDepts() {
             if (payload.orderNum === undefined || payload.orderNum === null) {
                 throw new Error('请输入显示顺序');
             }
-            if (payload.id) {
+            if (payload.deptId) {
                 await updateDept(payload);
             }
             else {

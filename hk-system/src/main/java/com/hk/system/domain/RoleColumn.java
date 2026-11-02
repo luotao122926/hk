@@ -1,6 +1,5 @@
 package com.hk.system.domain;
 
-import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,8 +12,8 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName(value = "sys_role_column", excludeProperty = {"status", "id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
-public class RoleColumn extends BaseEntity {
+@TableName("sys_role_column")
+public class RoleColumn {
 
     /**
      * 角色标识。

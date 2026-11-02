@@ -142,22 +142,22 @@ onBeforeUnmount(() => {
       <SidebarMenuTree
           v-for="entry in menuTree"
           :key="entry.menu.menuId"
-          :collapsed="collapsed"
           :entry="entry"
+          :collapsed="collapsed"
           :is-menu-collapsed="isMenuCollapsed"
       >
         <template #trigger="{entry}">
-          <button
-              :aria-expanded="!isMenuCollapsed(entry.menu)"
-              :title="collapsed ? entry.menu.name : undefined"
-              class="permission-menu__trigger"
-              type="button"
-              @click="toggleMenu(entry.menu)"
-          >
-            <SystemIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name" class="permission-menu__icon"/>
-            <span class="permission-menu__title">{{ entry.menu.name }}</span>
-            <span :class="{ 'is-collapsed': isMenuCollapsed(entry.menu) }" class="permission-menu__chevron">⌄</span>
-          </button>
+        <button
+            :aria-expanded="!isMenuCollapsed(entry.menu)"
+            :title="collapsed ? entry.menu.name : undefined"
+            class="permission-menu__trigger"
+            type="button"
+            @click="toggleMenu(entry.menu)"
+        >
+          <SystemIcon :value="entry.menu.icon || entry.menu.path || entry.menu.name" class="permission-menu__icon"/>
+          <span class="permission-menu__title">{{ entry.menu.name }}</span>
+          <span :class="{ 'is-collapsed': isMenuCollapsed(entry.menu) }" class="permission-menu__chevron">⌄</span>
+        </button>
         </template>
         <template #pages="{entry}">
           <div v-if="entry.pages.length" class="permission-menu__pages">

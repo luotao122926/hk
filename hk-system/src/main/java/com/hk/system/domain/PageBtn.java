@@ -1,10 +1,10 @@
 package com.hk.system.domain;
 
-import com.hk.common.core.web.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 
 /**
  * 系统页面和按钮关联表 sys_page_btn
@@ -14,8 +14,8 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName(value = "sys_page_btn", excludeProperty = {"status", "id", "createBy", "createTime", "updateBy", "updateTime", "remark"})
-public class PageBtn extends BaseEntity {
+@TableName("sys_page_btn")
+public class PageBtn implements Serializable {
 
     /**
      * 系统标识。

@@ -163,7 +163,7 @@ class TenantBusinessDataSourceInterceptorTest {
      */
     private void setLoginUser(String userType, Map<String, String> tenantDataSourceKeys) {
         UserVO user = new UserVO();
-        user.setId(8L);
+        user.setUserId(8L);
         user.setUserType(userType);
         LoginUser loginUser = new LoginUser();
         loginUser.setUserid(8L);

@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS `sys_file_operation_log`
 (
-    `id`
+    `file_log_id`
     BIGINT
     NOT
     NULL
@@ -65,6 +65,6 @@ CREATE TABLE IF NOT EXISTS `sys_file_operation_log`
 ) DEFAULT NULL COMMENT '备注',
     PRIMARY KEY
 (
-    `id`
+    `file_log_id`
 )
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文件操作日志表';

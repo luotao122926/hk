@@ -70,7 +70,7 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
         AlgorithmExecutionLog execution = executionService.getRequired(message.getExecutionId());
         try {
             if (message.getScene() == AlgorithmMessageScene.SUBMITTED) {
-                if (!executionService.queueAfterAssembly(execution.getId())) {
+                if (!executionService.queueAfterAssembly(execution.getExecutionId())) {
                     throw new IllegalStateException("算法输入组装状态已变化");
                 }
                 executionCoordinator.dispatchAvailable();
@@ -114,11 +114,11 @@ public class AlgorithmMessageConsumer implements MessageConsumer {
     private void consumeCompleted(AlgorithmExecutionLog execution,
                                   AlgorithmMessage message) throws Exception {
         AlgorithmResultProcessingResult result = executionPipeline.processResult(execution, message.getResultCode());
-        if (!executionService.completeResult(execution.getId(), result.status(),
+        if (!executionService.completeResult(execution.getExecutionId(), result.status(),
                 trim(result.parseResult().message()), execution.getProgress(), result.archiveFileKey())) {
-            throw new IllegalStateException("算法执行最终状态更新失败: " + execution.getId());
+            throw new IllegalStateException("算法执行最终状态更新失败: " + execution.getExecutionId());
         }
-        messageService.notifyResult(executionService.getRequired(execution.getId()),
+        messageService.notifyResult(executionService.getRequired(execution.getExecutionId()),
                 message, result.parseResult());
     }
 

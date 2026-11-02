@@ -31,19 +31,19 @@ public interface IItemService extends IService<Item> {
     List<ItemVO> selectItemOptions();
 
     /**
-     * 仅根据物料代码校验唯一性，不排除当前记录。
-     *
-     * @param itemCode 物料代码
-     * @return 未存在相同唯一字段组合时返回 true
-     */
-    boolean checkItemCodeUnique(String itemCode);
-
-    /**
-     * 校验计量单位字典引用有效性。
+     * 校验物料代码是否唯一。
      *
      * @param dto 物料主数据
+     * @return 唯一时返回 true
      */
-    void validateReferences(ItemDTO dto);
+    boolean checkMaterialCodeUnique(ItemDTO dto);
+
+    /**
+     * 校验并补全产品组信息。
+     *
+     * @param item 物料主数据
+     */
+    void normalizeProductGroup(Item item);
 
     /**
      * 批量删除物料主数据。

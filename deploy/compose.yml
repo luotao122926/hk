@@ -58,20 +58,20 @@ services:
       - ./runtime/basic-data/logs:/app/logs
       - ./runtime/basic-data/work:/app/work
       - ./runtime/basic-data/files:/app/files
-  mps:
+  demand:
     <<: *backend
-    image: hk/mps:${IMAGE_TAG:-latest}
+    image: hk/demand:${IMAGE_TAG:-latest}
     build:
       context: ..
-      dockerfile: deploy/backend/mps/Dockerfile
+      dockerfile: deploy/backend/demand/Dockerfile
     environment:
       <<: *environment
       PORT: "8208"
     volumes:
-      - ./backend/mps/config:/app/config:ro
-      - ./runtime/mps/logs:/app/logs
-      - ./runtime/mps/work:/app/work
-      - ./runtime/mps/files:/app/files
+      - ./backend/demand/config:/app/config:ro
+      - ./runtime/demand/logs:/app/logs
+      - ./runtime/demand/work:/app/work
+      - ./runtime/demand/files:/app/files
   algorithm:
     <<: *backend
     image: hk/algorithm:${IMAGE_TAG:-latest}

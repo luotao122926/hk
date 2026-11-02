@@ -147,7 +147,7 @@ export function useSystemColumns() {
                 parentId: data.parentId || 0,
                 pageId: data.pageId || undefined
             }
-            payload.id ? await updateColumn(payload) : await createColumn(payload)
+            payload.columnId ? await updateColumn(payload) : await createColumn(payload)
             formOpen.value = false
             await Promise.all([fetchColumns(), refreshColumnOptions()])
         } finally {

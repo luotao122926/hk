@@ -12,7 +12,7 @@ export interface MessageOutboxListQuery {
 }
 
 export interface MessageOutboxRow extends SystemAuditFields {
-    id?: number | string
+    outboxId?: number | string
     deliveryId?: string
     messageId?: string
     businessType?: string

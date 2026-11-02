@@ -29,7 +29,7 @@ const emit = defineEmits<{
 const targetSystemId = shallowRef<string | number>('')
 const targetMenuId = shallowRef<string | number>('')
 const sourceSystemName = computed(() => props.systems.find(
-    (system) => String(system.id) === String(props.sourceSystemId)
+    (system) => String(system.systemId) === String(props.sourceSystemId)
 )?.systemName || '-')
 const canSubmit = computed(() => targetSystemId.value !== '' && targetMenuId.value !== '')
 
@@ -85,7 +85,7 @@ function handleSubmit() {
             :model-value="targetSystemId"
             :options="systems"
             option-label="systemName"
-            option-value="id"
+            option-value="systemId"
             placeholder="请选择目标系统"
             @change="handleSystemChange"
         />

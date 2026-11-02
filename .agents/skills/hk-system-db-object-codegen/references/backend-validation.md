@@ -7,8 +7,6 @@
 - 实体、Mapper、Service、Convert 均位于拥有职责的业务模块；API/Feign 不包含持久化实体或 Convert。
 - 已扫描同领域现有 Mapper、Service、Controller、Feign 及 XML；不存在可合并却另建的重复类、单方法接口或无业务边界的薄层。
 - 核对 Service 实现中的私有方法调用关系（含方法引用和重载）：单次调用方法已合并至调用处，多处复用及递归方法保留；返回、异常处理、事务和异步执行边界未改变。
-- 检查 Excel 批内唯一性检测是否统一使用父类 `validateBatchUnique` 和统一缓存
-  key；子类只提供校验值及提示名称，不重复维护缓存逻辑；验证空值跳过、组合键、重复行号及并发批次隔离行为。
 - Mapper namespace、XML 路径、resultMap 类型和 Java 包名一致；列表查询覆盖全部可查询字段并保留完整返回列。
 - 每个列表接口只有一个实体或 DTO 查询参数，查询前完成数据库分页；没有内存分页或无条件逐条持久化循环。
 - 逐项核对 DTO/VO 边界：Controller 接收 DTO 并返回 VO，Service 和 Mapper 的自定义查询使用 DTO 入参、VO 出参；
@@ -18,5 +16,4 @@
 - 检查新增或修改的依赖注入字段上没有多余 JavaDoc，避免把 Bean 注册说明误当成业务属性说明。
 - 批量 SQL 是单条多值 INSERT 或单条 CASE UPDATE，并由 `BatchMapper` 默认方法分片调用。
 - 生成页面时，SQL 同时包含 `sys_page`、`sys_btn`、`sys_column`；引入菜单时还要包含 `sys_menu` 和 `sys_system_menu`。
-- SQL 仅修改对应功能的 `DDL.sql`、`DML.sql`，没有新增日期或升级 SQL 文件；最终结构、历史数据修正、初始化入口、文档和校验清单一致。所有 `SOURCE` 指向实际文件，各功能先建表后处理数据。
 - 编译或测试使用项目可用的最窄命令；若依赖或环境阻塞，必须在交付说明中明确原因。

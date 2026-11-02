@@ -55,7 +55,7 @@ async function handleDelete(row: SystemModuleRow) {
     return
   }
   try {
-    await state.removeSystemModule(row.id || '')
+    await state.removeSystemModule(row.systemId || '')
   } catch (error) {
     console.error(error)
   }
@@ -110,7 +110,7 @@ onMounted(state.fetchSystemModules)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in state.rows.value" :key="row.id">
+            <tr v-for="row in state.rows.value" :key="row.systemId">
               <td>{{ row.systemCode }}</td>
               <td>{{ row.systemName }}</td>
               <td>{{ row.systemType === '0' ? '系统管理' : '业务平台' }}</td>
@@ -129,7 +129,7 @@ onMounted(state.fetchSystemModules)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleOpenEdit(row.id || '')">
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleOpenEdit(row.systemId || '')">
                     编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row)">删除</SystemButton>

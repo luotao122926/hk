@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.NoticeMapper">
     <resultMap type="com.hk.system.domain.Notice" id="SysNoticeResult">
-        <id property="id" column="id"/>
+        <result property="noticeId" column="notice_id"/>
         <result property="noticeTitle" column="notice_title"/>
         <result property="noticeType" column="notice_type"/>
         <result property="noticeContent" column="notice_content"/>
@@ -21,7 +21,7 @@
     </resultMap>
 
     <sql id="noticeColumns">
-        id
+        notice_id
         ,
                notice_title,
                notice_type,
@@ -43,8 +43,8 @@
         <include refid="noticeColumns"/>
         from sys_notice
         <where>
-            <if test="id != null">
-                and id = #{id}
+            <if test="noticeId != null">
+                and notice_id = #{noticeId}
             </if>
             <if test="noticeTitle != null and noticeTitle != ''">
                 and notice_title like concat('%', #{noticeTitle}, '%')
@@ -86,30 +86,30 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        notice_title = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.noticeTitle}
+        notice_title = case notice_id <foreach collection="list" item="item">
+        when #{item.noticeId} then #{item.noticeTitle}
     </foreach> else notice_title end,
-        notice_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.noticeType}
+        notice_type = case notice_id <foreach collection="list" item="item">
+        when #{item.noticeId} then #{item.noticeType}
     </foreach> else notice_type end,
-        notice_content = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.noticeContent}
+        notice_content = case notice_id <foreach collection="list" item="item">
+        when #{item.noticeId} then #{item.noticeContent}
     </foreach> else notice_content end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case notice_id <foreach collection="list" item="item">
+        when #{item.noticeId} then #{item.status}
     </foreach> else status end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case notice_id <foreach collection="list" item="item">
+        when #{item.noticeId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case notice_id <foreach collection="list" item="item">
+        when #{item.noticeId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case notice_id <foreach collection="list" item="item">
+        when #{item.noticeId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="noticeId">
         insert into sys_notice (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -118,9 +118,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_notice set
         <include refid="batchUpdateSet"/>
-        where id in
+        where notice_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.noticeId}
         </foreach>
     </update>
 </mapper>

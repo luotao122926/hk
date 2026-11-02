@@ -27,6 +27,7 @@ public final class SpringUtils implements BeanFactoryPostProcessor {
      * @throws org.springframework.beans.BeansException 获取 Bean 失败时抛出
      *
      */
+    @SuppressWarnings("unchecked")
     public static <T> T getBean(String name) throws BeansException {
         return (T) beanFactory.getBean(name);
     }
@@ -94,6 +95,7 @@ public final class SpringUtils implements BeanFactoryPostProcessor {
      * @param invoker 被代理的调用对象
      * @return 当前 AOP 代理对象
      */
+    @SuppressWarnings("unchecked")
     public static <T> T getAopProxy(T invoker) {
         return (T) AopContext.currentProxy();
     }

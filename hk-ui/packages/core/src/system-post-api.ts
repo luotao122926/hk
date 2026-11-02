@@ -10,7 +10,7 @@ export interface PostListQuery {
 }
 
 export interface PostRow extends SystemAuditFields {
-    id?: number | string
+    postId?: number | string
     postCode: string
     postName: string
     postSort?: number

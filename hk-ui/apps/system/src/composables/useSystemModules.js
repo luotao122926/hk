@@ -2,7 +2,7 @@ import { computed, reactive, ref, shallowRef } from 'vue';
 import { createSystemModule, deleteSystemModule, getSystemModule, getSystemModuleMenus, listSystemModules, updateSystemModule } from '@hk/core';
 function createEmptySystemModule() {
     return {
-        id: undefined,
+        systemId: undefined,
         systemCode: '',
         systemName: '',
         systemType: '1',
@@ -97,7 +97,7 @@ export function useSystemModules() {
             if (!payload.systemName.trim()) {
                 throw new Error('请输入系统名称');
             }
-            if (payload.id) {
+            if (payload.systemId) {
                 await updateSystemModule(payload);
             }
             else {

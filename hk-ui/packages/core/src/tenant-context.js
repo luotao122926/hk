@@ -8,7 +8,7 @@ const loaded = shallowRef(false);
 const errorMessage = shallowRef('');
 let loadPromise = null;
 export function useTenantContext() {
-    const currentTenant = computed(() => tenants.value.find((tenant) => String(tenant.id) === String(currentTenantId.value)) || null);
+    const currentTenant = computed(() => tenants.value.find((tenant) => String(tenant.tenantId) === String(currentTenantId.value)) || null);
     async function loadTenants() {
         if (loaded.value) {
             return;
@@ -22,8 +22,8 @@ export function useTenantContext() {
             try {
                 const response = await listAccessibleTenants();
                 tenants.value = response.data || [];
-                const storedTenant = tenants.value.find((tenant) => String(tenant.id) === String(currentTenantId.value));
-                const nextTenantId = storedTenant?.id ?? tenants.value[0]?.id ?? null;
+                const storedTenant = tenants.value.find((tenant) => String(tenant.tenantId) === String(currentTenantId.value));
+                const nextTenantId = storedTenant?.tenantId ?? tenants.value[0]?.tenantId ?? null;
                 currentTenantId.value = nextTenantId;
                 if (nextTenantId == null) {
                     clearCurrentTenantId();
@@ -45,12 +45,12 @@ export function useTenantContext() {
         return loadPromise;
     }
     function selectTenant(tenantId) {
-        const tenant = tenants.value.find((item) => String(item.id) === String(tenantId));
-        if (!tenant || String(currentTenantId.value) === String(tenant.id)) {
+        const tenant = tenants.value.find((item) => String(item.tenantId) === String(tenantId));
+        if (!tenant || String(currentTenantId.value) === String(tenant.tenantId)) {
             return false;
         }
-        currentTenantId.value = tenant.id;
-        setCurrentTenantId(tenant.id);
+        currentTenantId.value = tenant.tenantId;
+        setCurrentTenantId(tenant.tenantId);
         return true;
     }
     return {

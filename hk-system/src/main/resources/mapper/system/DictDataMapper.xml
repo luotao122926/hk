@@ -4,13 +4,11 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.DictDataMapper">
     <resultMap type="com.hk.system.domain.DictData" id="SysDictDataResult">
-        <id property="id" column="id"/>
+        <id property="dictCode" column="dict_code"/>
         <result property="dictSort" column="dict_sort"/>
         <result property="dictLabel" column="dict_label"/>
         <result property="dictValue" column="dict_value"/>
-        <result property="dictTypeId" column="dict_type_id"/>
         <result property="dictType" column="dict_type"/>
-        <result property="dictTypeName" column="dict_type_name"/>
         <result property="cssClass" column="css_class"/>
         <result property="listClass" column="list_class"/>
         <result property="isDefault" column="is_default"/>
@@ -22,7 +20,7 @@
     </resultMap>
 
     <sql id="dictDataColumns">
-        id
+        dict_code
         ,
                dict_sort,
                dict_label,
@@ -36,7 +34,7 @@
                create_time,
                update_by,
                update_time,
-               remark, dict_type_id, dict_type_name
+               remark
     </sql>
 
     <select id="selectDictDataList" parameterType="com.hk.system.domain.DictData" resultMap="SysDictDataResult">
@@ -44,8 +42,8 @@
         <include refid="dictDataColumns"/>
         from sys_dict_data
         <where>
-            <if test="id != null">
-                AND id = #{id}
+            <if test="dictCode != null">
+                AND dict_code = #{dictCode}
             </if>
             <if test="dictSort != null">
                 AND dict_sort = #{dictSort}
@@ -70,12 +68,6 @@
             </if>
             <if test="status != null and status != ''">
                 AND status = #{status}
-            </if>
-            <if test="dictTypeId != null">
-                and dict_type_id = #{dictTypeId}
-            </if>
-            <if test="dictTypeName != null and dictTypeName != ''">
-                and dict_type_name like concat('%', #{dictTypeName}, '%')
             </if>
         </where>
     </select>
@@ -108,7 +100,7 @@
 
     <sql id="batchInsertColumns">
         dict_sort
-        , dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, update_by, update_time, remark, dict_type_id, dict_type_name
+        , dict_label, dict_value, dict_type, css_class, list_class, is_default, status, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
         #{item.dictSort}
@@ -125,57 +117,44 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
-        ,
-        #{item.dictTypeId},
-        #{item.dictTypeName}
     </sql>
     <sql id="batchUpdateSet">
-        dict_type_id = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.dictTypeId}
-        </foreach>
-        end,
-        dict_type_name = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.dictTypeName}
-        </foreach>
-        end,
-        dict_sort = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.dictSort}
+        dict_sort = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.dictSort}
     </foreach> else dict_sort end,
-        dict_label = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.dictLabel}
+        dict_label = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.dictLabel}
     </foreach> else dict_label end,
-        dict_value = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.dictValue}
+        dict_value = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.dictValue}
     </foreach> else dict_value end,
-        dict_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.dictType}
+        dict_type = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.dictType}
     </foreach> else dict_type end,
-        css_class = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.cssClass}
+        css_class = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.cssClass}
     </foreach> else css_class end,
-        list_class = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.listClass}
+        list_class = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.listClass}
     </foreach> else list_class end,
-        is_default = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.isDefault}
+        is_default = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.isDefault}
     </foreach> else is_default end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.status}
     </foreach> else status end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case dict_code <foreach collection="list" item="item">
+        when #{item.dictCode} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="dictCode">
         insert into sys_dict_data (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -184,9 +163,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_dict_data set
         <include refid="batchUpdateSet"/>
-        where id in
+        where dict_code in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.dictCode}
         </foreach>
     </update>
 </mapper>

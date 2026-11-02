@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.SystemMapper">
     <resultMap type="com.hk.system.domain.System" id="SysSystemResult">
-        <id property="id" column="id"/>
+        <id property="systemId" column="system_id"/>
         <result property="systemCode" column="system_code"/>
         <result property="systemName" column="system_name"/>
         <result property="systemType" column="system_type"/>
@@ -22,7 +22,7 @@
     <resultMap id="SystemVOResult" type="com.hk.system.api.domain.vo.SystemVO" extends="SysSystemResult"/>
 
     <sql id="systemColumns">
-        id
+        system_id
         ,
                system_code,
                system_name,
@@ -54,50 +54,50 @@
     </sql>
 
     <sql id="batchUpdateSet">
-        system_code = case id
+        system_code = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.systemCode}
+            when #{item.systemId} then #{item.systemCode}
         </foreach>
         end,
-        system_name = case id
+        system_name = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.systemName}
+            when #{item.systemId} then #{item.systemName}
         </foreach>
         end,
-        system_type = case id
+        system_type = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.systemType}
+            when #{item.systemId} then #{item.systemType}
         </foreach>
         end,
-        icon = case id
+        icon = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.icon}
+            when #{item.systemId} then #{item.icon}
         </foreach>
         end,
-        path = case id
+        path = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.path}
+            when #{item.systemId} then #{item.path}
         </foreach>
         end,
-        order_num = case id
+        order_num = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.orderNum}
+            when #{item.systemId} then #{item.orderNum}
         </foreach>
         end,
-        status = case id
+        status = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
+            when #{item.systemId} then #{item.status}
         </foreach>
         end,
-        update_by = case id
+        update_by = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
+            when #{item.systemId} then #{item.updateBy}
         </foreach>
         end,
         update_time = current_timestamp,
-        remark = case id
+        remark = case system_id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
+            when #{item.systemId} then #{item.remark}
         </foreach>
         end
     </sql>
@@ -107,8 +107,8 @@
         <include refid="systemColumns"/>
         from sys_system
         where 1 = 1
-        <if test="id != null and id != 0">
-            and id = #{id}
+        <if test="systemId != null and systemId != 0">
+            and system_id = #{systemId}
         </if>
         <if test="systemCode != null and systemCode != ''">
             and system_code like concat('%', #{systemCode}, '%')
@@ -147,11 +147,11 @@
         <include refid="systemColumns"/>
         from sys_system
         where status = '0'
-        order by order_num, id
+        order by order_num, system_id
     </select>
 
     <select id="selectSystemListByUserId" parameterType="java.lang.Long" resultMap="SysSystemResult">
-        select distinct s.id,
+        select distinct s.system_id,
                         s.system_code,
                         s.system_name,
                         s.system_type,
@@ -165,9 +165,9 @@
                         s.update_time,
                         s.remark
         from sys_system s
-                 inner join sys_role_system rs on rs.system_id = s.id
-                 inner join sys_role r on r.id = rs.role_id
-                 inner join sys_user_role ur on ur.role_id = r.id
+                 inner join sys_role_system rs on rs.system_id = s.system_id
+                 inner join sys_role r on r.role_id = rs.role_id
+                 inner join sys_user_role ur on ur.role_id = r.role_id
         where ur.user_id = #{userId}
           and s.status = '0'
           and r.status = '0'
@@ -177,7 +177,7 @@
     <select id="selectSystemListByRoleId" parameterType="java.lang.Long" resultType="java.lang.Long">
         select rs.system_id
         from sys_role_system rs
-                 left join sys_system s on s.id = rs.system_id
+                 left join sys_system s on s.system_id = rs.system_id
         where rs.role_id = #{roleId}
     </select>
 
@@ -203,10 +203,13 @@
         where system_id = #{systemId}
     </select>
 
-    <select id="countSystemByType" resultType="java.lang.Integer">
+    <select id="countSystemByTypeExcludingId" resultType="java.lang.Integer">
         select count(1)
         from sys_system
         where system_type = #{systemType}
+        <if test="excludeSystemId != null">
+            and system_id != #{excludeSystemId}
+        </if>
     </select>
 
     <insert id="executeBatchInsert">
@@ -219,9 +222,9 @@
         update sys_system
         set
         <include refid="batchUpdateSet"/>
-        where id in
+        where system_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.systemId}
         </foreach>
     </update>
 </mapper>

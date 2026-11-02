@@ -16,7 +16,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 标准BOM数据管理接口。
@@ -67,7 +66,7 @@ public class BomController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
-        if (!bomService.checkBusinessKeyUnique(dto.getParentMaterialCode(), dto.getMaterialCode(), dto.getVersion())) {
+        if (!bomService.checkBusinessKeyUnique(dto)) {
             return error("新增标准BOM数据失败，相同父件、物料和版本的数据已存在");
         }
         bom.setCreateBy(SecurityUtils.getUsername());
@@ -84,13 +83,7 @@ public class BomController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody BomDTO dto) {
         Bom bom = bomConvert.toEntity(dto);
-        Bom original = dto.getId() == null ? null
-                : bomService.getById(dto.getId());
-        if (original == null) {
-            return error("待修改的数据不存在");
-        }
-        if ((!Objects.equals(original.getParentMaterialCode(), dto.getParentMaterialCode()) || !Objects.equals(original.getMaterialCode(), dto.getMaterialCode()) || !Objects.equals(original.getVersion(), dto.getVersion()))
-                && !bomService.checkBusinessKeyUnique(dto.getParentMaterialCode(), dto.getMaterialCode(), dto.getVersion())) {
+        if (!bomService.checkBusinessKeyUnique(dto)) {
             return error("修改标准BOM数据失败，相同父件、物料和版本的数据已存在");
         }
         bom.setUpdateBy(SecurityUtils.getUsername());

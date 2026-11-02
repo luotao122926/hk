@@ -5,11 +5,11 @@ import com.hk.algorithm.config.AlgorithmExecutionProperties;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO;
 import com.hk.algorithm.domain.enums.AlgorithmExecutionStatus;
-import com.hk.algorithm.domain.vo.AlgorithmExecutionLogVO;
 import com.hk.algorithm.mapper.AlgorithmExecutionLogMapper;
 import com.hk.algorithm.service.IAlgorithmExecutionService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.algorithm.domain.vo.AlgorithmExecutionLogVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +48,7 @@ public class AlgorithmExecutionServiceImpl
     @Override
     public void create(AlgorithmExecutionLog execution) {
         if (baseMapper.insert(execution) != 1) {
-            throw new ServiceException("算法执行日志创建失败: " + execution.getId());
+            throw new ServiceException("算法执行日志创建失败: " + execution.getExecutionId());
         }
     }
 
@@ -123,7 +123,7 @@ public class AlgorithmExecutionServiceImpl
     @Override
     public boolean beginAssembly(Long executionId) {
         return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.CREATED.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ASSEMBLING.name())
                 .setSql("update_time = now()")) > 0;
@@ -138,7 +138,7 @@ public class AlgorithmExecutionServiceImpl
     @Override
     public boolean queueAfterAssembly(Long executionId) {
         return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ASSEMBLING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.QUEUED.name())
                 .setSql("update_time = now()")) > 0;
@@ -153,7 +153,7 @@ public class AlgorithmExecutionServiceImpl
     @Override
     public void completeAssemblyFailure(Long executionId, String errorMessage) {
         baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .in(AlgorithmExecutionLog::getExecutionStatus,
                         AlgorithmExecutionStatus.CREATED.name(), AlgorithmExecutionStatus.ASSEMBLING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ABNORMAL.name())
@@ -176,7 +176,7 @@ public class AlgorithmExecutionServiceImpl
                                       long pid) {
         LocalDateTime now = LocalDateTime.now();
         return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getWorkerId, workerId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RUNNING.name())
                 .set(AlgorithmExecutionLog::getPid, pid)
@@ -200,7 +200,7 @@ public class AlgorithmExecutionServiceImpl
                               Integer progress) {
         LocalDateTime now = LocalDateTime.now();
         baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getWorkerId, workerId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RUNNING.name())
                 .set(progress != null, AlgorithmExecutionLog::getProgress, progress)
@@ -220,7 +220,7 @@ public class AlgorithmExecutionServiceImpl
     public void heartbeat(Long executionId, String workerId) {
         LocalDateTime leaseExpireTime = LocalDateTime.now().plusSeconds(properties.getLeaseSeconds());
         baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getWorkerId, workerId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RUNNING.name())
                 .set(AlgorithmExecutionLog::getHeartbeatTime, LocalDateTime.now())
@@ -270,7 +270,7 @@ public class AlgorithmExecutionServiceImpl
     @Override
     public boolean markResultPending(AlgorithmExecutionLog execution) {
         return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, execution.getId())
+                .eq(AlgorithmExecutionLog::getExecutionId, execution.getExecutionId())
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.FINALIZING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PENDING.name())
                 .set(AlgorithmExecutionLog::getProgress, execution.getProgress())
@@ -287,7 +287,7 @@ public class AlgorithmExecutionServiceImpl
     @Override
     public boolean beginResultProcessing(Long executionId) {
         return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PENDING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PROCESSING.name())
                 .setSql("update_time = now()")) > 0;
@@ -313,7 +313,7 @@ public class AlgorithmExecutionServiceImpl
             throw new ServiceException("不允许使用非终态结束算法执行: " + status);
         }
         return baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .eq(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.RESULT_PROCESSING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, status.name())
                 .set(progress != null, AlgorithmExecutionLog::getProgress, progress)
@@ -332,7 +332,7 @@ public class AlgorithmExecutionServiceImpl
     @Override
     public void completeFinalizingFailure(Long executionId, String errorMessage) {
         baseMapper.update(null, new LambdaUpdateWrapper<AlgorithmExecutionLog>()
-                .eq(AlgorithmExecutionLog::getId, executionId)
+                .eq(AlgorithmExecutionLog::getExecutionId, executionId)
                 .in(AlgorithmExecutionLog::getExecutionStatus,
                         AlgorithmExecutionStatus.FINALIZING.name(), AlgorithmExecutionStatus.RESULT_PENDING.name())
                 .set(AlgorithmExecutionLog::getExecutionStatus, AlgorithmExecutionStatus.ABNORMAL.name())

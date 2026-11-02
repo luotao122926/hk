@@ -19,7 +19,7 @@ import {
 
 function createEmptyForm(): UserFormPayload {
     return {
-        id: undefined,
+        userId: undefined,
         deptId: undefined,
         userName: '',
         userType: '00',
@@ -108,7 +108,7 @@ export function useSystemUsers() {
 
     async function toggleStatus(row: UserRow) {
         const nextStatus = row.status === '0' ? '1' : '0'
-        await changeUserStatus(row.id, nextStatus)
+        await changeUserStatus(row.userId, nextStatus)
         row.status = nextStatus
     }
 
@@ -175,11 +175,11 @@ export function useSystemUsers() {
             if (!payload.userName?.trim()) {
                 throw new Error('请输入用户名')
             }
-            if (!payload.id && !payload.password) {
+            if (!payload.userId && !payload.password) {
                 throw new Error('请输入初始密码')
             }
 
-            if (payload.id) {
+            if (payload.userId) {
                 await updateUser(payload)
             } else {
                 await createUser(payload)
@@ -197,7 +197,7 @@ export function useSystemUsers() {
         }
         passwordSaving.value = true
         try {
-            await resetUserPassword(passwordTarget.value.id, password)
+            await resetUserPassword(passwordTarget.value.userId, password)
             passwordOpen.value = false
         } finally {
             passwordSaving.value = false
@@ -205,12 +205,12 @@ export function useSystemUsers() {
     }
 
     async function submitRoleAssignment(roleIds: Array<string | number>) {
-        if (!roleTargetUser.value?.id) {
+        if (!roleTargetUser.value?.userId) {
             return
         }
         roleSaving.value = true
         try {
-            await updateUserAuthRoles(roleTargetUser.value.id, roleIds)
+            await updateUserAuthRoles(roleTargetUser.value.userId, roleIds)
             roleOpen.value = false
             await fetchUsers()
         } finally {

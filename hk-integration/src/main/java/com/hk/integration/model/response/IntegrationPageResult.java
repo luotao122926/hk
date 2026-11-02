@@ -13,7 +13,6 @@ import java.util.List;
  */
 @Data
 public class IntegrationPageResult<T> {
-
     /**
      * 当前页数据列表。
      */

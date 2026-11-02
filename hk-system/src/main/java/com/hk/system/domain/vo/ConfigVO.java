@@ -16,7 +16,7 @@ public class ConfigVO extends BaseVO {
     /**
      * 参数主键
      */
-    private Long id;
+    private Long configId;
 
     /**
      * 参数名称

@@ -42,10 +42,11 @@ public interface NoticeReadMapper extends BatchMapper<NoticeRead> {
     /**
      * 批量标记已读
      *
-     * @param list 已补齐公告及用户快照的已读记录
+     * @param userId    用户ID
+     * @param noticeIds 公告ID数组
      * @return 结果
      */
-    int insertNoticeReadBatch(@Param("list") List<NoticeRead> list);
+    int insertNoticeReadBatch(@Param("userId") Long userId, @Param("noticeIds") Long[] noticeIds);
 
     /**
      * 查询带已读状态的公告列表（SQL层限制条数，一次查询完成）

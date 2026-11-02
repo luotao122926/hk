@@ -20,17 +20,12 @@ public class DeptVO extends BaseVO {
     /**
      * 部门标识。
      */
-    private Long id;
+    private Long deptId;
 
     /**
      * 父部门标识。
      */
     private Long parentId;
-
-    /**
-     * 上级部门名称。
-     */
-    private String parentDeptName;
 
     /**
      * 上级部门。
@@ -86,6 +81,4 @@ public class DeptVO extends BaseVO {
      * 子部门列表。
      */
     private List<DeptVO> children = new ArrayList<>();
-
 }
-

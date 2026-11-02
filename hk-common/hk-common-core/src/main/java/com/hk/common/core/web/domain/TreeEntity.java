@@ -9,7 +9,6 @@ import java.util.List;
  * @author hk
  */
 public class TreeEntity extends BaseEntity {
-
     /**
      * 父菜单名称
      */

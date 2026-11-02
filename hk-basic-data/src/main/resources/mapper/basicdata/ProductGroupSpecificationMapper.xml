@@ -129,7 +129,7 @@
         </where>
     </select>
 
-    <select id="selectByProductFamilyAndSpecification" resultMap="ProductGroupSpecificationVOResult">
+    <select id="selectByProductGroupAndSpecification" resultMap="ProductGroupSpecificationVOResult">
         select
         <include refid="productGroupSpecificationColumns"/>
         from product_group_specification

@@ -1,15 +1,14 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
-import {
-    createEmptyItem,
-    createItem,
-    deleteItem,
-    getItem,
-    type ItemQuery,
-    type ItemRow,
-    listItems,
-    updateItem,
-    validateItem
-} from '@hk/core'
+import {createItem, deleteItem, getItem, type ItemQuery, type ItemRow, listItems, updateItem} from '@hk/core'
+
+function createEmptyItem(): ItemRow {
+    return {
+        materialCode: '', materialName: '', productGroupId: undefined, productGroupCode: '', productGroupName: '',
+        manufacturingEnabled: '0', purchasingEnabled: '0', materialCategory: 'FINISHED', unit: '', grade: 0,
+        packagingType: '', manufacturingCycle: 0, purchasingCycle: 0, keyMaterial: '0',
+        customSpecEnabled: '0', status: '0', remark: ''
+    }
+}
 
 export function useItems() {
     const loading = shallowRef(false)
@@ -21,7 +20,10 @@ export function useItems() {
     const formOpen = shallowRef(false)
     const formTitle = shallowRef('新增物料')
     const formModel = ref<ItemRow>(createEmptyItem())
-    const query = reactive<ItemQuery>({pageNum: 1, pageSize: 10})
+    const query = reactive<ItemQuery>({
+        pageNum: 1, pageSize: 10, materialCode: '', materialName: '', productGroupName: '',
+        materialCategory: '', keyMaterial: '', status: ''
+    })
     const hasRows = computed(() => rows.value.length > 0)
 
     async function fetchItems() {
@@ -61,9 +63,24 @@ export function useItems() {
         saving.value = true
         dialogError.value = ''
         try {
-            validateItem(payload)
-            payload.expiryCostRate = payload.expiryCostRate === '' ? null : payload.expiryCostRate
-            payload.unitCost = payload.unitCost === '' ? null : payload.unitCost
+            if (!payload.materialCode.trim()) {
+                throw new Error('请输入物料代码')
+            }
+            if (!payload.materialName.trim()) {
+                throw new Error('请输入物料名称')
+            }
+            if (payload.productGroupId === undefined || payload.productGroupId === null) {
+                throw new Error('请选择产品组')
+            }
+            if (!payload.unit.trim()) {
+                throw new Error('请输入计量单位')
+            }
+            if (!payload.packagingType.trim()) {
+                throw new Error('请输入包装类型')
+            }
+            if (payload.grade < 0 || payload.manufacturingCycle < 0 || payload.purchasingCycle < 0) {
+                throw new Error('等级和周期不能小于0')
+            }
             if (payload.id) {
                 await updateItem(payload)
             } else {
@@ -94,8 +111,10 @@ export function useItems() {
     }
 
     function resetFilters() {
-        Object.keys(query).forEach(key => delete query[key])
-        Object.assign(query, {pageNum: 1, pageSize: 10})
+        Object.assign(query, {
+            pageNum: 1, pageSize: 10, materialCode: '', materialName: '', productGroupName: '',
+            materialCategory: '', keyMaterial: '', status: ''
+        })
     }
 
     return {

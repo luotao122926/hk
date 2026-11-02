@@ -4,9 +4,7 @@ export interface OrganizationRow {
     id?: number
     orgCode: string
     orgName: string
-    parentOrgCode?: string
-    parent?: OrganizationRow
-    orgLevel: number
+    parentId: number
     status: string
     remark?: string
     createBy?: string
@@ -16,8 +14,6 @@ export interface OrganizationRow {
 }
 
 export interface OrganizationQuery {
-    parentOrgCode?: string
-    orgLevel?: number
     pageNum: number
     pageSize: number
     orgCode: string

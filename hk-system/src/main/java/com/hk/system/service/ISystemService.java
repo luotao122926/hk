@@ -29,21 +29,9 @@ public interface ISystemService extends IService<System> {
 
     SystemDTO selectSystemDetailById(Long systemId);
 
-    /**
-     * 仅根据系统名称校验唯一性，不排除当前记录。
-     *
-     * @param systemName 系统名称
-     * @return 未存在相同唯一字段组合时返回 true
-     */
-    boolean checkSystemNameUnique(String systemName);
+    boolean checkSystemNameUnique(System system);
 
-    /**
-     * 仅根据系统编码校验唯一性，不排除当前记录。
-     *
-     * @param systemCode 系统编码
-     * @return 未存在相同唯一字段组合时返回 true
-     */
-    boolean checkSystemCodeUnique(String systemCode);
+    boolean checkSystemCodeUnique(System system);
 
     int insertSystem(SystemDTO system);
 

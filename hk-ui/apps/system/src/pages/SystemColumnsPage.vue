@@ -24,7 +24,7 @@ function formatParentColumn(parentId: string | number | undefined) {
   if (!parentId || String(parentId) === '0') {
     return '顶层节点'
   }
-  return state.columnOptions.find((column) => String(column.id) === String(parentId))?.columnName || parentId
+  return state.columnOptions.find((column) => String(column.columnId) === String(parentId))?.columnName || parentId
 }
 
 async function search() {
@@ -96,7 +96,7 @@ onMounted(async () => {
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in state.rows" :key="row.id">
+            <tr v-for="row in state.rows" :key="row.columnId">
               <td>{{ row.columnCode }}</td>
               <td>{{ row.columnName }}</td>
               <td>{{ formatParentColumn(row.parentId) }}</td>
@@ -104,7 +104,7 @@ onMounted(async () => {
               <td>{{ row.dataSource || '-' }}</td>
               <td>{{ row.dataSourceParams || '-' }}</td>
               <td>{{
-                  state.pageOptions.find((page) => String(page.id) === String(row.pageId))?.pageName || row.pageId || '-'
+                  state.pageOptions.find((page) => String(page.pageId) === String(row.pageId))?.pageName || row.pageId || '-'
                 }}
               </td>
               <td>{{ row.orderNum ?? 0 }}</td>
@@ -116,11 +116,11 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td class="system-table-operation-cell">
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.id || '')">
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.columnId || '')">
                     编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger"
-                                @click="remove(row.id || '', row.columnName)">删除
+                                @click="remove(row.columnId || '', row.columnName)">删除
                   </SystemButton>
                 </SystemRowActions>
               </td>

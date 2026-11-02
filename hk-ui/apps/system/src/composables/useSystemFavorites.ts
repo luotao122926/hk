@@ -90,8 +90,8 @@ export function useSystemFavorites() {
         }
         mutatingKey.value = favoriteKey(context)
         try {
-            await deleteFavoritePage(favorite.id)
-            favorites.value = favorites.value.filter(item => item.id !== favorite.id)
+            await deleteFavoritePage(favorite.favoriteId)
+            favorites.value = favorites.value.filter(item => item.favoriteId !== favorite.favoriteId)
         } finally {
             mutatingKey.value = ''
         }

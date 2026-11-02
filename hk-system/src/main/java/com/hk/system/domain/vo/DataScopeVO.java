@@ -28,16 +28,6 @@ public class DataScopeVO extends BaseVO {
     private Long roleId;
 
     /**
-     * 角色权限编码快照。
-     */
-    private String roleKey;
-
-    /**
-     * 角色名称快照。
-     */
-    private String roleName;
-
-    /**
      * 权限名称。
      */
     private String scopeName;

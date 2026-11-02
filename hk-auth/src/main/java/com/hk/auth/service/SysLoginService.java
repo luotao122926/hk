@@ -3,7 +3,7 @@ package com.hk.auth.service;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.enums.UserStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -14,7 +14,6 @@ import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.RemoteUserService;
 import com.hk.system.api.domain.dto.UserDTO;
 import com.hk.system.api.domain.vo.UserVO;
-import com.hk.system.api.enums.UserStatus;
 import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -82,7 +81,7 @@ public class SysLoginService {
             recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
         }
-        if (CommonStatus.DISABLED.getCode().equals(user.getStatus())) {
+        if (UserStatus.DISABLE.getCode().equals(user.getStatus())) {
             recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户已停用，请联系管理员", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已停用");
         }
@@ -92,7 +91,7 @@ public class SysLoginService {
         long passwordMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - passwordStartNanos);
         long asyncSubmitStartNanos = System.nanoTime();
         recordLogService.recordLoginInfor(username, Constants.LOGIN_SUCCESS, "登录成功", loginIp);
-        recordLogService.recordUserLogin(user.getId(), loginIp, DateUtils.getNowDate());
+        recordLogService.recordUserLogin(user.getUserId(), loginIp, DateUtils.getNowDate());
         long asyncSubmitMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - asyncSubmitStartNanos);
         long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - loginStartNanos);
         log.info("登录认证分段耗时，username={}，userInfoMs={}，passwordMs={}，asyncSubmitMs={}，totalMs={}",

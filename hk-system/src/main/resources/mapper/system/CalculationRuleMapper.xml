@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.CalculationRuleMapper">
     <resultMap id="CalculationRuleResult" type="com.hk.system.domain.CalculationRule">
-        <id property="id" column="id"/>
+        <id property="ruleId" column="rule_id"/>
         <result property="ruleCode" column="rule_code"/>
         <result property="ruleName" column="rule_name"/>
         <result property="expression" column="expression"/>
@@ -19,7 +19,7 @@
     </resultMap>
 
     <sql id="calculationRuleColumns">
-        id
+        rule_id
         ,
                rule_code,
                rule_name,
@@ -40,8 +40,8 @@
         <include refid="calculationRuleColumns"/>
         from sys_calculation_rule
         <where>
-            <if test="id != null">
-                and id = #{id}
+            <if test="ruleId != null">
+                and rule_id = #{ruleId}
             </if>
             <if test="ruleCode != null and ruleCode != ''">
                 and rule_code like concat('%', #{ruleCode}, '%')
@@ -91,36 +91,36 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        rule_code = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.ruleCode}
+        rule_code = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.ruleCode}
     </foreach> else rule_code end,
-        rule_name = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.ruleName}
+        rule_name = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.ruleName}
     </foreach> else rule_name end,
-        expression = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.expression}
+        expression = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.expression}
     </foreach> else expression end,
-        result_type = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.resultType}
+        result_type = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.resultType}
     </foreach> else result_type end,
-        decimal_scale = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.decimalScale}
+        decimal_scale = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.decimalScale}
     </foreach> else decimal_scale end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.status}
     </foreach> else status end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case rule_id <foreach collection="list" item="item">
+        when #{item.ruleId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="ruleId">
         insert into sys_calculation_rule (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -129,9 +129,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_calculation_rule set
         <include refid="batchUpdateSet"/>
-        where id in
+        where rule_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.ruleId}
         </foreach>
     </update>
 </mapper>

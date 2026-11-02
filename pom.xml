@@ -328,7 +328,7 @@
         <module>hk-system</module>
         <module>hk-job</module>
         <module>hk-basic-data</module>
-        <module>hk-mps</module>
+        <module>hk-demand</module>
         <module>hk-algorithm</module>
         <module>hk-workflow</module>
     </modules>

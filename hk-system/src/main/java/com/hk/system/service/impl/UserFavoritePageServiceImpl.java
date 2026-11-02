@@ -26,7 +26,6 @@ public class UserFavoritePageServiceImpl
         extends BaseServiceImpl<UserFavoritePageMapper, UserFavoritePage, UserFavoritePageVO>
         implements IUserFavoritePageService {
 
-
     /**
      * 用户页面收藏数据访问接口。
      */
@@ -79,7 +78,7 @@ public class UserFavoritePageServiceImpl
                 .eq(UserFavoritePage::getPageId, request.getPageId())
                 .one();
         if (existing != null) {
-            return selectFavoritePageView(userId, existing.getId());
+            return selectFavoritePageView(userId, existing.getFavoriteId());
         }
 
         UserFavoritePage favorite = new UserFavoritePage();
@@ -89,7 +88,7 @@ public class UserFavoritePageServiceImpl
         favorite.setPageId(request.getPageId());
         favorite.setOrderNum(userFavoritePageMapper.selectNextOrderNum(userId));
         save(favorite);
-        return selectFavoritePageView(userId, favorite.getId());
+        return selectFavoritePageView(userId, favorite.getFavoriteId());
     }
 
     /**
@@ -102,7 +101,7 @@ public class UserFavoritePageServiceImpl
     @Override
     public boolean removeFavorite(Long userId, Long favoriteId) {
         return lambdaUpdate()
-                .eq(UserFavoritePage::getId, favoriteId)
+                .eq(UserFavoritePage::getFavoriteId, favoriteId)
                 .eq(UserFavoritePage::getUserId, userId)
                 .remove();
     }
@@ -186,6 +185,4 @@ public class UserFavoritePageServiceImpl
     private String pageKey(Long systemId, Long menuId, Long pageId) {
         return systemId + ":" + menuId + ":" + pageId;
     }
-
-
 }

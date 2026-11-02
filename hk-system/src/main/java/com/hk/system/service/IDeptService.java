@@ -85,13 +85,12 @@ public interface IDeptService extends IService<Dept> {
     boolean checkDeptExistUser(Long deptId);
 
     /**
-     * 仅根据部门名称、父节点标识校验唯一性，不排除当前记录。
+     * 校验部门名称是否唯一
      *
-     * @param deptName 部门名称
-     * @param parentId 父节点标识
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dept 部门信息
+     * @return 结果
      */
-    boolean checkDeptNameUnique(String deptName, Long parentId);
+    boolean checkDeptNameUnique(Dept dept);
 
     /**
      * 校验部门是否有数据权限

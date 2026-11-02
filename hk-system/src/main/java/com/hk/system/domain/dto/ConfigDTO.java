@@ -19,7 +19,7 @@ public class ConfigDTO extends BaseDTO {
     /**
      * 参数配置标识。
      */
-    private Long id;
+    private Long configId;
 
     /**
      * 参数名称。

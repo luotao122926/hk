@@ -128,7 +128,7 @@ onMounted(fetchConfigs)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.id">
+            <tr v-for="row in rows" :key="row.configId">
               <td>{{ row.configName }}</td>
               <td>{{ row.configKey }}</td>
               <td class="config-value">{{ row.configValue }}</td>
@@ -140,9 +140,9 @@ onMounted(fetchConfigs)
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleEdit(row.id || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="handleEdit(row.configId || '')">编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.configId || '')">
                     删除
                   </SystemButton>
                 </SystemRowActions>

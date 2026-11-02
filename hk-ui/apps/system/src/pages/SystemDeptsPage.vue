@@ -126,7 +126,7 @@ onMounted(fetchDepts)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="item in viewRows" :key="item.row.id">
+            <tr v-for="item in viewRows" :key="item.row.deptId">
               <td>
                   <span :style="{ paddingLeft: `${item.depth * 20}px` }" class="dept-name">
                     <span v-if="item.depth > 0" class="dept-indent">-</span>
@@ -148,11 +148,11 @@ onMounted(fetchDepts)
               <SystemAuditTableColumns :fields="['createBy', 'createTime']" :row="item.row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.id || '')">
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(item.row.deptId || '')">
                     编辑
                   </SystemButton>
                   <SystemButton v-if="item.row.parentId !== 0" data-button-name="删除" variant="danger"
-                                @click="handleDelete(item.row.id || '')">删除
+                                @click="handleDelete(item.row.deptId || '')">删除
                   </SystemButton>
                   <SystemMoreActions>
                     <SystemButton data-button-name="新增子部门" variant="ghost" @click="openCreateForm(item.row)">

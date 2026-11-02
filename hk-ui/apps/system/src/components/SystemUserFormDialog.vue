@@ -24,7 +24,7 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<UserFormPayload>({
-  id: undefined,
+  userId: undefined,
   deptId: undefined,
   userName: '',
   userType: '00',
@@ -40,7 +40,7 @@ const form = reactive<UserFormPayload>({
 })
 
 function applyModel(payload: UserFormPayload) {
-  form.id = payload.id
+  form.userId = payload.userId
   form.deptId = payload.deptId
   form.userName = payload.userName || ''
   form.userType = payload.userType || '00'
@@ -107,15 +107,15 @@ function handleSubmit() {
 
       <label v-if="canShowField('userName')" class="system-dialog-field">
         <span>用户名</span>
-        <input v-model="form.userName" :disabled="Boolean(form.id)" placeholder="请输入用户名" type="text"/>
+        <input v-model="form.userName" :disabled="Boolean(form.userId)" placeholder="请输入用户名" type="text"/>
       </label>
 
-      <label v-if="!form.id && canShowField('password')" class="system-dialog-field">
+      <label v-if="!form.userId && canShowField('password')" class="system-dialog-field">
         <span>初始密码</span>
         <input v-model="form.password" placeholder="请输入初始密码" type="password"/>
       </label>
 
-      <label v-if="!form.id && canShowField('userType')" class="system-dialog-field">
+      <label v-if="!form.userId && canShowField('userType')" class="system-dialog-field">
         <span>用户类型</span>
         <SystemSelectField v-model="form.userType"
                            :options="[{value:'00',label:'系统平台'},{value:'01',label:'业务平台'}]"
@@ -155,13 +155,13 @@ function handleSubmit() {
       <label v-if="canShowField('postIds', 'postName', 'posts')" class="system-dialog-field system-dialog-field--full">
         <span>岗位</span>
         <SystemSelectField v-model="form.postIds" :options="postOptions" multiple option-label="postName"
-                           option-value="id" placeholder="请选择"/>
+                           option-value="postId" placeholder="请选择"/>
       </label>
 
       <label v-if="canShowField('roleIds', 'roleName', 'roles')" class="system-dialog-field system-dialog-field--full">
         <span>角色</span>
         <SystemSelectField v-model="form.roleIds" :options="roleOptions" multiple option-label="roleName"
-                           option-value="id" placeholder="请选择"/>
+                           option-value="roleId" placeholder="请选择"/>
       </label>
 
       <label v-if="canShowField('remark')" class="system-dialog-field system-dialog-field--full">

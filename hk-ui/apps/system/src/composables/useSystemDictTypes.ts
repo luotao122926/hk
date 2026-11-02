@@ -11,7 +11,7 @@ import {
 
 function createEmptyDictType(): DictTypeRow {
     return {
-        id: undefined,
+        dictId: undefined,
         dictName: '',
         dictType: '',
         status: '0',
@@ -82,7 +82,7 @@ export function useSystemDictTypes() {
             if (!payload.dictType?.trim()) {
                 throw new Error('请输入字典类型')
             }
-            if (payload.id) {
+            if (payload.dictId) {
                 await updateDictType(payload)
             } else {
                 await createDictType(payload)

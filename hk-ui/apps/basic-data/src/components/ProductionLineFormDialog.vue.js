@@ -2,7 +2,6 @@ import {reactive, watch} from 'vue';
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue';
 import BasicDataFormDialog from './BasicDataFormDialog.vue';
 
-const {defineProps, defineEmits,} = {};
 const props = defineProps();
 const emit = defineEmits();
 const localModel = reactive({
@@ -24,19 +23,17 @@ function handleSubmit() {
     emit('submit', {...localModel});
 }
 
+debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
     ...{},
+    ...{},
 };
+let __VLS_elements;
 let __VLS_components;
-let __VLS_intrinsics;
 let __VLS_directives;
-void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
-// @ts-ignore
-__VLS_withDotValue(localModel, {});
-void {};
 /** @type {__VLS_StyleScopedClasses['item-dialog__header']} */
 ;
 /** @type {__VLS_StyleScopedClasses['item-dialog__header']} */
@@ -65,18 +62,10 @@ void {};
 ;
 /** @type {__VLS_StyleScopedClasses['item-dialog__full']} */
 ;
-const __VLS_0 = BasicDataFormDialog || BasicDataFormDialog;
+/** @type {[typeof BasicDataFormDialog, typeof BasicDataFormDialog, ]} */
+;
 // @ts-ignore
-const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
-    // @ts-ignore
-    ...{'onClose': {}}, ...{'onSubmit': {}},
-    errorMessage: (__VLS_ctx.errorMessage),
-    loading: (__VLS_ctx.loading),
-    open: (__VLS_ctx.open),
-    title: (__VLS_ctx.title),
-    eyebrow: "产线资料",
-}));
-const __VLS_2 = __VLS_1({
+const __VLS_0 = __VLS_asFunctionalComponent(BasicDataFormDialog, new BasicDataFormDialog({
     ...{'onClose': {}},
     ...{'onSubmit': {}},
     errorMessage: (__VLS_ctx.errorMessage),
@@ -84,97 +73,113 @@ const __VLS_2 = __VLS_1({
     open: (__VLS_ctx.open),
     title: (__VLS_ctx.title),
     eyebrow: "产线资料",
-}, ...__VLS_functionalComponentArgsRest(__VLS_1));
-let __VLS_5;
-const __VLS_6 = {
-    /** @type {typeof __VLS_5.close} */
-    onClose: // @ts-ignore
-        (...[$event]) => {
-            void $event;
-            return (__VLS_unwrap(emit, {})('close'));
+}));
+const __VLS_1 = __VLS_0({
+    ...{'onClose': {}},
+    ...{'onSubmit': {}},
+    errorMessage: (__VLS_ctx.errorMessage),
+    loading: (__VLS_ctx.loading),
+    open: (__VLS_ctx.open),
+    title: (__VLS_ctx.title),
+    eyebrow: "产线资料",
+}, ...__VLS_functionalComponentArgsRest(__VLS_0));
+let __VLS_3;
+let __VLS_4;
+const __VLS_5 = ({close: {}},
+    {
+        onClose: (...[$event]) => {
+            __VLS_ctx.emit('close');
             // @ts-ignore
             [errorMessage, loading, open, title, emit,];
-        },
-};
-void __VLS_6;
-const __VLS_7 = {
-    /** @type {typeof __VLS_5.submit} */
-    onSubmit: (handleSubmit),
-};
-void __VLS_7;
-const {default: __VLS_8} = __VLS_nonNull(__VLS_3.slots);
-__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
+        }
+    });
+const __VLS_6 = ({submit: {}},
+    {onSubmit: (__VLS_ctx.handleSubmit)});
+var __VLS_7 = {};
+const {default: __VLS_8} = __VLS_2.slots;
+// @ts-ignore
+[handleSubmit,];
+__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
     ...{class: "item-dialog__grid system-dialog-grid"},
 });
-/** @type {__VLS_StyleScopedClasses['item-dialog__grid']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-dialog-grid']} */
-;
-__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
+__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+__VLS_asFunctionalElement(__VLS_elements.input)({
     maxlength: "64",
     placeholder: "请输入产线编码",
 });
-(localModel.value.lineCode);
-__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
+(__VLS_ctx.localModel.lineCode);
+// @ts-ignore
+[localModel,];
+__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+__VLS_asFunctionalElement(__VLS_elements.input)({
     maxlength: "100",
     placeholder: "请输入产线名称",
 });
-(localModel.value.lineName);
-__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
+(__VLS_ctx.localModel.lineName);
+// @ts-ignore
+[localModel,];
+__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+__VLS_asFunctionalElement(__VLS_elements.input)({
     min: "1",
     placeholder: "请输入组织ID",
     type: "number",
 });
-(localModel.value.orgId);
-__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
+(__VLS_ctx.localModel.orgId);
+// @ts-ignore
+[localModel,];
+__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+__VLS_asFunctionalElement(__VLS_elements.input)({
     maxlength: "64",
     placeholder: "请输入组织编码",
 });
-(localModel.value.orgCode);
-__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.input)({
+(__VLS_ctx.localModel.orgCode);
+// @ts-ignore
+[localModel,];
+__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+__VLS_asFunctionalElement(__VLS_elements.input)({
     maxlength: "100",
     placeholder: "请输入组织名称",
 });
-(localModel.value.orgName);
-__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-const __VLS_9 = BasicDataStatusSwitch;
+(__VLS_ctx.localModel.orgName);
 // @ts-ignore
-const __VLS_10 = __VLS_asFunctionalComponent1(__VLS_9, new __VLS_9({
-    // @ts-ignore
-    modelValue: (localModel.value.status),
+[localModel,];
+__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({});
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+/** @type {[typeof BasicDataStatusSwitch, ]} */
+;
+// @ts-ignore
+const __VLS_9 = __VLS_asFunctionalComponent(BasicDataStatusSwitch, new BasicDataStatusSwitch({
+    modelValue: (__VLS_ctx.localModel.status),
 }));
-const __VLS_11 = __VLS_10({
-    modelValue: (localModel.value.status),
-}, ...__VLS_functionalComponentArgsRest(__VLS_10));
-__VLS_asFunctionalElement1(__VLS_intrinsics.label, __VLS_intrinsics.label)({
+const __VLS_10 = __VLS_9({
+    modelValue: (__VLS_ctx.localModel.status),
+}, ...__VLS_functionalComponentArgsRest(__VLS_9));
+// @ts-ignore
+[localModel,];
+__VLS_asFunctionalElement(__VLS_elements.label, __VLS_elements.label)({
     ...{class: "item-dialog__full"},
 });
-/** @type {__VLS_StyleScopedClasses['item-dialog__full']} */
-;
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({});
-__VLS_asFunctionalElement1(__VLS_intrinsics.textarea)({
-    value: (localModel.value.remark),
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({});
+__VLS_asFunctionalElement(__VLS_elements.textarea)({
+    value: (__VLS_ctx.localModel.remark),
     maxlength: "500",
     placeholder: "请输入备注",
     rows: "3",
 });
 // @ts-ignore
-[localModel, localModel, localModel, localModel, localModel, localModel, localModel,];
-var __VLS_3;
-var __VLS_4;
-// @ts-ignore
-[];
+[localModel,];
+var __VLS_2;
+/** @type {__VLS_StyleScopedClasses['item-dialog__grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-dialog-grid']} */
+;
+/** @type {__VLS_StyleScopedClasses['item-dialog__full']} */
+;
 const __VLS_export = (await import('vue')).defineComponent({
     __typeEmits: {},
     __typeProps: {},

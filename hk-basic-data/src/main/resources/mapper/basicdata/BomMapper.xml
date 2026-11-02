@@ -6,10 +6,8 @@
     <resultMap id="BomResult" type="com.hk.basicdata.domain.Bom">
         <id property="id" column="id"/>
         <result property="materialCode" column="material_code"/>
-        <result property="materialId" column="material_id"/>
         <result property="materialName" column="material_name"/>
         <result property="parentMaterialCode" column="parent_material_code"/>
-        <result property="parentMaterialId" column="parent_material_id"/>
         <result property="parentMaterialName" column="parent_material_name"/>
         <result property="quantity" column="quantity"/>
         <result property="version" column="version"/>
@@ -26,7 +24,7 @@
     <sql id="BomColumns">
         id
         , material_code, material_name, parent_material_code, parent_material_name,
-        quantity, version, status, create_by, create_time, update_by, update_time, remark, material_id, parent_material_id
+        quantity, version, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="BomVOColumns">
@@ -39,29 +37,19 @@
 
     <sql id="batchInsertColumns">
         material_code
-        , material_name, parent_material_code, parent_material_name, quantity, version, status, create_by, create_time, update_by, update_time, remark, material_id, parent_material_id
+        , material_name, parent_material_code, parent_material_name, quantity,
+        version, status, create_by, create_time, update_by, update_time, remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.materialCode}, #{item.materialName}, #{item.parentMaterialCode},
             #{item.parentMaterialName}, #{item.quantity}, #{item.version},
-            #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark},
-            #{item.materialId}, #{item.parentMaterialId})
+            #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
         </foreach>
     </sql>
 
     <sql id="batchUpdateSet">
-        material_id = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.materialId}
-        </foreach>
-        end,
-        parent_material_id = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.parentMaterialId}
-        </foreach>
-        end,
         material_code = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.materialCode}
@@ -145,12 +133,6 @@
             </if>
             <if test="remark != null and remark != ''">
                 and remark like concat('%', #{remark}, '%')
-            </if>
-            <if test="materialId != null">
-                and material_id = #{materialId}
-            </if>
-            <if test="parentMaterialId != null">
-                and parent_material_id = #{parentMaterialId}
             </if>
         </where>
     </select>

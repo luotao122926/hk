@@ -81,10 +81,10 @@ onMounted(async () => {
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in state.rows" :key="row.id">
+            <tr v-for="row in state.rows" :key="row.btnId">
               <td>{{ row.btnName }}</td>
               <td>{{
-                  state.pageOptions.find((page) => String(page.id) === String(row.pageId))?.pageName || row.pageId || '-'
+                  state.pageOptions.find((page) => String(page.pageId) === String(row.pageId))?.pageName || row.pageId || '-'
                 }}
               </td>
               <td>{{ row.orderNum ?? 0 }}</td>
@@ -96,10 +96,10 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.id || '')">
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.btnId || '')">
                     编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.id || '', row.btnName)">
+                  <SystemButton data-button-name="删除" variant="danger" @click="remove(row.btnId || '', row.btnName)">
                     删除
                   </SystemButton>
                 </SystemRowActions>

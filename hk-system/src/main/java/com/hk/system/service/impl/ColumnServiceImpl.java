@@ -4,9 +4,9 @@ import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.ColumnVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.domain.Column;
-import com.hk.system.domain.vo.ColumnVO;
 import com.hk.system.mapper.ColumnMapper;
 import com.hk.system.mapper.RoleColumnMapper;
 import com.hk.system.service.IColumnService;
@@ -37,10 +37,12 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
      * 静态数组允许配置的最大选项数量。
      */
     private static final int MAX_ARRAY_OPTION_COUNT = 100;
+
     /**
      * 静态数组选项允许出现的属性。
      */
     private static final Set<String> ARRAY_OPTION_FIELDS = Set.of("label", "value");
+
     @Resource
     private ColumnMapper columnMapper;
 
@@ -99,10 +101,10 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
     public int updateColumn(Column column) {
         normalizeColumnMetadata(column);
         Map<Long, Column> columns = loadColumnMap();
-        columns.put(column.getId(), column);
+        columns.put(column.getColumnId(), column);
         validateColumnHierarchy(columns);
         int rows = columnMapper.updateById(column);
-        dataScopeService.synchronizeMetadata(Set.of(), Set.of(column.getId()));
+        dataScopeService.synchronizeMetadata(Set.of(), Set.of(column.getColumnId()));
         return rows;
     }
 
@@ -138,11 +140,11 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
         }
         list.forEach(this::normalizeColumnMetadata);
         Map<Long, Column> columns = loadColumnMap();
-        list.stream().filter(column -> column.getId() != null)
-                .forEach(column -> columns.put(column.getId(), column));
+        list.stream().filter(column -> column.getColumnId() != null)
+                .forEach(column -> columns.put(column.getColumnId(), column));
         validateColumnHierarchy(columns);
         int rows = columnMapper.batchUpdate(list);
-        dataScopeService.synchronizeMetadata(Set.of(), list.stream().map(Column::getId).collect(Collectors.toSet()));
+        dataScopeService.synchronizeMetadata(Set.of(), list.stream().map(Column::getColumnId).collect(Collectors.toSet()));
         return rows;
     }
 
@@ -273,8 +275,8 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
     private Map<Long, Column> loadColumnMap() {
         Map<Long, Column> columns = new HashMap<>();
         for (Column column : columnMapper.selectColumnAll()) {
-            if (column.getId() != null) {
-                columns.put(column.getId(), column);
+            if (column.getColumnId() != null) {
+                columns.put(column.getColumnId(), column);
             }
         }
         return columns;
@@ -303,7 +305,7 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
         if (parentId == null || parentId == 0L) {
             return;
         }
-        if (Objects.equals(column.getId(), parentId)) {
+        if (Objects.equals(column.getColumnId(), parentId)) {
             throw new ServiceException("父节点不能选择当前列");
         }
         Column parent = columns.get(parentId);
@@ -316,7 +318,7 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
         Set<Long> visited = new HashSet<>();
         Long currentId = parentId;
         while (currentId != null && currentId != 0L) {
-            if (Objects.equals(column.getId(), currentId) || !visited.add(currentId)) {
+            if (Objects.equals(column.getColumnId(), currentId) || !visited.add(currentId)) {
                 throw new ServiceException("列父节点不能形成循环引用");
             }
             Column current = columns.get(currentId);
@@ -326,6 +328,4 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
             currentId = current.getParentId();
         }
     }
-
-
 }

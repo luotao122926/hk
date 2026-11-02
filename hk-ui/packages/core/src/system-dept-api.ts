@@ -9,7 +9,7 @@ export interface DeptListQuery {
 }
 
 export interface DeptRow extends SystemAuditFields {
-    id?: number | string
+    deptId?: number | string
     parentId?: number | string
     ancestors?: string
     deptName: string

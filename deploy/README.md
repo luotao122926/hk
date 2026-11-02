@@ -11,14 +11,14 @@
 | 系统     | hk-system                       | system      | 8201 |
 | 认证     | hk-auth                         | auth        | 8200 |
 | 基础数据   | hk-basic-data                   | basic-data  | 8204 |
-| 需求     | hk-mps                       | mps      | 8208 |
+| 需求     | hk-demand                       | demand      | 8208 |
 | 算法     | hk-algorithm                    | algorithm   | 8206 |
 | 第三方对接  | hk-integration                  | integration | 8209 |
 | 任务调度中心 | hk-job/hk-job-admin             | job         | 8205 |
 | 工作流    | hk-workflow/hk-workflow-service | workflow    | 8207 |
 | 网关     | hk-gateway                      | gateway     | 9999 |
 
-原配置 mps/job 同为 8205，integration/workflow 同为 8207，本方案仅通过启动参数覆盖冲突端口。检查 Nacos 中是否还有显式
+原配置 demand/job 同为 8205，integration/workflow 同为 8207，本方案仅通过启动参数覆盖冲突端口。检查 Nacos 中是否还有显式
 URL、外部调用方端口配置需要同步；按服务名负载均衡的调用不需要改服务名。PORT 可以在宿主机的服务环境文件中覆盖；Docker 修改对应
 Compose environment.PORT。
 
@@ -30,9 +30,9 @@ Compose environment.PORT。
 | basic-data | apps/basic-data/dist | /hk/basic-data/ |
 | job        | apps/job/dist        | /hk/job/        |
 | workflow   | apps/workflow/dist   | /hk/workflow/   |
-| mps     | apps/mps/dist     | /hk/mps/     |
+| demand     | apps/demand/dist     | /hk/demand/     |
 
-mps 当前没有 package.json/源码，脚本使用已有 dist，并检查 index.html。不能为该产物重新注入编译期环境变量。algorithm/integration
+demand 当前没有 package.json/源码，脚本使用已有 dist，并检查 index.html。不能为该产物重新注入编译期环境变量。algorithm/integration
 当前没有独立前端 workspace。
 
 ## 1. 准备依赖与配置
@@ -74,7 +74,7 @@ bash deploy/build-backend.sh                         # 全部后端，默认执�
 bash deploy/build-backend.sh system                 # 单独 system，同时构建 Maven 依赖
 bash deploy/build-backend.sh auth gateway            # 指定多个后端
 SKIP_TESTS=true bash deploy/build-backend.sh system   # 显式跳过测试
-bash deploy/build-frontend.sh                        # 六个源码模块 + mps 现成产物
+bash deploy/build-frontend.sh                        # 六个源码模块 + demand 现成产物
 bash deploy/frontend/system/build.sh                 # 单独构建 system
 UI_MODE=prod bash deploy/build-frontend.sh platform auth
 ```
@@ -105,7 +105,7 @@ chmod +x run.sh backend/*/run.sh
 ./backend/gateway/run.sh stop    # 模块入口：停止 gateway
 ```
 
-启动顺序为 system → auth → basic-data → mps → algorithm → integration → job → workflow → gateway；停止顺序相反。基础设施必须事先启动。
+启动顺序为 system → auth → basic-data → demand → algorithm → integration → job → workflow → gateway；停止顺序相反。基础设施必须事先启动。
 每个模块的 run.sh 都是完整的 Linux 脚本，直接通过 nohup java -jar 启动服务，不调用 Docker，也不转调公共运行脚本。优先读取同目录
 {实际JAR文件名}；不存在时兼容 deploy/artifacts/backend/{服务名}/{实际JAR文件名}。日志写入实际 JAR 所在目录的
 log/console-yyyy-MM-dd HH:mm:ss.log，标准输出和错误输出同时保存；应用日志通过 LOG_HOME、logging.file.path 指向同一 log
@@ -149,7 +149,7 @@ Nginx；只需更新某个前端源码时，独立打包该模块后重建 front
 
 ```bash
 bash deploy/docker.sh build
-bash deploy/docker.sh up system auth basic-data mps algorithm integration job workflow
+bash deploy/docker.sh up system auth basic-data demand algorithm integration job workflow
 # 确认业务服务成功注册后：
 bash deploy/docker.sh up gateway frontend
 bash deploy/docker.sh status

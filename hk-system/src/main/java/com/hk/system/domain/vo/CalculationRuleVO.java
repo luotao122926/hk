@@ -20,7 +20,7 @@ public class CalculationRuleVO extends BaseVO {
     /**
      * 计算规则标识。
      */
-    private Long id;
+    private Long ruleId;
 
     /**
      * 计算规则编码。

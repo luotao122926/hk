@@ -10,7 +10,6 @@ import lombok.Data;
  */
 @Data
 public class MessageConsumeDTO {
-
     /**
      * 消息唯一标识。
      */

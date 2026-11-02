@@ -24,13 +24,12 @@ public interface IItemSpecificationService extends IService<ItemSpecification> {
     List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query);
 
     /**
-     * 仅根据物料标识、规格校验唯一性，不排除当前记录。
+     * 校验物料规格是否唯一。
      *
-     * @param itemId        物料标识
-     * @param specification 规格
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dto 物料规格
+     * @return 唯一时返回 true
      */
-    boolean checkSpecificationUnique(Long itemId, String specification);
+    boolean checkSpecificationUnique(ItemSpecificationDTO dto);
 
     /**
      * 校验并补全物料信息。

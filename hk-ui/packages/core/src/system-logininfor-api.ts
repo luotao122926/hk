@@ -13,7 +13,7 @@ export interface LogininforListQuery {
 }
 
 export interface LogininforRow {
-    id?: number | string
+    infoId?: number | string
     userName?: string
     ipaddr?: string
     status?: string | number

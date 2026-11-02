@@ -4,6 +4,7 @@ import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.system.domain.vo.MenuVO;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
@@ -94,11 +95,11 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         Map<Long, List<SystemResourceTreeNode>> childrenByParent = new HashMap<>();
         pages.stream()
                 .sorted(Comparator.comparing(Page::getOrderNum, Comparator.nullsLast(Integer::compareTo))
-                        .thenComparing(Page::getId))
+                        .thenComparing(Page::getPageId))
                 .forEach(page -> {
                     SystemResourceTreeNode node = new SystemResourceTreeNode(
-                            "page:" + page.getId(), page.getPageName(), "C", false);
-                    pageNodes.put(page.getId(), node);
+                            "page:" + page.getPageId(), page.getPageName(), "C", false);
+                    pageNodes.put(page.getPageId(), node);
                     childrenByParent.computeIfAbsent(
                                     Objects.requireNonNullElse(page.getParentId(), MENU_ROOT_ID), key -> new ArrayList<>())
                             .add(node);
@@ -112,7 +113,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         List<SystemResourceTreeNode> roots = new ArrayList<>();
         for (Page page : pages) {
             if (page.getParentId() == null || page.getParentId() == MENU_ROOT_ID || !pageNodes.containsKey(page.getParentId())) {
-                SystemResourceTreeNode node = pageNodes.get(page.getId());
+                SystemResourceTreeNode node = pageNodes.get(page.getPageId());
                 if (node != null && !roots.contains(node)) {
                     roots.add(node);
                 }
@@ -232,7 +233,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
     @Override
     public List<Menu> buildMenuTree(List<Menu> menus) {
         List<Menu> returnList = new ArrayList<>();
-        List<Long> tempList = menus.stream().map(Menu::getId).toList();
+        List<Long> tempList = menus.stream().map(Menu::getMenuId).toList();
         for (Iterator<Menu> iterator = menus.iterator(); iterator.hasNext(); ) {
             Menu menu = (Menu) iterator.next();
             // 如果是顶级节点, 遍历该父节点的所有子节点
@@ -255,7 +256,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
      */
     @Override
     public List<TreeSelect> buildMenuTreeSelect(List<Menu> menus) {
-        List<Long> ids = menus.stream().map(Menu::getId).toList();
+        List<Long> ids = menus.stream().map(Menu::getMenuId).toList();
         return menus.stream()
                 .filter(menu -> !ids.contains(menu.getParentId()))
                 .map(menu -> buildMenuTreeNode(menu, menus))
@@ -315,7 +316,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         Menu entity = menuConvert.toEntity(menu);
         entity.setCreateBy(createBy);
         int rows = menuMapper.insert(entity);
-        menu.setId(entity.getId());
+        menu.setMenuId(entity.getMenuId());
         saveMenuSystem(menu);
         saveMenuPages(menu);
         return rows;
@@ -358,7 +359,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
 
         List<Menu> sourceMenus = menuMapper.selectMenuListBySystemId(sourceSystemId);
         Map<Long, Menu> sourceMenuMap = sourceMenus.stream()
-                .collect(Collectors.toMap(Menu::getId, menu -> menu));
+                .collect(Collectors.toMap(Menu::getMenuId, menu -> menu));
         if (!sourceMenuMap.containsKey(menuId)) {
             throw new ServiceException("来源菜单不属于当前系统");
         }
@@ -370,11 +371,11 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
 
         Set<Long> targetMenuIds = new HashSet<>(systemMenuMapper.selectMenuListBySystemId(targetSystemId));
         List<SystemMenu> targetRelations = menuSubtree.stream()
-                .filter(menu -> !targetMenuIds.contains(menu.getId()))
+                .filter(menu -> !targetMenuIds.contains(menu.getMenuId()))
                 .map(menu -> {
                     SystemMenu relation = new SystemMenu();
                     relation.setSystemId(targetSystemId);
-                    relation.setMenuId(menu.getId());
+                    relation.setMenuId(menu.getMenuId());
                     return relation;
                 })
                 .toList();
@@ -404,18 +405,18 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         result.add(menu);
         childrenByParent.getOrDefault(menuId, List.of()).stream()
                 .sorted(Comparator.comparing(Menu::getOrderNum, Comparator.nullsLast(Integer::compareTo))
-                        .thenComparing(Menu::getId))
-                .forEach(child -> collectMenuSubtree(child.getId(), sourceMenuMap, childrenByParent, visited, result));
+                        .thenComparing(Menu::getMenuId))
+                .forEach(child -> collectMenuSubtree(child.getMenuId(), sourceMenuMap, childrenByParent, visited, result));
     }
 
     private void saveMenuSystem(MenuDTO menu) {
-        if (menu == null || menu.getId() == null || menu.getSystemId() == null) {
+        if (menu == null || menu.getMenuId() == null || menu.getSystemId() == null) {
             return;
         }
-        systemMenuMapper.deleteSystemMenuBySystemIdAndMenuId(menu.getSystemId(), menu.getId());
+        systemMenuMapper.deleteSystemMenuBySystemIdAndMenuId(menu.getSystemId(), menu.getMenuId());
         SystemMenu systemMenu = new SystemMenu();
         systemMenu.setSystemId(menu.getSystemId());
-        systemMenu.setMenuId(menu.getId());
+        systemMenu.setMenuId(menu.getMenuId());
         systemMenuMapper.batchSystemMenu(List.of(systemMenu));
     }
 
@@ -425,12 +426,12 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
      * @param menu 菜单请求信息
      */
     private void saveMenuPages(MenuDTO menu) {
-        if (menu == null || menu.getId() == null || menu.getPageIds() == null) {
+        if (menu == null || menu.getMenuId() == null || menu.getPageIds() == null) {
             return;
         }
-        menuPageMapper.deleteByMenuId(menu.getId());
+        menuPageMapper.deleteByMenuId(menu.getMenuId());
         Set<Long> validPageIds = pageMapper.selectPageAll().stream()
-                .map(Page::getId)
+                .map(Page::getPageId)
                 .collect(Collectors.toSet());
         List<MenuPage> relations = Arrays.stream(menu.getPageIds())
                 .filter(Objects::nonNull)
@@ -438,7 +439,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
                 .distinct()
                 .map(pageId -> {
                     MenuPage relation = new MenuPage();
-                    relation.setMenuId(menu.getId());
+                    relation.setMenuId(menu.getMenuId());
                     relation.setPageId(pageId);
                     return relation;
                 })
@@ -460,7 +461,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         try {
             for (int i = 0; i < menuIds.length; i++) {
                 Menu menu = new Menu();
-                menu.setId(Convert.toLong(menuIds[i]));
+                menu.setMenuId(Convert.toLong(menuIds[i]));
                 menu.setOrderNum(Convert.toInt(orderNums[i]));
                 menuMapper.updateMenuSort(menu);
             }
@@ -490,57 +491,44 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
     }
 
     /**
-     * 仅根据菜单名称、父节点标识校验唯一性，不排除当前记录。
+     * 校验菜单名称是否唯一
      *
-     * @param menuName 菜单名称
-     * @param parentId 父节点标识
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param menu 菜单信息
+     * @return 结果
      */
     @Override
-    public boolean checkMenuNameUnique(String menuName, Long parentId) {
-        return menuMapper.checkMenuNameUnique(menuName, parentId) == null;
+    public boolean checkMenuNameUnique(Menu menu) {
+        Long menuId = StringUtils.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
+        Menu info = menuMapper.checkMenuNameUnique(menu.getMenuName(), menu.getParentId());
+        if (StringUtils.isNotNull(info) && info.getMenuId().longValue() != menuId.longValue()) {
+            return UserConstants.NOT_UNIQUE;
+        }
+        return UserConstants.UNIQUE;
     }
 
     /**
      * 校验同级菜单路由地址是否唯一。
      *
-     * @param path     路由地址
-     * @param parentId 父菜单标识
+     * @param menu 菜单信息
      * @return 结果
      */
     @Override
-    public boolean checkRoutePathUnique(String path, Long parentId) {
-        return checkRoutePathUnique(path, parentId, null, null);
-    }
-
-    /**
-     * 校验路由字段组合，移动菜单时仅按原字段组合跳过一次原记录。
-     *
-     * @param path             新路由地址
-     * @param parentId         新父菜单标识
-     * @param originalPath     原路由地址
-     * @param originalParentId 原父菜单标识
-     * @return 路由组合唯一时返回 true
-     */
-    @Override
-    public boolean checkRoutePathUnique(String path, Long parentId, String originalPath, Long originalParentId) {
+    public boolean checkRoutePathUnique(Menu menu) {
+        Long menuId = StringUtils.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
+        Long parentId = menu.getParentId();
+        String path = menu.getPath();
         List<Menu> sysMenuList = menuMapper.selectMenusByPath(path);
-        boolean skippedOriginal = false;
         for (Menu sysMenu : sysMenuList) {
-            if (!skippedOriginal && originalPath != null
-                    && StringUtils.equalsAnyIgnoreCase(originalPath, sysMenu.getPath())
-                    && Objects.equals(originalParentId, sysMenu.getParentId())) {
-                skippedOriginal = true;
-                continue;
-            }
-            Long dbParentId = sysMenu.getParentId();
-            String dbPath = sysMenu.getPath();
-            if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && Objects.equals(parentId, dbParentId)) {
-                log.warn("[同级路由冲突] 同级下已存在相同路由路径 '{}'，冲突菜单：{}", dbPath, sysMenu.getMenuName());
-                return UserConstants.NOT_UNIQUE;
-            } else if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && Objects.equals(parentId, MENU_ROOT_ID)) {
-                log.warn("[根目录路由冲突] 根目录下路由 '{}' 必须唯一，已被菜单 '{}' 占用", path, sysMenu.getMenuName());
-                return UserConstants.NOT_UNIQUE;
+            if (sysMenu.getMenuId().longValue() != menuId.longValue()) {
+                Long dbParentId = sysMenu.getParentId();
+                String dbPath = sysMenu.getPath();
+                if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && parentId.longValue() == dbParentId.longValue()) {
+                    log.warn("[同级路由冲突] 同级下已存在相同路由路径 '{}'，冲突菜单：{}", dbPath, sysMenu.getMenuName());
+                    return UserConstants.NOT_UNIQUE;
+                } else if (StringUtils.equalsAnyIgnoreCase(path, dbPath) && parentId.longValue() == MENU_ROOT_ID) {
+                    log.warn("[根目录路由冲突] 根目录下路由 '{}' 必须唯一，已被菜单 '{}' 占用", path, sysMenu.getMenuName());
+                    return UserConstants.NOT_UNIQUE;
+                }
             }
         }
         return UserConstants.UNIQUE;
@@ -689,7 +677,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         Iterator<Menu> it = list.iterator();
         while (it.hasNext()) {
             Menu n = (Menu) it.next();
-            if (n.getParentId().longValue() == t.getId().longValue()) {
+            if (n.getParentId().longValue() == t.getMenuId().longValue()) {
                 tlist.add(n);
             }
         }
@@ -699,7 +687,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
     private TreeSelect buildMenuTreeNode(Menu menu, List<Menu> menus) {
         TreeSelect node = new TreeSelect(menu);
         node.setChildren(menus.stream()
-                .filter(child -> menu.getId().equals(child.getParentId()))
+                .filter(child -> menu.getMenuId().equals(child.getParentId()))
                 .map(child -> buildMenuTreeNode(child, menus))
                 .toList());
         return node;
@@ -714,6 +702,4 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
         return StringUtils.replaceEach(path, new String[]{Constants.HTTP, Constants.HTTPS, Constants.WWW, ".", ":"},
                 new String[]{"", "", "", "/", "/"});
     }
-
-
 }

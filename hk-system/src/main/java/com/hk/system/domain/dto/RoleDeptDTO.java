@@ -13,7 +13,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class RoleDeptDTO extends BaseDTO {
-
     /**
      * 角色标识。
      */

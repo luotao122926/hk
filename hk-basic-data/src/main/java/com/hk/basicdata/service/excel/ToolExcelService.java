@@ -5,92 +5,107 @@ import com.hk.basicdata.convert.ToolConvert;
 import com.hk.basicdata.domain.Tool;
 import com.hk.basicdata.domain.excel.ToolExcel;
 import com.hk.basicdata.service.IToolService;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import static com.hk.common.core.excel.importer.model.ImportValidationContext.EXISTING;
 
 /**
  * 工具信息 Excel 服务。
  *
  * @author hk
- * @date 2026-10-30 10:30:00
+ * @date 2026-09-09 11:00:00
  */
 @Service
-public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool> {
+public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool, IToolService> {
 
     @Resource
     private IToolService toolService;
 
-    private final ToolConvert toolConvert;
+    @Resource
+    private ToolConvert toolConvert;
 
-    /**
-     * 注册工具数据导入导出业务。
-     *
-     * @param toolService 业务持久化服务
-     * @param toolConvert 业务对象转换器
-     */
-    public ToolExcelService(IToolService toolService, ToolConvert toolConvert) {
-        super(toolService, "tool", "工具数据", toolConvert::toDto);
-        this.toolService = toolService;
-        this.toolConvert = toolConvert;
+    @Override
+    protected IToolService getService() {
+        return toolService;
     }
 
-    /**
-     * 按业务查询及数据权限获取待导出的数据。
-     *
-     * @param query 导出查询条件
-     * @return 待导出的持久化数据集合
-     */
+    @Override
+    public String getBusinessType() {
+        return "tool";
+    }
+
+    @Override
+    public String getSheetName() {
+        return "工具数据";
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Class<ToolExcel> getEntityClass() {
+        return ToolExcel.class;
+    }
+
     @Override
     protected List<Tool> selectPersistenceData(Tool query) {
         return toolConvert.toEntityListFromVoList(toolService.selectToolList(toolConvert.toDto(query)));
     }
 
-    /**
-     * 批量预加载当前导入所需的唯一性和关联数据，逐行校验仅读取本批次缓存。
-     *
-     * @param context 父类创建的当前导入批次上下文
-     */
     @Override
-    protected void prepareValidation(ImportValidationContext<Tool> context) {
-        List<Tool> dataList = context.dataList();
-        Map<String, String> existing = context.getCache(EXISTING, String.class);
+    protected Tool convertToPersistence(ToolExcel source) {
+        return ExcelModelMapper.map(source, Tool.class);
+    }
+
+    @Override
+    protected ToolExcel convertToExcel(Tool source) {
+        return ExcelModelMapper.map(source, ToolExcel.class);
+    }
+
+    @Override
+    protected Class<Tool> getPersistenceClass() {
+        return Tool.class;
+    }
+
+    @Override
+    protected void prepareValidation(List<Tool> dataList, boolean updateSupport, String operName,
+                                     Map<String, Object> attributes) {
+        Map<String, Long> existing = new HashMap<>();
         List<String> codes = dataList.stream().map(Tool::getToolCode)
                 .filter(v -> v != null && !v.isBlank()).distinct().toList();
         if (!codes.isEmpty()) {
             toolService.list(Wrappers.<Tool>lambdaQuery().in(Tool::getToolCode, codes))
-                    .forEach(row -> existing.put(row.getToolCode(), String.valueOf(row.getId())));
+                    .forEach(row -> existing.put(row.getToolCode(), row.getId()));
+        }
+        attributes.put("existingToolCodes", existing);
+    }
+
+    @Override
+    protected void validateBatchUnique(Tool item, ImportValidationContext<Tool> context, List<String> errors) {
+        if (item != null) {
+            validateBatchUnique("toolCode", item.getToolCode(), "工具编码", context, errors);
         }
     }
 
-    /**
-     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
-     *
-     * @param item    导入实体
-     * @param context 当前批次上下文
-     * @return 唯一性校验值，不参与校验时返回空
-     */
     @Override
-    protected Object getBatchUniqueValue(Tool item, ImportValidationContext<Tool> context) {
+    protected void validateUniqueness(Tool item, ImportValidationContext<Tool> context, List<String> errors) {
         if (item == null) {
-            return null;
+            return;
         }
-        return item.getToolCode();
+        @SuppressWarnings("unchecked")
+        Map<String, Long> existing = (Map<String, Long>) context.getAttribute("existingToolCodes");
+        Long id = existing == null ? null : existing.get(item.getToolCode());
+        if (id == null) {
+            return;
+        }
+        if (context.isUpdateSupport()) {
+            item.setId(id);
+        } else if (!id.equals(item.getId())) {
+            errors.add("工具编码已存在");
+        }
     }
-
-    /**
-     * 获取重复数据提示中的业务字段名称。
-     *
-     * @return 唯一性规则名称
-     */
-    @Override
-    protected String getBatchUniqueLabel() {
-        return "工具编码";
-    }
-
 }

@@ -1,7 +1,6 @@
 package com.hk.system.controller;
 
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * 部门信息
@@ -71,7 +69,7 @@ public class DeptController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Dept> list = deptService.selectDeptList(deptConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage,
-                item -> new LabelValue<>(item.getDeptName(), item.getId())));
+                item -> new LabelValue<>(item.getDeptName(), item.getDeptId())));
     }
 
     /**
@@ -80,7 +78,7 @@ public class DeptController extends BaseController {
     @GetMapping("/excludeChild/{deptId}")
     public AjaxResult<?> excludeChild(@PathVariable(required = false) Long deptId) {
         List<Dept> depts = deptService.selectDeptList(new Dept());
-        depts.removeIf(d -> d.getId().intValue() == deptId
+        depts.removeIf(d -> d.getDeptId().intValue() == deptId
                 || ArrayUtils.contains(StringUtils.split(d.getAncestors(), ","), deptId + ""));
         return success(deptConvert.toVoList(depts));
     }
@@ -101,10 +99,7 @@ public class DeptController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody DeptDTO request) {
         Dept dept = deptConvert.toEntity(request);
-        if (dept.getParentId() == null) {
-            dept.setParentId(UserConstants.DEPT_ROOT_ID);
-        }
-        if (!deptService.checkDeptNameUnique(dept.getDeptName(), dept.getParentId())) {
+        if (!deptService.checkDeptNameUnique(dept)) {
             return error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
         }
         dept.setCreateBy(SecurityUtils.getUsername());
@@ -118,22 +113,13 @@ public class DeptController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody DeptDTO request) {
         Dept dept = deptConvert.toEntity(request);
-        if (dept.getParentId() == null) {
-            dept.setParentId(UserConstants.DEPT_ROOT_ID);
-        }
-        Long deptId = dept.getId();
+        Long deptId = dept.getDeptId();
         deptService.checkDeptDataScope(deptId);
-        Dept original = dept.getId() == null ? null
-                : deptService.getById(dept.getId());
-        if (original == null) {
-            return error("待修改的数据不存在");
-        }
-        if ((!Objects.equals(original.getDeptName(), dept.getDeptName()) || !Objects.equals(original.getParentId(), dept.getParentId()))
-                && !deptService.checkDeptNameUnique(dept.getDeptName(), dept.getParentId())) {
+        if (!deptService.checkDeptNameUnique(dept)) {
             return error("修改部门'" + dept.getDeptName() + "'失败，部门名称已存在");
         } else if (dept.getParentId().equals(deptId)) {
             return error("修改部门'" + dept.getDeptName() + "'失败，上级部门不能是自己");
-        } else if (StringUtils.equals(CommonStatus.DISABLED.getCode(), dept.getStatus())
+        } else if (StringUtils.equals(UserConstants.DEPT_DISABLE, dept.getStatus())
                 && deptService.selectNormalChildrenDeptById(deptId) > 0) {
             return error("该部门包含未停用的子部门");
         }

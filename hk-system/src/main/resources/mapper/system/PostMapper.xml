@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.PostMapper">
     <resultMap type="com.hk.system.domain.Post" id="SysPostResult">
-        <id property="id" column="id"/>
+        <id property="postId" column="post_id"/>
         <result property="postCode" column="post_code"/>
         <result property="postName" column="post_name"/>
         <result property="postSort" column="post_sort"/>
@@ -17,7 +17,7 @@
     </resultMap>
 
     <sql id="postColumns">
-        id
+        post_id
         ,
                post_code,
                post_name,
@@ -35,8 +35,8 @@
         <include refid="postColumns"/>
         from sys_post
         <where>
-            <if test="id != null">
-                and id = #{id}
+            <if test="postId != null">
+                and post_id = #{postId}
             </if>
             <if test="postCode != null and postCode != ''">
                 and post_code like concat('%', #{postCode}, '%')
@@ -60,18 +60,18 @@
     </select>
 
     <select id="selectPostListByUserId" parameterType="java.lang.Long" resultType="java.lang.Long">
-        select p.id
+        select p.post_id
         from sys_post p
-                 left join sys_user_post up on up.post_id = p.id
-                 left join sys_user u on u.id = up.user_id
-        where u.id = #{userId}
+                 left join sys_user_post up on up.post_id = p.post_id
+                 left join sys_user u on u.user_id = up.user_id
+        where u.user_id = #{userId}
     </select>
 
     <select id="selectPostsByUserName" parameterType="java.lang.String" resultMap="SysPostResult">
-        select p.id, p.post_name, p.post_code
+        select p.post_id, p.post_name, p.post_code
         from sys_post p
-                 left join sys_user_post up on up.post_id = p.id
-                 left join sys_user u on u.id = up.user_id
+                 left join sys_user_post up on up.post_id = p.post_id
+                 left join sys_user u on u.user_id = up.user_id
         where u.user_name = #{userName}
     </select>
 
@@ -106,30 +106,30 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        post_code = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.postCode}
+        post_code = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.postCode}
     </foreach> else post_code end,
-        post_name = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.postName}
+        post_name = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.postName}
     </foreach> else post_name end,
-        post_sort = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.postSort}
+        post_sort = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.postSort}
     </foreach> else post_sort end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.status}
     </foreach> else status end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case post_id <foreach collection="list" item="item">
+        when #{item.postId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="postId">
         insert into sys_post (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -138,9 +138,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_post set
         <include refid="batchUpdateSet"/>
-        where id in
+        where post_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.postId}
         </foreach>
     </update>
 </mapper>

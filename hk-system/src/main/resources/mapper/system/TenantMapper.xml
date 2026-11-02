@@ -2,11 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.TenantMapper">
     <resultMap id="SysTenantResult" type="com.hk.system.domain.Tenant">
-        <id property="id" column="id"/>
+        <id property="tenantId" column="tenant_id"/>
         <result property="tenantCode" column="tenant_code"/>
         <result property="tenantName" column="tenant_name"/>
         <result property="dataSourceKey" column="data_source_key"/>
-        <result property="dataSourceId" column="data_source_id"/>
         <result property="orderNum" column="order_num"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
@@ -17,7 +16,7 @@
     </resultMap>
 
     <sql id="tenantColumns">
-        id
+        tenant_id
         ,
                tenant_code,
                tenant_name,
@@ -28,7 +27,7 @@
                create_time,
                update_by,
                update_time,
-               remark, data_source_id
+               remark
     </sql>
 
     <select id="selectTenantList" resultMap="SysTenantResult">
@@ -36,8 +35,8 @@
         <include refid="tenantColumns"/>
         from sys_tenant
         <where>
-            <if test="id != null">
-                and id = #{id}
+            <if test="tenantId != null">
+                and tenant_id = #{tenantId}
             </if>
             <if test="tenantCode != null and tenantCode != ''">
                 and tenant_code like concat('%', #{tenantCode}, '%')
@@ -57,9 +56,6 @@
             <if test="remark != null and remark != ''">
                 and remark like concat('%', #{remark}, '%')
             </if>
-            <if test="dataSourceId != null">
-                and data_source_id = #{dataSourceId}
-            </if>
         </where>
     </select>
 
@@ -78,7 +74,7 @@
     </select>
 
     <select id="selectEnabledByUserId" resultMap="SysTenantResult">
-        select distinct t.id,
+        select distinct t.tenant_id,
                         t.tenant_code,
                         t.tenant_name,
                         t.data_source_key,
@@ -90,11 +86,11 @@
                         t.update_time,
                         t.remark
         from sys_user_role ur
-                 join sys_role r on r.id = ur.role_id and r.status = '0' and r.del_flag = '0'
-                 join sys_role_tenant rt on rt.role_id = r.id
-                 join sys_tenant t on t.id = rt.tenant_id and t.status = '0'
+                 join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
+                 join sys_role_tenant rt on rt.role_id = r.role_id
+                 join sys_tenant t on t.tenant_id = rt.tenant_id and t.status = '0'
         where ur.user_id = #{userId}
-        order by t.order_num, t.id
+        order by t.order_num, t.tenant_id
     </select>
 
     <select id="selectAllEnabled" resultMap="SysTenantResult">
@@ -102,14 +98,14 @@
         <include refid="tenantColumns"/>
         from sys_tenant
         where status = '0'
-        order by order_num, id
+        order by order_num, tenant_id
     </select>
 
     <select id="countUserTenantAccess" resultType="java.lang.Integer">
         select count(1)
         from sys_user_role ur
-                 join sys_role r on r.id = ur.role_id and r.status = '0' and r.del_flag = '0'
-                 join sys_role_tenant rt on rt.role_id = r.id
+                 join sys_role r on r.role_id = ur.role_id and r.status = '0' and r.del_flag = '0'
+                 join sys_role_tenant rt on rt.role_id = r.role_id
         where ur.user_id = #{userId}
           and rt.tenant_id = #{tenantId}
     </select>
@@ -123,7 +119,7 @@
 
     <sql id="batchInsertColumns">
         tenant_code
-        , tenant_name, data_source_key, order_num, status, create_by, create_time, update_by, update_time, remark, data_source_id
+        , tenant_name, data_source_key, order_num, status, create_by, create_time, update_by, update_time, remark
     </sql>
     <sql id="batchInsertValues">
         #{item.tenantCode}
@@ -137,42 +133,35 @@
         #{item.updateBy},
         #{item.updateTime},
         #{item.remark}
-        ,
-        #{item.dataSourceId}
     </sql>
     <sql id="batchUpdateSet">
-        data_source_id = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.dataSourceId}
-        </foreach>
-        end,
-        tenant_code = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.tenantCode}
+        tenant_code = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.tenantCode}
     </foreach> else tenant_code end,
-        tenant_name = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.tenantName}
+        tenant_name = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.tenantName}
     </foreach> else tenant_name end,
-        data_source_key = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.dataSourceKey}
+        data_source_key = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.dataSourceKey}
     </foreach> else data_source_key end,
-        order_num = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.orderNum}
+        order_num = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.orderNum}
     </foreach> else order_num end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
+        status = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.status}
     </foreach> else status end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
+        update_by = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
+        update_time = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
+        remark = case tenant_id <foreach collection="list" item="item">
+        when #{item.tenantId} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="tenantId">
         insert into sys_tenant (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -181,9 +170,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_tenant set
         <include refid="batchUpdateSet"/>
-        where id in
+        where tenant_id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
+            #{item.tenantId}
         </foreach>
     </update>
 </mapper>

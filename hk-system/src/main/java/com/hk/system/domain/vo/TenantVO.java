@@ -18,7 +18,7 @@ public class TenantVO {
     /**
      * 租户标识。
      */
-    private Long id;
+    private Long tenantId;
 
     /**
      * 租户编码。
@@ -29,11 +29,6 @@ public class TenantVO {
      * 租户名称。
      */
     private String tenantName;
-
-    /**
-     * 数据源配置标识快照。
-     */
-    private Long dataSourceId;
 
     /**
      * 关联的数据源键。
@@ -74,5 +69,4 @@ public class TenantVO {
      * 备注信息。
      */
     private String remark;
-
 }

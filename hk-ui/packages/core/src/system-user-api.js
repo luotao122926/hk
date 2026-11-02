@@ -19,7 +19,7 @@ export function changeUserStatus(userId, status) {
     return request({
         path: '/system/user/changeStatus',
         method: 'PUT',
-        body: JSON.stringify({ id: userId, status })
+        body: JSON.stringify({ userId, status })
     });
 }
 export function getUserForm(userId) {
@@ -62,7 +62,7 @@ export function resetUserPassword(userId, password) {
     return request({
         path: '/system/user/resetPwd',
         method: 'PUT',
-        body: JSON.stringify({ id: userId, password })
+        body: JSON.stringify({ userId, password })
     });
 }
 export function getUserAuthRoles(userId) {

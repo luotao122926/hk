@@ -6,7 +6,7 @@ export type CalculationInputType = `${DataType.NUMBER | DataType.STRING | DataTy
 export type CalculationResultType = `${DataType.NUMBER | DataType.STRING | DataType.BOOLEAN}`
 
 export interface CalculationRuleInputDefinition {
-    id?: number | string
+    inputId?: number | string
     ruleId?: number | string
     inputName: string
     inputLabel: string
@@ -20,7 +20,7 @@ export interface CalculationRuleInputDefinition {
 }
 
 export interface CalculationRuleRow extends SystemAuditFields {
-    id?: number | string
+    ruleId?: number | string
     ruleCode: string
     ruleName: string
     expression: string

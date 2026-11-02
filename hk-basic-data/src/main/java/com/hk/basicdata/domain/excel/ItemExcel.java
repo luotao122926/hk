@@ -1,157 +1,114 @@
 package com.hk.basicdata.domain.excel;
 
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.enums.BooleanFlag;
-import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.ExcelEnumValue;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
-import com.hk.common.core.excel.converter.TextExcelConverter;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * 物料主数据导入导出模型。
  *
  * @author hk
- * @date 2026-10-26 17:00:00
+ * @date 2026-09-09 15:00:00
  */
 @Getter
 @Setter
 public class ItemExcel {
 
     /**
-     * 物料代码。
+     * 序号。
      */
-    @Excel(name = "物料代码", sort = 1)
-    private String itemCode;
+    @Excel(name = "物料编码", sort = 2)
+    private String materialCode;
 
     /**
      * 物料名称。
      */
-    @Excel(name = "物料名称", sort = 2)
-    private String itemName;
+    @Excel(name = "物料名称", sort = 3)
+    private String materialName;
 
     /**
-     * 产品组标识。
+     * 产品组编码。
      */
-    @Excel(name = "产品组标识", sort = 3)
-    private String productFamilyId;
+    @Excel(name = "产品组编码", sort = 5)
+    private String productGroupCode;
 
     /**
-     * 产品组编码快照。
+     * 制造属性。
      */
-    @Excel(name = "产品组编码")
-    private String productFamilyCode;
+    @Excel(name = "制造属性", sort = 7)
+    private String manufacturingEnabled;
 
     /**
-     * 产品组名称快照。
+     * 采购属性。
      */
-    @Excel(name = "产品组名称")
-    private String productFamilyName;
+    @Excel(name = "采购属性", sort = 8)
+    private String purchasingEnabled;
 
     /**
      * 物料类别。
      */
-    @Excel(name = "物料类别", sort = 4, converter = EnumExcelConverter.class)
-    private MaterialCategory itemCategory;
+    @Excel(name = "物料类别", converter = EnumExcelConverter.class,
+            args = {"com.hk.common.core.enums.MaterialCategory"}, sort = 9)
+    private String materialCategory;
 
     /**
-     * 计量单位编码。
+     * 计量单位。
      */
-    @Excel(name = "计量单位编码", sort = 5)
-    private String uom;
+    @Excel(name = "计量单位", sort = 10)
+    private String unit;
 
     /**
-     * 获取方式。
+     * 等级。
      */
-    @Excel(name = "获取方式", sort = 6, converter = EnumExcelConverter.class)
-    private ItemMakeOrBuy makeOrBuy;
+    @Excel(name = "等级", converter = NumericExcelConverter.class, sort = 11)
+    private Integer grade;
 
     /**
-     * 制造周期（天）。
+     * 包装类型。
      */
-    @Excel(name = "制造周期（天）", sort = 7, converter = NumericExcelConverter.class)
-    private Integer mfgLeadTimeDays;
+    @Excel(name = "制造周期", converter = NumericExcelConverter.class, sort = 13)
+    private Integer manufacturingCycle;
 
     /**
-     * 采购周期（天）。
+     * 制造周期。
      */
-    @Excel(name = "采购周期（天）", sort = 8, converter = NumericExcelConverter.class)
-    private Integer purLeadTimeDays;
+    @Excel(name = "采购周期", converter = NumericExcelConverter.class, sort = 14)
+    private Integer purchasingCycle;
 
     /**
-     * 维护有效期起。
+     * 自定义规格。
      */
-    @Excel(name = "维护有效期起", sort = 9, dateFormat = "yyyy-MM-dd")
-    private LocalDate maintainValidFrom;
+    @Excel(name = "自定义规格", sort = 16)
+    private String customSpecEnabled;
 
     /**
-     * 维护有效期止。
+     * 优先级。
      */
-    @Excel(name = "维护有效期止", sort = 10, dateFormat = "yyyy-MM-dd")
-    private LocalDate maintainValidTo;
+    @Excel(name = "优先级", converter = NumericExcelConverter.class, sort = 17)
+    private Integer priority;
 
     /**
-     * 替代标识。
+     * 有效期开始时间。
      */
-    @Excel(name = "替代标识", sort = 11, converter = EnumExcelConverter.class, enumClass = YesOrNo.class, enumValue = ExcelEnumValue.VALUE)
-    private String substituteFlag;
-
-    /**
-     * 保质期。
-     */
-    @Excel(name = "保质期", sort = 12)
-    private String shelfLife;
-
-    /**
-     * 虚拟件。
-     */
-    @Excel(name = "虚拟件", sort = 13, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
-    private Boolean phantomFlag;
-
-    /**
-     * 包装类型标识。
-     */
-    @Excel(name = "包装类型标识", sort = 14, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
-    private Boolean packagingFlag;
-
-    /**
-     * 关键物料。
-     */
-    @Excel(name = "关键物料", sort = 15, converter = EnumExcelConverter.class, enumClass = BooleanFlag.class)
-    private Boolean criticalItemFlag;
-
-    /**
-     * 过期成本率（元/件·天）。
-     */
-    @Excel(name = "过期成本率（元/件·天）", sort = 16, converter = TextExcelConverter.class)
-    private BigDecimal expiryCostRate;
-
-    /**
-     * 单位生产成本（元/件）。
-     */
-    @Excel(name = "单位生产成本（元/件）", sort = 17, converter = TextExcelConverter.class)
-    private BigDecimal unitCost;
+    @Excel(name = "有效期开始时间", dateFormat = "yyyy-MM-dd HH:mm:ss", sort = 18)
+    private LocalDateTime validStartTime;
 
     /**
      * 数据状态。
      */
-    @Excel(name = "数据状态", sort = 18, converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
+    @Excel(name = "状态", converter = EnumExcelConverter.class,
+            args = {"com.hk.common.core.enums.CommonStatus"}, sort = 20)
     private String status;
 
     /**
      * 备注。
      */
-    @Excel(name = "备注", sort = 19)
+    @Excel(name = "备注", sort = 21)
     private String remark;
-
 }
 
 

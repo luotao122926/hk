@@ -30,20 +30,20 @@ public interface ITenantService extends IService<Tenant> {
     List<Tenant> selectAccessibleTenants(Long userId);
 
     /**
-     * 仅根据租户编码校验唯一性，不排除当前记录。
+     * 校验租户编码是否唯一。
      *
-     * @param tenantCode 租户编码
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param tenant 租户信息
+     * @return 唯一时返回 true
      */
-    boolean checkTenantCodeUnique(String tenantCode);
+    boolean checkTenantCodeUnique(Tenant tenant);
 
     /**
-     * 仅根据数据源键校验唯一性，不排除当前记录。
+     * 校验数据源键是否只绑定一个租户。
      *
-     * @param dataSourceKey 数据源键
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param tenant 租户信息
+     * @return 唯一时返回 true
      */
-    boolean checkDataSourceKeyUnique(String dataSourceKey);
+    boolean checkDataSourceKeyUnique(Tenant tenant);
 
     /**
      * 删除租户并清理角色授权。

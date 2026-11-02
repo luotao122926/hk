@@ -67,6 +67,7 @@ onMounted(fetchRows)
             <th data-column-code="materialCode">物料编码</th>
             <th data-column-code="materialName">物料名称</th>
             <th data-column-code="quantity">数量</th>
+            <th data-column-code="virtualPart">虚拟件</th>
             <th data-column-code="version">版本号</th>
             <th data-column-code="status">状态</th>
             <th data-column-code="createTime">创建时间</th>
@@ -80,6 +81,7 @@ onMounted(fetchRows)
             <td>{{ row.materialCode }}</td>
             <td>{{ row.materialName }}</td>
             <td>{{ row.quantity }}</td>
+            <td>{{ row.virtualPart === '1' ? '是' : '否' }}</td>
             <td>{{ row.version }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'" class="bom-status">
               {{ row.status === '0' ? '启用' : '停用' }}

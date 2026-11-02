@@ -19,7 +19,7 @@ public class AlgorithmExecutionLogVO {
     /**
      * 执行日志主键。
      */
-    private Long id;
+    private Long executionId;
 
     /**
      * 本次执行选中的算法配置主键。

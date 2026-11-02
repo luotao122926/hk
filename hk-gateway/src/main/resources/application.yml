@@ -1,0 +1,128 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              lower-case-service-id: true
+              enabled: true
+          routes:
+            - id: auth
+              uri: lb://auth
+              predicates:
+                - Path=/auth/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-auth
+              uri: lb://auth
+              predicates:
+                - Path=/hk/api/auth/**
+              filters:
+                - StripPrefix=2
+            - id: system
+              uri: lb://system
+              predicates:
+                - Path=/system/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-system
+              uri: lb://system
+              predicates:
+                - Path=/hk/api/system/**
+              filters:
+                - StripPrefix=2
+            - id: job
+              uri: lb://job
+              predicates:
+                - Path=/job/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-job
+              uri: lb://job
+              predicates:
+                - Path=/hk/api/job/**
+              filters:
+                # job 服务控制器位于根路径（/jobinfo、/jobgroup、/api），去除 hk/api/job 三级前缀。
+                - StripPrefix=3
+            - id: basic-data
+              uri: lb://basic-data
+              predicates:
+                - Path=/basic-data/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-basic-data
+              uri: lb://basic-data
+              predicates:
+                - Path=/hk/api/basic-data/**
+              filters:
+                - StripPrefix=2
+            - id: demand
+              uri: lb://demand
+              predicates:
+                - Path=/demand/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-demand
+              uri: lb://demand
+              predicates:
+                - Path=/hk/api/demand/**
+              filters:
+                - StripPrefix=2
+            - id: algorithm
+              uri: lb://algorithm
+              predicates:
+                - Path=/algorithm/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-algorithm
+              uri: lb://algorithm
+              predicates:
+                - Path=/hk/api/algorithm/**
+              filters:
+                - StripPrefix=2
+            - id: integration
+              uri: lb://integration
+              predicates:
+                - Path=/integration/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-integration
+              uri: lb://integration
+              predicates:
+                - Path=/hk/api/integration/**
+              filters:
+                - StripPrefix=2
+            - id: workflow
+              uri: lb://workflow
+              predicates:
+                - Path=/workflow/**
+              filters:
+                - StripPrefix=1
+            - id: hk-api-workflow
+              uri: lb://workflow
+              predicates:
+                - Path=/hk/api/workflow/**
+              filters:
+                - StripPrefix=2
+
+security:
+  captcha:
+    enabled: true
+    type: math
+  xss:
+    enabled: true
+    excludeUrls:
+      - /system/notice
+  ignore:
+    whites:
+      - /auth/logout
+      - /auth/login
+      - /auth/register
+      - /*/v2/hk-api-docs
+      - /*/v3/hk-api-docs
+      - /csrf
+
+springdoc:
+  webjars:
+    prefix:

@@ -87,11 +87,11 @@ public class AlgorithmProcessExecutor {
         processBuilder.redirectOutput(context.getWorkspace().logPath().toFile());
         Process process = processBuilder.start();
         if (!executionService.markProcessStarted(
-                execution.getId(), execution.getWorkerId(), process.pid())) {
+                execution.getExecutionId(), execution.getWorkerId(), process.pid())) {
             process.destroyForcibly();
             throw new ServiceException("算法执行状态已变化，拒绝登记新进程");
         }
-        processRegistry.register(execution.getId(), process);
+        processRegistry.register(execution.getExecutionId(), process);
     }
 
 }

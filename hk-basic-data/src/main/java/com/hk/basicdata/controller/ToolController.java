@@ -16,7 +16,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 工具管理接口。
@@ -67,7 +66,7 @@ public class ToolController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
-        if (!toolService.checkToolCodeUnique(dto.getToolCode())) {
+        if (!toolService.checkToolCodeUnique(dto)) {
             return error("新增工具'" + tool.getToolName() + "'失败，工具代码已存在");
         }
         tool.setCreateBy(SecurityUtils.getUsername());
@@ -84,13 +83,7 @@ public class ToolController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ToolDTO dto) {
         Tool tool = toolConvert.toEntity(dto);
-        Tool original = dto.getId() == null ? null
-                : toolService.getById(dto.getId());
-        if (original == null) {
-            return error("待修改的数据不存在");
-        }
-        if (!Objects.equals(original.getToolCode(), dto.getToolCode())
-                && !toolService.checkToolCodeUnique(dto.getToolCode())) {
+        if (!toolService.checkToolCodeUnique(dto)) {
             return error("修改工具'" + tool.getToolName() + "'失败，工具代码已存在");
         }
         tool.setUpdateBy(SecurityUtils.getUsername());

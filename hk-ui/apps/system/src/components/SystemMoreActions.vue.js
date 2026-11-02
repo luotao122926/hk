@@ -1,5 +1,4 @@
-/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
-/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
+/// <reference types="C:/project/hk/hk-ui/node_modules/.vue-global-types/vue_3.5_0.d.ts" />
 import {
     computed,
     Fragment,
@@ -18,12 +17,10 @@ import {
     SYSTEM_BUTTON_ACCESS_KEY
 } from '../directives/systemButtonAccess';
 
-const {defineProps, defineSlots, withDefaults,} = {};
 const __VLS_props = withDefaults(defineProps(), {
     label: '更多操作'
 });
 const __VLS_slots = defineSlots();
-void __VLS_slots;
 const open = shallowRef(false);
 const menuStyle = shallowRef({});
 const triggerRef = useTemplateRef('trigger');
@@ -135,24 +132,19 @@ onUnmounted(() => {
     window.removeEventListener('resize', updatePosition);
     window.removeEventListener('scroll', updatePosition, true);
 });
+debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {
     label: '更多操作'
 };
-void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
+    ...{},
 };
+let __VLS_elements;
 let __VLS_components;
-let __VLS_intrinsics;
 let __VLS_directives;
-void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
-// @ts-ignore
-__VLS_withDotValue(hasVisibleItems, {});
-// @ts-ignore
-__VLS_withDotValue(open, {});
-void {};
 /** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
@@ -173,55 +165,64 @@ void {};
 ;
 /** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
 ;
-__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
+__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
     ...{class: "system-more-actions"},
 });
-/** @type {__VLS_StyleScopedClasses['system-more-actions']} */
-;
-if (hasVisibleItems.value) {
-    __VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
-        ...{onClick: (toggleMenu)},
+if (__VLS_ctx.hasVisibleItems) {
+    // @ts-ignore
+    [hasVisibleItems,];
+    __VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
+        ...{onClick: (__VLS_ctx.toggleMenu)},
         ref: "trigger",
-        'aria-expanded': (open.value),
+        'aria-expanded': (__VLS_ctx.open),
         'aria-label': (__VLS_ctx.label),
         title: (__VLS_ctx.label),
         'aria-haspopup': "menu",
         ...{class: "system-more-actions__trigger"},
         type: "button",
     });
-    /** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
+    /** @type {typeof __VLS_ctx.trigger} */
     ;
+    // @ts-ignore
+    [toggleMenu, open, label, label, trigger,];
 }
-let __VLS_0;
-/** @ts-ignore @type { | typeof __VLS_components.Teleport | typeof __VLS_components.Teleport} */
+const __VLS_0 = {}.Teleport;
+/** @type {[typeof __VLS_components.Teleport, typeof __VLS_components.Teleport, ]} */
+;
+// @ts-ignore
 Teleport;
 // @ts-ignore
-const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
-    // @ts-ignore
+const __VLS_1 = __VLS_asFunctionalComponent(__VLS_0, new __VLS_0({
     to: "body",
 }));
 const __VLS_2 = __VLS_1({
     to: "body",
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const {default: __VLS_5} = __VLS_nonNull(__VLS_3.slots);
-if (open.value && hasVisibleItems.value) {
-    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
-        ...{onClick: (handleMenuClick)},
+const {default: __VLS_4} = __VLS_3.slots;
+if (__VLS_ctx.open && __VLS_ctx.hasVisibleItems) {
+    // @ts-ignore
+    [hasVisibleItems, open,];
+    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+        ...{onClick: (__VLS_ctx.handleMenuClick)},
         ref: "menu",
         'aria-label': (__VLS_ctx.label),
-        ...{style: (__VLS_unwrap(menuStyle, {}))},
+        ...{style: (__VLS_ctx.menuStyle)},
         ...{class: "system-more-actions__menu"},
         role: "menu",
     });
-    /** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+    /** @type {typeof __VLS_ctx.menu} */
     ;
+    // @ts-ignore
+    [label, handleMenuClick, menuStyle, menu,];
     __VLS_asFunctionalSlot(__VLS_slots['default'])({});
 }
-// @ts-ignore
-[hasVisibleItems, hasVisibleItems, open, open, label, label, label, menuStyle,];
 var __VLS_3;
-// @ts-ignore
-[];
+/** @type {__VLS_StyleScopedClasses['system-more-actions']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__trigger']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-more-actions__menu']} */
+;
 const __VLS_base = (await import('vue')).defineComponent({
     __typeProps: {},
     props: {},

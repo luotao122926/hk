@@ -24,13 +24,12 @@ public interface IItemSubstituteService extends IService<ItemSubstitute> {
     List<ItemSubstituteVO> selectItemSubstituteList(ItemSubstituteDTO query);
 
     /**
-     * 仅根据主物料代码、替代物料代码校验唯一性，不排除当前记录。
+     * 校验替代关系是否唯一。
      *
-     * @param primaryItemCode    物料标识
-     * @param substituteItemCode 替代料标识
-     * @return 未存在相同唯一字段组合时返回 true
+     * @param dto 替代关系
+     * @return 唯一时返回 true
      */
-    boolean checkRelationUnique(String primaryItemCode, String substituteItemCode);
+    boolean checkRelationUnique(ItemSubstituteDTO dto);
 
     /**
      * 校验并补全原物料与替代料信息。

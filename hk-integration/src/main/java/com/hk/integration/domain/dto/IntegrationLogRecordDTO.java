@@ -35,24 +35,9 @@ public class IntegrationLogRecordDTO extends BaseDTO {
     private String channelCode;
 
     /**
-     * 第三方系统名称快照。
-     */
-    private String channelName;
-
-    /**
-     * 接口标识快照。
-     */
-    private Long apiId;
-
-    /**
      * 第三方接口编码。
      */
     private String apiCode;
-
-    /**
-     * 接口名称快照。
-     */
-    private String apiName;
 
     /**
      * 接口调用方向。
@@ -177,6 +162,4 @@ public class IntegrationLogRecordDTO extends BaseDTO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTimeEnd;
-
 }
-
