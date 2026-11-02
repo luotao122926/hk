@@ -14,6 +14,7 @@ import java.io.InputStream;
 @Setter
 @Getter
 public class FileDownloadResult {
+
     /**
      * 文件输入流。
      */

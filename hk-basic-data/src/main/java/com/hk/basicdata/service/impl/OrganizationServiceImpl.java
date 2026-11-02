@@ -8,16 +8,13 @@ import com.hk.basicdata.domain.vo.OrganizationVO;
 import com.hk.basicdata.mapper.OrganizationMapper;
 import com.hk.basicdata.service.IOrganizationService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * 组织信息服务实现。
@@ -53,7 +50,7 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      * 只补全一层上级，不递归加载祖先，避免循环关联。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows 已经过主查询权限过滤的列表数据
+     * @param rows           已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -62,30 +59,27 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
         if (rows == null || rows.isEmpty()) {
             return rows;
         }
-        Set<Long> ids = new LinkedHashSet<>();
+        Set<String> ids = new LinkedHashSet<>();
         for (OrganizationVO row : rows) {
-            if (row.getParentId() != null && row.getParentId() > 0L) {
-                ids.add(row.getParentId());
+            if (row.getParentOrgCode() != null && !row.getParentOrgCode().isBlank()) {
+                ids.add(row.getParentOrgCode());
             }
         }
-        List<Long> relatedIds = new ArrayList<>(ids);
-        Map<Long, OrganizationVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<Organization> related;
+        List<String> relatedIds = new ArrayList<>(ids);
+        Map<String, OrganizationVO> relatedById = new HashMap<>();
+        List<Organization> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(OrganizationMapper.class, "selectList",
-                        () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch)));
+                return queryWithDataPermission(OrganizationMapper.class, "selectList",
+                        () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch)));
             } else {
-                related = organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getId, batch));
+                return organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch));
             }
-            for (Organization record : related) {
-                relatedById.put(record.getId(), organizationConvert.toVo(record));
-            }
+        });
+        for (Organization record : related) {
+            relatedById.put(record.getOrgCode(), organizationConvert.toVo(record));
         }
         for (OrganizationVO row : rows) {
-            row.setParent(relatedById.get(row.getParentId()));
+            row.setParent(relatedById.get(row.getParentOrgCode()));
         }
         return rows;
     }
@@ -101,19 +95,14 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
     }
 
     /**
-     * 校验组织代码是否唯一。
+     * 仅根据组织代码校验唯一性，不排除当前记录。
      *
-     * @param dto 组织信息
-     * @return 唯一时返回 true
+     * @param orgCode 组织代码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkOrgCodeUnique(OrganizationDTO dto) {
-        Organization organization = organizationConvert.toEntity(dto);
-        Long organizationId = StringUtils.isNull(organization.getId()) ? -1L : organization.getId();
-        OrganizationVO source = organizationMapper.selectByOrgCode(organization.getOrgCode());
-        Organization existingOrganization = source == null ? null : organizationConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existingOrganization)
-                || existingOrganization.getId().longValue() == organizationId.longValue();
+    public boolean checkOrgCodeUnique(String orgCode) {
+        return organizationMapper.selectByOrgCode(orgCode) == null;
     }
 
     /**
@@ -123,26 +112,35 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      */
     @Override
     public void validateParent(Organization organization) {
-        Long parentId = organization.getParentId();
-        if (parentId == null || parentId == 0L) {
-            return;
+        List<Organization> records = organizationMapper.selectList(Wrappers.emptyWrapper());
+        Map<String, Organization> byCode = new HashMap<>();
+        for (Organization record : records) {
+            if (organization.getId() != null && organization.getId().equals(record.getId())) {
+                if (!record.getOrgCode().equalsIgnoreCase(organization.getOrgCode())) {
+                    boolean referenced = records.stream().anyMatch(row ->
+                            record.getOrgCode().equalsIgnoreCase(row.getParentOrgCode()));
+                    if (referenced) {
+                        throw new ServiceException("组织已被子组织引用，不能修改组织编码");
+                    }
+                }
+                continue;
+            }
+            byCode.put(record.getOrgCode().toLowerCase(Locale.ROOT), record);
         }
-        if (parentId.equals(organization.getId())) {
-            throw new ServiceException("上级组织不能选择当前组织");
-        }
-        Map<Long, Organization> organizationMap = organizationMapper.selectOrganizationOptions().stream()
-                .map(organizationConvert::toEntityFromVo)
-                .collect(Collectors.toMap(Organization::getId, Function.identity()));
-        Set<Long> visitedIds = new HashSet<>();
-        while (parentId != null && parentId != 0L) {
-            if (!visitedIds.add(parentId) || parentId.equals(organization.getId())) {
+        byCode.put(organization.getOrgCode().toLowerCase(Locale.ROOT), organization);
+        String parentCode = organization.getParentOrgCode();
+        Set<String> visited = new HashSet<>();
+        visited.add(organization.getOrgCode().toLowerCase(Locale.ROOT));
+        while (parentCode != null && !parentCode.isBlank()) {
+            String key = parentCode.toLowerCase(Locale.ROOT);
+            if (!visited.add(key)) {
                 throw new ServiceException("上级组织不能形成循环层级");
             }
-            Organization parent = organizationMap.get(parentId);
+            Organization parent = byCode.get(key);
             if (parent == null) {
                 throw new ServiceException("上级组织不存在");
             }
-            parentId = parent.getParentId();
+            parentCode = parent.getParentOrgCode();
         }
     }
 
@@ -167,4 +165,6 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
         }
         return removeBatchByIds(organizationIds) ? ids.length : 0;
     }
+
+
 }

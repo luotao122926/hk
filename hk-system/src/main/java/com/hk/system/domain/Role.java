@@ -1,13 +1,12 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.system.enums.DeptDataScope;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -25,12 +24,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_role")
 public class Role extends BaseEntity {
-    /**
-     * 角色ID
-     */
-    @Excel(name = "角色序号", converter = NumericExcelConverter.class)
-    @TableId(value = "role_id", type = IdType.AUTO)
-    private Long roleId;
 
     /**
      * 角色名称
@@ -58,7 +51,7 @@ public class Role extends BaseEntity {
     /**
      * 数据范围
      */
-    @Excel(name = "数据范围", converter = EnumExcelConverter.class, args = {"com.hk.common.core.enums.DeptDataScope"})
+    @Excel(name = "数据范围", converter = EnumExcelConverter.class, enumClass = DeptDataScope.class)
     private String dataScope;
 
     /**
@@ -72,12 +65,6 @@ public class Role extends BaseEntity {
     private boolean deptCheckStrictly;
 
     /**
-     * 角色状态
-     */
-    @Excel(name = "角色状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
-    private String status;
-
-    /**
      * 删除标志
      */
     private String delFlag;
@@ -88,22 +75,22 @@ public class Role extends BaseEntity {
     public Role() {
     }
 
-    public Role(Long roleId) {
-        this.roleId = roleId;
+    public Role(Long id) {
+        setId(id);
     }
 
-    public static boolean isAdmin(Long roleId) {
-        return roleId != null && 1L == roleId;
+    public static boolean isAdmin(Long id) {
+        return id != null && 1L == id;
     }
 
     public boolean isAdmin() {
-        return isAdmin(this.roleId);
+        return isAdmin(getId());
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("roleId", getRoleId())
+                .append("id", getId())
                 .append("roleName", getRoleName())
                 .append("roleKey", getRoleKey())
                 .append("roleSort", getRoleSort())
@@ -118,5 +105,15 @@ public class Role extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

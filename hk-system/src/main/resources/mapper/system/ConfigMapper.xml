@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.ConfigMapper">
     <resultMap type="com.hk.system.domain.Config" id="SysConfigResult">
-        <id property="configId" column="config_id"/>
+        <id property="id" column="id"/>
         <result property="configName" column="config_name"/>
         <result property="configKey" column="config_key"/>
         <result property="configValue" column="config_value"/>
@@ -16,7 +16,7 @@
     </resultMap>
 
     <sql id="configColumns">
-        config_id
+        id
         ,
                config_name,
                config_key,
@@ -31,8 +31,8 @@
 
     <sql id="sqlwhereSearch">
         <where>
-            <if test="configId != null">
-                and config_id = #{configId}
+            <if test="id != null">
+                and id = #{id}
             </if>
             <if test="configKey != null and configKey != ''">
                 and config_key = #{configKey}
@@ -52,8 +52,8 @@
         <include refid="configColumns"/>
         from sys_config
         <where>
-            <if test="configId != null">
-                and config_id = #{configId}
+            <if test="id != null">
+                and id = #{id}
             </if>
             <if test="configName != null and configName != ''">
                 and config_name like concat('%', #{configName}, '%')
@@ -100,30 +100,30 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        config_name = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.configName}
+        config_name = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configName}
     </foreach> else config_name end,
-        config_key = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.configKey}
+        config_key = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configKey}
     </foreach> else config_key end,
-        config_value = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.configValue}
+        config_value = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configValue}
     </foreach> else config_value end,
-        config_type = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.configType}
+        config_type = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configType}
     </foreach> else config_type end,
-        update_by = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.updateBy}
+        update_by = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.updateBy}
     </foreach> else update_by end,
-        update_time = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.updateTime}
+        update_time = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.updateTime}
     </foreach> else update_time end,
-        remark = case config_id <foreach collection="list" item="item">
-        when #{item.configId} then #{item.remark}
+        remark = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.remark}
     </foreach> else remark end
     </sql>
 
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="configId">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
         insert into sys_config (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -132,9 +132,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_config set
         <include refid="batchUpdateSet"/>
-        where config_id in
+        where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.configId}
+            #{item.id}
         </foreach>
     </update>
 </mapper>

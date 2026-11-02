@@ -33,71 +33,71 @@
         #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        status = case outbox_id
+        status = case id
         <foreach collection="list" item="item">
             <if test="item.status != null">
-                when #{item.outboxId} then #{item.status}
+                when #{item.id} then #{item.status}
             </if>
         </foreach>
         else status end,
-        retry_count = case outbox_id
+        retry_count = case id
         <foreach collection="list" item="item">
             <if test="item.retryCount != null">
-                when #{item.outboxId} then #{item.retryCount}
+                when #{item.id} then #{item.retryCount}
             </if>
         </foreach>
         else retry_count end,
-        error_message = case outbox_id
+        error_message = case id
         <foreach collection="list" item="item">
             <if test="item.errorMessage != null">
-                when #{item.outboxId} then #{item.errorMessage}
+                when #{item.id} then #{item.errorMessage}
             </if>
         </foreach>
         else error_message end,
-        consume_status = case outbox_id
+        consume_status = case id
         <foreach collection="list" item="item">
             <if test="item.consumeStatus != null">
-                when #{item.outboxId} then #{item.consumeStatus}
+                when #{item.id} then #{item.consumeStatus}
             </if>
         </foreach>
         else consume_status end,
-        consume_error_message = case outbox_id
+        consume_error_message = case id
         <foreach collection="list" item="item">
             <if test="item.consumeErrorMessage != null">
-                when #{item.outboxId} then #{item.consumeErrorMessage}
+                when #{item.id} then #{item.consumeErrorMessage}
             </if>
         </foreach>
         else consume_error_message end,
-        consumed_time = case outbox_id
+        consumed_time = case id
         <foreach collection="list" item="item">
             <if test="item.consumedTime != null">
-                when #{item.outboxId} then #{item.consumedTime}
+                when #{item.id} then #{item.consumedTime}
             </if>
         </foreach>
         else consumed_time end,
-        update_by = case outbox_id
+        update_by = case id
         <foreach collection="list" item="item">
             <if test="item.updateBy != null">
-                when #{item.outboxId} then #{item.updateBy}
+                when #{item.id} then #{item.updateBy}
             </if>
         </foreach>
         else update_by end,
-        update_time = case outbox_id
+        update_time = case id
         <foreach collection="list" item="item">
             <if test="item.updateTime != null">
-                when #{item.outboxId} then #{item.updateTime}
+                when #{item.id} then #{item.updateTime}
             </if>
         </foreach>
         else update_time end,
-        remark = case outbox_id
+        remark = case id
         <foreach collection="list" item="item">
             <if test="item.remark != null">
-                when #{item.outboxId} then #{item.remark}
+                when #{item.id} then #{item.remark}
             </if>
         </foreach>
         else remark end
     </sql>
-    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="outboxId">
+    <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
         insert into sys_message_outbox (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -106,9 +106,9 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_message_outbox set
         <include refid="batchUpdateSet"/>
-        where outbox_id in
+        where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.outboxId}
+            #{item.id}
         </foreach>
     </update>
 </mapper>

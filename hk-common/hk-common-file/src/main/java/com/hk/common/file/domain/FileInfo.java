@@ -12,6 +12,7 @@ import lombok.Setter;
 @Setter
 @Getter
 public class FileInfo {
+
     /**
      * 文件存储唯一标识。
      */

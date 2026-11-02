@@ -12,6 +12,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AlgorithmInputBase {
+
     /**
      * 算法执行日志主键。
      */

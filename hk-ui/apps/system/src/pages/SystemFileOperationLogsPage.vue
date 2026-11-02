@@ -19,7 +19,7 @@ function hasColumn(code: string) {
 }
 
 function statusLabel(value?: string) {
-  return String(value || '').toUpperCase() === 'SUCCESS' ? '成功' : String(value || '').toUpperCase() === 'FAILED' ? '失败' : value || '-'
+  return String(value || '').toUpperCase() === 'SUCCESS' ? '成功' : String(value || '').toUpperCase() === 'FAILURE' ? '失败' : value || '-'
 }
 
 function operationLabel(value?: string) {
@@ -88,13 +88,12 @@ onMounted(fetchLogs)
               <th v-if="hasColumn('totalCount')" data-column-code="totalCount">总数量</th>
               <th v-if="hasColumn('successCount')" data-column-code="successCount">成功数量</th>
               <th v-if="hasColumn('errorCount')" data-column-code="errorCount">失败数量</th>
-              <th v-if="hasColumn('operName')" data-column-code="operName">操作人</th>
               <th v-if="hasColumn('costTime')" data-column-code="costTime">耗时</th>
               <SystemAuditTableColumns mode="header"/>
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.fileLogId">
+            <tr v-for="row in rows" :key="row.id">
               <td v-if="hasColumn('businessType')">{{ row.businessType || '-' }}</td>
               <td v-if="hasColumn('operationType')">{{ operationLabel(row.operationType) }}</td>
               <td v-if="hasColumn('status')">{{ statusLabel(row.status) }}</td>
@@ -105,7 +104,6 @@ onMounted(fetchLogs)
               <td v-if="hasColumn('totalCount')">{{ row.totalCount ?? '-' }}</td>
               <td v-if="hasColumn('successCount')">{{ row.successCount ?? '-' }}</td>
               <td v-if="hasColumn('errorCount')">{{ row.errorCount ?? '-' }}</td>
-              <td v-if="hasColumn('operName')">{{ row.operName || '-' }}</td>
               <td v-if="hasColumn('costTime')">{{ row.costTime ?? 0 }} ms</td>
               <SystemAuditTableColumns :row="row" mode="cells"/>
             </tr>

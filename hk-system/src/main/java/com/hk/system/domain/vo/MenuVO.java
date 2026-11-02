@@ -20,7 +20,7 @@ public class MenuVO extends BaseVO {
     /**
      * 菜单ID
      */
-    private Long menuId;
+    private Long id;
 
     /**
      * 菜单名称
@@ -31,6 +31,11 @@ public class MenuVO extends BaseVO {
      * 父菜单ID
      */
     private Long parentId;
+
+    /**
+     * 上级菜单名称快照。
+     */
+    private String parentMenuName;
 
     /**
      * 上级菜单。

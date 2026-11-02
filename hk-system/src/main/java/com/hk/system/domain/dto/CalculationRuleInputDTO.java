@@ -1,5 +1,7 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
@@ -18,12 +20,22 @@ public class CalculationRuleInputDTO extends BaseDTO {
     /**
      * 输入参数标识。
      */
-    private Long inputId;
+    private Long id;
 
     /**
      * 所属计算规则标识。
      */
     private Long ruleId;
+
+    /**
+     * 计算规则编码快照。
+     */
+    private String ruleCode;
+
+    /**
+     * 计算规则名称快照。
+     */
+    private String ruleName;
 
     /**
      * 表达式变量名。
@@ -68,4 +80,15 @@ public class CalculationRuleInputDTO extends BaseDTO {
      * 参数显示顺序。
      */
     private Integer orderNum;
+
+    /**
+     * 获取通用启停状态，空值由业务默认值或必填约束处理。
+     *
+     * @return 启停状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

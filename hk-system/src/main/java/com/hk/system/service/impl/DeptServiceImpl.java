@@ -1,13 +1,14 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.api.domain.vo.DeptVO;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.domain.vo.DeptVO;
 import com.hk.system.domain.Dept;
 import com.hk.system.domain.Role;
 import com.hk.system.domain.vo.TreeSelect;
@@ -69,7 +70,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     @Override
     public List<Dept> buildDeptTree(List<Dept> depts) {
         List<Dept> returnList = new ArrayList<>();
-        List<Long> tempList = depts.stream().map(Dept::getDeptId).collect(Collectors.toList());
+        List<Long> tempList = depts.stream().map(Dept::getId).collect(Collectors.toList());
         for (Dept dept : depts) {
             // 如果是顶级节点, 遍历该父节点的所有子节点
             if (!tempList.contains(dept.getParentId())) {
@@ -91,7 +92,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
      */
     @Override
     public List<TreeSelect> buildDeptTreeSelect(List<Dept> depts) {
-        List<Long> ids = depts.stream().map(Dept::getDeptId).toList();
+        List<Long> ids = depts.stream().map(Dept::getId).toList();
         return depts.stream()
                 .filter(dept -> !ids.contains(dept.getParentId()))
                 .map(dept -> buildDeptTreeNode(dept, depts))
@@ -157,22 +158,15 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     }
 
     /**
-     * 按父节点校验部门名称唯一性，未指定父节点时按顶级部门处理。
+     * 仅根据部门名称、父节点标识校验唯一性，不排除当前记录。
      *
-     * @param dept 部门信息
-     * @return 结果
+     * @param deptName 部门名称
+     * @param parentId 父节点标识
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkDeptNameUnique(Dept dept) {
-        if (dept.getParentId() == null) {
-            dept.setParentId(UserConstants.DEPT_ROOT_ID);
-        }
-        Long deptId = StringUtils.isNull(dept.getDeptId()) ? -1L : dept.getDeptId();
-        Dept info = deptMapper.checkDeptNameUnique(dept.getDeptName(), dept.getParentId());
-        if (StringUtils.isNotNull(info) && info.getDeptId().longValue() != deptId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkDeptNameUnique(String deptName, Long parentId) {
+        return deptMapper.checkDeptNameUnique(deptName, parentId == null ? UserConstants.DEPT_ROOT_ID : parentId) == null;
     }
 
     /**
@@ -184,7 +178,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     public void checkDeptDataScope(Long deptId) {
         if (!SecurityUtils.isAdmin() && StringUtils.isNotNull(deptId)) {
             Dept dept = new Dept();
-            dept.setDeptId(deptId);
+            dept.setId(deptId);
             List<Dept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
             if (StringUtils.isEmpty(depts)) {
                 throw new ServiceException("没有权限访问部门数据！");
@@ -211,7 +205,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
             if (info == null) {
                 throw new ServiceException("上级部门不存在，请重新选择");
             }
-            if (!UserConstants.DEPT_NORMAL.equals(info.getStatus())) {
+            if (!CommonStatus.ENABLED.getCode().equals(info.getStatus())) {
                 throw new ServiceException("部门停用，不允许新增");
             }
             dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
@@ -229,15 +223,15 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     @Transactional(rollbackFor = Exception.class)
     public int updateDept(Dept dept) {
         Dept newParentDept = deptMapper.selectById(dept.getParentId());
-        Dept oldDept = deptMapper.selectById(dept.getDeptId());
+        Dept oldDept = deptMapper.selectById(dept.getId());
         if (StringUtils.isNotNull(newParentDept) && StringUtils.isNotNull(oldDept)) {
-            String newAncestors = newParentDept.getAncestors() + "," + newParentDept.getDeptId();
+            String newAncestors = newParentDept.getAncestors() + "," + newParentDept.getId();
             String oldAncestors = oldDept.getAncestors();
             dept.setAncestors(newAncestors);
-            updateDeptChildren(dept.getDeptId(), newAncestors, oldAncestors);
+            updateDeptChildren(dept.getId(), newAncestors, oldAncestors);
         }
         int result = deptMapper.updateById(dept);
-        if (UserConstants.DEPT_NORMAL.equals(dept.getStatus()) && StringUtils.isNotEmpty(dept.getAncestors())
+        if (CommonStatus.ENABLED.getCode().equals(dept.getStatus()) && StringUtils.isNotEmpty(dept.getAncestors())
                 && !StringUtils.equals("0", dept.getAncestors())) {
             /**
              * 启用部门时同步启用其所有上级部门。
@@ -278,7 +272,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
         try {
             for (int i = 0; i < deptIds.length; i++) {
                 Dept dept = new Dept();
-                dept.setDeptId(Convert.toLong(deptIds[i]));
+                dept.setId(Convert.toLong(deptIds[i]));
                 dept.setOrderNum(Convert.toInt(orderNums[i]));
                 deptMapper.updateDeptSort(dept);
             }
@@ -320,7 +314,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
         Iterator<Dept> it = list.iterator();
         while (it.hasNext()) {
             Dept n = (Dept) it.next();
-            if (StringUtils.isNotNull(n.getParentId()) && n.getParentId().longValue() == t.getDeptId().longValue()) {
+            if (StringUtils.isNotNull(n.getParentId()) && n.getParentId().longValue() == t.getId().longValue()) {
                 tlist.add(n);
             }
         }
@@ -330,9 +324,11 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     private TreeSelect buildDeptTreeNode(Dept dept, List<Dept> depts) {
         TreeSelect node = new TreeSelect(dept);
         node.setChildren(depts.stream()
-                .filter(child -> dept.getDeptId().equals(child.getParentId()))
+                .filter(child -> dept.getId().equals(child.getParentId()))
                 .map(child -> buildDeptTreeNode(child, depts))
                 .toList());
         return node;
     }
+
+
 }

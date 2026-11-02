@@ -106,7 +106,7 @@ export async function getInfo(options: {
         }
     }
     setUserProfile(response.user)
-    setPermissionResourceSnapshot(response.permissionResource, response.user.userId)
+    setPermissionResourceSnapshot(response.permissionResource, response.user.id)
     return response
 }
 

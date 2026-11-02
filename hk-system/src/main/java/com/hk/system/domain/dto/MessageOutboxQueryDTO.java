@@ -13,6 +13,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class MessageOutboxQueryDTO extends BaseDTO {
+
     /**
      * 消息唯一标识。
      */

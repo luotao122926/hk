@@ -1,8 +1,6 @@
 package com.hk.integration.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.integration.enums.IntegrationAuthType;
@@ -21,14 +19,8 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName("sys_integration_auth")
+@TableName(value = "sys_integration_auth", excludeProperty = {"status"})
 public class IntegrationAuthDefinition extends BaseEntity {
-
-    /**
-     * 第三方接口鉴权配置标识。
-     */
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
-    private Long id;
 
     /**
      * 第三方系统编码。

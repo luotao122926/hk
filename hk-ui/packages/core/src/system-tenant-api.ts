@@ -11,7 +11,7 @@ export interface TenantListQuery {
 }
 
 export interface TenantRow extends SystemAuditFields {
-    tenantId?: number | string
+    id?: number | string
     tenantCode: string
     tenantName: string
     dataSourceKey: string

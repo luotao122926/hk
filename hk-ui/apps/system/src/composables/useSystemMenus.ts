@@ -27,7 +27,7 @@ interface MenuViewRow {
 
 function createEmptyMenu(parentId: string | number = 0, systemId: string | number = ''): MenuMutationPayload {
     return {
-        menuId: undefined,
+        id: undefined,
         systemId,
         parentId,
         menuName: '',
@@ -162,7 +162,7 @@ export function useSystemMenus() {
         await loadOptions()
         formTitle.value = '新增菜单'
         await Promise.all([loadParentOptions(query.systemId), loadPageOptions()])
-        formModel.value = createEmptyMenu(parent?.menuId || 0, query.systemId)
+        formModel.value = createEmptyMenu(parent?.id || 0, query.systemId)
         formOpen.value = true
     }
 
@@ -199,7 +199,7 @@ export function useSystemMenus() {
                 throw new Error('请输入路由地址')
             }
 
-            if (payload.menuId) {
+            if (payload.id) {
                 await updateMenu(payload)
             } else {
                 await createMenu(payload)
@@ -227,7 +227,7 @@ export function useSystemMenus() {
     }
 
     async function submitCopy(targetSystemId: string | number) {
-        const menuId = copySource.value?.menuId
+        const menuId = copySource.value?.id
         if (!menuId || !copySourceSystemId.value) {
             copyErrorMessage.value = '缺少来源菜单或来源系统'
             return

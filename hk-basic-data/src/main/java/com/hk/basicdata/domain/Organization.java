@@ -1,8 +1,8 @@
 package com.hk.basicdata.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,14 +15,8 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("organization")
+@TableName("production_org")
 public class Organization extends BaseEntity {
-
-    /**
-     * 组织标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 组织代码。
@@ -35,12 +29,33 @@ public class Organization extends BaseEntity {
     private String orgName;
 
     /**
-     * 上级组织标识，0表示根组织。
+     * 上级组织标识快照。
      */
-    private Long parentId;
+    private Long parentOrgId;
 
     /**
-     * 启用状态，0表示启用，1表示停用。
+     * 上级组织编码，空值表示根组织。
      */
-    private String status;
+    private String parentOrgCode;
+
+    /**
+     * 上级组织名称快照。
+     */
+    private String parentOrgName;
+
+    /**
+     * 组织层级，取值为1至99。
+     */
+    private Integer orgLevel;
+
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

@@ -58,20 +58,20 @@ services:
       - ./runtime/basic-data/logs:/app/logs
       - ./runtime/basic-data/work:/app/work
       - ./runtime/basic-data/files:/app/files
-  demand:
+  mps:
     <<: *backend
-    image: hk/demand:${IMAGE_TAG:-latest}
+    image: hk/mps:${IMAGE_TAG:-latest}
     build:
       context: ..
-      dockerfile: deploy/backend/demand/Dockerfile
+      dockerfile: deploy/backend/mps/Dockerfile
     environment:
       <<: *environment
       PORT: "8208"
     volumes:
-      - ./backend/demand/config:/app/config:ro
-      - ./runtime/demand/logs:/app/logs
-      - ./runtime/demand/work:/app/work
-      - ./runtime/demand/files:/app/files
+      - ./backend/mps/config:/app/config:ro
+      - ./runtime/mps/logs:/app/logs
+      - ./runtime/mps/work:/app/work
+      - ./runtime/mps/files:/app/files
   algorithm:
     <<: *backend
     image: hk/algorithm:${IMAGE_TAG:-latest}
@@ -100,34 +100,6 @@ services:
       - ./runtime/integration/logs:/app/logs
       - ./runtime/integration/work:/app/work
       - ./runtime/integration/files:/app/files
-  job:
-    <<: *backend
-    image: hk/job:${IMAGE_TAG:-latest}
-    build:
-      context: ..
-      dockerfile: deploy/backend/job/Dockerfile
-    environment:
-      <<: *environment
-      PORT: "8205"
-    volumes:
-      - ./backend/job/config:/app/config:ro
-      - ./runtime/job/logs:/app/logs
-      - ./runtime/job/work:/app/work
-      - ./runtime/job/files:/app/files
-  workflow:
-    <<: *backend
-    image: hk/workflow:${IMAGE_TAG:-latest}
-    build:
-      context: ..
-      dockerfile: deploy/backend/workflow/Dockerfile
-    environment:
-      <<: *environment
-      PORT: "8207"
-    volumes:
-      - ./backend/workflow/config:/app/config:ro
-      - ./runtime/workflow/logs:/app/logs
-      - ./runtime/workflow/work:/app/work
-      - ./runtime/workflow/files:/app/files
   gateway:
     <<: *backend
     image: hk/gateway:${IMAGE_TAG:-latest}

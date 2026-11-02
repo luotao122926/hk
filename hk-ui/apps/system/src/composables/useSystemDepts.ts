@@ -24,7 +24,7 @@ interface DeptViewRow {
 
 function createEmptyDept(parentId: string | number = 0): DeptRow {
     return {
-        deptId: undefined,
+        id: undefined,
         parentId,
         deptName: '',
         orderNum: 0,
@@ -38,7 +38,7 @@ function createEmptyDept(parentId: string | number = 0): DeptRow {
 function flattenOptions(nodes: Array<DeptRow | DeptTreeNode>, level = 0): ParentOption[] {
     return nodes.flatMap((node) => {
         const prefix = level > 0 ? `${'  '.repeat(level)}- ` : ''
-        const value = 'id' in node ? node.id : node.deptId || 0
+        const value = node.id || 0
         const label = 'label' in node ? node.label : node.deptName
         return [
             {value, label: `${prefix}${label}`},
@@ -57,7 +57,7 @@ function flattenRows(nodes: DeptRow[], level = 0): DeptViewRow[] {
 function collectSortPayload(nodes: DeptRow[]): DeptRow[] {
     return nodes.flatMap((node) => [
         {
-            deptId: node.deptId,
+            id: node.id,
             orderNum: node.orderNum
         } as DeptRow,
         ...collectSortPayload(node.children || [])
@@ -120,7 +120,7 @@ export function useSystemDepts() {
     async function openCreateForm(parent?: DeptRow) {
         formTitle.value = '新增部门'
         await loadParentOptions('create')
-        formModel.value = createEmptyDept(parent?.deptId || 0)
+        formModel.value = createEmptyDept(parent?.id || 0)
         formOpen.value = true
     }
 
@@ -147,7 +147,7 @@ export function useSystemDepts() {
             if (payload.orderNum === undefined || payload.orderNum === null) {
                 throw new Error('请输入显示顺序')
             }
-            if (payload.deptId) {
+            if (payload.id) {
                 await updateDept(payload)
             } else {
                 await createDept(payload)

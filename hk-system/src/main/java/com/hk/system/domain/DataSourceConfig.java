@@ -1,9 +1,9 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,12 +18,6 @@ import lombok.Setter;
 @Setter
 @TableName("sys_data_source_config")
 public class DataSourceConfig extends BaseEntity {
-
-    /**
-     * 配置标识。
-     */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     /**
      * 动态数据源键。
@@ -67,7 +61,13 @@ public class DataSourceConfig extends BaseEntity {
     private Integer maxWait;
 
     /**
-     * 启用状态，0表示正常，1表示停用。
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
      */
-    private String status;
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

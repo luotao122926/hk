@@ -1,11 +1,11 @@
 package com.hk.common.core.excel.importer.service;
 
-import com.baomidou.mybatisplus.core.metadata.TableInfo;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.excel.converter.ExcelModelMapper;
 import com.hk.common.core.excel.export.ExportStrategy;
 import com.hk.common.core.excel.importer.model.ImportResult;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
@@ -17,12 +17,12 @@ import com.hk.common.core.excel.processor.UseExcelProcessor;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.bean.BeanValidators;
+import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Validator;
-import org.springframework.beans.BeanWrapperImpl;
-import org.springframework.stereotype.Service;
+import org.springframework.core.ResolvableType;
+import org.springframework.util.ClassUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,19 +30,50 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.*;
+import java.util.function.Function;
 
 /**
  * 公共 Excel 导入导出抽象服务。
+ * 由具体业务子类注册为 Spring Bean，并通过构造方法传入业务服务。
  *
  * @param <E> Excel导入导出模型类型
- * @param <P> 数据库持久化实体类型
- * @param <M> 数据库实体服务类型
+ * @param <P> 继承基础实体的数据库持久化实体类型
  * @author hk
- * @date 2026-08-26 16:44:59
+ * @date 2026-10-30 10:30:00
  */
-@Service
-public abstract class AbstractExcelService<E, P, M extends IService<P>>
-        implements ImportStrategy<E>, ExportStrategy<E> {
+public abstract class AbstractExcelService<E, P extends BaseEntity> implements ImportStrategy<E>, ExportStrategy<E> {
+
+    /**
+     * 当前导入批次统一使用的重复校验索引名称。
+     */
+    private static final String BATCH_UNIQUE_CACHE_KEY = "batch_unique";
+
+    private final IService<P> service;
+
+    /**
+     * 业务实体到字段校验对象的转换方法，未注册时直接校验实体。
+     */
+    private final Function<P, ?> validationMapper;
+
+    /**
+     * 导入导出业务编码。
+     */
+    private final String businessType;
+
+    /**
+     * 导入导出工作表名称。
+     */
+    private final String sheetName;
+
+    /**
+     * 从业务泛型解析并缓存的 Excel 模型类型。
+     */
+    private final Class<E> entityClass;
+
+    /**
+     * 从业务泛型解析并缓存的数据库实体类型。
+     */
+    private final Class<P> persistenceClass;
 
     @Resource
     protected Validator validator;
@@ -54,34 +85,106 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
     private List<ExcelProcessor> excelProcessors;
 
     /**
+     * 注册业务服务和工作表信息，并一次性解析实际业务泛型。
+     *
+     * @param service 业务实体服务
+     * @param businessType 导入导出业务编码
+     * @param sheetName 工作表名称
+     * @throws NullPointerException 业务服务为空时抛出
+     * @throws IllegalArgumentException 业务信息为空或泛型类型未明确时抛出
+     */
+    protected AbstractExcelService(IService<P> service, String businessType, String sheetName) {
+        this(service, businessType, sheetName, null);
+    }
+
+    /**
+     * 注册业务信息及现有 Convert 的 DTO 转换方法，复用请求字段约束进行导入校验。
+     *
+     * @param service 业务实体服务
+     * @param businessType 导入导出业务编码
+     * @param sheetName 工作表名称
+     * @param validationMapper 字段校验对象转换方法，未注册时直接校验实体
+     * @throws NullPointerException 业务服务为空时抛出
+     * @throws IllegalArgumentException 业务信息为空或泛型类型未明确时抛出
+     */
+    protected AbstractExcelService(IService<P> service, String businessType, String sheetName,
+                                   Function<P, ?> validationMapper) {
+        this.service = Objects.requireNonNull(service, "Excel业务服务不能为空");
+        this.validationMapper = validationMapper;
+        if (!StringUtils.hasText(businessType) || !StringUtils.hasText(sheetName)) {
+            throw new IllegalArgumentException("Excel业务编码和工作表名称不能为空");
+        }
+        this.businessType = businessType;
+        this.sheetName = sheetName;
+        ResolvableType type = ResolvableType.forClass(ClassUtils.getUserClass(getClass()))
+                .as(AbstractExcelService.class);
+        Class<?> excelType = type.getGeneric(0).resolve();
+        Class<?> persistenceType = type.getGeneric(1).resolve();
+        if (excelType == null || persistenceType == null
+                || excelType == Object.class || persistenceType == Object.class) {
+            throw new IllegalArgumentException("Excel业务必须明确模型与持久化实体泛型：" + getClass().getName());
+        }
+        this.entityClass = (Class<E>) excelType;
+        this.persistenceClass = (Class<P>) persistenceType;
+    }
+
+    /**
      * 获取业务实体服务。
      *
      * @return 业务实体服务
      */
-    protected abstract M getService();
+    protected IService<P> getService() {
+        return service;
+    }
 
     /**
-     * 将Excel模型转换为持久化实体。
+     * 获取构造时注册的业务编码。
+     *
+     * @return 业务编码
+     */
+    @Override
+    public String getBusinessType() {
+        return businessType;
+    }
+
+    /**
+     * 获取构造时注册的工作表名称。
+     *
+     * @return 工作表名称
+     */
+    @Override
+    public String getSheetName() {
+        return sheetName;
+    }
+
+    /**
+     * 默认复制同名兼容属性，特殊字段映射由业务子类按需重写。
      *
      * @param source Excel模型
      * @return 持久化实体
      */
-    protected abstract P convertToPersistence(E source);
+    protected P convertToPersistence(E source) {
+        return ExcelModelMapper.map(source, getPersistenceClass());
+    }
 
     /**
-     * 将持久化实体转换为Excel模型。
+     * 默认复制持久化实体的同名兼容属性，特殊导出映射由业务子类按需重写。
      *
      * @param source 持久化实体
      * @return Excel模型
      */
-    protected abstract E convertToExcel(P source);
+    protected E convertToExcel(P source) {
+        return ExcelModelMapper.map(source, getEntityClass());
+    }
 
     /**
      * 获取持久化实体类型。
      *
      * @return 持久化实体类型
      */
-    protected abstract Class<P> getPersistenceClass();
+    protected Class<P> getPersistenceClass() {
+        return persistenceClass;
+    }
 
     /**
      * 查询数据库导出数据。
@@ -97,7 +200,9 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @return Excel模型类型
      */
     @Override
-    public abstract Class<E> getEntityClass();
+    public Class<E> getEntityClass() {
+        return entityClass;
+    }
 
     /**
      * 查询并转换导出数据。
@@ -114,13 +219,35 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
     }
 
     /**
-     * 字段合法性校验
+     * 统一校验实体及 DTO 字段约束，注册 DTO 转换时为空启停状态填充启用值。
+     * 子类仅在存在额外业务规则时重写，并调用父类实现。
      *
      * @param item    导入数据
      * @param context 校验上下文
      * @param errors  错误列表
      */
     protected void validateFieldLegal(P item, ImportValidationContext<P> context, List<String> errors) {
+        if (validationMapper != null && (item.getStatus() == null || item.getStatus().isBlank())) {
+            item.setStatus(CommonStatus.ENABLED.getCode());
+        }
+        Set<String> messages = new LinkedHashSet<>();
+        validator.validate(item).forEach(violation -> messages.add(violation.getMessage()));
+        if (validationMapper != null) {
+            validator.validate(validationMapper.apply(item))
+                    .forEach(violation -> messages.add(violation.getMessage()));
+        }
+        errors.addAll(messages);
+    }
+
+    /**
+     * 规范化导入业务编码，忽略尾部空白及大小写，空值统一为空字符串。
+     * 只用于索引比较，不改变实际业务字段。
+     *
+     * @param value 原始编码
+     * @return 规范化编码
+     */
+    protected String normalize(String value) {
+        return value == null ? "" : value.stripTrailing().toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -140,17 +267,64 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param context 导入校验上下文
      * @param errors  当前行错误集合
      */
-    protected void validateBatchUnique(P item, ImportValidationContext<P> context, List<String> errors) {
+    protected final void validateBatchUnique(P item, ImportValidationContext<P> context, List<String> errors) {
+        Object uniqueValue = getBatchUniqueValue(item, context);
+        if (uniqueValue == null || String.valueOf(uniqueValue).isEmpty()) {
+            return;
+        }
+        Map<Object, Integer> uniqueCache = context.getUniqueCache(BATCH_UNIQUE_CACHE_KEY);
+        Integer firstRowNum = uniqueCache.putIfAbsent(uniqueValue, context.rowNum());
+        if (firstRowNum != null) {
+            errors.add(getBatchUniqueLabel() + "重复，首次出现于第" + firstRowNum + "行");
+        }
     }
 
     /**
-     * 数据唯一性校验
+     * 提供业务唯一性校验值，默认不启用批内重复校验。
+     *
+     * @param item    导入实体
+     * @param context 当前批次上下文
+     * @return 校验值，不参与校验时为空
+     */
+    protected Object getBatchUniqueValue(P item, ImportValidationContext<P> context) {
+        return null;
+    }
+
+    /**
+     * 提供重复错误中的业务字段名称。
+     *
+     * @return 唯一性规则名称
+     */
+    protected String getBatchUniqueLabel() {
+        return "数据";
+    }
+
+    /**
+     * 根据业务唯一键和字符串主键缓存校验已有记录，支持更新时回填统一主键。
+     * 完整历史对象或特殊更新规则由业务子类按需重写。
      *
      * @param item    导入数据
      * @param context 校验上下文
      * @param errors  错误列表
      */
     protected void validateUniqueness(P item, ImportValidationContext<P> context, List<String> errors) {
+        if (item == null) {
+            return;
+        }
+        Object uniqueValue = getBatchUniqueValue(item, context);
+        if (uniqueValue == null || String.valueOf(uniqueValue).isEmpty()) {
+            return;
+        }
+        String id = context.getCache(ImportValidationContext.EXISTING, String.class)
+                .get(String.valueOf(uniqueValue));
+        if (id == null) {
+            return;
+        }
+        if (context.updateSupport()) {
+            item.setId(Long.valueOf(id));
+        } else {
+            errors.add(getBatchUniqueLabel() + "已存在");
+        }
     }
 
     /**
@@ -159,13 +333,9 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * <p>子类应在此处一次性加载唯一性和外键校验所需的数据，逐行校验阶段只允许读取上下文，
      * 不应再次访问数据库。</p>
      *
-     * @param dataList      导入数据集合
-     * @param updateSupport 是否支持更新
-     * @param operName      操作人
-     * @param attributes    批次共享属性
+     * @param context 父类为本次导入创建的上下文，无预加载需求时无需重写
      */
-    protected void prepareValidation(List<P> dataList, boolean updateSupport, String operName,
-                                     Map<String, Object> attributes) {
+    protected void prepareValidation(ImportValidationContext<P> context) {
     }
 
     /**
@@ -208,6 +378,7 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
     /**
      * 直接导入已经由文件或其他数据源转换完成的实体集合。
      *
+     * @param excelData Excel模型集合
      * @param updateSupport 是否支持更新
      * @param operName      操作人
      * @return 导入结果
@@ -239,26 +410,22 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
         result.setErrorCount(0);
 
         StringBuilder errorBuilder = new StringBuilder();
-        Map<String, Object> sharedAttributes = new HashMap<>();
-        prepareValidation(dataList, updateSupport, operName, sharedAttributes);
+        ImportValidationContext<P> validationData =
+                new ImportValidationContext<>(0, updateSupport, operName, dataList);
+        prepareValidation(validationData);
         List<P> validData = new ArrayList<>();
         for (int i = 0; i < dataList.size(); i++) {
             P item = dataList.get(i);
             int rowNum = i + 2;
             ImportValidationContext<P> context =
-                    new ImportValidationContext<>(rowNum, updateSupport, operName, dataList, sharedAttributes);
+                    new ImportValidationContext<>(rowNum, updateSupport, operName, dataList, validationData);
             List<String> errors = new ArrayList<>();
             if (item == null) {
                 errors.add("导入实体不能为空");
             } else {
-                try {
-                    BeanValidators.validateWithException(validator, item);
-                } catch (Exception ex) {
-                    errors.add(resolveErrorMessage(ex));
-                }
-                validateFieldLegal(item, context, errors);
                 validateBatchUnique(item, context, errors);
                 validateForeignKey(item, context, errors);
+                validateFieldLegal(item, context, errors);
                 validateUniqueness(item, context, errors);
             }
             if (!errors.isEmpty()) {
@@ -336,15 +503,10 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param operName      操作人
      */
     protected void saveData(List<P> dataList, boolean updateSupport, String operName) {
-        TableInfo tableInfo = TableInfoHelper.getTableInfo(getPersistenceClass());
-        if (tableInfo == null || StringUtils.isEmpty(tableInfo.getKeyProperty())) {
-            throw new ServiceException("数据库实体未配置主键: " + getPersistenceClass().getName());
-        }
         List<P> inserts = new ArrayList<>();
         List<P> updates = new ArrayList<>();
         for (P item : dataList) {
-            Object id = new BeanWrapperImpl(item).getPropertyValue(tableInfo.getKeyProperty());
-            if (updateSupport && id != null) {
+            if (updateSupport && item.getId() != null) {
                 setAuditUser(item, operName, false);
                 updates.add(item);
             } else {
@@ -385,7 +547,6 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      */
     protected List<ExcelFieldDefinition> resolveExportFields() {
         String scopeKey = requiredHeader("X-System-Id") + ":" + requiredHeader("X-Menu-Id") + ":" + requiredHeader("X-Page-Id");
-        @SuppressWarnings("unchecked")
         Map<String, Set<String>> scopes = SecurityContextHolder.get(
                 SecurityConstants.COLUMN_PERMISSION_SCOPES, Map.class);
         Set<String> allowedCodes = scopes == null ? Set.of() : scopes.getOrDefault(scopeKey, Set.of());
@@ -443,10 +604,10 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
      * @param insert   是否为新增操作
      */
     private void setAuditUser(P item, String operName, boolean insert) {
-        BeanWrapperImpl wrapper = new BeanWrapperImpl(item);
-        String property = insert ? "createBy" : "updateBy";
-        if (wrapper.isWritableProperty(property)) {
-            wrapper.setPropertyValue(property, operName);
+        if (insert) {
+            item.setCreateBy(operName);
+        } else {
+            item.setUpdateBy(operName);
         }
     }
 
@@ -469,27 +630,6 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
     }
 
     /**
-     * 批次内唯一性校验辅助方法
-     *
-     * @param key     业务键
-     * @param value   校验值
-     * @param label   字段名称
-     * @param context 校验上下文
-     * @param errors  错误列表
-     */
-    protected void validateBatchUnique(String key, Object value, String label, ImportValidationContext<P> context,
-                                       List<String> errors) {
-        if (value == null || StringUtils.isEmpty(String.valueOf(value))) {
-            return;
-        }
-        Map<Object, Integer> cache = context.getUniqueCache("batch_unique_" + key);
-        Integer existedRowNum = cache.putIfAbsent(value, context.getRowNum());
-        if (existedRowNum != null) {
-            errors.add(label + "重复，首次出现于第" + existedRowNum + "行");
-        }
-    }
-
-    /**
      * 获取可展示的异常消息。
      *
      * @param ex 导入异常
@@ -499,4 +639,5 @@ public abstract class AbstractExcelService<E, P, M extends IService<P>>
         String message = ex.getMessage();
         return StringUtils.isEmpty(message) ? "未知错误" : message;
     }
+
 }

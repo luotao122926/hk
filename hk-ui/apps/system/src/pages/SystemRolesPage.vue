@@ -86,7 +86,7 @@ async function handleToggleStatus(row: RoleRow) {
 }
 
 async function handleDelete(row: RoleRow) {
-  if (row.roleId === undefined) {
+  if (row.id === undefined) {
     return
   }
   const confirmed = await showNotice(`确认删除角色“${row.roleName || '-'}”吗？`)
@@ -94,7 +94,7 @@ async function handleDelete(row: RoleRow) {
     return
   }
   try {
-    await removeRole(row.roleId)
+    await removeRole(row.id)
   } catch (error) {
     console.error(error)
   }
@@ -116,7 +116,7 @@ async function handlePermissionSave() {
   }
 }
 
-async function handleTenantScopeSubmit(payload: Pick<RoleRow, 'roleId' | 'tenantIds'>) {
+async function handleTenantScopeSubmit(payload: Pick<RoleRow, 'id' | 'tenantIds'>) {
   try {
     await submitTenantScope(payload)
   } catch (error) {

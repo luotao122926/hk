@@ -10,6 +10,7 @@ import lombok.Data;
  */
 @Data
 public class MessageOutboxDTO {
+
     /**
      * 物理投递唯一标识。
      */
@@ -18,7 +19,7 @@ public class MessageOutboxDTO {
     /**
      * 发件箱主键。
      */
-    private Long outboxId;
+    private Long id;
 
     /**
      * 消息唯一标识。

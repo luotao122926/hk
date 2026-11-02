@@ -1,5 +1,8 @@
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/template-helpers.d.ts" />
+/// <reference types="C:/Users/PC/AppData/Local/npm-cache/_npx/2db181330ea4b15b/node_modules/@vue/language-core/types/props-fallback.d.ts" />
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 
+const {defineProps, defineEmits, withDefaults,} = {};
 const props = withDefaults(defineProps(), {
     modelValue: undefined,
     options: () => [],
@@ -230,7 +233,6 @@ onBeforeUnmount(() => {
     window.removeEventListener('resize', handleViewportChange);
     window.removeEventListener('scroll', handleViewportChange, true);
 });
-debugger; /* PartiallyEnd: #3632/scriptSetup.vue */
 const __VLS_defaults = {
     modelValue: undefined,
     options: () => [],
@@ -244,16 +246,22 @@ const __VLS_defaults = {
     loadingMore: false,
     hasMore: false
 };
+void __VLS_defaults;
 const __VLS_ctx = {
     ...{},
     ...{},
     ...{},
     ...{},
-    ...{},
 };
-let __VLS_elements;
 let __VLS_components;
+let __VLS_intrinsics;
 let __VLS_directives;
+void __VLS_ctx, __VLS_components, __VLS_intrinsics, __VLS_directives;
+// @ts-ignore
+__VLS_withDotValue(displayText, {});
+// @ts-ignore
+__VLS_withDotValue(open, {});
+void {};
 /** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
 ;
 /** @type {__VLS_StyleScopedClasses['system-select']} */
@@ -294,55 +302,56 @@ let __VLS_directives;
 ;
 /** @type {__VLS_StyleScopedClasses['system-select__option']} */
 ;
-__VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
     ref: "rootRef",
-    ...{class: ([`system-select--${__VLS_ctx.size}`, {'is-open': __VLS_ctx.open, 'is-disabled': __VLS_ctx.disabled}])},
+    ...{class: ([`system-select--${__VLS_ctx.size}`, {'is-open': open.value, 'is-disabled': __VLS_ctx.disabled}])},
     ...{class: "system-select"},
 });
-/** @type {typeof __VLS_ctx.rootRef} */
+/** @type {__VLS_StyleScopedClasses['is-open']} */
 ;
-// @ts-ignore
-[size, open, disabled, rootRef,];
-__VLS_asFunctionalElement(__VLS_elements.button, __VLS_elements.button)({
-    ...{onClick: (__VLS_ctx.toggleOpen)},
-    ...{onKeydown: (__VLS_ctx.handleTriggerKeydown)},
+/** @type {__VLS_StyleScopedClasses['is-disabled']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.button, __VLS_intrinsics.button)({
+    ...{onClick: (toggleOpen)},
+    ...{onKeydown: (handleTriggerKeydown)},
     ref: "triggerRef",
-    'aria-expanded': (__VLS_ctx.open),
+    'aria-expanded': (open.value),
     disabled: (__VLS_ctx.disabled),
     'aria-haspopup': "listbox",
     ...{class: "system-select__trigger"},
     type: "button",
 });
-/** @type {typeof __VLS_ctx.triggerRef} */
+/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
 ;
-// @ts-ignore
-[open, disabled, toggleOpen, handleTriggerKeydown, triggerRef,];
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
-    ...{class: ({'is-placeholder': !__VLS_ctx.displayText})},
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
+    ...{class: ({'is-placeholder': !displayText.value})},
+    title: (displayText.value || __VLS_ctx.placeholder),
     ...{class: "system-select__value"},
 });
-// @ts-ignore
-[displayText,];
-(__VLS_ctx.displayText || __VLS_ctx.placeholder);
-// @ts-ignore
-[displayText, placeholder,];
-if (__VLS_ctx.clearable && __VLS_ctx.selectedValues().length > 0) {
-    // @ts-ignore
-    [clearable, selectedValues,];
-    __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
-        ...{onClick: (__VLS_ctx.clearValue)},
+/** @type {__VLS_StyleScopedClasses['is-placeholder']} */
+;
+/** @type {__VLS_StyleScopedClasses['system-select__value']} */
+;
+(displayText.value || __VLS_ctx.placeholder);
+if (__VLS_ctx.clearable && selectedValues().length > 0) {
+    __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
+        ...{onClick: (clearValue)},
         'aria-label': "清除",
         ...{class: "system-select__clear"},
         role: "button",
     });
-    // @ts-ignore
-    [clearValue,];
+    /** @type {__VLS_StyleScopedClasses['system-select__clear']} */
+    ;
 }
-__VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
     'aria-hidden': "true",
     ...{class: "system-select__caret"},
 });
-__VLS_asFunctionalElement(__VLS_elements.svg, __VLS_elements.svg)({
+/** @type {__VLS_StyleScopedClasses['system-select__caret']} */
+;
+__VLS_asFunctionalElement1(__VLS_intrinsics.svg, __VLS_intrinsics.svg)({
     fill: "none",
     height: "16",
     stroke: "currentColor",
@@ -352,72 +361,75 @@ __VLS_asFunctionalElement(__VLS_elements.svg, __VLS_elements.svg)({
     viewBox: "0 0 24 24",
     width: "16",
 });
-__VLS_asFunctionalElement(__VLS_elements.path)({
+__VLS_asFunctionalElement1(__VLS_intrinsics.path)({
     d: "m6 9 6 6 6-6",
 });
-const __VLS_0 = {}.Teleport;
-/** @type {[typeof __VLS_components.Teleport, typeof __VLS_components.Teleport, ]} */
-;
-// @ts-ignore
+let __VLS_0;
+/** @ts-ignore @type { | typeof __VLS_components.Teleport | typeof __VLS_components.Teleport} */
 Teleport;
 // @ts-ignore
-const __VLS_1 = __VLS_asFunctionalComponent(__VLS_0, new __VLS_0({
+const __VLS_1 = __VLS_asFunctionalComponent1(__VLS_0, new __VLS_0({
+    // @ts-ignore
     to: "body",
 }));
 const __VLS_2 = __VLS_1({
     to: "body",
 }, ...__VLS_functionalComponentArgsRest(__VLS_1));
-const {default: __VLS_4} = __VLS_3.slots;
-if (__VLS_ctx.open) {
-    // @ts-ignore
-    [open,];
-    __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
-        ...{onKeydown: (__VLS_ctx.handlePanelKeydown)},
-        ...{onScroll: (__VLS_ctx.handlePanelScroll)},
+const {default: __VLS_5} = __VLS_nonNull(__VLS_3.slots);
+if (open.value) {
+    __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
+        ...{onKeydown: (handlePanelKeydown)},
+        ...{onScroll: (handlePanelScroll)},
         ref: "panelRef",
-        ...{style: (__VLS_ctx.panelStyle)},
+        ...{style: (__VLS_unwrap(panelStyle, {}))},
         ...{class: "system-select__panel"},
         role: "listbox",
     });
-    /** @type {typeof __VLS_ctx.panelRef} */
+    /** @type {__VLS_StyleScopedClasses['system-select__panel']} */
     ;
-    // @ts-ignore
-    [handlePanelKeydown, handlePanelScroll, panelStyle, panelRef,];
-    for (const [option] of __VLS_getVForSourceType((__VLS_ctx.normalizedOptions))) {
-        // @ts-ignore
-        [normalizedOptions,];
-        __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+    const __VLS_6 = __VLS_tryAsConstant((__VLS_unwrap(normalizedOptions, {})));
+    for (const [option] of __VLS_vFor(__VLS_nonNull(__VLS_6))) {
+        __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
             ...{
-                onClick: (...[$event]) => {
-                    if (!(__VLS_ctx.open))
-                        return;
-                    __VLS_ctx.selectOption(option);
-                    // @ts-ignore
-                    [selectOption,];
-                }
+                onClick: // @ts-ignore
+                    (...[$event]) => {
+                        void $event;
+                        if (!(open.value))
+                            throw 0;
+                        return (selectOption(option));
+                        // @ts-ignore
+                        [size, open, open, open, disabled, disabled, displayText, displayText, displayText, placeholder, placeholder, clearable, panelStyle, normalizedOptions,];
+                    }
             },
             key: (String(option.value)),
             'aria-disabled': (option.disabled || undefined),
-            'aria-selected': (__VLS_ctx.isSelected(option.value)),
-            ...{class: ({'is-selected': __VLS_ctx.isSelected(option.value), 'is-disabled': option.disabled})},
+            'aria-selected': (__VLS_unwrap(isSelected, {})(option.value)),
+            ...{class: ({'is-selected': __VLS_unwrap(isSelected, {})(option.value), 'is-disabled': option.disabled})},
             ...{class: "system-select__option"},
             role: "option",
             tabindex: "0",
         });
-        // @ts-ignore
-        [isSelected, isSelected,];
-        __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+        /** @type {__VLS_StyleScopedClasses['is-selected']} */
+        ;
+        /** @type {__VLS_StyleScopedClasses['is-disabled']} */
+        ;
+        /** @type {__VLS_StyleScopedClasses['system-select__option']} */
+        ;
+        __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
+            title: (option.label),
             ...{class: "system-select__option-label"},
         });
+        /** @type {__VLS_StyleScopedClasses['system-select__option-label']} */
+        ;
         (option.label);
-        if (__VLS_ctx.isSelected(option.value)) {
-            // @ts-ignore
-            [isSelected,];
-            __VLS_asFunctionalElement(__VLS_elements.span, __VLS_elements.span)({
+        if (__VLS_unwrap(isSelected, {})(option.value)) {
+            __VLS_asFunctionalElement1(__VLS_intrinsics.span, __VLS_intrinsics.span)({
                 'aria-hidden': "true",
                 ...{class: "system-select__check"},
             });
-            __VLS_asFunctionalElement(__VLS_elements.svg, __VLS_elements.svg)({
+            /** @type {__VLS_StyleScopedClasses['system-select__check']} */
+            ;
+            __VLS_asFunctionalElement1(__VLS_intrinsics.svg, __VLS_intrinsics.svg)({
                 fill: "none",
                 height: "16",
                 stroke: "currentColor",
@@ -427,50 +439,26 @@ if (__VLS_ctx.open) {
                 viewBox: "0 0 24 24",
                 width: "16",
             });
-            __VLS_asFunctionalElement(__VLS_elements.path)({
+            __VLS_asFunctionalElement1(__VLS_intrinsics.path)({
                 d: "M20 6 9 17l-5-5",
             });
         }
+        // @ts-ignore
+        [isSelected, isSelected, isSelected,];
     }
     if (__VLS_ctx.loadingMore) {
-        // @ts-ignore
-        [loadingMore,];
-        __VLS_asFunctionalElement(__VLS_elements.div, __VLS_elements.div)({
+        __VLS_asFunctionalElement1(__VLS_intrinsics.div, __VLS_intrinsics.div)({
             ...{class: "system-select__loading"},
         });
+        /** @type {__VLS_StyleScopedClasses['system-select__loading']} */
+        ;
     }
 }
+// @ts-ignore
+[loadingMore,];
 var __VLS_3;
-/** @type {__VLS_StyleScopedClasses['is-open']} */
-;
-/** @type {__VLS_StyleScopedClasses['is-disabled']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__trigger']} */
-;
-/** @type {__VLS_StyleScopedClasses['is-placeholder']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__value']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__clear']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__caret']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__panel']} */
-;
-/** @type {__VLS_StyleScopedClasses['is-selected']} */
-;
-/** @type {__VLS_StyleScopedClasses['is-disabled']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__option']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__option-label']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__check']} */
-;
-/** @type {__VLS_StyleScopedClasses['system-select__loading']} */
-;
+// @ts-ignore
+[];
 const __VLS_export = (await import('vue')).defineComponent({
     __typeEmits: {},
     __typeProps: {},

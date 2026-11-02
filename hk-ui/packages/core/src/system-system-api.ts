@@ -6,7 +6,7 @@ import {getAllCommonApiOptions} from './common-option-api'
 export type SystemType = '0' | '1'
 
 export interface SystemModuleRow extends SystemAuditFields {
-    systemId?: number | string
+    id?: number | string
     systemCode: string
     systemName: string
     systemType: SystemType
@@ -75,7 +75,7 @@ export async function listSystemOptions() {
     const options = await getAllCommonApiOptions('/system/system/options', {}, true)
     return {
         data: options.map(option => ({
-            systemId: option.value,
+            id: option.value,
             systemCode: '',
             systemName: option.label,
             systemType: '0' as SystemType,

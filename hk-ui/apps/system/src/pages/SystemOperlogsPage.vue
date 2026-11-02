@@ -124,7 +124,7 @@ onMounted(fetchOperlogs)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.operId">
+            <tr v-for="row in rows" :key="row.id">
               <td>{{ row.title || '-' }}</td>
               <td>{{ businessTypeLabel(row.businessType) }}</td>
               <td>{{ row.method || '-' }}</td>

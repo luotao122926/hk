@@ -7,10 +7,12 @@ package com.hk.algorithm.domain.enums;
  * @date 2026-07-29 11:30:00
  */
 public enum AlgorithmMessageScene {
+
     /**
      * 算法任务已经提交。
      */
     SUBMITTED,
+
     /**
      * 算法进程已经完成。
      */

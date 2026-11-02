@@ -1,17 +1,17 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
 import com.hk.common.core.annotation.Excel.Type;
 import com.hk.common.core.constant.UserConstants;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
+import com.hk.common.core.enums.CommonStatus;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.xss.Xss;
+import com.hk.system.api.enums.UserSex;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -34,17 +34,15 @@ import java.util.Date;
 public class User extends BaseEntity {
 
     /**
-     * 用户ID
-     */
-    @Excel(name = "用户序号", type = Type.EXPORT, converter = NumericExcelConverter.class, prompt = "用户编号")
-    @TableId(value = "user_id", type = IdType.AUTO)
-    private Long userId;
-
-    /**
      * 部门ID
      */
     @Excel(name = "部门编号", type = Type.IMPORT)
     private Long deptId;
+
+    /**
+     * 部门名称快照。
+     */
+    private String deptName;
 
     /**
      * 用户账号
@@ -86,7 +84,7 @@ public class User extends BaseEntity {
     /**
      * 用户性别
      */
-    @Excel(name = "用户性别", converter = ExpressionExcelConverter.class, args = {"0=男,1=女,2=未知"})
+    @Excel(name = "用户性别", converter = EnumExcelConverter.class, enumClass = UserSex.class)
     private String sex;
 
     /**
@@ -98,12 +96,6 @@ public class User extends BaseEntity {
      * 密码
      */
     private String password;
-
-    /**
-     * 帐号状态
-     */
-    @Excel(name = "帐号状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
-    private String status;
 
     /**
      * 删除标志
@@ -132,18 +124,18 @@ public class User extends BaseEntity {
 
     }
 
-    public User(Long userId) {
-        this.userId = userId;
+    public User(Long id) {
+        setId(id);
     }
 
     public boolean isAdmin() {
-        return UserConstants.isAdmin(userId);
+        return UserConstants.isAdmin(getId());
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("userId", getUserId())
+                .append("id", getId())
                 .append("deptId", getDeptId())
                 .append("userName", getUserName())
                 .append("userType", getUserType())
@@ -164,5 +156,16 @@ public class User extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

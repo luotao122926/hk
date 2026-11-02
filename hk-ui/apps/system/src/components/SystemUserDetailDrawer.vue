@@ -33,13 +33,13 @@ const statusLabel = computed(() => String(props.user?.status ?? '1') === '0' ? '
 
 const roleNames = computed(() => {
   const ids = new Set(props.user?.roleIds || [])
-  const names = props.roleOptions.filter((item) => ids.has(item.roleId)).map((item) => item.roleName)
+  const names = props.roleOptions.filter((item) => ids.has(item.id)).map((item) => item.roleName)
   return names.length ? names.join(' / ') : '-'
 })
 
 const postNames = computed(() => {
   const ids = new Set(props.user?.postIds || [])
-  const names = props.postOptions.filter((item) => ids.has(item.postId)).map((item) => item.postName)
+  const names = props.postOptions.filter((item) => ids.has(item.id)).map((item) => item.postName)
   return names.length ? names.join(' / ') : '-'
 })
 

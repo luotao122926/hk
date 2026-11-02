@@ -1,11 +1,9 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
+import com.hk.common.core.enums.YesNoFlag;
+import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -21,14 +19,8 @@ import org.apache.commons.lang3.builder.ToStringStyle;
  */
 @Getter
 @Setter
-@TableName("sys_config")
+@TableName(value = "sys_config", excludeProperty = {"status"})
 public class Config extends BaseEntity {
-    /**
-     * 参数主键
-     */
-    @TableId(value = "config_id", type = IdType.AUTO)
-    @Excel(name = "参数主键", converter = NumericExcelConverter.class)
-    private Long configId;
 
     /**
      * 参数名称
@@ -57,13 +49,13 @@ public class Config extends BaseEntity {
     /**
      * 系统内置
      */
-    @Excel(name = "系统内置", converter = ExpressionExcelConverter.class, args = {"Y=是,N=否"})
+    @Excel(name = "系统内置", converter = EnumExcelConverter.class, enumClass = YesNoFlag.class)
     private String configType;
 
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("configId", getConfigId())
+                .append("id", getId())
                 .append("configName", getConfigName())
                 .append("configKey", getConfigKey())
                 .append("configValue", getConfigValue())

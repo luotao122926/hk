@@ -104,7 +104,7 @@ onMounted(async () => {
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in state.rows" :key="row.pageId">
+            <tr v-for="row in state.rows" :key="row.id">
               <td>{{ row.pageName }}</td>
               <td>{{ row.path }}</td>
               <td>{{ row.component || '-' }}</td>
@@ -125,11 +125,11 @@ onMounted(async () => {
               <SystemAuditTableColumns :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.pageId || '')">
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="state.openEditForm(row.id || '')">
                     编辑
                   </SystemButton>
                   <SystemButton data-button-name="删除" variant="danger"
-                                @click="remove(row.pageId || '', row.pageName)">删除
+                                @click="remove(row.id || '', row.pageName)">删除
                   </SystemButton>
                   <SystemMoreActions>
                     <SystemButton data-button-name="复制" variant="ghost" @click="state.openCopyForm(row)">复制

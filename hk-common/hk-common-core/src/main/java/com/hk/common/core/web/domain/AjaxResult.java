@@ -27,18 +27,22 @@ public class AjaxResult<T> implements Serializable {
      * 失败状态码。
      */
     public static final int FAIL = HttpStatus.ERROR;
+
     /**
      * 状态码
      */
     public static final String CODE_TAG = "code";
+
     /**
      * 返回内容
      */
     public static final String MSG_TAG = "msg";
+
     /**
      * 数据对象
      */
     public static final String DATA_TAG = "data";
+
     /**
      * 响应状态码。
      */
@@ -370,7 +374,6 @@ public class AjaxResult<T> implements Serializable {
      * @param value 响应数据值
      * @return 当前响应结果
      */
-    @SuppressWarnings("unchecked")
     public AjaxResult<T> put(String key, Object value) {
         switch (key) {
             case CODE_TAG -> setCode(toCode(value));

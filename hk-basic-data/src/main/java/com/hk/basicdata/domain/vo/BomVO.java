@@ -22,6 +22,11 @@ public class BomVO extends BaseVO {
     private Long id;
 
     /**
+     * 物料标识快照。
+     */
+    private Long materialId;
+
+    /**
      * 物料编码。
      */
     private String materialCode;
@@ -35,6 +40,11 @@ public class BomVO extends BaseVO {
      * BOM物料。
      */
     private ItemVO material;
+
+    /**
+     * 父件物料标识快照。
+     */
+    private Long parentMaterialId;
 
     /**
      * 父件编码。
@@ -65,4 +75,5 @@ public class BomVO extends BaseVO {
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
+
 }

@@ -15,10 +15,11 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class MessageOutboxVO extends BaseVO {
+
     /**
      * 发件箱主键。
      */
-    private Long outboxId;
+    private Long id;
 
     /**
      * 物理投递唯一标识。

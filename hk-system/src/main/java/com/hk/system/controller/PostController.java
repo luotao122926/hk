@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 岗位信息操作处理
@@ -57,9 +58,9 @@ public class PostController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody PostDTO request) {
         Post post = postConvert.toEntity(request);
-        if (!postService.checkPostNameUnique(post)) {
+        if (!postService.checkPostNameUnique(post.getPostName())) {
             return error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
-        } else if (!postService.checkPostCodeUnique(post)) {
+        } else if (!postService.checkPostCodeUnique(post.getPostCode())) {
             return error("新增岗位'" + post.getPostName() + "'失败，岗位编码已存在");
         }
         post.setCreateBy(SecurityUtils.getUsername());
@@ -73,9 +74,16 @@ public class PostController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody PostDTO request) {
         Post post = postConvert.toEntity(request);
-        if (!postService.checkPostNameUnique(post)) {
+        Post original = post.getId() == null ? null
+                : postService.getById(post.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getPostName(), post.getPostName())
+                && !postService.checkPostNameUnique(post.getPostName())) {
             return error("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
-        } else if (!postService.checkPostCodeUnique(post)) {
+        } else if (!Objects.equals(original.getPostCode(), post.getPostCode())
+                && !postService.checkPostCodeUnique(post.getPostCode())) {
             return error("修改岗位'" + post.getPostName() + "'失败，岗位编码已存在");
         }
         post.setUpdateBy(SecurityUtils.getUsername());
@@ -94,8 +102,8 @@ public class PostController extends BaseController {
     /**
      * 获取岗位选择框列表
      */
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         List<Post> posts = postService.selectPostAll();
         return success(postConvert.toVoList(posts));
     }
@@ -112,6 +120,6 @@ public class PostController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Post> list = postService.selectPostList(postConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getPostName() + "（" + item.getPostCode() + "）", item.getPostId())));
+                new LabelValue<>(item.getPostName() + "（" + item.getPostCode() + "）", item.getId())));
     }
 }

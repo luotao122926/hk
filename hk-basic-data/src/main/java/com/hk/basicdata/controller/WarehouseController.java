@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 仓库管理接口。
@@ -66,7 +67,7 @@ public class WarehouseController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody WarehouseDTO dto) {
         Warehouse warehouse = warehouseConvert.toEntity(dto);
-        if (!warehouseService.checkWarehouseCodeUnique(dto)) {
+        if (!warehouseService.checkWarehouseCodeUnique(dto.getWarehouseCode())) {
             return error("新增仓库'" + warehouse.getWarehouseName() + "'失败，仓库代码已存在");
         }
         warehouseService.normalizeOrganization(warehouse);
@@ -84,7 +85,13 @@ public class WarehouseController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody WarehouseDTO dto) {
         Warehouse warehouse = warehouseConvert.toEntity(dto);
-        if (!warehouseService.checkWarehouseCodeUnique(dto)) {
+        Warehouse original = dto.getId() == null ? null
+                : warehouseService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getWarehouseCode(), dto.getWarehouseCode())
+                && !warehouseService.checkWarehouseCodeUnique(dto.getWarehouseCode())) {
             return error("修改仓库'" + warehouse.getWarehouseName() + "'失败，仓库代码已存在");
         }
         warehouseService.normalizeOrganization(warehouse);

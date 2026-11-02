@@ -19,7 +19,7 @@ public class AlgorithmExecutionLogDTO extends BaseDTO {
     /**
      * 执行日志主键。
      */
-    private Long executionId;
+    private Long id;
 
     /**
      * 本次执行选中的算法配置主键。

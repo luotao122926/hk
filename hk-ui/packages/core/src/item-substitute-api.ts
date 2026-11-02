@@ -2,13 +2,16 @@ import {request} from './request'
 
 export interface ItemSubstituteRow {
     id?: number
-    itemId?: number
-    itemCode: string
-    itemName: string
-    substituteItemId?: number
+    primaryItemCode: string
+    primaryItemName?: string
     substituteItemCode: string
-    substituteItemName: string
-    effectiveTime: string
+    substituteItemName?: string
+    altPriority: number
+    drawQty: number | string
+    dmdUsageRule?: string
+    effectiveFrom?: string
+    effectiveTo?: string
+    subExtraCost?: number | string | null
     status: string
     remark?: string
     createBy?: string
@@ -20,11 +23,11 @@ export interface ItemSubstituteRow {
 export interface ItemSubstituteQuery {
     pageNum: number
     pageSize: number
-    itemCode: string
-    itemName: string
+    primaryItemCode: string
     substituteItemCode: string
-    substituteItemName: string
     status: string
+
+    [key: string]: string | number | undefined
 }
 
 interface ItemSubstituteListResponse {

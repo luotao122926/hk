@@ -13,7 +13,7 @@ import {
 
 function createEmptyDictData(dictType = ''): DictDataRow {
     return {
-        dictCode: undefined,
+        id: undefined,
         dictSort: 0,
         dictLabel: '',
         dictValue: '',
@@ -122,7 +122,7 @@ export function useSystemDictData(dictId: string) {
             if (payload.dictSort === undefined || payload.dictSort === null) {
                 throw new Error('请输入数据排序')
             }
-            if (payload.dictCode) {
+            if (payload.id) {
                 await updateDictData(payload)
             } else {
                 await createDictData(payload)

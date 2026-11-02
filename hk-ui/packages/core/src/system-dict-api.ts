@@ -13,7 +13,7 @@ export interface DictTypeListQuery {
 }
 
 export interface DictTypeRow extends SystemAuditFields {
-    dictId?: number | string
+    id?: number | string
     dictName: string
     dictType: string
     status?: string
@@ -39,7 +39,7 @@ export interface DictDataListQuery {
 }
 
 export interface DictDataRow extends SystemAuditFields {
-    dictCode?: number | string
+    id?: number | string
     dictSort?: number
     dictLabel: string
     dictValue: string
@@ -136,7 +136,7 @@ export async function listDictTypeOptions() {
     )
     return {
         data: options.map(option => ({
-            dictId: option.value,
+            id: option.value,
             dictName: option.dictName || option.label,
             dictType: option.dictType || ''
         }))

@@ -1,8 +1,8 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.BtnVO;
 import com.hk.system.domain.Btn;
+import com.hk.system.domain.vo.BtnVO;
 import com.hk.system.mapper.BtnMapper;
 import com.hk.system.mapper.PageBtnMapper;
 import com.hk.system.mapper.RoleBtnMapper;
@@ -22,6 +22,7 @@ import java.util.List;
  */
 @Service
 public class BtnServiceImpl extends BaseServiceImpl<BtnMapper, Btn, BtnVO> implements IBtnService {
+
 
     @Resource
     private BtnMapper btnMapper;
@@ -71,4 +72,6 @@ public class BtnServiceImpl extends BaseServiceImpl<BtnMapper, Btn, BtnVO> imple
         pageBtnMapper.deleteByBtnIds(btnIds);
         return btnMapper.deleteByIds(Arrays.asList(btnIds));
     }
+
+
 }

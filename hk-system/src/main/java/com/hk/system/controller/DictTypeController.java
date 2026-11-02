@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 数据字典信息
@@ -54,7 +55,7 @@ public class DictTypeController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
-        if (!dictTypeService.checkDictTypeUnique(dict)) {
+        if (!dictTypeService.checkDictTypeUnique(dict.getDictType())) {
             return error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
         dict.setCreateBy(SecurityUtils.getUsername());
@@ -68,7 +69,13 @@ public class DictTypeController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody DictTypeDTO request) {
         DictType dict = dictTypeConvert.toEntity(request);
-        if (!dictTypeService.checkDictTypeUnique(dict)) {
+        DictType original = dict.getId() == null ? null
+                : dictTypeService.getById(dict.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getDictType(), dict.getDictType())
+                && !dictTypeService.checkDictTypeUnique(dict.getDictType())) {
             return error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
         dict.setUpdateBy(SecurityUtils.getUsername());
@@ -98,8 +105,8 @@ public class DictTypeController extends BaseController {
     /**
      * 获取字典选择框列表
      */
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         List<DictType> dictTypes = dictTypeService.selectDictTypeAll();
         return success(dictTypeConvert.toVoList(dictTypes));
     }
@@ -117,6 +124,6 @@ public class DictTypeController extends BaseController {
         List<DictType> list = dictTypeService.selectDictTypeList(dictTypeConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
                 new DictTypeOptionVO(item.getDictName() + "（" + item.getDictType() + "）",
-                        item.getDictId(), item.getDictName(), item.getDictType())));
+                        item.getId(), item.getDictName(), item.getDictType())));
     }
 }

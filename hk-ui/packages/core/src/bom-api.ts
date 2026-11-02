@@ -7,7 +7,6 @@ export interface BomRow {
     parentMaterialCode: string
     parentMaterialName: string
     quantity?: number
-    virtualPart: string
     version: string
     status: string
     remark?: string
@@ -24,7 +23,6 @@ export interface BomQuery {
     materialName: string
     parentMaterialCode: string
     parentMaterialName: string
-    virtualPart: string
     version: string
     status: string
 }

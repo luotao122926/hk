@@ -21,7 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<SystemModuleRow>({
-  systemId: undefined,
+  id: undefined,
   systemCode: '',
   systemName: '',
   systemType: '1',
@@ -38,7 +38,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(form, {
-        systemId: undefined,
+        id: undefined,
         systemCode: '',
         systemName: '',
         systemType: '1',

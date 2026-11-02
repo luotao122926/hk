@@ -2,7 +2,6 @@ package com.hk.basicdata.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.convert.ItemConvert;
-import com.hk.basicdata.convert.ItemSpecificationConvert;
 import com.hk.basicdata.domain.Item;
 import com.hk.basicdata.domain.ItemSpecification;
 import com.hk.basicdata.domain.dto.ItemSpecificationDTO;
@@ -12,20 +11,14 @@ import com.hk.basicdata.mapper.ItemMapper;
 import com.hk.basicdata.mapper.ItemSpecificationMapper;
 import com.hk.basicdata.service.IItemSpecificationService;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 物料规格服务实现。
@@ -39,9 +32,6 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
 
     @Resource
     private ItemSpecificationMapper itemSpecificationMapper;
-
-    @Resource
-    private ItemSpecificationConvert itemSpecificationConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -66,7 +56,7 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
      * 批量组装物料，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
-     * @param rows 已经过主查询权限过滤的列表数据
+     * @param rows           已经过主查询权限过滤的列表数据
      * @param dataPermission 是否对关联查询启用数据权限过滤
      * @return 完成关联组装的原集合
      */
@@ -83,19 +73,16 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
         }
         List<Long> relatedIds = new ArrayList<>(ids);
         Map<Long, ItemVO> relatedById = new HashMap<>();
-        for (int offset = 0; offset < relatedIds.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
-            List<Long> batch = relatedIds.subList(offset,
-                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, relatedIds.size()));
-            List<Item> related;
+        List<Item> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                related = queryWithDataPermission(ItemMapper.class, "selectList",
+                return queryWithDataPermission(ItemMapper.class, "selectList",
                         () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getId, batch)));
             } else {
-                related = itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getId, batch));
+                return itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getId, batch));
             }
-            for (Item record : related) {
-                relatedById.put(record.getId(), itemConvert.toVo(record));
-            }
+        });
+        for (Item record : related) {
+            relatedById.put(record.getId(), itemConvert.toVo(record));
         }
         for (ItemSpecificationVO row : rows) {
             row.setItem(relatedById.get(row.getItemId()));
@@ -104,19 +91,15 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
     }
 
     /**
-     * 校验物料规格是否唯一。
+     * 仅根据物料标识、规格校验唯一性，不排除当前记录。
      *
-     * @param dto 物料规格
-     * @return 唯一时返回 true
+     * @param itemId        物料标识
+     * @param specification 规格
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkSpecificationUnique(ItemSpecificationDTO dto) {
-        ItemSpecification itemSpecification = itemSpecificationConvert.toEntity(dto);
-        Long currentId = StringUtils.isNull(itemSpecification.getId()) ? -1L : itemSpecification.getId();
-        ItemSpecificationVO source = itemSpecificationMapper.selectByItemAndSpecification(
-                itemSpecification.getItemId(), itemSpecification.getSpecification());
-        ItemSpecification existing = source == null ? null : itemSpecificationConvert.toEntityFromVo(source);
-        return StringUtils.isNull(existing) || existing.getId().longValue() == currentId.longValue();
+    public boolean checkSpecificationUnique(Long itemId, String specification) {
+        return itemSpecificationMapper.selectByItemAndSpecification(itemId, specification) == null;
     }
 
     /**
@@ -130,8 +113,8 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
         if (StringUtils.isNull(item)) {
             throw new ServiceException("所选物料不存在");
         }
-        itemSpecification.setItemCode(item.getMaterialCode());
-        itemSpecification.setItemName(item.getMaterialName());
+        itemSpecification.setItemCode(item.getItemCode());
+        itemSpecification.setItemName(item.getItemName());
     }
 
     /**

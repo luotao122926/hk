@@ -125,7 +125,7 @@ onMounted(fetchDictTypes)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.dictId">
+            <tr v-for="row in rows" :key="row.id">
               <td>{{ row.dictName }}</td>
               <td>{{ row.dictType }}</td>
               <td>
@@ -136,12 +136,12 @@ onMounted(fetchDictTypes)
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictId || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictId || '')">删除
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">删除
                   </SystemButton>
                   <SystemMoreActions>
-                    <SystemButton data-button-name="数据项" variant="ghost" @click="openDictData(row.dictId || '')">
+                    <SystemButton data-button-name="数据项" variant="ghost" @click="openDictData(row.id || '')">
                       数据项
                     </SystemButton>
                   </SystemMoreActions>

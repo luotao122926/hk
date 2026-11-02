@@ -1,5 +1,7 @@
 package com.hk.common.core.constant;
 
+import com.hk.common.core.enums.CommonStatus;
+
 /**
  * 用户常量信息
  *
@@ -29,27 +31,27 @@ public class UserConstants {
     /**
      * 用户封禁状态
      */
-    public static final String USER_DISABLE = "1";
+    public static final String USER_DISABLE = CommonStatus.DISABLED.getCode();
 
     /**
      * 角色正常状态
      */
-    public static final String ROLE_NORMAL = "0";
+    public static final String ROLE_NORMAL = CommonStatus.ENABLED.getCode();
 
     /**
      * 角色封禁状态
      */
-    public static final String ROLE_DISABLE = "1";
+    public static final String ROLE_DISABLE = CommonStatus.DISABLED.getCode();
 
     /**
      * 部门正常状态
      */
-    public static final String DEPT_NORMAL = "0";
+    public static final String DEPT_NORMAL = CommonStatus.ENABLED.getCode();
 
     /**
      * 部门停用状态
      */
-    public static final String DEPT_DISABLE = "1";
+    public static final String DEPT_DISABLE = CommonStatus.DISABLED.getCode();
 
     /**
      * 顶级部门的父节点标识，同时作为部门祖级路径的起点。
@@ -59,7 +61,7 @@ public class UserConstants {
     /**
      * 字典正常状态
      */
-    public static final String DICT_NORMAL = "0";
+    public static final String DICT_NORMAL = CommonStatus.ENABLED.getCode();
 
     /**
      * 是否为系统默认（是）

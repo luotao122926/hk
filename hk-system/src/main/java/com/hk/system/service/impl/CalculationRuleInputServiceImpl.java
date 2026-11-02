@@ -1,8 +1,8 @@
 package com.hk.system.service.impl;
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.CalculationRuleInputVO;
 import com.hk.system.domain.CalculationRuleInput;
+import com.hk.system.domain.vo.CalculationRuleInputVO;
 import com.hk.system.mapper.CalculationRuleInputMapper;
 import com.hk.system.service.ICalculationRuleInputService;
 import jakarta.annotation.Resource;
@@ -21,6 +21,7 @@ import java.util.List;
 public class CalculationRuleInputServiceImpl
         extends BaseServiceImpl<CalculationRuleInputMapper, CalculationRuleInput, CalculationRuleInputVO>
         implements ICalculationRuleInputService {
+
 
     /**
      * 计算规则输入参数数据访问接口。
@@ -61,4 +62,6 @@ public class CalculationRuleInputServiceImpl
     public int deleteByRuleIds(Collection<Long> ruleIds) {
         return ruleIds == null || ruleIds.isEmpty() ? 0 : calculationRuleInputMapper.deleteByRuleIds(ruleIds);
     }
+
+
 }

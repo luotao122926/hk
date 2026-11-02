@@ -1,6 +1,7 @@
 package com.hk.basicdata.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.basicdata.domain.Customer;
 import com.hk.basicdata.domain.dto.CustomerDTO;
 import com.hk.basicdata.domain.vo.CustomerVO;
@@ -8,34 +9,36 @@ import com.hk.basicdata.domain.vo.CustomerVO;
 import java.util.List;
 
 /**
- * 客户信息服务。
+ * 客户信息业务接口。
  *
  * @author hk
- * @date 2026-08-20 00:00:00
+ * @date 2026-10-28 15:00:00
  */
 public interface ICustomerService extends IService<Customer> {
 
     /**
-     * 根据条件查询客户列表。
+     * 查询受页面数据权限管控的客户信息。
      *
      * @param query 查询条件
-     * @return 客户信息列表
+     * @return 业务数据列表
      */
     List<CustomerVO> selectCustomerList(CustomerDTO query);
 
     /**
-     * 校验客户编码是否唯一。
+     * 校验并新增客户信息。
      *
-     * @param dto 客户信息
-     * @return 唯一时返回 true
+     * @param dto 业务数据
+     * @return 是否新增成功
+     * @throws ServiceException 关联、字段或唯一性校验失败时抛出
      */
-    boolean checkCustomerCodeUnique(CustomerDTO dto);
+    boolean insertCustomer(CustomerDTO dto);
 
     /**
-     * 批量删除客户信息。
+     * 校验并更新客户信息。
      *
-     * @param ids 客户标识数组
-     * @return 删除的数据量
+     * @param dto 业务数据
+     * @return 是否更新成功
+     * @throws ServiceException 记录不存在或校验失败时抛出
      */
-    int deleteCustomerByIds(Long[] ids);
+    boolean updateCustomer(CustomerDTO dto);
 }

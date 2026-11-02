@@ -14,6 +14,7 @@ import java.util.List;
  */
 @Data
 public class IntegrationStagingPayload {
+
     /**
      * 第三方接口定义。
      */

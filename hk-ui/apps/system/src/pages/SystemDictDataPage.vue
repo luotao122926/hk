@@ -153,7 +153,7 @@ onMounted(async () => {
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.dictCode">
+            <tr v-for="row in rows" :key="row.id">
               <td>{{ row.dictLabel }}</td>
               <td>{{ row.dictValue }}</td>
               <td>{{ row.dictType || '-' }}</td>
@@ -169,9 +169,9 @@ onMounted(async () => {
               <SystemAuditTableColumns :fields="['createBy', 'createTime', 'remark']" :row="row" mode="cells"/>
               <td>
                 <SystemRowActions>
-                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.dictCode || '')">编辑
+                  <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
                   </SystemButton>
-                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.dictCode || '')">
+                  <SystemButton data-button-name="删除" variant="danger" @click="handleDelete(row.id || '')">
                     删除
                   </SystemButton>
                 </SystemRowActions>

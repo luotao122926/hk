@@ -18,7 +18,7 @@ public class NoticeVO extends BaseVO {
     /**
      * 公告ID
      */
-    private Long noticeId;
+    private Long id;
 
     /**
      * 公告标题

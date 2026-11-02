@@ -83,7 +83,7 @@ onMounted(fetchLogininfors)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.infoId">
+            <tr v-for="row in rows" :key="row.id">
               <td v-if="hasColumn('userName')">{{ row.userName || '-' }}</td>
               <td v-if="hasColumn('ipaddr')">{{ row.ipaddr || '-' }}</td>
               <td v-if="hasColumn('status')">

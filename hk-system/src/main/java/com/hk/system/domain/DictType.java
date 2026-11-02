@@ -1,11 +1,9 @@
 package com.hk.system.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.annotation.Excel;
-import com.hk.common.core.excel.converter.ExpressionExcelConverter;
-import com.hk.common.core.excel.converter.NumericExcelConverter;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -25,12 +23,6 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 @Setter
 @TableName("sys_dict_type")
 public class DictType extends BaseEntity {
-    /**
-     * 字典主键
-     */
-    @TableId(value = "dict_id", type = IdType.AUTO)
-    @Excel(name = "字典主键", converter = NumericExcelConverter.class)
-    private Long dictId;
 
     /**
      * 字典名称
@@ -49,16 +41,10 @@ public class DictType extends BaseEntity {
     @Pattern(regexp = "^[a-z][a-z0-9_]*$", message = "字典类型必须以字母开头，且只能够为（小写字母，数字，下滑线）")
     private String dictType;
 
-    /**
-     * 状态
-     */
-    @Excel(name = "状态", converter = ExpressionExcelConverter.class, args = {"0=正常,1=停用"})
-    private String status;
-
     @Override
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-                .append("dictId", getDictId())
+                .append("id", getId())
                 .append("dictName", getDictName())
                 .append("dictType", getDictType())
                 .append("status", getStatus())
@@ -68,5 +54,15 @@ public class DictType extends BaseEntity {
                 .append("updateTime", getUpdateTime())
                 .append("remark", getRemark())
                 .toString();
+    }
+    /**
+     * 获取业务状态，并按当前业务规则校验。
+     *
+     * @return 状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
     }
 }

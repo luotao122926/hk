@@ -1,14 +1,17 @@
 package com.hk.system.service.impl;
 
+import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.NoticeReadVO;
 import com.hk.system.domain.Notice;
 import com.hk.system.domain.NoticeRead;
+import com.hk.system.domain.vo.NoticeReadVO;
 import com.hk.system.mapper.NoticeReadMapper;
 import com.hk.system.service.INoticeReadService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +23,8 @@ import java.util.Map;
 @Service
 public class NoticeReadServiceImpl extends BaseServiceImpl<NoticeReadMapper, NoticeRead, NoticeReadVO>
         implements INoticeReadService {
+
+
     @Resource
     private NoticeReadMapper noticeReadMapper;
 
@@ -54,11 +59,22 @@ public class NoticeReadServiceImpl extends BaseServiceImpl<NoticeReadMapper, Not
      * 批量标记已读
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void markReadBatch(Long userId, Long[] noticeIds) {
         if (noticeIds == null || noticeIds.length == 0) {
             return;
         }
-        noticeReadMapper.insertNoticeReadBatch(userId, noticeIds);
+        List<NoticeRead> records = new ArrayList<>();
+        for (Long noticeId : noticeIds) {
+            NoticeRead record = new NoticeRead();
+            record.setNoticeId(noticeId);
+            record.setUserId(userId);
+            records.add(record);
+        }
+        for (int offset = 0; offset < records.size(); offset += BatchMapper.DEFAULT_BATCH_SIZE) {
+            noticeReadMapper.insertNoticeReadBatch(records.subList(offset,
+                    Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, records.size())));
+        }
     }
 
     /**
@@ -76,5 +92,7 @@ public class NoticeReadServiceImpl extends BaseServiceImpl<NoticeReadMapper, Not
     public void deleteByNoticeIds(Long[] noticeIds) {
         noticeReadMapper.deleteByNoticeIds(noticeIds);
     }
+
+
 }
 

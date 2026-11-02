@@ -13,18 +13,3 @@ mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
-# Job 执行器配置
-hk:
-  job:
-    executor:
-      admin-addresses: http://192.168.164.69:8205
-      timeout: 3
-      enabled: true
-      app-name: system-job-executor
-      access-token: system-job-executor-token
-      ip: 192.168.164.69
-      port: 9201
-      address: http://192.168.164.69:9201
-      log-path: logs/hk-job/jobhandler
-      log-retention-days: 30
-      glue-enabled: true

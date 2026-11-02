@@ -32,18 +32,8 @@ public class ServiceNameConstants {
     public static final String BASIC_DATA_SERVICE = "basic-data";
 
     /**
-     * 需求服务的 serviceid。
+     * 主生产计划服务的注册名称。
      */
-    public static final String DEMAND_SERVICE = "demand";
-
-    /**
-     * 任务服务的 serviceid。
-     */
-    public static final String JOB_SERVICE = "job";
-
-    /**
-     * 中心工作流服务的 serviceid。
-     */
-    public static final String WORKFLOW_SERVICE = "workflow";
+    public static final String MPS_SERVICE = "mps";
 
 }

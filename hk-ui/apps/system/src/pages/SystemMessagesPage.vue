@@ -47,7 +47,7 @@ function statusClass(value?: string) {
 function canResend(row: MessageOutboxRow) {
   const consumeStatus = String(row.consumeStatus ?? '').trim().toUpperCase()
   const consumedSuccessfully = consumeStatus === 'SUCCESS' || consumeStatus === '1'
-  return Boolean(row.outboxId)
+  return Boolean(row.id)
       && String(row.status ?? '') === '2'
       && !consumedSuccessfully
 }
@@ -66,11 +66,11 @@ async function handleResend(row: MessageOutboxRow) {
   if (!canResend(row)) {
     return
   }
-  if (!await showNotice(`确认重新发送消息 ${row.messageId || row.outboxId} 吗？`)) {
+  if (!await showNotice(`确认重新发送消息 ${row.messageId || row.id} 吗？`)) {
     return
   }
   try {
-    await resendMessage(row.outboxId)
+    await resendMessage(row.id)
   } catch (error) {
     console.error(error)
   }
@@ -120,7 +120,7 @@ onMounted(fetchMessages)
             </tr>
             </thead>
             <tbody>
-            <tr v-for="row in rows" :key="row.outboxId || row.messageId">
+            <tr v-for="row in rows" :key="row.id || row.messageId">
               <td>{{ row.businessType || '-' }}</td>
               <td>{{ row.topic || '-' }}</td>
               <td>{{ row.messageGroup || '-' }}</td>

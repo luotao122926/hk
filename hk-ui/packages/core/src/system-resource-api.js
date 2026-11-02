@@ -1,4 +1,4 @@
-import { DataType, ApiDataSourceParamSource } from './common-enums';
+import { ApiDataSourceParamSource, DataType } from './common-enums';
 import { request } from './request';
 import { getAllCommonApiOptions, getCommonApiOptions } from './common-option-api';
 export const COLUMN_DATA_TYPE_OPTIONS = [
@@ -36,7 +36,7 @@ export async function listPageOptions(query = {}, pageNum = 1) {
     const page = await getCommonApiOptions('/system/page/options', pageNum, query);
     return {
         data: page.rows.map(option => ({
-            pageId: option.value,
+            id: option.value,
             pageName: option.label,
             parentId: option.parentId,
             orderNum: option.orderNum,
@@ -49,12 +49,12 @@ export async function listPageOptions(query = {}, pageNum = 1) {
  */
 export async function listAllPageOptions(query = {}) {
     const response = await request({
-        path: `/system/page/optionselect${queryString(query)}`,
+        path: `/system/page/optionSelect${queryString(query)}`,
         method: 'GET'
     });
     return {
         data: (response.data || []).map(option => ({
-            pageId: option.value,
+            id: option.value,
             pageName: option.label,
             parentId: option.parentId,
             orderNum: option.orderNum,
@@ -89,7 +89,7 @@ export function listBtns(query) {
 }
 export async function listBtnOptions() {
     const options = await getAllCommonApiOptions('/system/btn/options', {}, true);
-    return { data: options.map(option => ({ btnId: option.value, btnName: option.label })) };
+    return { data: options.map(option => ({ id: option.value, btnName: option.label })) };
 }
 export function getBtn(btnId) {
     return request({ path: `/system/btn/getInfo/${btnId}`, method: 'GET' });
@@ -110,7 +110,7 @@ export async function listColumnOptions(pageNum = 1) {
     const page = await getCommonApiOptions('/system/column/options', pageNum);
     return {
         data: page.rows.map(option => ({
-            columnId: option.value,
+            id: option.value,
             pageId: option.pageId,
             parentId: option.parentId,
             columnCode: option.columnCode || '',

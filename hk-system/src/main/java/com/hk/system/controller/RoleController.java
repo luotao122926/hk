@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 角色信息
@@ -97,9 +98,9 @@ public class RoleController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
-        if (!roleService.checkRoleNameUnique(entity)) {
+        if (!roleService.checkRoleNameUnique(entity.getRoleName())) {
             return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(entity)) {
+        } else if (!roleService.checkRoleKeyUnique(entity.getRoleKey())) {
             return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setCreateBy(SecurityUtils.getUsername());
@@ -111,10 +112,17 @@ public class RoleController extends BaseController {
     public AjaxResult<?> edit(@Validated @RequestBody RoleDTO role) {
         Role entity = roleConvert.toEntity(role);
         roleService.checkRoleAllowed(entity);
-        roleService.checkRoleDataScope(role.getRoleId());
-        if (!roleService.checkRoleNameUnique(entity)) {
+        roleService.checkRoleDataScope(role.getId());
+        Role original = entity.getId() == null ? null
+                : roleService.getById(entity.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getRoleName(), entity.getRoleName())
+                && !roleService.checkRoleNameUnique(entity.getRoleName())) {
             return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        } else if (!roleService.checkRoleKeyUnique(entity)) {
+        } else if (!Objects.equals(original.getRoleKey(), entity.getRoleKey())
+                && !roleService.checkRoleKeyUnique(entity.getRoleKey())) {
             return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
         }
         role.setUpdateBy(SecurityUtils.getUsername());
@@ -170,7 +178,7 @@ public class RoleController extends BaseController {
     @PutMapping("/tenantScope")
     public AjaxResult<?> tenantScope(@RequestBody RoleDTO role) {
         roleService.checkRoleAllowed(roleConvert.toEntity(role));
-        roleService.checkRoleDataScope(role.getRoleId());
+        roleService.checkRoleDataScope(role.getId());
         return toAjax(roleService.authTenantScope(role));
     }
 
@@ -179,7 +187,7 @@ public class RoleController extends BaseController {
     public AjaxResult<?> changeStatus(@RequestBody RoleDTO request) {
         Role role = roleConvert.toEntity(request);
         roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
+        roleService.checkRoleDataScope(role.getId());
         role.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(roleService.updateRoleStatus(role));
     }
@@ -190,8 +198,8 @@ public class RoleController extends BaseController {
         return toAjax(roleService.deleteRoleByIds(roleIds));
     }
 
-    @GetMapping("/optionselect")
-    public AjaxResult<?> optionselect() {
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
         return success(roleConvert.toVoList(roleService.selectRoleAll()));
     }
 
@@ -207,7 +215,7 @@ public class RoleController extends BaseController {
         int currentPage = startOptionPage(pageNum);
         List<Role> list = roleService.selectRoleList(roleConvert.toEntity(query));
         return success(getLabelValuePage(list, currentPage, item ->
-                new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getRoleId())));
+                new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getId())));
     }
 
     @GetMapping("/allocatedList")

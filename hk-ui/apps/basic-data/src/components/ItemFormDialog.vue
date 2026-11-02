@@ -1,10 +1,13 @@
 <script lang="ts" setup>
-import {computed, reactive, watch} from 'vue'
-import type {ItemRow, ProductGroupRow} from '@hk/core'
+import {computed, reactive, ref, watch} from 'vue'
+import {createEmptyItem, getCommonApiOptions, getCommonEnumOptions, type ItemRow, type LabelValue} from '@hk/core'
+import {runtimeEnv} from '@hk/config/runtime'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
+import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
+import SystemDatePicker from '../../../system/src/components/SystemDatePicker.vue'
+import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
-import SystemBooleanSwitch from '../../../system/src/components/SystemBooleanSwitch.vue'
 
 const props = defineProps<{
   open: boolean
@@ -12,295 +15,172 @@ const props = defineProps<{
   title: string
   errorMessage: string
   modelValue: ItemRow
-  productGroups: ProductGroupRow[]
 }>()
 const emit = defineEmits<{ close: []; submit: [payload: ItemRow] }>()
-const localModel = reactive<ItemRow>({
-  materialCode: '', materialName: '', productGroupId: undefined, productGroupCode: '', productGroupName: '',
-  manufacturingEnabled: '0', purchasingEnabled: '0', materialCategory: 'FINISHED', unit: '', grade: 0,
-  packagingType: '', manufacturingCycle: 0, purchasingCycle: 0, keyMaterial: '0',
-  customSpecEnabled: '0', status: '0', remark: ''
+const localModel = reactive<ItemRow>(createEmptyItem())
+const groupOptions = ref<LabelValue<string>[]>([])
+const categoryOptions = ref<LabelValue<string>[]>([])
+const makeOrBuyOptions = ref<LabelValue<string>[]>([])
+const uomOptions = ref<LabelValue<string>[]>([])
+const hasMore = ref(false)
+const loadingOptions = ref(false)
+const optionError = ref('')
+let pageNum = 0
+const productFamilyOptions = computed(() => {
+  const selected = localModel.productFamilyId
+  return selected && localModel.productFamilyName && !groupOptions.value.some(option => option.value === selected)
+      ? [{value: selected, label: localModel.productFamilyName}, ...groupOptions.value] : groupOptions.value
 })
-const productGroupSelectOptions = computed(() => props.productGroups.map(productGroup => ({
-  value: productGroup.id || 0,
-  label: `${productGroup.productGroupName}（${productGroup.productGroupCode}）`
-})))
-const materialCategoryOptions = [
-  {value: 'FINISHED', label: '成品'},
-  {value: 'SEMI_FINISHED', label: '半成品'},
-  {value: 'RAW_MATERIAL', label: '原材料'}
-]
 
-watch(
-    () => props.modelValue,
-    value => Object.assign(localModel, {
-      id: undefined,
-      materialCode: '',
-      materialName: '',
-      productGroupId: undefined,
-      productGroupCode: '',
-      productGroupName: '',
-      manufacturingEnabled: '0',
-      purchasingEnabled: '0',
-      materialCategory: 'FINISHED',
-      unit: '',
-      grade: 0,
-      packagingType: '',
-      manufacturingCycle: 0,
-      purchasingCycle: 0,
-      keyMaterial: '0',
-      customSpecEnabled: '0',
-      status: '0',
-      remark: '',
-      ...value
-    }),
-    {immediate: true, deep: true}
-)
+watch(() => props.modelValue, value => Object.assign(localModel, createEmptyItem(), {id: undefined}, value),
+    {immediate: true, deep: true})
+watch(() => props.open, async open => {
+  if (!open) {
+    return
+  }
+  optionError.value = ''
+  try {
+    const [categories, modes, units] = await Promise.all([
+      getCommonEnumOptions('MaterialCategory', runtimeEnv.prefixes.basicData, false),
+      getCommonEnumOptions('ItemMakeOrBuy', runtimeEnv.prefixes.basicData, false),
+      getCommonApiOptions<string>('/system/dict/data/options/item_uom', 1, {}, false)
+    ])
+    categoryOptions.value = categories
+    makeOrBuyOptions.value = modes
+    uomOptions.value = units.rows
+    if (pageNum === 0) {
+      await loadMoreGroups()
+    }
+  } catch (error) {
+    optionError.value = error instanceof Error ? error.message : '加载选项失败'
+  }
+}, {immediate: true})
 
-function handleProductGroupChange(value?: string | number | Array<string | number> | null) {
-  localModel.productGroupId = value == null || Array.isArray(value) ? undefined : Number(value)
-  const productGroup = props.productGroups.find(option => option.id === localModel.productGroupId)
-  localModel.productGroupCode = productGroup?.productGroupCode || ''
-  localModel.productGroupName = productGroup?.productGroupName || ''
+async function loadMoreGroups() {
+  if (loadingOptions.value) {
+    return
+  }
+  loadingOptions.value = true
+  try {
+    const response = await getCommonApiOptions('/basic-data/productFamily/labelValueOptions', pageNum + 1, {}, false)
+    groupOptions.value.push(...response.rows.map(option => ({...option, value: String(option.value)})))
+    pageNum = response.pageNum
+    hasMore.value = response.hasMore
+  } catch (error) {
+    optionError.value = error instanceof Error ? error.message : '加载产品组失败'
+  } finally {
+    loadingOptions.value = false
+  }
 }
 
-function handleSubmit() {
-  emit('submit', {...localModel})
+function selectProductFamily(value: string | number | Array<string | number> | null) {
+  localModel.productFamilyId = value == null || Array.isArray(value) ? '' : String(value)
+  localModel.productFamilyName = groupOptions.value.find(option => option.value === localModel.productFamilyId)?.label
 }
 </script>
 
 <template>
-  <BasicDataFormDialog :error-message="errorMessage" :loading="loading" :open="open" :title="title"
-                       eyebrow="物料主数据" width="min(900px, 100%)"
-                       @close="emit('close')" @submit="handleSubmit">
-    <h3 class="material-dialog__section-title system-dialog-section-label">基础信息</h3>
-    <div class="material-dialog__grid system-dialog-grid">
-      <label><span>物料代码</span><input v-model.trim="localModel.materialCode" maxlength="64"
-                                         placeholder="请输入物料代码"/></label>
-      <label><span>物料名称</span><input v-model.trim="localModel.materialName" maxlength="100"
-                                         placeholder="请输入物料名称"/></label>
-      <label>
-        <span>产品组</span>
-        <SystemSelectField :model-value="localModel.productGroupId" :options="productGroupSelectOptions"
-                           placeholder="请选择产品组" @update:model-value="handleProductGroupChange"/>
+  <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open" :title="title"
+                       eyebrow="物料主数据" width="min(960px, 100%)"
+                       @close="emit('close')" @submit="emit('submit', {...localModel})">
+    <div class="item-form-grid system-dialog-grid">
+      <label class="system-dialog-field" data-column-code="itemCode">
+        <span>物料代码</span>
+        <input v-model.trim="localModel.itemCode" maxlength="20" placeholder="请输入物料代码" required/>
       </label>
-      <label><span>产品组代码</span><input :value="localModel.productGroupCode" disabled/></label>
-      <label>
+      <label class="system-dialog-field" data-column-code="itemName">
+        <span>物料名称</span>
+        <input v-model.trim="localModel.itemName" maxlength="50" placeholder="请输入物料名称" required/>
+      </label>
+      <label class="system-dialog-field" data-column-code="productFamilyId">
+        <span>产品组标识</span>
+        <SystemPagedSelectField :has-more="hasMore" :loading-more="loadingOptions"
+                                :model-value="localModel.productFamilyId" :options="productFamilyOptions"
+                                placeholder="请选择产品组"
+                                @update:model-value="selectProductFamily" @load-more="loadMoreGroups"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="itemCategory">
         <span>物料类别</span>
-        <SystemSelectField v-model="localModel.materialCategory" :clearable="false"
-                           :options="materialCategoryOptions"/>
+        <SystemSelectField v-model="localModel.itemCategory" :clearable="false" :options="categoryOptions"/>
       </label>
-      <label><span>计量单位</span><input v-model.trim="localModel.unit" maxlength="32"
-                                         placeholder="例如：件、千克、米"/></label>
-      <label><span>等级</span><input v-model.number="localModel.grade" min="0" step="1" type="number"/></label>
-      <label><span>包装类型</span><input v-model.trim="localModel.packagingType" maxlength="64"
-                                         placeholder="请输入包装类型"/></label>
-    </div>
-
-    <h3 class="material-dialog__section-title system-dialog-section-label">计划属性</h3>
-    <div class="material-dialog__grid system-dialog-grid">
-      <label><span>制造周期</span><input v-model.number="localModel.manufacturingCycle" min="0" step="1"
-                                         type="number"/></label>
-      <label><span>采购周期</span><input v-model.number="localModel.purchasingCycle" min="0" step="1"
-                                         type="number"/></label>
-      <label><span>制造属性</span>
-        <SystemBooleanSwitch v-model="localModel.manufacturingEnabled" active-label="是" active-value="1"
-                             inactive-label="否" inactive-value="0"/>
+      <label class="system-dialog-field" data-column-code="uom">
+        <span>计量单位编码</span>
+        <SystemSelectField v-model="localModel.uom" :options="uomOptions" placeholder="请选择计量单位"/>
       </label>
-      <label><span>采购属性</span>
-        <SystemBooleanSwitch v-model="localModel.purchasingEnabled" active-label="是" active-value="1"
-                             inactive-label="否" inactive-value="0"/>
+      <label class="system-dialog-field" data-column-code="makeOrBuy">
+        <span>获取方式</span>
+        <SystemSelectField v-model="localModel.makeOrBuy" :clearable="false" :options="makeOrBuyOptions"/>
       </label>
-    </div>
-
-    <h3 class="material-dialog__section-title system-dialog-section-label">控制属性</h3>
-    <div class="material-dialog__grid system-dialog-grid">
-      <label><span>关键物料</span>
-        <SystemBooleanSwitch v-model="localModel.keyMaterial" active-label="是" active-value="1"
-                             inactive-label="否" inactive-value="0"/>
+      <label class="system-dialog-field" data-column-code="mfgLeadTimeDays">
+        <span>制造周期（天）</span>
+        <input v-model.number="localModel.mfgLeadTimeDays" max="999999999" min="0" required step="1" type="number"/>
       </label>
-      <label><span>自定义规格</span>
-        <SystemBooleanSwitch v-model="localModel.customSpecEnabled" active-label="已启用" active-value="1"
-                             inactive-label="未启用" inactive-value="0"/>
+      <label class="system-dialog-field" data-column-code="purLeadTimeDays">
+        <span>采购周期（天）</span>
+        <input v-model.number="localModel.purLeadTimeDays" max="999999999" min="0" required step="1" type="number"/>
       </label>
-      <label><span>状态</span>
+      <label class="system-dialog-field" data-column-code="maintainValidFrom">
+        <span>维护有效期起</span>
+        <SystemDatePicker v-model="localModel.maintainValidFrom" type="date"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="maintainValidTo">
+        <span>维护有效期止</span>
+        <SystemDatePicker v-model="localModel.maintainValidTo" type="date"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="substituteFlag">
+        <span>替代标识</span>
+        <SystemBooleanSwitch v-model="localModel.substituteFlag" active-label="是" active-value="是" inactive-label="否"
+                             inactive-value="否"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="shelfLife">
+        <span>保质期</span>
+        <input v-model.trim="localModel.shelfLife" maxlength="2" placeholder="请输入保质期"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="phantomFlag">
+        <span>虚拟件</span>
+        <SystemBooleanSwitch v-model="localModel.phantomFlag" :active-value="true" :inactive-value="false"
+                             active-label="是" inactive-label="否"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="packagingFlag">
+        <span>包装类型标识</span>
+        <SystemBooleanSwitch v-model="localModel.packagingFlag" :active-value="true" :inactive-value="false"
+                             active-label="是" inactive-label="否"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="criticalItemFlag">
+        <span>关键物料</span>
+        <SystemBooleanSwitch v-model="localModel.criticalItemFlag" :active-value="true" :inactive-value="false"
+                             active-label="是" inactive-label="否"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="expiryCostRate">
+        <span>过期成本率（元/件·天）</span>
+        <input v-model="localModel.expiryCostRate" inputmode="decimal" placeholder="非负数，最多4位小数" type="text"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="unitCost">
+        <span>单位生产成本（元/件）</span>
+        <input v-model="localModel.unitCost" inputmode="decimal" placeholder="非负数，最多4位小数" type="text"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="status"><span>状态</span>
         <BasicDataStatusSwitch v-model="localModel.status"/>
       </label>
-      <label class="material-dialog__full"><span>备注</span><textarea v-model="localModel.remark" maxlength="500"
-                                                                      placeholder="请输入备注" rows="3"/></label>
+      <label class="system-dialog-field item-form-full" data-column-code="remark"><span>备注</span>
+        <textarea v-model="localModel.remark" maxlength="500" rows="3"/>
+      </label>
     </div>
   </BasicDataFormDialog>
 </template>
 
 <style scoped>
-.material-dialog-mask {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, .38);
+.item-form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.material-dialog {
-  width: min(900px, 100%);
-  max-height: calc(100vh - 40px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #bae6fd;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 24px 70px rgba(15, 23, 42, .2);
-}
-
-.material-dialog__header, .material-dialog__footer {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 24px;
-}
-
-.material-dialog__header {
-  border-bottom: 1px solid #e2e8f0;
-  background: #f6fbfe;
-}
-
-.material-dialog__header span {
-  color: #0284c7;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.material-dialog__header h2 {
-  margin: 4px 0 0;
-  font-size: 20px;
-  letter-spacing: 0;
-}
-
-.material-dialog__close {
-  width: 34px;
-  height: 34px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #fff;
-  color: #475569;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.material-dialog__body {
-  min-height: 0;
-  overflow-y: auto;
-  padding: 22px 24px;
-}
-
-.material-dialog__section-title {
-  margin: 4px 0 14px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e2e8f0;
-  color: #0369a1;
-  font-size: 14px;
-  letter-spacing: 0;
-}
-
-.material-dialog__section-title:not(:first-of-type) {
-  margin-top: 24px;
-}
-
-.material-dialog__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.material-dialog__grid label {
-  display: grid;
-  align-content: start;
-  gap: 7px;
-  color: #334155;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.material-dialog__grid input, .material-dialog__grid select, .material-dialog__grid textarea {
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 9px 12px;
-  background: #fff;
-  color: #0f172a;
-  font: inherit;
-  font-weight: 500;
-  outline: none;
-}
-
-.material-dialog__grid input:focus, .material-dialog__grid select:focus, .material-dialog__grid textarea:focus {
-  border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, .12);
-}
-
-.material-dialog__grid input:disabled {
-  background: #f8fafc;
-  color: #64748b;
-}
-
-.material-dialog__full {
+.item-form-full {
   grid-column: 1 / -1;
 }
 
-.material-dialog__error {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border: 1px solid #fecdd3;
-  border-radius: 6px;
-  background: #fff1f2;
-  color: #be123c;
-  font-size: 13px;
-}
-
-.material-dialog__footer {
-  justify-content: flex-end;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.material-btn {
-  min-height: 38px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 0 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.material-btn--ghost {
-  background: #fff;
-  color: #334155;
-}
-
-.material-btn--primary {
-  border-color: #0284c7;
-  background: #0284c7;
-  color: #fff;
-}
-
-.material-btn:disabled {
-  cursor: not-allowed;
-  opacity: .6;
-}
-
-@media (max-width: 640px) {
-  .material-dialog__grid {
+@media (max-width: 760px) {
+  .item-form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .material-dialog__full {
-    grid-column: auto;
   }
 }
 </style>

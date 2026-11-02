@@ -3,7 +3,7 @@ import {createNotice, deleteNotice, getNotice, listNotices, type NoticeRow, upda
 
 function createEmptyNotice(): NoticeRow {
     return {
-        noticeId: undefined,
+        id: undefined,
         noticeTitle: '',
         noticeType: '1',
         noticeContent: '',
@@ -72,7 +72,7 @@ export function useSystemNotices() {
                 throw new Error('请选择公告类型')
             }
 
-            if (payload.noticeId) {
+            if (payload.id) {
                 await updateNotice(payload)
             } else {
                 await createNotice(payload)

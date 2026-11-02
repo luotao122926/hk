@@ -2,13 +2,14 @@ package com.hk.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.UserConstants;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.domain.vo.DataSourceConfigVO;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.datasource.model.TenantDataSourceConfig;
 import com.hk.common.datasource.service.TenantRuntimeDataSourceManager;
 import com.hk.system.domain.DataSourceConfig;
+import com.hk.system.domain.vo.DataSourceConfigVO;
 import com.hk.system.mapper.DataSourceConfigMapper;
 import com.hk.system.service.IDataSourceConfigService;
 import org.springframework.beans.factory.ObjectProvider;
@@ -104,17 +105,14 @@ public class DataSourceConfigServiceImpl
     }
 
     /**
-     * 校验数据源键唯一性。
+     * 仅根据数据源键校验唯一性，不排除当前记录。
      *
-     * @param config 数据源配置
-     * @return 唯一时返回 true
+     * @param dataSourceKey 数据源键
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkDataSourceKeyUnique(DataSourceConfig config) {
-        DataSourceConfig existing = getOne(new LambdaQueryWrapper<DataSourceConfig>()
-                .eq(DataSourceConfig::getDataSourceKey, config.getDataSourceKey()), false);
-        long id = config.getId() == null ? -1L : config.getId();
-        return existing == null || existing.getId() == id;
+    public boolean checkDataSourceKeyUnique(String dataSourceKey) {
+        return getOne(new LambdaQueryWrapper<DataSourceConfig>().eq(DataSourceConfig::getDataSourceKey, dataSourceKey), false) == null;
     }
 
     /**
@@ -152,8 +150,8 @@ public class DataSourceConfigServiceImpl
         if (StringUtils.isBlank(config.getPassword())) {
             config.setPassword(existing.getPassword());
         }
-        boolean enabledNow = UserConstants.NORMAL.equals(config.getStatus());
-        boolean enabledBefore = UserConstants.NORMAL.equals(existing.getStatus());
+        boolean enabledNow = CommonStatus.ENABLED.getCode().equals(config.getStatus());
+        boolean enabledBefore = CommonStatus.ENABLED.getCode().equals(existing.getStatus());
         boolean requiresValidation = enabledNow && (!enabledBefore
                 || !Objects.equals(existing.getDataSourceKey(), config.getDataSourceKey())
                 || !Objects.equals(existing.getUrl(), config.getUrl())
@@ -237,7 +235,7 @@ public class DataSourceConfigServiceImpl
         if (manager == null) {
             return;
         }
-        if (UserConstants.NORMAL.equals(config.getStatus())) {
+        if (CommonStatus.ENABLED.getCode().equals(config.getStatus())) {
             manager.registerDataSource(toRuntimeConfig(config));
         } else {
             manager.removeDataSource(config.getDataSourceKey());

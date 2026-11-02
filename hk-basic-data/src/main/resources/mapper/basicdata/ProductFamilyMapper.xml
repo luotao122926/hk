@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.mapper.ProductFamilyMapper">
+    <resultMap id="ProductFamilyResult" type="com.hk.basicdata.domain.ProductFamily">
+        <id property="id" column="id"/>
+        <result property="productFamilyCode" column="product_family_code"/>
+        <result property="productFamilyName" column="product_family_name"/>
+        <result property="aggLevel" column="agg_level"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <resultMap id="ProductFamilyVOResult" type="com.hk.basicdata.domain.vo.ProductFamilyVO"
+               extends="ProductFamilyResult"/>
+
+    <sql id="productFamilyColumns">
+        id
+        ,
+               product_family_code,
+               product_family_name,
+               agg_level,
+               status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+    </sql>
+    <sql id="ProductFamilyVOColumns">
+        <include refid="productFamilyColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        product_family_code
+        , product_family_name, agg_level, status, create_by, create_time, remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.productFamilyCode}, #{item.productFamilyName}, #{item.aggLevel}, #{item.status},
+            #{item.createBy}, current_timestamp, #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        product_family_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productFamilyCode}
+        </foreach>
+        end,
+        product_family_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productFamilyName}
+        </foreach>
+        end,
+        agg_level = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.aggLevel}
+        </foreach>
+        end,
+        status = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.status}
+        </foreach>
+        end,
+        update_by = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.updateBy}
+        </foreach>
+        end,
+        update_time = current_timestamp,
+        remark = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.remark}
+        </foreach>
+        end
+    </sql>
+
+    <select id="selectProductFamilyList" parameterType="com.hk.basicdata.domain.dto.ProductFamilyDTO"
+            resultMap="ProductFamilyVOResult">
+        select
+        <include refid="productFamilyColumns"/>
+        from product_family
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="productFamilyCode != null and productFamilyCode != ''">
+                and product_family_code like concat('%', #{productFamilyCode}, '%')
+            </if>
+            <if test="productFamilyName != null and productFamilyName != ''">
+                and product_family_name like concat('%', #{productFamilyName}, '%')
+            </if>
+            <if test="aggLevel != null">
+                and agg_level = #{aggLevel}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark like concat('%', #{remark}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByProductFamilyCode" parameterType="java.lang.String" resultMap="ProductFamilyVOResult">
+        select
+        <include refid="productFamilyColumns"/>
+        from product_family
+        where product_family_code = #{productFamilyCode}
+        limit 1
+    </select>
+
+    <select id="selectProductFamilyOptions" resultMap="ProductFamilyVOResult">
+        select
+        <include refid="productFamilyColumns"/>
+        from product_family
+        order by product_family_name asc, id asc
+    </select>
+
+    <select id="countItemsByProductFamilyIds" resultType="java.lang.Integer">
+        select count(1)
+        from item
+        where product_family_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countSpecificationsByProductFamilyIds" resultType="java.lang.Integer">
+        select count(1)
+        from product_group_specification
+        where product_group_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into product_family (<include refid="batchInsertColumns"/>)
+        values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update product_family
+        set
+        <include refid="batchUpdateSet"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>

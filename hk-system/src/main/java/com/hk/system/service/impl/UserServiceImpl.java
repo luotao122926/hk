@@ -1,16 +1,15 @@
 package com.hk.system.service.impl;
 
-import com.hk.common.core.constant.UserConstants;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.bean.BeanValidators;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.api.domain.dto.UserDTO;
-import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.domain.vo.UserVO;
-import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.convert.UserConvert;
 import com.hk.system.domain.*;
 import com.hk.system.mapper.*;
@@ -26,9 +25,15 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 /**
@@ -38,11 +43,10 @@ import java.util.stream.Collectors;
  */
 @Service
 public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> implements IUserService {
-    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
     @Resource
     protected Validator validator;
-
     @Resource
     private UserMapper userMapper;
 
@@ -68,94 +72,21 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
     private IDeptService deptService;
 
     /**
-     * 判断用户是否处于有效状态。
+     * 批量取得当前用户有权访问的用户标识，保留原列表查询的数据权限过滤。
      *
-     * @param user 用户信息
-     * @return 是否有效
+     * @param userIds 待校验的用户标识
+     * @return 可访问的用户标识
      */
-    private static boolean isActive(User user) {
-        return user != null && "0".equals(user.getStatus()) && "0".equals(user.getDelFlag());
-    }
-
-    /**
-     * 将查询层级限制在工作流规则允许的范围内。
-     *
-     * @param levels 原始查询层级
-     * @return 规范化后的查询层级
-     */
-    private static int normalizeLevels(Integer levels) {
-        return levels == null ? 1 : Math.max(1, Math.min(levels, 20));
-    }
-
-    /**
-     * 解析工作流核心审批规则需要的有效用户。
-     *
-     * @param query 工作流组织目录查询条件
-     * @return 有效用户列表
-     */
-    @Override
-    public List<WorkflowOrganizationUserVO> resolveWorkflowOrganization(WorkflowOrganizationQuery query) {
-        if (query == null || query.queryType() == null) {
-            throw new IllegalArgumentException("组织目录查询类型不能为空");
+    private Set<Long> selectAccessibleUserIds(Collection<Long> userIds) {
+        if (SecurityUtils.isAdmin()) {
+            return new HashSet<>(userIds);
         }
-        return switch (query.queryType()) {
-            case "USERS", "ROLE_USERS", "POST_USERS", "DEPARTMENT_USERS" ->
-                    userMapper.selectWorkflowOrganizationUsers(query);
-            case "DEPARTMENT_LEADERS" -> {
-                if (query.departmentId() == null || query.departmentId().isBlank()) {
-                    yield List.of();
-                }
-                yield collectLeaders(deptService.selectDeptById(Long.valueOf(query.departmentId())), normalizeLevels(query.levels()));
-            }
-            case "MANAGERS" -> {
-                if (query.userId() == null || query.userId().isBlank()) {
-                    throw new IllegalArgumentException("基准用户标识不能为空");
-                }
-                User user = userMapper.selectUserById(Long.valueOf(query.userId()));
-                if (!isActive(user)) {
-                    throw new IllegalArgumentException("基准用户不存在或已停用");
-                }
-                Dept department = user.getDeptId() == null ? null : deptService.selectDeptById(user.getDeptId());
-                if (department == null) {
-                    yield List.of();
-                }
-                if (Boolean.FALSE.equals(query.includeDirectManager()) && department.getParentId() != null) {
-                    department = deptService.selectDeptById(department.getParentId());
-                }
-                yield collectLeaders(department, normalizeLevels(query.levels()));
-            }
-            default -> throw new IllegalArgumentException("不支持的组织目录查询类型: " + query.queryType());
-        };
-    }
-
-    /**
-     * 沿部门层级收集有效且不重复的负责人。
-     *
-     * @param start  起始部门
-     * @param levels 查询层级
-     * @return 部门负责人列表
-     */
-    private List<WorkflowOrganizationUserVO> collectLeaders(Dept start, int levels) {
-        Map<String, WorkflowOrganizationUserVO> result = new LinkedHashMap<>();
-        Dept current = start;
-        for (int level = 0; level < levels && current != null; level++) {
-            if (current.getLeader() != null && !current.getLeader().isBlank()) {
-                User leader = userMapper.selectUserByUserName(current.getLeader());
-                if (isActive(leader)) {
-                    WorkflowOrganizationUserVO view = new WorkflowOrganizationUserVO();
-                    view.setUserId(String.valueOf(leader.getUserId()));
-                    view.setUserName(leader.getUserName());
-                    view.setDisplayName(leader.getNickName());
-                    view.setDepartmentId(leader.getDeptId() == null ? null : String.valueOf(leader.getDeptId()));
-                    view.setEmail(leader.getEmail());
-                    view.setPhoneNumber(leader.getPhonenumber());
-                    result.putIfAbsent(view.getUserId(), view);
-                }
-            }
-            current = current.getParentId() == null || current.getParentId() == 0
-                    ? null : deptService.selectDeptById(current.getParentId());
-        }
-        return new ArrayList<>(result.values());
+        List<UserVO> users = BatchQueryUtils.query(userIds, batch -> {
+            UserDTO query = new UserDTO();
+            query.setUserIds(batch);
+            return selectUserList(query);
+        });
+        return users.stream().map(UserVO::getId).collect(Collectors.toSet());
     }
 
     /**
@@ -255,51 +186,36 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
     }
 
     /**
-     * 校验用户名称是否唯一
+     * 仅根据登录账号校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param userName 登录账号
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkUserNameUnique(User user) {
-        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
-        User info = userMapper.checkUserNameUnique(user.getUserName());
-        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkUserNameUnique(String userName) {
+        return userMapper.checkUserNameUnique(userName) == null;
     }
 
     /**
-     * 校验手机号码是否唯一
+     * 仅根据手机号码校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param phonenumber 手机号码
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkPhoneUnique(User user) {
-        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
-        User info = userMapper.checkPhoneUnique(user.getPhonenumber());
-        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkPhoneUnique(String phonenumber) {
+        return userMapper.checkPhoneUnique(phonenumber) == null;
     }
 
     /**
-     * 校验email是否唯一
+     * 仅根据邮箱校验唯一性，不排除当前记录。
      *
-     * @param user 用户信息
-     * @return 结果
+     * @param email 邮箱
+     * @return 未存在相同唯一字段组合时返回 true
      */
     @Override
-    public boolean checkEmailUnique(User user) {
-        Long userId = StringUtils.isNull(user.getUserId()) ? -1L : user.getUserId();
-        User info = userMapper.checkEmailUnique(user.getEmail());
-        if (StringUtils.isNotNull(info) && info.getUserId().longValue() != userId.longValue()) {
-            return UserConstants.NOT_UNIQUE;
-        }
-        return UserConstants.UNIQUE;
+    public boolean checkEmailUnique(String email) {
+        return userMapper.checkEmailUnique(email) == null;
     }
 
     /**
@@ -310,7 +226,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      */
     @Override
     public void checkUserAllowed(User user) {
-        if (StringUtils.isNotNull(user.getUserId()) && user.isAdmin() && !SecurityUtils.isAdmin()) {
+        if (StringUtils.isNotNull(user.getId()) && user.isAdmin() && !SecurityUtils.isAdmin()) {
             throw new ServiceException("仅超级管理员可以修改超级管理员账号");
         }
     }
@@ -324,7 +240,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
     public void checkUserDataScope(Long userId) {
         if (!SecurityUtils.isAdmin()) {
             UserDTO query = new UserDTO();
-            query.setUserId(userId);
+            query.setId(userId);
             List<UserVO> users = SpringUtils.getAopProxy(this).selectUserList(query);
             if (StringUtils.isEmpty(users)) {
                 throw new ServiceException("没有权限访问用户数据！");
@@ -344,11 +260,11 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
         User entity = userConvert.toEntity(user);
         // 新增用户信息
         int rows = userMapper.insert(entity);
-        user.setUserId(entity.getUserId());
+        user.setId(entity.getId());
         // 新增用户岗位关联
-        insertUserPost(user.getUserId(), user.getPostIds());
+        insertUserPost(user.getId(), user.getPostIds());
         // 新增用户与角色管理
-        insertUserRole(user.getUserId(), user.getRoleIds());
+        insertUserRole(user.getId(), user.getRoleIds());
         return rows;
     }
 
@@ -377,7 +293,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateUser(UserDTO user) {
-        Long userId = user.getUserId();
+        Long userId = user.getId();
         // 删除用户与角色关联
         userRoleMapper.deleteUserRoleByUserId(userId);
         // 新增用户与角色管理
@@ -386,7 +302,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
         insertUserPost(userId, user.getPostIds());
-        return userMapper.updateUserInfo(userConvert.toEntity(user));
+        User entity = userConvert.toEntity(user);
+        return userMapper.updateUserInfo(entity);
     }
 
     /**
@@ -411,7 +328,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      */
     @Override
     public int updateUserStatus(User user) {
-        return userMapper.updateUserStatus(user.getUserId(), user.getStatus());
+        return userMapper.updateUserStatus(user.getId(), user.getStatus());
     }
 
     /**
@@ -455,7 +372,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      */
     @Override
     public int resetPwd(User user) {
-        return userMapper.resetUserPwd(user.getUserId(), user.getPassword());
+        return userMapper.resetUserPwd(user.getId(), user.getPassword());
     }
 
     /**
@@ -474,7 +391,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      * 新增用户岗位信息
      *
      * @param userId 用户标识
-     * @param posts 岗位标识数组
+     * @param posts  岗位标识数组
      */
     public void insertUserPost(Long userId, Long[] posts) {
         if (StringUtils.isNotEmpty(posts)) {
@@ -535,9 +452,12 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteUserByIds(Long[] userIds) {
+        Set<Long> accessibleIds = selectAccessibleUserIds(Arrays.asList(userIds));
         for (Long userId : userIds) {
             checkUserAllowed(new User(userId));
-            checkUserDataScope(userId);
+            if (!accessibleIds.contains(userId)) {
+                throw new ServiceException("没有权限访问用户数据！");
+            }
         }
         // 删除用户与角色关联
         userRoleMapper.deleteUserRole(userIds);
@@ -563,14 +483,35 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
         int failureNum = 0;
         StringBuilder successMsg = new StringBuilder();
         StringBuilder failureMsg = new StringBuilder();
+        List<String> userNames = userList.stream().map(User::getUserName)
+                .filter(StringUtils::isNotBlank).distinct().toList();
+        Map<String, User> existingUsers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        BatchQueryUtils.query(userNames, batch -> userMapper.selectList(Wrappers.<User>lambdaQuery()
+                        .in(User::getUserName, batch).eq(User::getDelFlag, "0")))
+                .forEach(user -> existingUsers.put(user.getUserName(), user));
+        Set<Long> accessibleUserIds = Boolean.TRUE.equals(isUpdateSupport)
+                ? selectAccessibleUserIds(existingUsers.values().stream().map(User::getId).toList())
+                : Set.of();
+        List<Long> deptIds = userList.stream().map(User::getDeptId).filter(Objects::nonNull).distinct().toList();
+        Set<Long> accessibleDeptIds = SecurityUtils.isAdmin() ? new HashSet<>(deptIds)
+                : BatchQueryUtils.query(deptIds, batch -> deptService.list(Wrappers.<Dept>lambdaQuery()
+                                .in(Dept::getId, batch).eq(Dept::getDelFlag, "0")))
+                        .stream().map(Dept::getId).collect(Collectors.toSet());
+        String password = userList.stream().anyMatch(user -> user.getUserName() == null
+                || !existingUsers.containsKey(user.getUserName()))
+                ? configService.selectConfigByKey("sys.user.initPassword") : null;
+        Set<String> importedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (User user : userList) {
             try {
-                // 验证是否存在这个用户
-                User u = userMapper.selectUserByUserName(user.getUserName());
+                if (StringUtils.isNotBlank(user.getUserName()) && !importedNames.add(user.getUserName())) {
+                    throw new ServiceException("导入数据中账号重复");
+                }
+                User u = user.getUserName() == null ? null : existingUsers.get(user.getUserName());
                 if (StringUtils.isNull(u)) {
                     BeanValidators.validateWithException(validator, user);
-                    deptService.checkDeptDataScope(user.getDeptId());
-                    String password = configService.selectConfigByKey("sys.user.initPassword");
+                    if (user.getDeptId() != null && !accessibleDeptIds.contains(user.getDeptId())) {
+                        throw new ServiceException("没有权限访问部门数据！");
+                    }
                     user.setPassword(SecurityUtils.encryptPassword(password));
                     user.setCreateBy(operName);
                     userMapper.insert(user);
@@ -579,9 +520,13 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
                 } else if (isUpdateSupport) {
                     BeanValidators.validateWithException(validator, user);
                     checkUserAllowed(u);
-                    checkUserDataScope(u.getUserId());
-                    deptService.checkDeptDataScope(user.getDeptId());
-                    user.setUserId(u.getUserId());
+                    if (!accessibleUserIds.contains(u.getId())) {
+                        throw new ServiceException("没有权限访问用户数据！");
+                    }
+                    if (user.getDeptId() != null && !accessibleDeptIds.contains(user.getDeptId())) {
+                        throw new ServiceException("没有权限访问部门数据！");
+                    }
+                    user.setId(u.getId());
                     user.setDeptId(u.getDeptId());
                     user.setUpdateBy(operName);
                     userMapper.updateById(user);
@@ -606,4 +551,6 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
         }
         return successMsg.toString();
     }
+
+
 }

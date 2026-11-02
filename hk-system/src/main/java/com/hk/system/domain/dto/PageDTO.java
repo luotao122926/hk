@@ -1,5 +1,7 @@
 package com.hk.system.domain.dto;
 
+import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseDTO;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -18,7 +20,7 @@ public class PageDTO extends BaseDTO {
     /**
      * 页面标识。
      */
-    private Long pageId;
+    private Long id;
 
     /**
      * 系统筛选标识，通过系统菜单关系限定可查询页面。
@@ -34,6 +36,11 @@ public class PageDTO extends BaseDTO {
      * 父页面标识。
      */
     private Long parentId;
+
+    /**
+     * 上级页面名称快照。
+     */
+    private String parentPageName;
 
     /**
      * 页面名称。
@@ -87,4 +94,14 @@ public class PageDTO extends BaseDTO {
      */
     private String icon;
 
+    /**
+     * 获取通用启停状态，空值由业务默认值或必填约束处理。
+     *
+     * @return 启停状态编码
+     */
+    @Override
+    @EnumValue(value = CommonStatus.class, useCode = true, message = "状态只能为0（启用）或1（停用）")
+    public String getStatus() {
+        return super.getStatus();
+    }
 }

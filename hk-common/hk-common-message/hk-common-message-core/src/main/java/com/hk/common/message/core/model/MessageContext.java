@@ -14,6 +14,7 @@ import java.util.Map;
 @Getter
 @Builder
 public class MessageContext {
+
     /**
      * 当前用户标识。
      */

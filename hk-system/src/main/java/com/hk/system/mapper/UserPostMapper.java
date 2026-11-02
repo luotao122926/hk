@@ -28,6 +28,14 @@ public interface UserPostMapper extends BatchMapper<UserPost> {
     int countUserPostById(Long postId);
 
     /**
+     * 汇总查询已分配用户的岗位标识。
+     *
+     * @param postIds 待校验岗位标识
+     * @return 已分配岗位标识
+     */
+    List<Long> selectAssignedPostIds(List<Long> postIds);
+
+    /**
      * 批量删除用户和岗位关联
      *
      * @param ids 需要删除的数据ID

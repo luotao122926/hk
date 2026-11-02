@@ -54,9 +54,9 @@ function submit() {
       return
     }
     for (const condition of rule.columns) {
-      if (!props.metadata.pages.some(page => String(page.pageId) === String(condition.pageId))
+      if (!props.metadata.pages.some(page => String(page.id) === String(condition.pageId))
           || !props.metadata.columns.some(column => String(column.pageId) === String(condition.pageId)
-              && String(column.columnId) === String(condition.columnId))) {
+              && String(column.id) === String(condition.columnId))) {
         localError.value = '规则中的页面已无角色授权，或字段已失效、不支持过滤，请重新选择或明确移除条件后保存'
         return
       }

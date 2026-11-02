@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 设备管理接口。
@@ -66,7 +67,7 @@ public class EquipmentController extends BaseController {
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody EquipmentDTO dto) {
         Equipment equipment = equipmentConvert.toEntity(dto);
-        if (!equipmentService.checkEquipmentCodeUnique(dto)) {
+        if (!equipmentService.checkEquipmentCodeUnique(dto.getEquipmentCode())) {
             return error("新增设备'" + equipment.getEquipmentName() + "'失败，设备代码已存在");
         }
         equipment.setCreateBy(SecurityUtils.getUsername());
@@ -83,7 +84,13 @@ public class EquipmentController extends BaseController {
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody EquipmentDTO dto) {
         Equipment equipment = equipmentConvert.toEntity(dto);
-        if (!equipmentService.checkEquipmentCodeUnique(dto)) {
+        Equipment original = dto.getId() == null ? null
+                : equipmentService.getById(dto.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getEquipmentCode(), dto.getEquipmentCode())
+                && !equipmentService.checkEquipmentCodeUnique(dto.getEquipmentCode())) {
             return error("修改设备'" + equipment.getEquipmentName() + "'失败，设备代码已存在");
         }
         equipment.setUpdateBy(SecurityUtils.getUsername());

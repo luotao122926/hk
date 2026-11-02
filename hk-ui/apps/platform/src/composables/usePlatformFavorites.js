@@ -42,8 +42,8 @@ export function usePlatformFavorites() {
         try {
             const favorite = findFavorite(context);
             if (favorite) {
-                await deleteFavoritePage(favorite.favoriteId);
-                favorites.value = favorites.value.filter(item => item.favoriteId !== favorite.favoriteId);
+                await deleteFavoritePage(favorite.id);
+                favorites.value = favorites.value.filter(item => item.id !== favorite.id);
                 return;
             }
             const response = await createFavoritePage(context);

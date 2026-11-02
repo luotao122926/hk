@@ -35,20 +35,20 @@ public interface IPostService extends IService<Post> {
     List<Long> selectPostListByUserId(Long userId);
 
     /**
-     * 校验岗位名称
+     * 仅根据岗位名称校验唯一性，不排除当前记录。
      *
-     * @param post 岗位信息
-     * @return 结果
+     * @param postName 岗位名称
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkPostNameUnique(Post post);
+    boolean checkPostNameUnique(String postName);
 
     /**
-     * 校验岗位编码
+     * 仅根据岗位编码校验唯一性，不排除当前记录。
      *
-     * @param post 岗位信息
-     * @return 结果
+     * @param postCode 岗位编码
+     * @return 未存在相同唯一字段组合时返回 true
      */
-    boolean checkPostCodeUnique(Post post);
+    boolean checkPostCodeUnique(String postCode);
 
     /**
      * 通过岗位ID查询岗位使用数量

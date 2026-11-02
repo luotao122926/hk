@@ -14,6 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class RoleDeptVO {
+
     /**
      * 角色ID
      */

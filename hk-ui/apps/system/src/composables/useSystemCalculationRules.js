@@ -1,6 +1,5 @@
-import { DataType } from '@hk/core';
+import { createCalculationRule, DataType, deleteCalculationRule, getCalculationRule, listCalculationRules, testCalculationRule, updateCalculationRule, validateCalculationRule } from '@hk/core';
 import { computed, reactive, ref, shallowRef } from 'vue';
-import { createCalculationRule, deleteCalculationRule, getCalculationRule, listCalculationRules, testCalculationRule, updateCalculationRule, validateCalculationRule } from '@hk/core';
 function createEmptyRule() {
     return {
         ruleCode: '',
@@ -118,7 +117,7 @@ export function useSystemCalculationRules() {
         dialogError.value = '';
         try {
             validatePayload(payload);
-            if (payload.ruleId) {
+            if (payload.id) {
                 await updateCalculationRule(payload);
             }
             else {
