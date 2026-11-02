@@ -6,7 +6,7 @@ import com.hk.basicdata.enums.LotSizeRule;
 import com.hk.basicdata.enums.PlanBucketGranularity;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,36 +22,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class PlanParameterDTO extends BaseDTO {
-
-    /**
-     * 创建时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeStart;
-
-    /**
-     * 创建时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeEnd;
-
-    /**
-     * 更新时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeStart;
-
-    /**
-     * 更新时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeEnd;
-
-    /**
-     * 计划参数标识。
-     */
-    private Long id;
+public class PlanParameterDTO extends BaseQueryDTO {
 
     /**
      * 计划单元标识。
@@ -137,18 +108,10 @@ public class PlanParameterDTO extends BaseDTO {
     @Digits(integer = 20, fraction = 4, message = "最大库存最多20位整数及4位小数")
     private BigDecimal maxInventory;
     /**
-     * 创建人。
-     */
-    private String createBy;
-    /**
      * 创建时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
-    /**
-     * 更新人。
-     */
-    private String updateBy;
     /**
      * 更新时间。
      */

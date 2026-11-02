@@ -1,5 +1,6 @@
 package com.hk.basicdata.service.excel;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.hk.basicdata.convert.ItemWarehouseConvert;
@@ -44,6 +45,7 @@ class ItemWarehouseValidationTest {
         String resource = "mapper/basicdata/ItemWarehouseMapper.xml";
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(resource)) {
             assertNotNull(input);
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         ItemWarehouse first = relation("ITEM-A", "STORE", "ORG-A");

@@ -3,8 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.integration.mapper.IntegrationAuthDefinitionMapper">
-    <resultMap id="IntegrationAuthDefinitionResult" type="com.hk.integration.domain.IntegrationAuthDefinition">
-        <id property="id" column="id"/>
+    <resultMap id="IntegrationAuthDefinitionResult" type="com.hk.integration.domain.IntegrationAuthDefinition" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="channelCode" column="channel_code"/>
         <result property="direction" column="auth_direction"/>
         <result property="authType" column="auth_type"/>
@@ -17,11 +16,6 @@
         <result property="tokenUrl" column="token_url"/>
         <result property="expireTime" column="expire_time"/>
         <result property="enabled" column="enabled"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <resultMap id="IntegrationAuthDefinitionVOResult"
@@ -29,25 +23,24 @@
                extends="IntegrationAuthDefinitionResult"/>
 
     <sql id="integrationAuthDefinitionColumns">
-        id
-        ,
-               channel_code,
-               auth_direction,
-               auth_type,
-               token_name,
-               token_value,
-               token_prefix,
-               token_position,
-               app_key,
-               app_secret,
-               token_url,
-               expire_time,
-               enabled,
-               create_by,
-               create_time,
-               update_by,
-               update_time,
-               remark
+        id,
+        channel_code,
+        auth_direction,
+        auth_type,
+        token_name,
+        token_value,
+        token_prefix,
+        token_position,
+        app_key,
+        app_secret,
+        token_url,
+        expire_time,
+        enabled,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
 
     <select id="selectIntegrationAuthDefinitionList"
@@ -57,9 +50,35 @@
         <include refid="integrationAuthDefinitionColumns"/>
         from sys_integration_auth
         <where>
-            <if test="id != null">
-                and id = #{id}
+            <!-- 非标准表仅处理实际存在的基础字段。 -->
+            <bind name="_baseQuery" value="_parameter instanceof com.hk.common.core.web.domain.BaseQueryDTO ? _parameter : (_parameter instanceof java.util.Map ? (_parameter.containsKey('query') ? _parameter.get('query') : (_parameter.containsKey('user') ? _parameter.get('user') : (_parameter.containsKey('param1') ? _parameter.get('param1') : null))) : null)"/>
+            <if test="_baseQuery instanceof com.hk.common.core.web.domain.BaseQueryDTO">
+                <if test="_baseQuery.id != null">
+                    and id = #{_baseQuery.id}
+                </if>
+                <if test="_baseQuery.createBy != null and _baseQuery.createBy != ''">
+                    and create_by like concat('%', #{_baseQuery.createBy}, '%')
+                </if>
+                <if test="_baseQuery.createTimeStart != null">
+                    and create_time &gt;= #{_baseQuery.createTimeStart}
+                </if>
+                <if test="_baseQuery.createTimeEnd != null">
+                    and create_time &lt;= #{_baseQuery.createTimeEnd}
+                </if>
+                <if test="_baseQuery.updateBy != null and _baseQuery.updateBy != ''">
+                    and update_by like concat('%', #{_baseQuery.updateBy}, '%')
+                </if>
+                <if test="_baseQuery.updateTimeStart != null">
+                    and update_time &gt;= #{_baseQuery.updateTimeStart}
+                </if>
+                <if test="_baseQuery.updateTimeEnd != null">
+                    and update_time &lt;= #{_baseQuery.updateTimeEnd}
+                </if>
+                <if test="_baseQuery.remark != null and _baseQuery.remark != ''">
+                    and remark like concat('%', #{_baseQuery.remark}, '%')
+                </if>
             </if>
+
             <if test="channelCode != null and channelCode != ''">
                 and channel_code like concat('%', #{channelCode}, '%')
             </if>
@@ -102,9 +121,7 @@
             <if test="enabled != null">
                 and enabled = #{enabled}
             </if>
-            <if test="remark != null and remark != ''">
-                and remark like concat('%', #{remark}, '%')
-            </if>
+
         </where>
     </select>
 
@@ -120,29 +137,44 @@
     </select>
 
     <sql id="batchInsertColumns">
-        id
-        , channel_code, auth_direction, auth_type, token_name, token_value, token_prefix, token_position, app_key, app_secret, token_url, expire_time, enabled, create_by, create_time, update_by, update_time, remark
+        id,
+        channel_code,
+        auth_direction,
+        auth_type,
+        token_name,
+        token_value,
+        token_prefix,
+        token_position,
+        app_key,
+        app_secret,
+        token_url,
+        expire_time,
+        enabled,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <sql id="batchInsertValues">
-        #{item.id}
-        ,
-        #{item.channelCode},
-        #{item.direction},
-        #{item.authType},
-        #{item.tokenName},
-        #{item.tokenValue},
-        #{item.tokenPrefix},
-        #{item.tokenPosition},
-        #{item.appKey},
-        #{item.appSecret},
-        #{item.tokenUrl},
-        #{item.expireTime},
-        #{item.enabled},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime},
-        #{item.remark}
+        #{item.id},
+            #{item.channelCode},
+            #{item.direction},
+            #{item.authType},
+            #{item.tokenName},
+            #{item.tokenValue},
+            #{item.tokenPrefix},
+            #{item.tokenPosition},
+            #{item.appKey},
+            #{item.appSecret},
+            #{item.tokenUrl},
+            #{item.expireTime},
+            #{item.enabled},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
         channel_code = case id <foreach collection="list" item="item">
@@ -181,15 +213,27 @@
         enabled = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.enabled}
     </foreach> else enabled end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
-    </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
-    </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
-    </foreach> else remark end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List">
@@ -201,9 +245,8 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_integration_auth set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

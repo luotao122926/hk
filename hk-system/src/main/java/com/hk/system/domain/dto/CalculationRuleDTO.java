@@ -2,7 +2,7 @@ package com.hk.system.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -22,12 +22,7 @@ import java.util.List;
  */
 @Getter
 @Setter
-public class CalculationRuleDTO extends BaseDTO {
-
-    /**
-     * 计算规则标识。
-     */
-    private Long id;
+public class CalculationRuleDTO extends BaseQueryDTO {
 
     /**
      * 计算规则编码。

@@ -2,7 +2,7 @@ package com.hk.system.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,12 +15,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class PageDTO extends BaseDTO {
-
-    /**
-     * 页面标识。
-     */
-    private Long id;
+public class PageDTO extends BaseQueryDTO {
 
     /**
      * 系统筛选标识，通过系统菜单关系限定可查询页面。

@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.RoleMenuMapper">
-    <resultMap type="com.hk.system.domain.RoleMenu" id="SysRoleMenuResult">
+    <resultMap type="com.hk.system.domain.RoleMenu" id="SysRoleMenuResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="roleId" column="role_id"/>
         <result property="systemId" column="system_id"/>
         <result property="menuId" column="menu_id"/>
@@ -38,16 +38,19 @@
     </select>
 
     <delete id="deleteRoleMenuByRoleId" parameterType="java.lang.Long">
-        delete
-        from sys_role_menu
-        where role_id = #{roleId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="role_id"/>
+            <property name="keyProperty" value="roleId"/>
+        </include>
     </delete>
 
     <delete id="deleteRoleMenu" parameterType="java.lang.Long">
-        delete from sys_role_menu where role_id in
-        <foreach collection="array" item="roleId" open="(" separator="," close=")">
-            #{roleId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="role_id"/>
+            <property name="collection" value="array"/>
+        </include>
     </delete>
 
     <delete id="deleteBySystemAndMenuIds">
@@ -60,17 +63,19 @@
     </delete>
 
     <delete id="deleteBySystemIds">
-        delete from sys_role_menu where system_id in
-        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
-            #{systemId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="collection" value="systemIds"/>
+        </include>
     </delete>
 
     <delete id="deleteByMenuIds">
-        delete from sys_role_menu where menu_id in
-        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
-            #{menuId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="menu_id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
     </delete>
 
     <insert id="batchRoleMenu">
@@ -81,14 +86,14 @@
     </insert>
 
     <sql id="batchInsertColumns">
-        role_id
-        , system_id, menu_id
+        role_id,
+        system_id,
+        menu_id
     </sql>
     <sql id="batchInsertValues">
-        #{item.roleId}
-        ,
-        #{item.systemId},
-        #{item.menuId}
+        #{item.roleId},
+            #{item.systemId},
+            #{item.menuId}
     </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_role_menu (<include refid="batchInsertColumns"/>) values

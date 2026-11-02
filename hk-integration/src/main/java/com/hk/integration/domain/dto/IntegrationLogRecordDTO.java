@@ -1,7 +1,7 @@
 package com.hk.integration.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationStatus;
 import lombok.Getter;
@@ -17,12 +17,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-public class IntegrationLogRecordDTO extends BaseDTO {
-
-    /**
-     * 第三方接口日志标识。
-     */
-    private Long id;
+public class IntegrationLogRecordDTO extends BaseQueryDTO {
 
     /**
      * 链路追踪标识。
@@ -165,18 +160,6 @@ public class IntegrationLogRecordDTO extends BaseDTO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
-
-    /**
-     * 日志创建时间范围开始值。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createTimeStart;
-
-    /**
-     * 日志创建时间范围结束值。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createTimeEnd;
 
 }
 

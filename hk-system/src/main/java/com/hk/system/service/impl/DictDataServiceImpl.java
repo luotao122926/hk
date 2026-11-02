@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.api.domain.dto.DictDataDTO;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -38,8 +39,9 @@ public class DictDataServiceImpl extends BaseServiceImpl<DictDataMapper, DictDat
      * @return 字典数据集合信息
      */
     @Override
-    public List<DictData> selectDictDataList(DictData dictData) {
-        return dictDataMapper.selectDictDataList(dictData);
+    public List<DictData> selectDictDataList(DictDataDTO dictData) {
+        return queryWithDataPermission(DictDataMapper.class, "selectDictDataList",
+                () -> dictDataMapper.selectDictDataList(dictData));
     }
 
     /**

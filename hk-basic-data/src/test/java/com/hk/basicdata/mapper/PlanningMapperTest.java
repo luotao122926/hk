@@ -1,5 +1,6 @@
 package com.hk.basicdata.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.basicdata.domain.PlanParameter;
@@ -43,6 +44,7 @@ class PlanningMapperTest {
         configuration.setEnvironment(new Environment("planning", new JdbcTransactionFactory(), dataSource));
         String resource = "mapper/basicdata/PlanUnitMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
@@ -96,6 +98,7 @@ class PlanningMapperTest {
         configuration.setEnvironment(new Environment("planning", new JdbcTransactionFactory(), dataSource));
         String resource = "mapper/basicdata/PlanParameterMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {

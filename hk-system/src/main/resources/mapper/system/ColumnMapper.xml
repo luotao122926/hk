@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.ColumnMapper">
-    <resultMap id="SysColumnResult" type="com.hk.system.domain.Column">
-        <id property="id" column="id"/>
+    <resultMap id="SysColumnResult" type="com.hk.system.domain.Column" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="pageId" column="page_id"/>
         <result property="pageName" column="page_name"/>
         <result property="parentId" column="parent_id"/>
@@ -14,19 +13,29 @@
         <result property="dataSource" column="data_source"/>
         <result property="dataSourceParams" column="data_source_params"/>
         <result property="orderNum" column="order_num"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <resultMap id="ColumnVOResult" type="com.hk.system.domain.vo.ColumnVO" extends="SysColumnResult"/>
 
     <sql id="columnColumns">
-        id
-        ,page_id,parent_id,column_code,column_name,data_type,data_source,data_source_params,order_num,status,create_by,create_time,update_by,update_time,remark, page_name, parent_column_code, parent_column_name
+        id,
+        page_id,
+        parent_id,
+        column_code,
+        column_name,
+        data_type,
+        data_source,
+        data_source_params,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        page_name,
+        parent_column_code,
+        parent_column_name
     </sql>
 
     <sql id="columnVOColumns">
@@ -34,16 +43,40 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        page_id
-        , parent_id, column_code, column_name, data_type, data_source, data_source_params,
-        order_num, status, create_by, create_time, remark, page_name, parent_column_code, parent_column_name
+        id,
+        page_id,
+        parent_id,
+        column_code,
+        column_name,
+        data_type,
+        data_source,
+        data_source_params,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        remark,
+        page_name,
+        parent_column_code,
+        parent_column_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.pageId}, #{item.parentId}, #{item.columnCode}, #{item.columnName}, #{item.dataType},
-            #{item.dataSource}, #{item.dataSourceParams}, #{item.orderNum}, #{item.status},
-            #{item.createBy}, current_timestamp, #{item.remark}, #{item.pageName}, #{item.parentColumnCode},
+            (#{item.id}, #{item.pageId},
+            #{item.parentId},
+            #{item.columnCode},
+            #{item.columnName},
+            #{item.dataType},
+            #{item.dataSource},
+            #{item.dataSourceParams},
+            #{item.orderNum},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.pageName},
+            #{item.parentColumnCode},
             #{item.parentColumnName})
         </foreach>
     </sql>
@@ -88,16 +121,28 @@
         order_num = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.orderNum}
     </foreach> end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
-    </foreach> end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
-    </foreach> end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
-    </foreach> end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectColumnList" resultMap="SysColumnResult">
@@ -105,9 +150,10 @@
         <include refid="columnColumns"/>
         from sys_column
         <where>
-            <if test="query.id != null">
-                and id = #{query.id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="query.pageId != null">
                 and page_id=#{query.pageId}
             </if>
@@ -129,15 +175,11 @@
             <if test="query.dataSourceParams != null and query.dataSourceParams != ''">
                 and data_source_params like concat('%',#{query.dataSourceParams},'%')
             </if>
-            <if test="query.status != null and query.status != ''">
-                and status=#{query.status}
-            </if>
+
             <if test="query.orderNum != null">
                 and order_num = #{query.orderNum}
             </if>
-            <if test="query.remark != null and query.remark != ''">
-                and remark like concat('%', #{query.remark}, '%')
-            </if>
+
             <if test="query.pageName != null and query.pageName != ''">
                 and page_name like concat('%', #{query.pageName}, '%')
             </if>
@@ -157,19 +199,16 @@
     </select>
 
     <insert id="executeBatchInsert">
-        insert into sys_column (<include refid="batchInsertColumns"/>)
-        values
+        insert into sys_column (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update sys_column
-        set
+        update sys_column set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 
     <update id="clearParentByColumnIds">
@@ -180,10 +219,11 @@
     </update>
 
     <delete id="deleteByPageIds">
-        delete from sys_column where page_id in
-        <foreach collection="pageIds" item="pageId" open="(" separator="," close=")">
-            #{pageId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_column"/>
+            <property name="keyColumn" value="page_id"/>
+            <property name="collection" value="pageIds"/>
+        </include>
     </delete>
 
     <select id="selectColumnCodes" resultType="java.lang.String">

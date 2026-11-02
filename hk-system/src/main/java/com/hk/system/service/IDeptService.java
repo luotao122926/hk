@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.api.domain.dto.DeptDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.Dept;
 import com.hk.system.domain.vo.TreeSelect;
@@ -18,7 +19,7 @@ public interface IDeptService extends IService<Dept> {
      * @param dept 部门信息
      * @return 部门信息集合
      */
-    List<Dept> selectDeptList(Dept dept);
+    List<Dept> selectDeptList(DeptDTO dept);
 
     /**
      * 查询部门树结构信息
@@ -26,7 +27,7 @@ public interface IDeptService extends IService<Dept> {
      * @param dept 部门信息
      * @return 部门树信息集合
      */
-    List<TreeSelect> selectDeptTreeList(Dept dept);
+    List<TreeSelect> selectDeptTreeList(DeptDTO dept);
 
     /**
      * 构建前端所需要树结构

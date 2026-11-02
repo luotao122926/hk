@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.basicdata.enums.PlanUnitGrowthRule;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -20,36 +20,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class PlanUnitDTO extends BaseDTO {
-
-    /**
-     * 创建时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeStart;
-
-    /**
-     * 创建时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeEnd;
-
-    /**
-     * 更新时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeStart;
-
-    /**
-     * 更新时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeEnd;
-
-    /**
-     * 计划单元标识。
-     */
-    private Long id;
+public class PlanUnitDTO extends BaseQueryDTO {
 
     /**
      * 物料标识。
@@ -92,18 +63,10 @@ public class PlanUnitDTO extends BaseDTO {
     @EnumValue(value = PlanUnitGrowthRule.class, useCode = true, message = "建行规则无效")
     private String growthRule;
     /**
-     * 创建人。
-     */
-    private String createBy;
-    /**
      * 创建时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
-    /**
-     * 更新人。
-     */
-    private String updateBy;
     /**
      * 更新时间。
      */

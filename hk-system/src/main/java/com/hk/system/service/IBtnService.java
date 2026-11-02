@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.domain.dto.BtnDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.Btn;
 
@@ -13,7 +14,7 @@ import java.util.List;
  */
 public interface IBtnService extends IService<Btn> {
 
-    List<Btn> selectBtnList(Btn query);
+    List<Btn> selectBtnList(BtnDTO query);
 
     List<Btn> selectBtnAll();
 

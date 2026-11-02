@@ -7,6 +7,9 @@ function isEmptyQueryValue(value) {
     return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
 }
 function resolveControlType(column) {
+    if (column.code === 'createTime' || column.code === 'updateTime') {
+        return 'date-range';
+    }
     const dataType = String(column.dataType || DataType.STRING).toUpperCase();
     if (dataType === DataType.NUMBER) {
         return 'number';
@@ -115,7 +118,18 @@ export function useSystemDynamicQuery(query, enumServicePrefix, valueScopes = {}
         selectionCustomized.value = true;
     }
     function buildRequestBody() {
-        return Object.fromEntries(Object.entries(query).filter(([, value]) => !isEmptyQueryValue(value)));
+        const body = Object.fromEntries(Object.entries(query).filter(([, value]) => !isEmptyQueryValue(value)));
+        for (const code of ['createTime', 'updateTime']) {
+            delete body[code];
+            for (const boundary of ['Start', 'End']) {
+                const key = `${code}${boundary}`;
+                const value = body[key];
+                if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                    body[key] = `${value} ${boundary === 'Start' ? '00:00:00' : '23:59:59'}`;
+                }
+            }
+        }
+        return body;
     }
     function prepareSearch() {
         if ('pageNum' in query) {
@@ -127,7 +141,7 @@ export function useSystemDynamicQuery(query, enumServicePrefix, valueScopes = {}
         availableFields.value.forEach(field => {
             ;
             query[field.code] = '';
-            if (field.dataType === DataType.DATA_INTERVAL) {
+            if (field.type === 'date-range') {
                 ;
                 query[`${String(field.code)}Start`] = '';
                 query[`${String(field.code)}End`] = '';

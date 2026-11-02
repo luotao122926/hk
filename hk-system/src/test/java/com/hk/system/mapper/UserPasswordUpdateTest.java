@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.domain.User;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
@@ -59,6 +60,7 @@ class UserPasswordUpdateTest {
         String resource = "mapper/system/UserMapper.xml";
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(resource)) {
             assertNotNull(input);
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (SqlSession session = new DefaultSqlSessionFactory(configuration).openSession()) {

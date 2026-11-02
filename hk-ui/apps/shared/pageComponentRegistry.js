@@ -31,8 +31,9 @@ const InTransitInventoriesPage = defineAsyncComponent(() => import('../basic-dat
 const WipInventoriesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WipInventoriesPage.vue'))
 const StandardBomsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardBomsPage.vue'));
 // 系统日志页面属于跨平台公共资源，业务平台按权限展示同一套页面组件。
-const SystemLogininforsPage = defineAsyncComponent(() => import('../system/src/pages/SystemLogininforsPage.vue'));
+const SystemLoginInfosPage = defineAsyncComponent(() => import('../system/src/pages/SystemLoginInfosPage.vue'));
 const SystemOperlogsPage = defineAsyncComponent(() => import('../system/src/pages/SystemOperlogsPage.vue'));
+const SystemImportLogsPage = defineAsyncComponent(() => import('../system/src/pages/SystemImportLogsPage.vue'));
 const SystemMessagesPage = defineAsyncComponent(() => import('../system/src/pages/SystemMessagesPage.vue'));
 const SystemFileOperationLogsPage = defineAsyncComponent(() => import('../system/src/pages/SystemFileOperationLogsPage.vue'));
 const SystemUsersPage = defineAsyncComponent(() => import('../system/src/pages/SystemUsersPage.vue'));
@@ -140,14 +141,16 @@ const pageComponents = {
     'ibp/standard-bom-data': StandardBomsPage,
     'hk-basic-data/standard-bom-data/index': StandardBomsPage,
     // 日志管理公共页面（系统平台、业务平台统一复用）
-    logininfor: SystemLogininforsPage,
-    logininfors: SystemLogininforsPage,
-    'login-infor': SystemLogininforsPage,
-    'system/logininfor': SystemLogininforsPage,
+    logininfo: SystemLoginInfosPage,
+    logininfos: SystemLoginInfosPage,
+    'system/logininfo': SystemLoginInfosPage,
+    'system/logininfo/index': SystemLoginInfosPage,
     operlog: SystemOperlogsPage,
     operlogs: SystemOperlogsPage,
     'operation-log': SystemOperlogsPage,
     'system/operlog': SystemOperlogsPage,
+    'import-logs': SystemImportLogsPage,
+    'hk-system/import-logs/index': SystemImportLogsPage,
     message: SystemMessagesPage,
     messages: SystemMessagesPage,
     'message-log': SystemMessagesPage,

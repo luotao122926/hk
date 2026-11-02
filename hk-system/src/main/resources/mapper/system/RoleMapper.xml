@@ -3,53 +3,61 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.RoleMapper">
-    <resultMap type="com.hk.system.domain.Role" id="SysRoleResult">
-        <id property="id" column="id"/>
+    <resultMap type="com.hk.system.domain.Role" id="SysRoleResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="roleName" column="role_name"/>
         <result property="roleKey" column="role_key"/>
         <result property="roleSort" column="role_sort"/>
         <result property="dataScope" column="data_scope"/>
         <result property="menuCheckStrictly" column="menu_check_strictly"/>
         <result property="deptCheckStrictly" column="dept_check_strictly"/>
-        <result property="status" column="status"/>
         <result property="delFlag" column="del_flag"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <resultMap id="RoleVOResult" type="com.hk.system.api.domain.vo.RoleVO" extends="SysRoleResult"/>
 
     <sql id="roleColumns">
-        r
-        .
-        id
-        ,
-                        r.role_name,
-                        r.role_key,
-                        r.role_sort,
-                        r.data_scope,
-                        r.menu_check_strictly,
-                        r.dept_check_strictly,
-                        r.status,
-                        r.del_flag,
-                        r.create_by,
-                        r.create_time,
-                        r.update_by,
-                        r.update_time,
-                        r.remark
+        r.id,
+        r.role_name,
+        r.role_key,
+        r.role_sort,
+        r.data_scope,
+        r.menu_check_strictly,
+        r.dept_check_strictly,
+        r.status,
+        r.del_flag,
+        r.create_by,
+            r.create_time,
+            r.update_by,
+            r.update_time,
+            r.remark
     </sql>
     <sql id="batchInsertColumns">
-        role_name
-        , role_key, role_sort, data_scope, menu_check_strictly, dept_check_strictly, status, del_flag, create_by, create_time, remark
+        id,
+        role_name,
+        role_key,
+        role_sort,
+        data_scope,
+        menu_check_strictly,
+        dept_check_strictly,
+        status,
+        del_flag,
+        create_by,
+        create_time,
+        remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.roleName}, #{item.roleKey}, #{item.roleSort}, #{item.dataScope}, #{item.menuCheckStrictly},
-            #{item.deptCheckStrictly}, #{item.status}, #{item.delFlag}, #{item.createBy}, current_timestamp,
+            (#{item.id}, #{item.roleName},
+            #{item.roleKey},
+            #{item.roleSort},
+            #{item.dataScope},
+            #{item.menuCheckStrictly},
+            #{item.deptCheckStrictly},
+            #{item.status},
+            #{item.delFlag},
+            #{item.createBy},
+            #{item.createTime},
             #{item.remark})
         </foreach>
     </sql>
@@ -85,30 +93,36 @@
             when #{item.id} then #{item.deptCheckStrictly}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         del_flag = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.delFlag}
         </foreach>
         end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
-    <select id="selectRoleList" parameterType="com.hk.system.domain.Role" resultMap="SysRoleResult">
+    <select id="selectRoleList" parameterType="com.hk.system.api.domain.dto.RoleDTO" resultMap="SysRoleResult">
         select distinct
         <include refid="roleColumns"/>
         from sys_role r
@@ -116,15 +130,14 @@
         left join sys_user u on u.id = ur.user_id
         left join sys_dept d on u.dept_id = d.id
         where r.del_flag = '0'
-        <if test="id != null and id != 0">
-            AND r.id = #{id}
-        </if>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="r."/>
+            </include>
+
         <if test="roleName != null and roleName != ''">
             AND r.role_name like concat('%', #{roleName}, '%')
         </if>
-        <if test="status != null and status != ''">
-            AND r.status = #{status}
-        </if>
+
         <if test="roleKey != null and roleKey != ''">
             AND r.role_key like concat('%', #{roleKey}, '%')
         </if>
@@ -133,17 +146,6 @@
         </if>
         <if test="dataScope != null and dataScope != ''">
             AND r.data_scope = #{dataScope}
-        </if>
-        <if test="remark != null and remark != ''">
-            AND r.remark like concat('%', #{remark}, '%')
-        </if>
-        <if test="params.beginTime != null and params.beginTime != ''">
-            <!-- 閻庢鍠掗崑鎾斥攽椤旂⒈鍎愭俊鐐插€垮鑽も偓娑欙供濮婂墽绱?-->
-            and date_format(r.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
-        </if>
-        <if test="params.endTime != null and params.endTime != ''">
-            <!-- 缂傚倷鐒﹂幐璇差焽椤愶箑绫嶉柛顐ｆ礃閿涚喐淇婇鐔蜂壕缂?-->
-            and date_format(r.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
     </select>
 
@@ -242,18 +244,15 @@
     </delete>
 
     <insert id="executeBatchInsert">
-        insert into sys_role (<include refid="batchInsertColumns"/>)
-        values
+        insert into sys_role (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update sys_role
-        set
+        update sys_role set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

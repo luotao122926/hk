@@ -3,15 +3,17 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.UserPostMapper">
-    <resultMap type="com.hk.system.domain.UserPost" id="SysUserPostResult">
+    <resultMap type="com.hk.system.domain.UserPost" id="SysUserPostResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="userId" column="user_id"/>
         <result property="postId" column="post_id"/>
     </resultMap>
 
     <delete id="deleteUserPostByUserId" parameterType="java.lang.Long">
-        delete
-        from sys_user_post
-        where user_id = #{userId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="sys_user_post"/>
+            <property name="keyColumn" value="user_id"/>
+            <property name="keyProperty" value="userId"/>
+        </include>
     </delete>
 
     <select id="selectAssignedPostIds" resultType="java.lang.Long">
@@ -28,10 +30,11 @@
     </select>
 
     <delete id="deleteUserPost" parameterType="java.lang.Long">
-        delete from sys_user_post where user_id in
-        <foreach collection="array" item="userId" open="(" separator="," close=")">
-            #{userId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_user_post"/>
+            <property name="keyColumn" value="user_id"/>
+            <property name="collection" value="array"/>
+        </include>
     </delete>
 
     <insert id="batchUserPost">
@@ -42,13 +45,12 @@
     </insert>
 
     <sql id="batchInsertColumns">
-        user_id
-        , post_id
+        user_id,
+        post_id
     </sql>
     <sql id="batchInsertValues">
-        #{item.userId}
-        ,
-        #{item.postId}
+        #{item.userId},
+            #{item.postId}
     </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_user_post (<include refid="batchInsertColumns"/>) values

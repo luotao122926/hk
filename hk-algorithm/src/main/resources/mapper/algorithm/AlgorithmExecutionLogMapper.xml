@@ -4,33 +4,52 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.algorithm.mapper.AlgorithmExecutionLogMapper">
     <sql id="batchInsertColumns">
-        id
-        , config_id, algorithm_code, business_type, input_type, file_storage_type, execution_status, progress, worker_id, pid, lease_expire_time, heartbeat_time, start_time, complete_time, timeout_seconds, archive_file_key, error_message, create_by, create_time, update_by, update_time, remark
+        id,
+        config_id,
+        algorithm_code,
+        business_type,
+        input_type,
+        file_storage_type,
+        execution_status,
+        progress,
+        worker_id,
+        pid,
+        lease_expire_time,
+        heartbeat_time,
+        start_time,
+        complete_time,
+        timeout_seconds,
+        archive_file_key,
+        error_message,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <sql id="batchInsertValues">
-        #{item.id}
-        ,
-        #{item.configId},
-        #{item.algorithmCode},
-        #{item.businessType},
-        #{item.inputType},
-        #{item.fileStorageType},
-        #{item.executionStatus},
-        #{item.progress},
-        #{item.workerId},
-        #{item.pid},
-        #{item.leaseExpireTime},
-        #{item.heartbeatTime},
-        #{item.startTime},
-        #{item.completeTime},
-        #{item.timeoutSeconds},
-        #{item.archiveFileKey},
-        #{item.errorMessage},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime},
-        #{item.remark}
+        #{item.id},
+            #{item.configId},
+            #{item.algorithmCode},
+            #{item.businessType},
+            #{item.inputType},
+            #{item.fileStorageType},
+            #{item.executionStatus},
+            #{item.progress},
+            #{item.workerId},
+            #{item.pid},
+            #{item.leaseExpireTime},
+            #{item.heartbeatTime},
+            #{item.startTime},
+            #{item.completeTime},
+            #{item.timeoutSeconds},
+            #{item.archiveFileKey},
+            #{item.errorMessage},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
         config_id = case id <foreach collection="list" item="item">
@@ -81,15 +100,27 @@
         error_message = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.errorMessage}
     </foreach> else error_message end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
-    </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
-    </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
-    </foreach> else remark end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectExecutionList" parameterType="com.hk.algorithm.domain.dto.AlgorithmExecutionLogDTO"
@@ -97,9 +128,35 @@
         select *
         from algorithm_execution_log
         <where>
-            <if test="id != null">
-                and id = #{id}
+            <!-- 非标准表仅处理实际存在的基础字段。 -->
+            <bind name="_baseQuery" value="_parameter instanceof com.hk.common.core.web.domain.BaseQueryDTO ? _parameter : (_parameter instanceof java.util.Map ? (_parameter.containsKey('query') ? _parameter.get('query') : (_parameter.containsKey('user') ? _parameter.get('user') : (_parameter.containsKey('param1') ? _parameter.get('param1') : null))) : null)"/>
+            <if test="_baseQuery instanceof com.hk.common.core.web.domain.BaseQueryDTO">
+                <if test="_baseQuery.id != null">
+                    and id = #{_baseQuery.id}
+                </if>
+                <if test="_baseQuery.createBy != null and _baseQuery.createBy != ''">
+                    and create_by like concat('%', #{_baseQuery.createBy}, '%')
+                </if>
+                <if test="_baseQuery.createTimeStart != null">
+                    and create_time &gt;= #{_baseQuery.createTimeStart}
+                </if>
+                <if test="_baseQuery.createTimeEnd != null">
+                    and create_time &lt;= #{_baseQuery.createTimeEnd}
+                </if>
+                <if test="_baseQuery.updateBy != null and _baseQuery.updateBy != ''">
+                    and update_by like concat('%', #{_baseQuery.updateBy}, '%')
+                </if>
+                <if test="_baseQuery.updateTimeStart != null">
+                    and update_time &gt;= #{_baseQuery.updateTimeStart}
+                </if>
+                <if test="_baseQuery.updateTimeEnd != null">
+                    and update_time &lt;= #{_baseQuery.updateTimeEnd}
+                </if>
+                <if test="_baseQuery.remark != null and _baseQuery.remark != ''">
+                    and remark like concat('%', #{_baseQuery.remark}, '%')
+                </if>
             </if>
+
             <if test="configId != null">
                 and config_id = #{configId}
             </if>
@@ -238,9 +295,8 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update algorithm_execution_log set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

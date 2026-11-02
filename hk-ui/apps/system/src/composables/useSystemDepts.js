@@ -1,5 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue';
-import { createDept, deleteDept, getDept, getDeptTreeSelect, listDeptExcludeChild, listDepts, updateDept, updateDeptSort } from '@hk/core';
+import { createDept, deleteDept, getDept, getDeptTreeSelect, listDeptExcludeChild, listDepts, updateDept } from '@hk/core';
 function createEmptyDept(parentId = 0) {
     return {
         id: undefined,
@@ -29,19 +29,9 @@ function flattenRows(nodes, level = 0) {
         ...flattenRows(node.children || [], level + 1)
     ]);
 }
-function collectSortPayload(nodes) {
-    return nodes.flatMap((node) => [
-        {
-            id: node.id,
-            orderNum: node.orderNum
-        },
-        ...collectSortPayload(node.children || [])
-    ]);
-}
 export function useSystemDepts() {
     const loading = ref(false);
     const saving = ref(false);
-    const sortSaving = ref(false);
     const errorMessage = ref('');
     const rows = ref([]);
     const formOpen = ref(false);
@@ -129,21 +119,6 @@ export function useSystemDepts() {
             saving.value = false;
         }
     }
-    async function submitSort() {
-        sortSaving.value = true;
-        errorMessage.value = '';
-        try {
-            await updateDeptSort(collectSortPayload(rows.value));
-            await fetchDepts();
-        }
-        catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存部门排序失败';
-            throw error;
-        }
-        finally {
-            sortSaving.value = false;
-        }
-    }
     async function removeDept(deptId) {
         await deleteDept(deptId);
         await fetchDepts();
@@ -159,7 +134,6 @@ export function useSystemDepts() {
     return {
         loading,
         saving,
-        sortSaving,
         errorMessage,
         query,
         total,
@@ -173,7 +147,6 @@ export function useSystemDepts() {
         openCreateForm,
         openEditForm,
         submitForm,
-        submitSort,
         removeDept,
         closeForm,
         resetFilters

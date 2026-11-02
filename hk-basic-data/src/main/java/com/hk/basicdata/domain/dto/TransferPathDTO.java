@@ -1,6 +1,6 @@
 package com.hk.basicdata.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import jakarta.validation.constraints.*;
@@ -20,12 +20,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class TransferPathDTO extends BaseDTO {
-
-    /**
-     * 记录标识。
-     */
-    private Long id;
+public class TransferPathDTO extends BaseQueryDTO {
 
     /**
      * 来源计划地点标识。
@@ -120,20 +115,10 @@ public class TransferPathDTO extends BaseDTO {
     private LocalDate effectiveTo;
 
     /**
-     * 创建人。
-     */
-    private String createBy;
-
-    /**
      * 创建时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
-
-    /**
-     * 更新人。
-     */
-    private String updateBy;
 
     /**
      * 更新时间。
@@ -164,30 +149,6 @@ public class TransferPathDTO extends BaseDTO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveToEnd;
-
-    /**
-     * 创建时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeStart;
-
-    /**
-     * 创建时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeEnd;
-
-    /**
-     * 更新时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeStart;
-
-    /**
-     * 更新时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeEnd;
 
     /**
      * 校验来源与终点地点不能相同，允许字段约束独立报告空值。

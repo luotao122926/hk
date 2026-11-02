@@ -1,5 +1,6 @@
 package com.hk.system.controller;
 
+import com.hk.system.domain.dto.BtnDTO;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -9,7 +10,6 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.BtnConvert;
 import com.hk.system.domain.Btn;
-import com.hk.system.domain.dto.BtnDTO;
 import com.hk.system.service.IBtnService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -28,7 +28,7 @@ public class BtnController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") BtnDTO query) {
         startPage();
-        var list = btnService.selectBtnList(btnConvert.toEntity(query));
+        var list = btnService.selectBtnList(query);
         return getDataTable(list, btnConvert.toVoList(list));
     }
 
@@ -46,7 +46,7 @@ public class BtnController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        var list = btnService.selectBtnList(new Btn());
+        var list = btnService.selectBtnList(new BtnDTO());
         return success(getLabelValuePage(list, currentPage,
                 item -> new LabelValue<>(item.getBtnName(), item.getId())));
     }

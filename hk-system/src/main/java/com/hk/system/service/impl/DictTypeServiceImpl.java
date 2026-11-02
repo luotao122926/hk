@@ -1,5 +1,7 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.api.domain.dto.DictDataDTO;
+import com.hk.system.api.domain.dto.DictTypeDTO;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.enums.CommonStatus;
 
@@ -65,8 +67,9 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
      * @return 字典类型集合信息
      */
     @Override
-    public List<DictType> selectDictTypeList(DictType dictType) {
-        return dictTypeMapper.selectDictTypeList(dictType);
+    public List<DictType> selectDictTypeList(DictTypeDTO dictType) {
+        return queryWithDataPermission(DictTypeMapper.class, "selectDictTypeList",
+                () -> dictTypeMapper.selectDictTypeList(dictType));
     }
 
     /**
@@ -172,7 +175,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
      */
     @Override
     public void loadingDictCache() {
-        DictData dictData = new DictData();
+        DictDataDTO dictData = new DictDataDTO();
         dictData.setStatus(CommonStatus.ENABLED.getCode());
         Map<String, List<DictData>> dictDataMap = dictDataMapper.selectDictDataList(dictData).stream().collect(Collectors.groupingBy(DictData::getDictType));
         for (DictType dictType : dictTypeMapper.selectDictTypeAll()) {

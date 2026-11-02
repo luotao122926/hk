@@ -1,6 +1,6 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,7 +12,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class UserOnlineDTO extends BaseDTO {
+public class UserOnlineDTO extends BaseQueryDTO {
 
     /**
      * 会话编号。

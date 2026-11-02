@@ -1,6 +1,6 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,7 +12,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class UserRoleDTO extends BaseDTO {
+public class UserRoleDTO extends BaseQueryDTO {
 
     /**
      * 用户标识。

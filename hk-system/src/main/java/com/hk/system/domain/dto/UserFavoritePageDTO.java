@@ -1,6 +1,6 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class UserFavoritePageDTO extends BaseDTO {
+public class UserFavoritePageDTO extends BaseQueryDTO {
 
     /**
      * 系统标识。

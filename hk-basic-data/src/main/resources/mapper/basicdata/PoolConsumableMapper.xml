@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.PoolConsumableMapper">
-    <resultMap id="PoolConsumableResult" type="com.hk.basicdata.domain.PoolConsumable">
-        <id property="id" column="id"/>
+    <resultMap id="PoolConsumableResult" type="com.hk.basicdata.domain.PoolConsumable" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="poolId" column="pool_id"/>
         <result property="poolCode" column="pool_code"/>
         <result property="poolName" column="pool_name"/>
@@ -16,24 +15,38 @@
         <result property="consumptionRate" column="consumption_rate"/>
         <result property="effectiveFrom" column="effective_from"/>
         <result property="effectiveTo" column="effective_to"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="PoolConsumableVOResult" type="com.hk.basicdata.domain.vo.PoolConsumableVO" extends="PoolConsumableResult"/>
     <sql id="poolConsumableColumns">
-        id, pool_id, pool_code, pool_name, output_item_id, output_item_code, output_item_name, consumable_item_id, consumable_item_code, consumable_item_name, consumption_base_type, consumption_rate, effective_from, effective_to, status, create_by, create_time, update_by, update_time, remark
+        id,
+        pool_id,
+        pool_code,
+        pool_name,
+        output_item_id,
+        output_item_code,
+        output_item_name,
+        consumable_item_id,
+        consumable_item_code,
+        consumable_item_name,
+        consumption_base_type,
+        consumption_rate,
+        effective_from,
+        effective_to,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <select id="selectPoolConsumableList" resultMap="PoolConsumableVOResult">
         select <include refid="poolConsumableColumns"/>
         from pool_consumable
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="poolId != null">
                 and pool_id = #{poolId}
             </if>
@@ -73,24 +86,7 @@
             <if test="effectiveTo != null">
                 and effective_to = #{effectiveTo}
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="createBy != null and createBy != ''">
-                and create_by = #{createBy}
-            </if>
-            <if test="createTime != null">
-                and create_time = #{createTime}
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                and update_by = #{updateBy}
-            </if>
-            <if test="updateTime != null">
-                and update_time = #{updateTime}
-            </if>
-            <if test="remark != null and remark != ''">
-                and remark = #{remark}
-            </if>
+
             <if test="effectiveFromStart != null">
                 and effective_from &gt;= #{effectiveFromStart}
             </if>
@@ -103,21 +99,10 @@
             <if test="effectiveToEnd != null">
                 and effective_to &lt;= #{effectiveToEnd}
             </if>
-            <if test="createTimeStart != null">
-                and create_time &gt;= #{createTimeStart}
-            </if>
-            <if test="createTimeEnd != null">
-                and create_time &lt;= #{createTimeEnd}
-            </if>
-            <if test="updateTimeStart != null">
-                and update_time &gt;= #{updateTimeStart}
-            </if>
-            <if test="updateTimeEnd != null">
-                and update_time &lt;= #{updateTimeEnd}
-            </if>
+
         </where>
     </select>
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id">
+    <insert id="executeBatchInsert">
         insert into pool_consumable (<include refid="poolConsumableColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.poolId}, #{item.poolCode}, #{item.poolName}, #{item.outputItemId}, #{item.outputItemCode}, #{item.outputItemName}, #{item.consumableItemId}, #{item.consumableItemCode}, #{item.consumableItemName}, #{item.consumptionBaseType}, #{item.consumptionRate}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
@@ -191,26 +176,34 @@
                 when #{item.id} then #{item.effectiveTo}
             </foreach>
             else effective_to end,
-            status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
-            else status end,
-            update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
-            else update_by end,
-            update_time = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateTime}
-            </foreach>
-            else update_time end,
-            remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
-            else remark end,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="status"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="status"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_by"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateBy"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_time"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateTime"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="remark"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="remark"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
         </set>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>

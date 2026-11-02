@@ -110,7 +110,7 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T extends BaseEn
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean saveBatch(Collection<T> entityList) {
-        return SqlHelper.retBool(getBaseMapper().batchInsert(entityList));
+        return saveBatch(entityList, BatchMapper.DEFAULT_BATCH_SIZE);
     }
 
     /**
@@ -135,7 +135,7 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T extends BaseEn
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBatchById(Collection<T> entityList) {
-        return SqlHelper.retBool(getBaseMapper().batchUpdate(entityList));
+        return updateBatchById(entityList, BatchMapper.DEFAULT_BATCH_SIZE);
     }
 
     /**

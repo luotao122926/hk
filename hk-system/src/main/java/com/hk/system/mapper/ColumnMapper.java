@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.domain.dto.ColumnDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Column;
 import org.apache.ibatis.annotations.Param;
@@ -20,7 +21,7 @@ public interface ColumnMapper extends BatchMapper<Column> {
      * @param query 列查询条件
      * @return 页面固定列集合
      */
-    List<Column> selectColumnList(@Param("query") Column query);
+    List<Column> selectColumnList(@Param("query") ColumnDTO query);
 
     /**
      * 查询全部页面固定列。

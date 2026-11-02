@@ -1,5 +1,6 @@
 package com.hk.basicdata.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.basicdata.domain.InTransitInventory;
@@ -44,6 +45,7 @@ class InventorySupplyTest {
         configuration.setEnvironment(new Environment("inventory", new JdbcTransactionFactory(), dataSource));
         String resource = "mapper/basicdata/InventoryBalanceMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
@@ -98,6 +100,7 @@ class InventorySupplyTest {
         configuration.setEnvironment(new Environment("inventory", new JdbcTransactionFactory(), dataSource));
         String resource = "mapper/basicdata/InTransitInventoryMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
@@ -145,6 +148,7 @@ class InventorySupplyTest {
         configuration.setEnvironment(new Environment("inventory", new JdbcTransactionFactory(), dataSource));
         String resource = "mapper/basicdata/WipInventoryMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {

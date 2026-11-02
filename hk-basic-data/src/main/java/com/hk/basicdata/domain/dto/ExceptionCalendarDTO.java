@@ -1,6 +1,6 @@
 package com.hk.basicdata.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.basicdata.enums.ExceptionCalendarSourceType;
@@ -20,12 +20,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class ExceptionCalendarDTO extends BaseDTO {
-
-    /**
-     * 记录标识。
-     */
-    private Long id;
+public class ExceptionCalendarDTO extends BaseQueryDTO {
 
     /**
      * 资源标识。
@@ -68,50 +63,16 @@ public class ExceptionCalendarDTO extends BaseDTO {
     private String sourceType;
 
     /**
-     * 创建人。
-     */
-    private String createBy;
-
-    /**
      * 创建时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
     /**
-     * 更新人。
-     */
-    private String updateBy;
-
-    /**
      * 更新时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
-
-    /**
-     * 创建时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeStart;
-
-    /**
-     * 创建时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeEnd;
-
-    /**
-     * 更新时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeStart;
-
-    /**
-     * 更新时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeEnd;
 
     /**
      * 校验通用启停状态。

@@ -8,8 +8,7 @@ import {
     getDeptTreeSelect,
     listDeptExcludeChild,
     listDepts,
-    updateDept,
-    updateDeptSort
+    updateDept
 } from '@hk/core'
 
 interface ParentOption {
@@ -54,20 +53,9 @@ function flattenRows(nodes: DeptRow[], level = 0): DeptViewRow[] {
     ])
 }
 
-function collectSortPayload(nodes: DeptRow[]): DeptRow[] {
-    return nodes.flatMap((node) => [
-        {
-            id: node.id,
-            orderNum: node.orderNum
-        } as DeptRow,
-        ...collectSortPayload(node.children || [])
-    ])
-}
-
 export function useSystemDepts() {
     const loading = ref(false)
     const saving = ref(false)
-    const sortSaving = ref(false)
     const errorMessage = ref('')
     const rows = ref<DeptRow[]>([])
     const formOpen = ref(false)
@@ -162,20 +150,6 @@ export function useSystemDepts() {
         }
     }
 
-    async function submitSort() {
-        sortSaving.value = true
-        errorMessage.value = ''
-        try {
-            await updateDeptSort(collectSortPayload(rows.value))
-            await fetchDepts()
-        } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : '保存部门排序失败'
-            throw error
-        } finally {
-            sortSaving.value = false
-        }
-    }
-
     async function removeDept(deptId: string | number) {
         await deleteDept(deptId)
         await fetchDepts()
@@ -194,7 +168,6 @@ export function useSystemDepts() {
     return {
         loading,
         saving,
-        sortSaving,
         errorMessage,
         query,
         total,
@@ -208,7 +181,6 @@ export function useSystemDepts() {
         openCreateForm,
         openEditForm,
         submitForm,
-        submitSort,
         removeDept,
         closeForm,
         resetFilters

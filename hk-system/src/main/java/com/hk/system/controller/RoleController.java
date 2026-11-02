@@ -1,5 +1,7 @@
 package com.hk.system.controller;
 
+import com.hk.system.api.domain.dto.DeptDTO;
+import com.hk.system.domain.dto.TenantDTO;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -70,9 +72,8 @@ public class RoleController extends BaseController {
 
     @GetMapping("/list")
     public TableDataInfo list(RoleDTO query) {
-        Role role = roleConvert.toEntity(query);
         startPage();
-        List<Role> list = roleService.selectRoleList(role);
+        List<Role> list = roleService.selectRoleList(query);
         return getDataTable(list, roleConvert.toVoList(list));
     }
 
@@ -213,7 +214,7 @@ public class RoleController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(RoleDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<Role> list = roleService.selectRoleList(roleConvert.toEntity(query));
+        List<Role> list = roleService.selectRoleList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getId())));
     }
@@ -221,7 +222,7 @@ public class RoleController extends BaseController {
     @GetMapping("/allocatedList")
     public TableDataInfo allocatedList(UserDTO user) {
         startPage();
-        List<User> list = userService.selectAllocatedList(userConvert.toEntity(user), user.getRoleId());
+        List<User> list = userService.selectAllocatedList(user, user.getRoleId());
         List<UserVO> views = userConvert.toVoList(list);
         views.forEach(view -> view.setPassword(null));
         return getDataTable(list, views);
@@ -230,7 +231,7 @@ public class RoleController extends BaseController {
     @GetMapping("/unallocatedList")
     public TableDataInfo unallocatedList(UserDTO user) {
         startPage();
-        List<User> list = userService.selectUnallocatedList(userConvert.toEntity(user), user.getRoleId());
+        List<User> list = userService.selectUnallocatedList(user, user.getRoleId());
         List<UserVO> views = userConvert.toVoList(list);
         views.forEach(view -> view.setPassword(null));
         return getDataTable(list, views);
@@ -260,7 +261,7 @@ public class RoleController extends BaseController {
     public AjaxResult<?> deptTree(@PathVariable Long roleId) {
         AjaxResult<?> ajax = AjaxResult.success();
         ajax.put("checkedKeys", deptService.selectDeptListByRoleId(roleId));
-        ajax.put("depts", deptService.selectDeptTreeList(new Dept()));
+        ajax.put("depts", deptService.selectDeptTreeList(new DeptDTO()));
         return ajax;
     }
 
@@ -285,7 +286,7 @@ public class RoleController extends BaseController {
         RoleDTO role = roleService.selectRoleDetailById(roleId);
         AjaxResult<?> ajax = AjaxResult.success();
         ajax.put("checkedKeys", role == null ? new Long[0] : role.getTenantIds());
-        ajax.put("tenants", tenantService.selectTenantList(new com.hk.system.domain.Tenant()));
+        ajax.put("tenants", tenantService.selectTenantList(new TenantDTO()));
         return ajax;
     }
 }

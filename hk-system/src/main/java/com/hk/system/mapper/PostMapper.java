@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.domain.dto.PostDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Post;
 
@@ -17,7 +18,7 @@ public interface PostMapper extends BatchMapper<Post> {
      * @param post 岗位信息
      * @return 岗位数据集合
      */
-    List<Post> selectPostList(Post post);
+    List<Post> selectPostList(PostDTO post);
 
     /**
      * 查询所有岗位

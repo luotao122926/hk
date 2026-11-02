@@ -55,13 +55,13 @@ public class SysPasswordService {
 
         if (retryCount >= maxRetryCount) {
             String errMsg = String.format("密码输入错误%s次，账户锁定%s分钟", maxRetryCount, lockTime);
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, errMsg, loginIp);
+            recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, errMsg, loginIp);
             throw new ServiceException(errMsg);
         }
 
         if (!matches(user, password)) {
             retryCount = retryCount + 1;
-            recordLogService.recordLoginInfor(
+            recordLogService.recordLoginInfo(
                     username,
                     Constants.LOGIN_FAIL,
                     String.format("密码输入错误%s次", retryCount),

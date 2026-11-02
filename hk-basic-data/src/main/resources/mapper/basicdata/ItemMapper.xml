@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.ItemMapper">
-    <resultMap id="ItemResult" type="com.hk.basicdata.domain.Item">
-        <id property="id" column="id"/>
+    <resultMap id="ItemResult" type="com.hk.basicdata.domain.Item" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="itemCode" column="item_code"/>
         <result property="itemName" column="item_name"/>
         <result property="productFamilyId" column="product_family_id"/>
@@ -22,12 +21,6 @@
         <result property="criticalItemFlag" column="critical_item_flag"/>
         <result property="expiryCostRate" column="expiry_cost_rate"/>
         <result property="unitCost" column="unit_cost"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="ItemVOResult" type="com.hk.basicdata.domain.vo.ItemVO" extends="ItemResult">
         <result property="productFamilyCode" column="product_family_code"/>
@@ -35,27 +28,112 @@
     </resultMap>
 
     <sql id="itemColumns">
-        id
-        , item_code, item_name, product_family_id, item_category, uom, make_or_buy, mfg_lead_time_days, pur_lead_time_days, maintain_valid_from, maintain_valid_to, substitute_flag, shelf_life, phantom_flag, packaging_flag, critical_item_flag, expiry_cost_rate, unit_cost, status, create_by, create_time, update_by, update_time, remark, product_family_code, product_family_name
+        id,
+        item_code,
+        item_name,
+        product_family_id,
+        item_category,
+        uom,
+        make_or_buy,
+        mfg_lead_time_days,
+        pur_lead_time_days,
+        maintain_valid_from,
+        maintain_valid_to,
+        substitute_flag,
+        shelf_life,
+        phantom_flag,
+        packaging_flag,
+        critical_item_flag,
+        expiry_cost_rate,
+        unit_cost,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        product_family_code,
+        product_family_name
     </sql>
     <sql id="itemVoColumns">
-        i
-        .
-        id
-        , i.item_code, i.item_name, i.product_family_id, i.item_category, i.uom, i.make_or_buy, i.mfg_lead_time_days, i.pur_lead_time_days, i.maintain_valid_from, i.maintain_valid_to, i.substitute_flag, i.shelf_life, i.phantom_flag, i.packaging_flag, i.critical_item_flag, i.expiry_cost_rate, i.unit_cost, i.status, i.create_by, i.create_time, i.update_by, i.update_time, i.remark, pg.product_family_name as product_family_name, i.product_family_code
+        i.id,
+        i.item_code,
+        i.item_name,
+        i.product_family_id,
+        i.item_category,
+        i.uom,
+        i.make_or_buy,
+        i.mfg_lead_time_days,
+        i.pur_lead_time_days,
+        i.maintain_valid_from,
+        i.maintain_valid_to,
+        i.substitute_flag,
+        i.shelf_life,
+        i.phantom_flag,
+        i.packaging_flag,
+        i.critical_item_flag,
+        i.expiry_cost_rate,
+        i.unit_cost,
+        i.status,
+            i.create_by,
+            i.create_time,
+            i.update_by,
+            i.update_time,
+            i.remark,
+        pg.product_family_name as product_family_name,
+        i.product_family_code
     </sql>
     <sql id="batchInsertColumns">
-        item_code
-        , item_name, product_family_id, item_category, uom, make_or_buy, mfg_lead_time_days, pur_lead_time_days, maintain_valid_from, maintain_valid_to, substitute_flag, shelf_life, phantom_flag, packaging_flag, critical_item_flag, expiry_cost_rate, unit_cost, status, create_by, create_time, remark, product_family_code, product_family_name
+        id,
+        item_code,
+        item_name,
+        product_family_id,
+        item_category,
+        uom,
+        make_or_buy,
+        mfg_lead_time_days,
+        pur_lead_time_days,
+        maintain_valid_from,
+        maintain_valid_to,
+        substitute_flag,
+        shelf_life,
+        phantom_flag,
+        packaging_flag,
+        critical_item_flag,
+        expiry_cost_rate,
+        unit_cost,
+        status,
+        create_by,
+        create_time,
+        remark,
+        product_family_code,
+        product_family_name
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.itemCode}, #{item.itemName}, #{item.productFamilyId}, #{item.itemCategory}, #{item.uom},
-            #{item.makeOrBuy}, #{item.mfgLeadTimeDays}, #{item.purLeadTimeDays}, #{item.maintainValidFrom},
-            #{item.maintainValidTo}, #{item.substituteFlag}, #{item.shelfLife}, #{item.phantomFlag},
-            #{item.packagingFlag}, #{item.criticalItemFlag}, #{item.expiryCostRate},
-            #{item.unitCost}, #{item.status}, #{item.createBy}, current_timestamp, #{item.remark},
-            #{item.productFamilyCode}, #{item.productFamilyName})
+            (#{item.id}, #{item.itemCode},
+            #{item.itemName},
+            #{item.productFamilyId},
+            #{item.itemCategory},
+            #{item.uom},
+            #{item.makeOrBuy},
+            #{item.mfgLeadTimeDays},
+            #{item.purLeadTimeDays},
+            #{item.maintainValidFrom},
+            #{item.maintainValidTo},
+            #{item.substituteFlag},
+            #{item.shelfLife},
+            #{item.phantomFlag},
+            #{item.packagingFlag},
+            #{item.criticalItemFlag},
+            #{item.expiryCostRate},
+            #{item.unitCost},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.productFamilyCode},
+            #{item.productFamilyName})
         </foreach>
     </sql>
     <sql id="batchUpdateSet">
@@ -154,21 +232,27 @@
             when #{item.id} then #{item.unitCost}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp
     </sql>
 
@@ -178,9 +262,10 @@
         from item i
         left join product_family pg on pg.id = i.product_family_id
         <where>
-            <if test="id != null">
-                and i.id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="i."/>
+            </include>
+
             <if test="itemCode != null and itemCode != ''">
                 and i.item_code like concat('%', #{itemCode}, '%')
             </if>
@@ -235,12 +320,7 @@
             <if test="unitCost != null">
                 and i.unit_cost = #{unitCost}
             </if>
-            <if test="status != null and status != ''">
-                and i.status = #{status}
-            </if>
-            <if test="remark != null and remark != ''">
-                and i.remark like concat('%', #{remark}, '%')
-            </if>
+
             <if test="maintainValidFromStart != null">
                 and i.maintain_valid_from &gt;= #{maintainValidFromStart}
             </if>
@@ -292,7 +372,6 @@
         </foreach>
     </select>
 
-
     <insert id="executeBatchInsert">
         insert into item (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
@@ -300,9 +379,8 @@
     <update id="executeBatchUpdate">
         update item set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

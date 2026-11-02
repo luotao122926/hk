@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.domain.dto.PostDTO;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
@@ -31,8 +32,9 @@ public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> i
     private UserPostMapper userPostMapper;
 
     @Override
-    public List<Post> selectPostList(Post post) {
-        return postMapper.selectPostList(post);
+    public List<Post> selectPostList(PostDTO post) {
+        return queryWithDataPermission(PostMapper.class, "selectPostList",
+                () -> postMapper.selectPostList(post));
     }
 
     @Override

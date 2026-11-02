@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.domain.dto.BtnDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Btn;
 import org.apache.ibatis.annotations.Param;
@@ -14,7 +15,7 @@ import java.util.List;
  */
 public interface BtnMapper extends BatchMapper<Btn> {
 
-    List<Btn> selectBtnList(@Param("query") Btn query);
+    List<Btn> selectBtnList(@Param("query") BtnDTO query);
 
     List<Btn> selectBtnAll();
 

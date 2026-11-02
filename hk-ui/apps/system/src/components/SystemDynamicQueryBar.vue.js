@@ -35,6 +35,10 @@ function confirmFields(codes) {
 }
 
 function setValue(code, value) {
+        if (/^(createTime|updateTime)(Start|End)$/.test(code)
+            && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            value = `${value} ${code.endsWith('Start') ? '00:00:00' : '23:59:59'}`;
+        }
     props.query[code] = value;
 }
 

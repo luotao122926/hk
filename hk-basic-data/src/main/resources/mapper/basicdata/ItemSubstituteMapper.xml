@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.ItemSubstituteMapper">
-    <resultMap id="ItemSubstituteResult" type="com.hk.basicdata.domain.ItemSubstitute">
-        <id property="id" column="id"/>
+    <resultMap id="ItemSubstituteResult" type="com.hk.basicdata.domain.ItemSubstitute" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="primaryItemCode" column="primary_item_code"/>
         <result property="primaryItemId" column="primary_item_id"/>
         <result property="primaryItemName" column="primary_item_name"/>
@@ -15,32 +14,73 @@
         <result property="effectiveFrom" column="effective_from"/>
         <result property="effectiveTo" column="effective_to"/>
         <result property="subExtraCost" column="sub_extra_cost"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="ItemSubstituteVOResult" type="com.hk.basicdata.domain.vo.ItemSubstituteVO"
                extends="ItemSubstituteResult"/>
     <sql id="itemSubstituteColumns">
-        id
-        , primary_item_code, substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, sub_extra_cost, status, create_by, create_time, update_by, update_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
+        id,
+        primary_item_code,
+        substitute_item_code,
+        alt_priority,
+        draw_qty,
+        dmd_usage_rule,
+        effective_from,
+        effective_to,
+        sub_extra_cost,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        primary_item_id,
+        primary_item_name,
+        substitute_item_id,
+        substitute_item_name
     </sql>
     <sql id="itemSubstituteVoColumns">
-        <include refid="itemSubstituteColumns"/>
+        <include refid="itemSubstituteColumns"/>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseColumns">
+            <property name="alias" value=""/>
+        </include>
     </sql>
     <sql id="batchInsertColumns">
-        primary_item_code
-        , substitute_item_code, alt_priority, draw_qty, dmd_usage_rule, effective_from, effective_to, sub_extra_cost, status, create_by, create_time, remark, primary_item_id, primary_item_name, substitute_item_id, substitute_item_name
+        id,
+        primary_item_code,
+        substitute_item_code,
+        alt_priority,
+        draw_qty,
+        dmd_usage_rule,
+        effective_from,
+        effective_to,
+        sub_extra_cost,
+        status,
+        create_by,
+        create_time,
+        remark,
+        primary_item_id,
+        primary_item_name,
+        substitute_item_id,
+        substitute_item_name
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.primaryItemCode}, #{item.substituteItemCode}, #{item.altPriority}, #{item.drawQty},
-            #{item.dmdUsageRule}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.subExtraCost},
-            #{item.status}, #{item.createBy}, current_timestamp, #{item.remark}, #{item.primaryItemId},
-            #{item.primaryItemName}, #{item.substituteItemId}, #{item.substituteItemName})
+            (#{item.id}, #{item.primaryItemCode},
+            #{item.substituteItemCode},
+            #{item.altPriority},
+            #{item.drawQty},
+            #{item.dmdUsageRule},
+            #{item.effectiveFrom},
+            #{item.effectiveTo},
+            #{item.subExtraCost},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.primaryItemId},
+            #{item.primaryItemName},
+            #{item.substituteItemId},
+            #{item.substituteItemName})
         </foreach>
     </sql>
     <sql id="batchUpdateSet">
@@ -104,21 +144,27 @@
             when #{item.id} then #{item.subExtraCost}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp
     </sql>
     <select id="selectItemSubstituteList" resultMap="ItemSubstituteVOResult">
@@ -126,9 +172,10 @@
         <include refid="itemSubstituteVoColumns"/>
         from item_substitute
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="primaryItemCode != null and primaryItemCode != ''">
                 and primary_item_code = #{primaryItemCode}
             </if>
@@ -153,12 +200,7 @@
             <if test="subExtraCost != null">
                 and sub_extra_cost = #{subExtraCost}
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="remark != null and remark != ''">
-                and remark like concat('%', #{remark}, '%')
-            </if>
+
             <if test="effectiveFromStart != null">
                 and effective_from &gt;= #{effectiveFromStart}
             </if>
@@ -193,16 +235,14 @@
         limit 1
     </select>
     <insert id="executeBatchInsert">
-        insert into item_substitute (<include refid="batchInsertColumns"/>)
-        values
+        insert into item_substitute (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
     <update id="executeBatchUpdate">
         update item_substitute set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

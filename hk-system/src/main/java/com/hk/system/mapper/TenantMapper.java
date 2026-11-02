@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.domain.dto.TenantDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Tenant;
 import org.apache.ibatis.annotations.Param;
@@ -20,7 +21,7 @@ public interface TenantMapper extends BatchMapper<Tenant> {
      * @param tenant 查询条件
      * @return 租户列表
      */
-    List<Tenant> selectTenantList(Tenant tenant);
+    List<Tenant> selectTenantList(TenantDTO tenant);
 
     /**
      * 根据租户编码查询租户。

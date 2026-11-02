@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.api.domain.dto.RoleDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Role;
 import org.apache.ibatis.annotations.Param;
@@ -18,7 +19,7 @@ public interface RoleMapper extends BatchMapper<Role> {
      * @param role 角色信息
      * @return 角色数据集合信息
      */
-    List<Role> selectRoleList(Role role);
+    List<Role> selectRoleList(RoleDTO role);
 
     /**
      * 根据角色ID集合查询角色数据

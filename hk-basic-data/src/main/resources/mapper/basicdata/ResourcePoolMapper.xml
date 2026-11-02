@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.ResourcePoolMapper">
-    <resultMap id="ResourcePoolResult" type="com.hk.basicdata.domain.ResourcePool">
-        <id property="id" column="id"/>
+    <resultMap id="ResourcePoolResult" type="com.hk.basicdata.domain.ResourcePool" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="poolCode" column="pool_code"/>
         <result property="poolName" column="pool_name"/>
         <result property="poolType" column="pool_type"/>
@@ -10,26 +9,34 @@
         <result property="planLocationCode" column="plan_location_code"/>
         <result property="planLocationName" column="plan_location_name"/>
         <result property="criticalResourceFlag" column="critical_resource_flag"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <sql id="resourcePoolColumns">
-        id
-        , pool_code, pool_name, pool_type, plan_location_id, plan_location_code, plan_location_name, critical_resource_flag, status, create_by, create_time, update_by, update_time, remark
+        id,
+        pool_code,
+        pool_name,
+        pool_type,
+        plan_location_id,
+        plan_location_code,
+        plan_location_name,
+        critical_resource_flag,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
 
     <resultMap id="ResourcePoolVOResult" type="com.hk.basicdata.domain.vo.ResourcePoolVO" extends="ResourcePoolResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="resourcePoolColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.poolCode},
@@ -83,26 +90,34 @@
             when #{item.id} then #{item.criticalResourceFlag}
         </foreach>
         else critical_resource_flag end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        else status end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        else update_by end,
-        update_time = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateTime}
-        </foreach>
-        else update_time end,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        else remark end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectResourcePoolList" resultMap="ResourcePoolVOResult">
@@ -110,9 +125,10 @@
         <include refid="resourcePoolColumns"/>
         from resource_pool
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="poolCode != null and poolCode != ''">
                 and pool_code = #{poolCode}
             </if>
@@ -134,40 +150,11 @@
             <if test="criticalResourceFlag != null and criticalResourceFlag != ''">
                 and critical_resource_flag = #{criticalResourceFlag}
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="createBy != null and createBy != ''">
-                and create_by = #{createBy}
-            </if>
-            <if test="createTime != null">
-                and create_time = #{createTime}
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                and update_by = #{updateBy}
-            </if>
-            <if test="updateTime != null">
-                and update_time = #{updateTime}
-            </if>
-            <if test="remark != null and remark != ''">
-                and remark like concat('%', #{remark}, '%')
-            </if>
-            <if test="createTimeStart != null">
-                and create_time &gt;= #{createTimeStart}
-            </if>
-            <if test="createTimeEnd != null">
-                and create_time &lt;= #{createTimeEnd}
-            </if>
-            <if test="updateTimeStart != null">
-                and update_time &gt;= #{updateTimeStart}
-            </if>
-            <if test="updateTimeEnd != null">
-                and update_time &lt;= #{updateTimeEnd}
-            </if>
+
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into resource_pool (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -177,9 +164,8 @@
     <update id="executeBatchUpdate">
         update resource_pool set
         <include refid="batchUpdateColumns"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

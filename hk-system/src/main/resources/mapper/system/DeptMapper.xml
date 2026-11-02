@@ -3,8 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.DeptMapper">
-    <resultMap type="com.hk.system.domain.Dept" id="SysDeptResult">
-        <id property="id" column="id"/>
+    <resultMap type="com.hk.system.domain.Dept" id="SysDeptResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="parentId" column="parent_id"/>
         <result property="parentDeptName" column="parent_dept_name"/>
         <result property="ancestors" column="ancestors"/>
@@ -13,48 +12,62 @@
         <result property="leader" column="leader"/>
         <result property="phone" column="phone"/>
         <result property="email" column="email"/>
-        <result property="status" column="status"/>
         <result property="delFlag" column="del_flag"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
     </resultMap>
 
     <resultMap id="DeptVOResult" type="com.hk.system.api.domain.vo.DeptVO" extends="SysDeptResult"/>
 
     <sql id="deptColumns">
-        d
-        .
-        id
-        ,
-               d.parent_id,
-               d.ancestors,
-               d.dept_name,
-               d.order_num,
-               d.leader,
-               d.phone,
-               d.email,
-               d.status,
-               d.del_flag,
-               d.create_by,
-               d.create_time,
-               d.update_by,
-               d.update_time, d.parent_dept_name
+        d.id,
+        d.parent_id,
+        d.ancestors,
+        d.dept_name,
+        d.order_num,
+        d.leader,
+        d.phone,
+        d.email,
+        d.status,
+        d.del_flag,
+        d.create_by,
+            d.create_time,
+            d.update_by,
+            d.update_time,
+        d.parent_dept_name
     </sql>
     <sql id="DeptVOColumns">
         <include refid="deptColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
-        parent_id
-        , ancestors, dept_name, order_num, leader, phone, email, status, del_flag, create_by, create_time, parent_dept_name
+        id,
+        parent_id,
+        ancestors,
+        dept_name,
+        order_num,
+        leader,
+        phone,
+        email,
+        status,
+        del_flag,
+        create_by,
+        create_time,
+        parent_dept_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.parentId}, #{item.ancestors}, #{item.deptName}, #{item.orderNum}, #{item.leader}, #{item.phone},
-            #{item.email}, #{item.status}, #{item.delFlag}, #{item.createBy}, current_timestamp, #{item.parentDeptName})
+            (#{item.id}, #{item.parentId},
+            #{item.ancestors},
+            #{item.deptName},
+            #{item.orderNum},
+            #{item.leader},
+            #{item.phone},
+            #{item.email},
+            #{item.status},
+            #{item.delFlag},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.parentDeptName})
         </foreach>
     </sql>
 
@@ -99,32 +112,62 @@
             when #{item.id} then #{item.email}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         del_flag = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.delFlag}
         </foreach>
         end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp
     </sql>
 
-    <select id="selectDeptList" parameterType="com.hk.system.domain.Dept" resultMap="SysDeptResult">
+    <select id="selectDeptList" parameterType="com.hk.system.api.domain.dto.DeptDTO" resultMap="SysDeptResult">
         select
         <include refid="deptColumns"/>
         from sys_dept d
         where d.del_flag = '0'
-        <if test="id != null and id != 0">
-            AND id = #{id}
-        </if>
+        <!-- 非标准表仅处理实际存在的基础字段。 -->
+            <bind name="_baseQuery" value="_parameter instanceof com.hk.common.core.web.domain.BaseQueryDTO ? _parameter : (_parameter instanceof java.util.Map ? (_parameter.containsKey('query') ? _parameter.get('query') : (_parameter.containsKey('user') ? _parameter.get('user') : (_parameter.containsKey('param1') ? _parameter.get('param1') : null))) : null)"/>
+            <if test="_baseQuery instanceof com.hk.common.core.web.domain.BaseQueryDTO">
+                <if test="_baseQuery.id != null">
+                    and d.id = #{_baseQuery.id}
+                </if>
+                <if test="_baseQuery.status != null and _baseQuery.status != ''">
+                    and d.status = #{_baseQuery.status}
+                </if>
+                <if test="_baseQuery.createBy != null and _baseQuery.createBy != ''">
+                    and d.create_by like concat('%', #{_baseQuery.createBy}, '%')
+                </if>
+                <if test="_baseQuery.createTimeStart != null">
+                    and d.create_time &gt;= #{_baseQuery.createTimeStart}
+                </if>
+                <if test="_baseQuery.createTimeEnd != null">
+                    and d.create_time &lt;= #{_baseQuery.createTimeEnd}
+                </if>
+                <if test="_baseQuery.updateBy != null and _baseQuery.updateBy != ''">
+                    and d.update_by like concat('%', #{_baseQuery.updateBy}, '%')
+                </if>
+                <if test="_baseQuery.updateTimeStart != null">
+                    and d.update_time &gt;= #{_baseQuery.updateTimeStart}
+                </if>
+                <if test="_baseQuery.updateTimeEnd != null">
+                    and d.update_time &lt;= #{_baseQuery.updateTimeEnd}
+                </if>
+            </if>
+
         <if test="parentId != null and parentId != 0">
             AND parent_id = #{parentId}
         </if>
@@ -146,9 +189,7 @@
         <if test="email != null and email != ''">
             AND email like concat('%', #{email}, '%')
         </if>
-        <if test="status != null and status != ''">
-            AND status = #{status}
-        </if>
+
     </select>
 
     <select id="selectDeptListByRoleId" resultType="java.lang.Long">
@@ -230,18 +271,15 @@
     </delete>
 
     <insert id="executeBatchInsert">
-        insert into sys_dept (<include refid="batchInsertColumns"/>)
-        values
+        insert into sys_dept (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update sys_dept
-        set
+        update sys_dept set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

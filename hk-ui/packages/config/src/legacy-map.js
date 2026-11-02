@@ -30,7 +30,7 @@ export const legacyMigrationMap = [
             'src/api/system/**',
             'src/api/menu.js',
             'src/api/monitor/online.js',
-            'src/api/system/logininfor.js',
+            'src/api/system/loginInfo.js',
             'src/api/system/operlog.js'
         ],
         targetApp: 'apps/system',

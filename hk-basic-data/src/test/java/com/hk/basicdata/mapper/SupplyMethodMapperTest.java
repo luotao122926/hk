@@ -1,5 +1,6 @@
 package com.hk.basicdata.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.basicdata.domain.SupplyMethod;
@@ -42,6 +43,7 @@ class SupplyMethodMapperTest {
         configuration.setEnvironment(new Environment("supply", new JdbcTransactionFactory(), dataSource));
         String resource = "mapper/basicdata/SupplyMethodMapper.xml";
         try (var input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
@@ -49,9 +51,9 @@ class SupplyMethodMapperTest {
             if (!Files.exists(root.resolve("sql"))) {
                 root = root.getParent();
             }
-            String migration = Files.readString(root.resolve("sql/mysql/升级/20261030_物料供应方法.sql"));
-            String ddl = migration.substring(migration.indexOf("CREATE TABLE IF NOT EXISTS"),
-                    migration.indexOf("COMMENT='物料供应方法';") + "COMMENT='物料供应方法';".length())
+            String migration = Files.readString(root.resolve("sql/mysql/hk-basic/01_基础主数据/DDL.sql"));
+            int start = migration.indexOf("CREATE TABLE IF NOT EXISTS `supply_method`");
+            String ddl = migration.substring(start, migration.indexOf(';', start) + 1)
                     .replace(" STORED", "").replaceAll(" ENGINE=InnoDB[^;]+;", ";");
             try (var statement = session.getConnection().createStatement()) {
                 statement.execute(ddl);

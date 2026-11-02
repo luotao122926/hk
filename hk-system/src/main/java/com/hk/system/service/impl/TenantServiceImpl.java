@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.domain.dto.TenantDTO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.CommonStatus;
@@ -55,8 +56,9 @@ public class TenantServiceImpl extends BaseServiceImpl<TenantMapper, Tenant, Ten
      * @return 租户列表
      */
     @Override
-    public List<Tenant> selectTenantList(Tenant tenant) {
-        return tenantMapper.selectTenantList(tenant);
+    public List<Tenant> selectTenantList(TenantDTO tenant) {
+        return queryWithDataPermission(TenantMapper.class, "selectTenantList",
+                () -> tenantMapper.selectTenantList(tenant));
     }
 
     /**

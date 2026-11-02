@@ -65,28 +65,15 @@ public class ImportLogServiceImpl extends BaseServiceImpl<ImportLogMapper, Impor
     }
 
     /**
-     * 查询导入日志并转换为视图对象。
+     * 按当前页面字段值权限查询导入日志，保留数据库分页信息。
      *
      * @param query 查询条件
      * @return 导入日志视图集合
      */
     @Override
     public List<ImportLogVO> selectList(ImportLogQuery query) {
-        return importLogMapper.selectImportLogList(query).stream().map(entity -> {
-            ImportLogVO vo = new ImportLogVO();
-            vo.setId(entity.getId());
-            vo.setBusinessType(entity.getBusinessType());
-            vo.setTotalCount(entity.getTotalCount());
-            vo.setErrorCount(entity.getErrorCount());
-            vo.setSuccessCount(entity.getSuccessCount());
-            vo.setErrorLog(entity.getErrorLog());
-            vo.setCreateBy(entity.getCreateBy());
-            vo.setCreateTime(entity.getCreateTime());
-            vo.setUpdateBy(entity.getUpdateBy());
-            vo.setUpdateTime(entity.getUpdateTime());
-            vo.setRemark(entity.getRemark());
-            return vo;
-        }).toList();
+        return queryWithDataPermission(ImportLogMapper.class, "selectImportLogList",
+                () -> importLogMapper.selectImportLogList(query));
     }
 
 }

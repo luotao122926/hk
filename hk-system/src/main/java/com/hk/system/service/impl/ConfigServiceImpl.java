@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.domain.dto.ConfigDTO;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.UserConstants;
@@ -71,8 +72,9 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
      * @return 参数配置集合
      */
     @Override
-    public List<Config> selectConfigList(Config config) {
-        return configMapper.selectConfigList(config);
+    public List<Config> selectConfigList(ConfigDTO config) {
+        return queryWithDataPermission(ConfigMapper.class, "selectConfigList",
+                () -> configMapper.selectConfigList(config));
     }
 
     @Override
@@ -122,7 +124,7 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
      */
     @Override
     public void loadingConfigCache() {
-        List<Config> configsList = configMapper.selectConfigList(new Config());
+        List<Config> configsList = configMapper.selectConfigList(new ConfigDTO());
         for (Config config : configsList) {
             redisService.setCacheObject(getCacheKey(config.getConfigKey()), config.getConfigValue());
         }

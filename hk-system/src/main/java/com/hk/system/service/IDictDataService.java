@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.api.domain.dto.DictDataDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.DictData;
 
@@ -17,7 +18,7 @@ public interface IDictDataService extends IService<DictData> {
      * @param dictData 字典数据信息
      * @return 字典数据集合信息
      */
-    List<DictData> selectDictDataList(DictData dictData);
+    List<DictData> selectDictDataList(DictDataDTO dictData);
 
     /**
      * 根据字典类型和字典键值查询字典数据信息

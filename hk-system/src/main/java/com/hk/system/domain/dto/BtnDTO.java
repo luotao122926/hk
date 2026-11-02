@@ -2,7 +2,7 @@ package com.hk.system.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -16,12 +16,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class BtnDTO extends BaseDTO {
-
-    /**
-     * 按钮标识。
-     */
-    private Long id;
+public class BtnDTO extends BaseQueryDTO {
 
     /**
      * 按钮名称。

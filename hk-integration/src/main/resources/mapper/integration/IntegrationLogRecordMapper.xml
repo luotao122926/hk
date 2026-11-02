@@ -3,8 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.integration.mapper.IntegrationLogRecordMapper">
-    <resultMap id="IntegrationLogRecordResult" type="com.hk.integration.domain.IntegrationLogRecord">
-        <id property="id" column="id"/>
+    <resultMap id="IntegrationLogRecordResult" type="com.hk.integration.domain.IntegrationLogRecord" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="traceId" column="trace_id"/>
         <result property="channelCode" column="channel_code"/>
         <result property="channelName" column="channel_name"/>
@@ -20,7 +19,6 @@
         <result property="pageNo" column="page_no"/>
         <result property="pageSize" column="page_size"/>
         <result property="totalCount" column="total_count"/>
-        <result property="status" column="status"/>
         <result property="authStatus" column="auth_status"/>
         <result property="authErrorMsg" column="auth_error_msg"/>
         <result property="callerIp" column="caller_ip"/>
@@ -28,7 +26,6 @@
         <result property="startTime" column="start_time"/>
         <result property="endTime" column="end_time"/>
         <result property="durationMs" column="duration_ms"/>
-        <result property="createTime" column="create_time"/>
     </resultMap>
 
     <resultMap id="IntegrationLogRecordVOResult"
@@ -36,30 +33,31 @@
                extends="IntegrationLogRecordResult"/>
 
     <sql id="integrationLogRecordColumns">
-        id
-        ,
-               trace_id,
-               channel_code,
-               api_code,
-               direction,
-               request_method,
-               request_path,
-               request_count,
-               success_count,
-               fail_count,
-               page_no,
-               page_size,
-               total_count,
-               status,
-               auth_status,
-               auth_error_msg,
-               caller_ip,
-               error_msg,
-               start_time,
-               end_time,
-               duration_ms,
-               create_time
-    , api_id, api_name, channel_name
+        id,
+        trace_id,
+        channel_code,
+        api_code,
+        direction,
+        request_method,
+        request_path,
+        request_count,
+        success_count,
+        fail_count,
+        page_no,
+        page_size,
+        total_count,
+        status,
+        auth_status,
+        auth_error_msg,
+        caller_ip,
+        error_msg,
+        start_time,
+        end_time,
+        duration_ms,
+        create_time,
+        api_id,
+        api_name,
+        channel_name
     </sql>
 
     <select id="selectIntegrationLogRecordList"
@@ -69,6 +67,22 @@
         <include refid="integrationLogRecordColumns"/>
         from sys_integration_log
         <where>
+            <!-- 非标准表仅处理实际存在的基础字段。 -->
+            <bind name="_baseQuery" value="_parameter instanceof com.hk.common.core.web.domain.BaseQueryDTO ? _parameter : (_parameter instanceof java.util.Map ? (_parameter.containsKey('query') ? _parameter.get('query') : (_parameter.containsKey('user') ? _parameter.get('user') : (_parameter.containsKey('param1') ? _parameter.get('param1') : null))) : null)"/>
+            <if test="_baseQuery instanceof com.hk.common.core.web.domain.BaseQueryDTO">
+                <if test="_baseQuery.id != null">
+                    and id = #{_baseQuery.id}
+                </if>
+                <if test="_baseQuery.status != null and _baseQuery.status != ''">
+                    and status = #{_baseQuery.status}
+                </if>
+                <if test="_baseQuery.createTimeStart != null">
+                    and create_time &gt;= #{_baseQuery.createTimeStart}
+                </if>
+                <if test="_baseQuery.createTimeEnd != null">
+                    and create_time &lt;= #{_baseQuery.createTimeEnd}
+                </if>
+            </if>
             <if test="apiId != null">
                 and api_id = #{apiId}
             </if>
@@ -78,9 +92,7 @@
             <if test="channelName != null and channelName != ''">
                 and channel_name like concat('%', #{channelName}, '%')
             </if>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+
             <if test="traceId != null and traceId != ''">
                 and trace_id like concat('%', #{traceId}, '%')
             </if>
@@ -117,9 +129,7 @@
             <if test="totalCount != null">
                 and total_count = #{totalCount}
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
+
             <if test="authStatus != null">
                 and auth_status = #{authStatus}
             </if>
@@ -153,51 +163,63 @@
             <if test="durationMs != null">
                 and duration_ms = #{durationMs}
             </if>
-            <if test="createTime != null">
-                and create_time = #{createTime}
-            </if>
-            <if test="createTimeStart != null">
-                and create_time &gt;= #{createTimeStart}
-            </if>
-            <if test="createTimeEnd != null">
-                and create_time &lt;= #{createTimeEnd}
-            </if>
+
         </where>
     </select>
 
     <sql id="batchInsertColumns">
-        id
-        , trace_id, channel_code, api_code, direction, request_method, request_path, request_count, success_count, fail_count, page_no, page_size, total_count, status, auth_status, auth_error_msg, caller_ip, error_msg, start_time, end_time, duration_ms, create_time
-    , api_id, api_name, channel_name
+        id,
+        trace_id,
+        channel_code,
+        api_code,
+        direction,
+        request_method,
+        request_path,
+        request_count,
+        success_count,
+        fail_count,
+        page_no,
+        page_size,
+        total_count,
+        status,
+        auth_status,
+        auth_error_msg,
+        caller_ip,
+        error_msg,
+        start_time,
+        end_time,
+        duration_ms,
+        create_time,
+        api_id,
+        api_name,
+        channel_name
     </sql>
     <sql id="batchInsertValues">
-        #{item.id}
-        ,
-        #{item.traceId},
-        #{item.channelCode},
-        #{item.apiCode},
-        #{item.direction},
-        #{item.requestMethod},
-        #{item.requestPath},
-        #{item.requestCount},
-        #{item.successCount},
-        #{item.failCount},
-        #{item.pageNo},
-        #{item.pageSize},
-        #{item.totalCount},
-        #{item.status},
-        #{item.authStatus},
-        #{item.authErrorMsg},
-        #{item.callerIp},
-        #{item.errorMsg},
-        #{item.startTime},
-        #{item.endTime},
-        #{item.durationMs},
-        #{item.createTime}
-        ,
-        #{item.apiId},
-        #{item.apiName},
-        #{item.channelName}
+        #{item.id},
+            #{item.traceId},
+            #{item.channelCode},
+            #{item.apiCode},
+            #{item.direction},
+            #{item.requestMethod},
+            #{item.requestPath},
+            #{item.requestCount},
+            #{item.successCount},
+            #{item.failCount},
+            #{item.pageNo},
+            #{item.pageSize},
+            #{item.totalCount},
+            #{item.status},
+            #{item.authStatus},
+            #{item.authErrorMsg},
+            #{item.callerIp},
+            #{item.errorMsg},
+            #{item.startTime},
+            #{item.endTime},
+            #{item.durationMs},
+            #{item.createTime},
+            #{item.apiId},
+            #{item.apiName},
+            #{item.channelName}
     </sql>
     <sql id="batchUpdateSet">
         api_id=case id <foreach collection="list" item="item">
@@ -246,9 +268,13 @@
         total_count = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.totalCount}
     </foreach> else total_count end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
-    </foreach> else status end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         auth_status = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.authStatus}
     </foreach> else auth_status end,
@@ -281,9 +307,8 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_integration_log set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

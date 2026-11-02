@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {formatDisplayTime, type PostOption, type RoleOption, type UserFormPayload} from '@hk/core'
+import SystemButton from './SystemButton.vue'
 
 const props = defineProps<{
   open: boolean
@@ -80,7 +81,7 @@ const hasOtherFields = computed(() => [
           <p class="drawer-eyebrow">用户管理</p>
           <h2 class="drawer-title">用户详情</h2>
         </div>
-        <button class="drawer-close" @click="emit('close')">关闭</button>
+        <SystemButton aria-label="关闭" variant="ghost" @click="emit('close')">关闭</SystemButton>
       </div>
 
       <template v-if="user">
@@ -179,15 +180,6 @@ const hasOtherFields = computed(() => [
 .drawer-title {
   margin: 0;
   font-size: 22px;
-}
-
-.drawer-close {
-  border: 1px solid #c9dbe9;
-  border-radius: 9px;
-  padding: 0 13px;
-  background: #f8fbfd;
-  color: #38566d;
-  cursor: pointer;
 }
 
 .drawer-section {

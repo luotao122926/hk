@@ -1,6 +1,6 @@
 package com.hk.algorithm.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,12 +14,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-public class AlgorithmExecutionLogDTO extends BaseDTO {
-
-    /**
-     * 执行日志主键。
-     */
-    private Long id;
+public class AlgorithmExecutionLogDTO extends BaseQueryDTO {
 
     /**
      * 本次执行选中的算法配置主键。

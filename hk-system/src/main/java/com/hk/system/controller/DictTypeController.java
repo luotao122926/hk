@@ -34,9 +34,8 @@ public class DictTypeController extends BaseController {
 
     @GetMapping("/list")
     public TableDataInfo list(DictTypeDTO query) {
-        DictType dictType = dictTypeConvert.toEntity(query);
         startPage();
-        List<DictType> list = dictTypeService.selectDictTypeList(dictType);
+        List<DictType> list = dictTypeService.selectDictTypeList(query);
         return getDataTable(list, dictTypeConvert.toVoList(list));
     }
 
@@ -121,7 +120,7 @@ public class DictTypeController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(DictTypeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<DictType> list = dictTypeService.selectDictTypeList(dictTypeConvert.toEntity(query));
+        List<DictType> list = dictTypeService.selectDictTypeList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new DictTypeOptionVO(item.getDictName() + "（" + item.getDictType() + "）",
                         item.getId(), item.getDictName(), item.getDictType())));

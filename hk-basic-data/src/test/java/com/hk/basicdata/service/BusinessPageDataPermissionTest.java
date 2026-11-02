@@ -1,5 +1,6 @@
 package com.hk.basicdata.service;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
@@ -558,6 +559,7 @@ class BusinessPageDataPermissionTest {
         for (String name : entities) {
             String resource = "mapper/basicdata/" + name + "Mapper.xml";
             try (InputStream input = Resources.getResourceAsStream(resource)) {
+                BaseSql.register(configuration);
                 new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
             }
         }

@@ -1,7 +1,7 @@
 package com.hk.system.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @JsonIgnoreProperties({"status", "remark"})
-public class WorkspaceThemePreferenceDTO extends BaseDTO {
+public class WorkspaceThemePreferenceDTO extends BaseQueryDTO {
 
     /**
      * 主题配置结构版本。

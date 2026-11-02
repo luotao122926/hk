@@ -2,7 +2,7 @@ package com.hk.system.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,12 +14,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class MenuDTO extends BaseDTO {
-
-    /**
-     * 菜单标识。
-     */
-    private Long id;
+public class MenuDTO extends BaseQueryDTO {
 
     /**
      * 菜单所属系统上下文，用于维护系统菜单关联。

@@ -42,151 +42,151 @@
   "files": [
     {
       "path": "sql/mysql/00_初始化全部.sql",
-      "sha256": "d0905f60d4bb805d8b4c64d4b2a2b46857a3526217241b59cf1896b67ef2cd81"
+      "sha256": "3075e07c39eaa2ec7a65cb297bc033808a8d49afc71191bb375168a3a421efef"
     },
     {
       "path": "sql/mysql/hk-basic/00_创建数据库.sql",
-      "sha256": "23d692cd816cc591e9bce8ae92c752385193fe174f75ccfe1bc95d1d93c3e565"
+      "sha256": "d2d7b359cfb2696b7ef904bcb0b80c72ce9726dd9d40a3404d305debf2cf437a"
     },
     {
       "path": "sql/mysql/hk-basic/00_初始化.sql",
-      "sha256": "df0668d0c698fb56b1fb4c1eaa1a2f44704c4a5f0a439c5343f963296a8c4cc8"
+      "sha256": "0f9782d1061663bea493739009973114c2643522e78649125110daf1c65929f5"
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "sha256": "0b0017433c864e57b6fee92a6ee39f28cd8cdf90fa199b06e4d5d9599bc4697c"
+      "sha256": "30e3f761beee88e083959e571b2dcd7a6cb3f6eac5b7434a754222abfeb4960f"
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DML.sql",
-      "sha256": "81dbc53d23cda47e18b3234b62097c803b80978427c87ec455b9fea5419ee33d"
+      "sha256": "b544b4dc486ee980b6932fd4c8c992baff5dfb14ca7a1a560df7dd44c18255e6"
     },
     {
       "path": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
-      "sha256": "2dbf3c5a69e3ae526b3a7391822b8f6a767ec51298da79a3aef7e329c1bb6beb"
+      "sha256": "33c67bde695e42d9b7cb25a5a3ea31bb3d6ca0d82e8ac417475d930a8f667804"
     },
     {
       "path": "sql/mysql/hk-basic/02_需求管理/DML.sql",
-      "sha256": "99f4e0336690a10ef978c4a7c766e648b0c5ee436e443e9603fd9ff9d719ad1a"
+      "sha256": "52e6546fddb47f8e51d6dd52eeec53f3b73ca63383ed473dee1a51bf0420be29"
     },
     {
       "path": "sql/mysql/hk-basic/05_算法执行/DDL.sql",
-      "sha256": "6b04c9b7dc76495e8701f19b04a57b0a47dcc9b2e1bb6ca90b9fb31957ce5154"
+      "sha256": "06b80e7c7447cbc8f2abff86d6409eb40cb64fb73d5f07f6032fda9bab37bb6c"
     },
     {
       "path": "sql/mysql/hk-basic/05_算法执行/DML.sql",
-      "sha256": "bf345a52a9a7fdda9343ad454490f55f7dcbd34f3364c064f34160d7bed99e13"
+      "sha256": "665bd5d60dcca0c4f38320bac115f3147d5b2d2b806add4c2b46f13043eacca8"
     },
     {
       "path": "sql/mysql/hk/00_创建数据库.sql",
-      "sha256": "557ed132e23f47110ef0dcd0696efb62c18b64e3aea01eb3b08bfd24fbb17788"
+      "sha256": "c123922da789db2bdd3b5182b526e25e62dc2ad712293c89f420e4b988bf0f50"
     },
     {
       "path": "sql/mysql/hk/00_初始化.sql",
-      "sha256": "274f87ca1d9a97ac36e72bd8f37ed746b6d609f812a08c4c534baf747dc812ff"
+      "sha256": "65e6aeb5267fbab1a23e891c4268ddb504b5e9ea32caa1bf7a301c14eb2db7ac"
     },
     {
       "path": "sql/mysql/hk/01_身份与组织/DDL.sql",
-      "sha256": "60a7e23161268ba0dd3494d06f02518ddf862b33cdb441b102044ec2206f9695"
+      "sha256": "e27592f68b8b93dfb8377cc20ee8bde23677604bacf0c426b44079e785ed2aef"
     },
     {
       "path": "sql/mysql/hk/01_身份与组织/DML.sql",
-      "sha256": "4774585c3b84cac92a49fb0dbaddd0693bd6473be86d2474805ffea809fd670a"
+      "sha256": "a807c373c557333d5522b93fd525af87566396c66d42dc986d3fb167dc03e276"
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DDL.sql",
-      "sha256": "39f8272e75b50b08c43b3ea4e7810b982cb9833cdf5c23f1f87e6fe3149b60e8"
+      "sha256": "3f3780bb65f6869cf605c682d671d2810a13442808faebf3d13cb38717448322"
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DML.sql",
-      "sha256": "a10505411b7a6d4e2d93bd22107bededb5925e0cd40b4b332d662fea6b203eae"
+      "sha256": "6113dfb00fca2947485678b6bb2127c151542552ab6c97f362e5b2461ae94162"
     },
     {
       "path": "sql/mysql/hk/03_租户与数据源/DDL.sql",
-      "sha256": "c109f527da4d007039cf2eebf9caf0568ff19e8ba09e6743d83893dcba75f3fe"
+      "sha256": "840275c345b790804af24d05173621cbc9398a097d2a233f36a1e453a8f5e054"
     },
     {
       "path": "sql/mysql/hk/03_租户与数据源/DML.sql",
-      "sha256": "a26799475cb0683d2bd6bfee0b2fac94312be110b3795741c90b393a411183ea"
+      "sha256": "cc5bb99eaf6f275127eb789d044c4b534a6c407acc275340c1a337227d66ae4b"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
-      "sha256": "23c8521cd74a0e87c71dc0cb672f85dd6844448d068d58cf9b82ab93036777d0"
+      "sha256": "c55ebe6d932d47a2a7fed3b0bc98206ebf94f75d86b7686245ee22adab0ee9a0"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DML.sql",
-      "sha256": "0b915ddbf2e631b011f917e87fd50e86a3ee10e0c6cfdd8b447ff77394d20aad"
+      "sha256": "3ed738e7defda784fb1a4baffcc7032f7fe87bd0a5bd436b245d7948536ffd78"
     },
     {
       "path": "sql/mysql/hk/04_公共日志/DDL.sql",
-      "sha256": "27d8d58fd856c1d0ce0998e31bfdad2c3c50da3bc82205d510938c28ef4d4a9b"
+      "sha256": "f39a5436d3c59d46549559eb09abc340befdca10c787b9f9323c008f3fad8447"
     },
     {
       "path": "sql/mysql/hk/04_公共日志/DML.sql",
-      "sha256": "6663b3d5f63f6af0124c5bb26b019264c71e9638b7a646ce69743e89590ccd07"
+      "sha256": "0d6ce131a6ac897e4fa6ef866aa6397a31a91206b2d5a8330b3f96fea5f06507"
     },
     {
       "path": "sql/mysql/hk/04_公共消息/DDL.sql",
-      "sha256": "4b3769a326fbb5596977f449a9e88fd7c1a089e71c96af766c7c0f01570c5dba"
+      "sha256": "49ff983d08ef52ce7fed08e1dba2149f8e7810abe7ed8d72450e29b575a92709"
     },
     {
       "path": "sql/mysql/hk/04_公共消息/DML.sql",
-      "sha256": "26f8310dc254b37b24464f03e1b86489a84128c2042d10f367d751a44656f7f3"
+      "sha256": "5f8445adff65aecac91f19ed738611a8eb9b52a84832974f073906724eb57226"
     },
     {
       "path": "sql/mysql/hk/04_系统工具/DDL.sql",
-      "sha256": "65acc9458dcb32c716c1074463478489e1e9aee609f04fd376e5479dbe1f7691"
+      "sha256": "4e7f0e8e49a16f8acc62a9d7ed524d2cd0d4d6289c041a73ea000ae25e265a99"
     },
     {
       "path": "sql/mysql/hk/04_系统工具/DML.sql",
-      "sha256": "adf7315a818f2044e329115d665252317ca68b2ee7ae4c5030475ed5d0173dc3"
+      "sha256": "f578991bc442987494f504268cb8ad9a9929abe6a52cda3f30e9e5ca2fcb1979"
     },
     {
       "path": "sql/mysql/hk/05_算法执行/DDL.sql",
-      "sha256": "b3a476466f822d4035b81ee655d3d6e1f4674c16089c5815a24213d0fc817675"
+      "sha256": "63157a18ed1038dc2c5ae0202bd47c2f4d709a3e56842f056f4c001bce6c43d4"
     },
     {
       "path": "sql/mysql/hk/05_算法执行/DML.sql",
-      "sha256": "dadb10bd9edb611b004697d2f13f141f52fa878d3655ad770d17c1c60d6efb53"
+      "sha256": "6060b99430a2114ea2fe7a709256093e299185069573a1eba33206fcdeb79070"
     },
     {
       "path": "sql/mysql/hk/06_接口集成/DDL.sql",
-      "sha256": "613a1725aee72b315e0534a0512d6283cd8f8504ef060935e6605a3045ec3a6e"
+      "sha256": "81735b69ad6cba5967e63f9580e263b98a98bed1e8558ef0830439d2a7ff5798"
     },
     {
       "path": "sql/mysql/hk/06_接口集成/DML.sql",
-      "sha256": "a0759eebd5f1e6cda3d8b7920c69a81ddb8807a666f6f6583ac85f7fe53dec64"
+      "sha256": "93f3f70e82bb1cd60a158ee5e3eff54379b87d60b276759878804a6dd0272960"
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
-      "sha256": "94ee73a249274bba36ef01bff69945a0c903eef6b42388dc3fec272c0a7065ea"
+      "sha256": "ddd533671dd9567341bf6d22611b1ba712067984eff55ac4b80835cece9c0b72"
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DML.sql",
-      "sha256": "cd39a821bda7db9bf9bb07deee4c31a16eaf4be590b03c67fc73f21ffa074329"
+      "sha256": "c724a87a2186bf47fa2360ac2af8cd89fa7bca4a104018e8f9c9a047e45c5347"
     },
     {
       "path": "sql/mysql/hk/11_需求管理/DDL.sql",
-      "sha256": "e6fe5bd4ec071d3ae5dddf50662f60acc74caf071c9716e23a5f0cfe5cf00fa9"
+      "sha256": "f1217c5fb8557bf9d117975a564f1ef4f0d171954da17e2b8be054d4d05c0dad"
     },
     {
       "path": "sql/mysql/hk/11_需求管理/DML.sql",
-      "sha256": "efee04a17e75b31f60223b93b5c97ec00326821c754080102b30145cfa00b5eb"
+      "sha256": "946b21fb027527c23c86b63bcde3048de61ae7c364725e9efdf4f3e0ee157bfb"
     },
     {
       "path": "sql/mysql/nacos/00_创建数据库.sql",
-      "sha256": "019c701f42d6e4e68f38388ea2c0fa48eb7274c0b827ec2ef8f4eed70d62dab3"
+      "sha256": "7d52265bd0d6ed7052ae897e695c03517818195d09a0ba45886cfb385f3ff451"
     },
     {
       "path": "sql/mysql/nacos/00_初始化.sql",
-      "sha256": "7a815a06aa69bca404900b84ae6cd0512682b1d762056dd9608d558ab51d4cfd"
+      "sha256": "b94943a440cac7e90c922f57ec7910a953867ea053466253859a040f1c6c529f"
     },
     {
       "path": "sql/mysql/nacos/01_配置中心/DDL.sql",
-      "sha256": "d5c4d22d0aa7b9e6146361cc0e2234a34b5fa9ef96626d2c04440e106c69975b"
+      "sha256": "9d590df9479bd8890e9cd9a6162dd1feeb9ae4abd50935a8655804c630f49210"
     },
     {
       "path": "sql/mysql/nacos/01_配置中心/DML.sql",
-      "sha256": "895ef8bd70b74f96640e2951e57aaf77b3492908a268c9452e819d2f8ae2c45b"
+      "sha256": "9fec9f1dcc361bca94af38dbd20a5d550383a706c8aae2c60ade807b0502f103"
     }
   ],
   "tables": [

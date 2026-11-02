@@ -119,8 +119,8 @@ function layoutTable(table, state) {
     const dataColumnWidth = dataViewportRatio * 100 / visibleDataColumnCount;
     const operationColumnWidth = operationColumnRatio * 100;
     const tableWidth = dataColumnWidth * dataColumnCount + operationColumnWidth;
-    wrapper.classList.add('system-table-layout-wrap');
-    table.classList.add('system-table--managed');
+    wrapper.classList.toggle('system-table-layout-wrap', true);
+    table.classList.toggle('system-table--managed', true);
     table.classList.toggle('system-table--with-operation', Boolean(operationHeader));
     table.classList.toggle('system-table--h-scroll', dataColumnCount > MAX_VISIBLE_DATA_COLUMNS);
     setStyleProperty(table, '--system-data-column-width', `${dataColumnWidth}cqw`);
@@ -130,10 +130,12 @@ function layoutTable(table, state) {
         ? `calc(${dataColumnWidth * dataColumnCount}cqw + ${Math.round(operationColumnPixels)}px)`
         : `${tableWidth}cqw`);
     const scrollbar = ensureScrollbar(wrapper, state);
-    scrollbar.track.style.width = operationHeader
-        ? `calc(${dataColumnWidth * dataColumnCount}cqw + ${Math.round(operationColumnPixels)}px)`
-        : `${tableWidth}cqw`;
     scrollbar.bar.hidden = dataColumnCount <= MAX_VISIBLE_DATA_COLUMNS;
+    // 两个视口预留相同的滚动槽，轨道直接使用表格的实际宽度，避免 cqw 容器差异造成边缘回弹。
+    setStyleProperty(scrollbar.track, 'width', `${table.offsetWidth}px`);
+    if (scrollbar.bar.scrollLeft !== wrapper.scrollLeft) {
+        scrollbar.bar.scrollLeft = wrapper.scrollLeft;
+    }
     if (scrollbar.bar.hidden) {
         wrapper.scrollLeft = 0;
     }

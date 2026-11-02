@@ -2,7 +2,7 @@ package com.hk.system.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,12 +16,7 @@ import java.util.List;
  */
 @Getter
 @Setter
-public class DataScopeDTO extends BaseDTO {
-
-    /**
-     * 数据权限标识。
-     */
-    private Long id;
+public class DataScopeDTO extends BaseQueryDTO {
 
     /**
      * 角色标识。

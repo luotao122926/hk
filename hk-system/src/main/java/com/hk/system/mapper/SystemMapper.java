@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.api.domain.dto.SystemDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.System;
 import org.apache.ibatis.annotations.Param;
@@ -19,7 +20,7 @@ public interface SystemMapper extends BatchMapper<System> {
      * @param system 系统查询条件
      * @return 系统列表
      */
-    List<System> selectSystemList(System system);
+    List<System> selectSystemList(SystemDTO system);
 
     /**
      * 查询全部启用的系统。

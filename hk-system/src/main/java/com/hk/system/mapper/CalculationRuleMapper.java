@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.domain.dto.CalculationRuleDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.CalculationRule;
 
@@ -19,7 +20,7 @@ public interface CalculationRuleMapper extends BatchMapper<CalculationRule> {
      * @param rule 查询条件
      * @return 计算规则列表
      */
-    List<CalculationRule> selectCalculationRuleList(CalculationRule rule);
+    List<CalculationRule> selectCalculationRuleList(CalculationRuleDTO rule);
 
     /**
      * 根据规则编码查询计算规则。

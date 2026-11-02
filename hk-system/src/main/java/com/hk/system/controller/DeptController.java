@@ -42,9 +42,8 @@ public class DeptController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(DeptDTO query) {
-        Dept dept = deptConvert.toEntity(query);
         startPage();
-        List<Dept> depts = deptService.selectDeptList(dept);
+        List<Dept> depts = deptService.selectDeptList(query);
         return getDataTable(depts, deptConvert.toVoList(depts));
     }
 
@@ -56,7 +55,7 @@ public class DeptController extends BaseController {
      */
     @GetMapping("/treeselect")
     public AjaxResult<?> treeselect(DeptDTO query) {
-        return success(deptService.selectDeptTreeList(deptConvert.toEntity(query)));
+        return success(deptService.selectDeptTreeList(query));
     }
 
     /**
@@ -69,7 +68,7 @@ public class DeptController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(DeptDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<Dept> list = deptService.selectDeptList(deptConvert.toEntity(query));
+        List<Dept> list = deptService.selectDeptList(query);
         return success(getLabelValuePage(list, currentPage,
                 item -> new LabelValue<>(item.getDeptName(), item.getId())));
     }
@@ -79,7 +78,7 @@ public class DeptController extends BaseController {
      */
     @GetMapping("/excludeChild/{deptId}")
     public AjaxResult<?> excludeChild(@PathVariable(required = false) Long deptId) {
-        List<Dept> depts = deptService.selectDeptList(new Dept());
+        List<Dept> depts = deptService.selectDeptList(new DeptDTO());
         depts.removeIf(d -> d.getId().intValue() == deptId
                 || ArrayUtils.contains(StringUtils.split(d.getAncestors(), ","), deptId + ""));
         return success(deptConvert.toVoList(depts));

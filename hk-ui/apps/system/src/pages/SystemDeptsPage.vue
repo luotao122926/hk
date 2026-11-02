@@ -17,7 +17,6 @@ const service = getService('system')
 const {
   loading,
   saving,
-  sortSaving,
   errorMessage,
   query,
   total,
@@ -31,7 +30,6 @@ const {
   openCreateForm,
   openEditForm,
   submitForm,
-  submitSort,
   removeDept,
   closeForm,
   resetFilters
@@ -65,14 +63,6 @@ async function handleDelete(deptId: string | number) {
   }
 }
 
-async function handleSaveSort() {
-  try {
-    await submitSort()
-  } catch (error) {
-    console.error(error)
-  }
-}
-
 onMounted(fetchDepts)
 </script>
 
@@ -81,7 +71,7 @@ onMounted(fetchDepts)
       :accent="service.accent"
       :env-label="runtimeEnv.appEnv"
       :title="`${service.title} / 部门管理`"
-      description="部门管理已经迁入新的 system 子应用，当前支持部门树查询、新增、编辑、删除和排序保存。"
+      description="查询和维护部门树，支持新增、编辑及删除部门。"
   >
     <div class="dept-page system-standard-page">
       <section class="hk-panel system-standard-filter-panel">
@@ -102,9 +92,6 @@ onMounted(fetchDepts)
             >
               <SystemButton data-button-name="重置" variant="secondary" @click="handleReset">重置</SystemButton>
             </SystemExcelActions>
-            <SystemButton :disabled="sortSaving" data-button-name="保存排序" variant="query" @click="handleSaveSort">
-              {{ sortSaving ? '保存中...' : '保存排序' }}
-            </SystemButton>
           </template>
         </SystemDynamicQueryBar>
       </section>
@@ -134,9 +121,7 @@ onMounted(fetchDepts)
                   </span>
               </td>
               <td>{{ item.row.ancestors || '-' }}</td>
-              <td>
-                <input v-model.number="item.row.orderNum" class="dept-order" min="0" type="number"/>
-              </td>
+              <td>{{ item.row.orderNum ?? '-' }}</td>
               <td>{{ item.row.leader || '-' }}</td>
               <td>{{ item.row.phone || '-' }}</td>
               <td>{{ item.row.email || '-' }}</td>
@@ -191,11 +176,6 @@ onMounted(fetchDepts)
 .dept-page {
   display: grid;
   gap: 12px;
-}
-
-.dept-order {
-  min-width: 88px;
-  padding: 10px 12px;
 }
 
 .dept-error {

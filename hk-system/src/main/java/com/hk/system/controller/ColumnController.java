@@ -1,5 +1,6 @@
 package com.hk.system.controller;
 
+import com.hk.system.domain.dto.ColumnDTO;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -8,7 +9,6 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.ColumnConvert;
 import com.hk.system.domain.Column;
-import com.hk.system.domain.dto.ColumnDTO;
 import com.hk.system.domain.vo.ColumnOptionVO;
 import com.hk.system.service.IColumnService;
 import jakarta.annotation.Resource;
@@ -28,7 +28,7 @@ public class ColumnController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo list(@ModelAttribute("query") ColumnDTO query) {
         startPage();
-        var list = columnService.selectColumnList(columnConvert.toEntity(query));
+        var list = columnService.selectColumnList(query);
         return getDataTable(list, columnConvert.toVoList(list));
     }
 
@@ -46,7 +46,7 @@ public class ColumnController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        var list = columnService.selectColumnList(new Column());
+        var list = columnService.selectColumnList(new ColumnDTO());
         return success(getLabelValuePage(list, currentPage, item ->
                 new ColumnOptionVO(item.getColumnName() + "（" + item.getColumnCode() + "）",
                         item.getId(), item.getPageId(), item.getParentId(),

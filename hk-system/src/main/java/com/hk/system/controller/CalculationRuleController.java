@@ -51,9 +51,8 @@ public class CalculationRuleController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(CalculationRuleDTO query) {
-        CalculationRule rule = calculationRuleConvert.toEntity(query);
         startPage();
-        List<CalculationRule> list = calculationRuleService.selectCalculationRuleList(rule);
+        List<CalculationRule> list = calculationRuleService.selectCalculationRuleList(query);
         List<CalculationRuleVO> voList = calculationRuleService.assembleCalculationRuleVos(list);
         return getDataTable(list, voList);
     }

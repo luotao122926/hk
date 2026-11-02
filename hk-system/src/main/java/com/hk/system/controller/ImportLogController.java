@@ -22,9 +22,6 @@ import java.util.List;
 @RequestMapping("/importLog")
 public class ImportLogController extends BaseController {
 
-    /**
-     * 导入日志服务。
-     */
     @Resource
     private ImportLogService importLogService;
 

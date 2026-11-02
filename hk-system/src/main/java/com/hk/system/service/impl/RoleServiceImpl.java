@@ -97,8 +97,9 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
     private IDataScopeService dataScopeService;
 
     @Override
-    public List<Role> selectRoleList(Role role) {
-        return roleMapper.selectRoleList(role);
+    public List<Role> selectRoleList(RoleDTO role) {
+        return queryWithDataPermission(RoleMapper.class, "selectRoleList",
+                () -> roleMapper.selectRoleList(role));
     }
 
     @Override
@@ -130,7 +131,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
 
     @Override
     public List<Role> selectRoleAll() {
-        return SpringUtils.getAopProxy(this).selectRoleList(new Role());
+        return roleMapper.selectRoleList(new RoleDTO());
     }
 
     @Override

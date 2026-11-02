@@ -1,23 +1,30 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.PageBtnMapper">
-    <resultMap id="Result" type="com.hk.system.domain.PageBtn">
+    <resultMap id="Result" type="com.hk.system.domain.PageBtn" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <id property="systemId" column="system_id"/>
         <id property="menuId" column="menu_id"/>
         <id property="pageId" column="page_id"/>
         <id property="btnId" column="btn_id"/>
     </resultMap>
     <sql id="baseColumns">
-        system_id
-        , menu_id, page_id, btn_id
+        system_id,
+        menu_id,
+        page_id,
+        btn_id
     </sql>
     <sql id="batchInsertColumns">
-        system_id
-        , menu_id, page_id, btn_id
+        system_id,
+        menu_id,
+        page_id,
+        btn_id
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.systemId}, #{item.menuId}, #{item.pageId}, #{item.btnId})
+            (#{item.systemId},
+            #{item.menuId},
+            #{item.pageId},
+            #{item.btnId})
         </foreach>
     </sql>
     <select id="selectPageBtnList" resultMap="Result">
@@ -51,8 +58,7 @@
           and page_id = #{pageId}
     </select>
     <insert id="executeBatchInsert">
-        insert ignore into sys_page_btn (<include refid="batchInsertColumns"/>)
-        values
+        insert ignore into sys_page_btn (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
     <delete id="deleteBySystemAndPage">
@@ -62,29 +68,33 @@
           and page_id = #{pageId}
     </delete>
     <delete id="deleteByPageIds">
-        delete from sys_page_btn where page_id in
-        <foreach collection="pageIds" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_page_btn"/>
+            <property name="keyColumn" value="page_id"/>
+            <property name="collection" value="pageIds"/>
+        </include>
     </delete>
     <delete id="deleteByBtnIds">
-        delete from sys_page_btn where btn_id in
-        <foreach collection="btnIds" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_page_btn"/>
+            <property name="keyColumn" value="btn_id"/>
+            <property name="collection" value="btnIds"/>
+        </include>
     </delete>
     <delete id="deleteBySystemIds">
-        delete from sys_page_btn where system_id in
-        <foreach collection="systemIds" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_page_btn"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="collection" value="systemIds"/>
+        </include>
     </delete>
 
     <delete id="deleteByMenuIds">
-        delete from sys_page_btn where menu_id in
-        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
-            #{menuId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_page_btn"/>
+            <property name="keyColumn" value="menu_id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
     </delete>
 
     <sql id="batchUpdateSet">

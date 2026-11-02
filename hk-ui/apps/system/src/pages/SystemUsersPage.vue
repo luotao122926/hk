@@ -23,7 +23,7 @@ const router = useRouter()
 const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY)
 const buttonAccess = inject(SYSTEM_BUTTON_ACCESS_KEY)
 
-type UserColumnKey = 'userId' | 'deptId' | 'userName' | 'userType' | 'nickName' | 'deptName' | 'email'
+type UserColumnKey = 'deptId' | 'userName' | 'userType' | 'nickName' | 'deptName' | 'email'
     | 'phonenumber' | 'sex' | 'status' | 'loginIp' | 'loginDate' | 'pwdUpdateDate'
     | 'createBy' | 'createTime' | 'updateBy' | 'updateTime' | 'remark'
 
@@ -33,7 +33,6 @@ interface UserTableColumn {
 }
 
 const userTableColumns: UserTableColumn[] = [
-  {key: 'userId', label: '用户编号'},
   {key: 'deptId', label: '部门编号'},
   {key: 'userName', label: '用户名'},
   {key: 'userType', label: '用户类型'},

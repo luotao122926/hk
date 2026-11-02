@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.RoleColumnMapper">
-    <resultMap id="Result" type="com.hk.system.domain.RoleColumn">
+    <resultMap id="Result" type="com.hk.system.domain.RoleColumn" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="roleId" column="role_id"/>
         <result property="systemId" column="system_id"/>
         <result property="menuId" column="menu_id"/>
@@ -27,15 +27,18 @@
         where role_id = #{roleId}
     </select>
     <delete id="deleteRoleColumnByRoleId">
-        delete
-        from sys_role_column
-        where role_id = #{roleId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="sys_role_column"/>
+            <property name="keyColumn" value="role_id"/>
+            <property name="keyProperty" value="roleId"/>
+        </include>
     </delete>
     <delete id="deleteRoleColumn">
-        delete from sys_role_column where role_id in
-        <foreach collection="array" item="roleId" open="(" separator="," close=")">
-            #{roleId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_column"/>
+            <property name="keyColumn" value="role_id"/>
+            <property name="collection" value="array"/>
+        </include>
     </delete>
     <delete id="deleteBySystemAndMenuIds">
         delete from sys_role_column
@@ -52,32 +55,34 @@
           and page_id = #{pageId}
     </delete>
     <delete id="deleteByPageIds">
-        delete from sys_role_column
-        where page_id in
-        <foreach collection="pageIds" item="pageId" open="(" separator="," close=")">
-            #{pageId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_column"/>
+            <property name="keyColumn" value="page_id"/>
+            <property name="collection" value="pageIds"/>
+        </include>
     </delete>
     <delete id="deleteByColumnIds">
-        delete from sys_role_column
-        where column_id in
-        <foreach collection="columnIds" item="columnId" open="(" separator="," close=")">
-            #{columnId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_column"/>
+            <property name="keyColumn" value="column_id"/>
+            <property name="collection" value="columnIds"/>
+        </include>
     </delete>
 
     <delete id="deleteBySystemIds">
-        delete from sys_role_column where system_id in
-        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
-            #{systemId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_column"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="collection" value="systemIds"/>
+        </include>
     </delete>
 
     <delete id="deleteByMenuIds">
-        delete from sys_role_column where menu_id in
-        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
-            #{menuId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_column"/>
+            <property name="keyColumn" value="menu_id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
     </delete>
     <insert id="batchRoleColumn">
         insert ignore into sys_role_column(role_id, system_id, menu_id, page_id, column_id) values
@@ -87,16 +92,18 @@
     </insert>
 
     <sql id="batchInsertColumns">
-        role_id
-        , system_id, menu_id, page_id, column_id
+        role_id,
+        system_id,
+        menu_id,
+        page_id,
+        column_id
     </sql>
     <sql id="batchInsertValues">
-        #{item.roleId}
-        ,
-        #{item.systemId},
-        #{item.menuId},
-        #{item.pageId},
-        #{item.columnId}
+        #{item.roleId},
+            #{item.systemId},
+            #{item.menuId},
+            #{item.pageId},
+            #{item.columnId}
     </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_role_column (<include refid="batchInsertColumns"/>) values

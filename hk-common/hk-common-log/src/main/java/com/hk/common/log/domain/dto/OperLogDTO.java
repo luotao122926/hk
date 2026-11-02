@@ -1,7 +1,7 @@
 package com.hk.common.log.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,12 +15,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class OperLogDTO extends BaseDTO {
-
-    /**
-     * 创建人。
-     */
-    private String createBy;
+public class OperLogDTO extends BaseQueryDTO {
 
     /**
      * 创建时间。
@@ -29,20 +24,10 @@ public class OperLogDTO extends BaseDTO {
     private Date createTime;
 
     /**
-     * 更新人。
-     */
-    private String updateBy;
-
-    /**
      * 更新时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
-
-    /**
-     * 操作日志标识。
-     */
-    private Long id;
 
     /**
      * 操作模块标题。

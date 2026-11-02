@@ -15,6 +15,9 @@ function isEmptyQueryValue(value: unknown) {
 }
 
 function resolveControlType(column: PermissionColumn): SystemQueryControlType {
+    if (column.code === 'createTime' || column.code === 'updateTime') {
+        return 'date-range'
+    }
     const dataType = String(column.dataType || DataType.STRING).toUpperCase()
     if (dataType === DataType.NUMBER) {
         return 'number'
@@ -138,7 +141,20 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     }
 
     function buildRequestBody() {
-        return Object.fromEntries(Object.entries(query).filter(([, value]) => !isEmptyQueryValue(value))) as Partial<T>
+        const body: Record<string, unknown> = Object.fromEntries(
+            Object.entries(query).filter(([, value]) => !isEmptyQueryValue(value))
+        )
+        for (const code of ['createTime', 'updateTime']) {
+            delete body[code]
+            for (const boundary of ['Start', 'End']) {
+                const key = `${code}${boundary}`
+                const value = body[key]
+                if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                    body[key] = `${value} ${boundary === 'Start' ? '00:00:00' : '23:59:59'}`
+                }
+            }
+        }
+        return body as Partial<T>
     }
 
     function prepareSearch() {
@@ -151,7 +167,7 @@ export function useSystemDynamicQuery<T extends Record<string, unknown>>(
     function clearAvailableValues() {
         availableFields.value.forEach(field => {
             ;(query as Record<string, unknown>)[field.code] = ''
-            if (field.dataType === DataType.DATA_INTERVAL) {
+            if (field.type === 'date-range') {
                 ;(query as Record<string, unknown>)[`${String(field.code)}Start`] = ''
                 ;(query as Record<string, unknown>)[`${String(field.code)}End`] = ''
             }

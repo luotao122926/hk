@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 class BatchMapperAuditTest {
 
     /**
-     * 验证继承的 Long id 使用数据库自增策略，不覆盖显式提供的主键。
+     * 验证继承的 Long id 使用代码生成策略，不覆盖显式提供的主键。
      */
     @Test
     void keepsInheritedAutoIdAndExistingIds() {
@@ -34,13 +34,13 @@ class BatchMapperAuditTest {
                 new MapperBuilderAssistant(new MybatisConfiguration(), "batch-id"), AssignedEntity.class);
         assertEquals("id", tableInfo.getKeyProperty());
         assertEquals(Long.class, tableInfo.getKeyType());
-        assertEquals(IdType.AUTO, tableInfo.getIdType());
+        assertEquals(IdType.ASSIGN_ID, tableInfo.getIdType());
         AssignedMapper mapper = mock(AssignedMapper.class, CALLS_REAL_METHODS);
         AssignedEntity first = new AssignedEntity();
         AssignedEntity second = new AssignedEntity();
         second.setId(42L);
         doAnswer(invocation -> {
-            assertNull(first.getId());
+            assertNotNull(first.getId());
             assertEquals(42L, second.getId());
             return 2;
         }).when(mapper).executeBatchInsert(anyList());

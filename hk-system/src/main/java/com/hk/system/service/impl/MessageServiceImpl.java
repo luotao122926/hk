@@ -13,6 +13,7 @@ import com.hk.common.message.core.persistence.IMessageTemplateService;
 import com.hk.common.message.core.persistence.domain.MessageOutbox;
 import com.hk.common.message.core.persistence.domain.MessageTemplate;
 import com.hk.common.message.core.persistence.mapper.MessageTemplateMapper;
+import com.hk.common.message.core.persistence.mapper.MessageOutboxMapper;
 import com.hk.common.message.core.persistence.model.MessageOutboxQuery;
 import com.hk.system.api.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.domain.dto.MessageOutboxDTO;
@@ -142,7 +143,8 @@ public class MessageServiceImpl extends BaseServiceImpl<MessageTemplateMapper, M
             commonQuery.setChannel(query.getChannel());
             commonQuery.setStatus(query.getStatus());
         }
-        return outboxService.list(commonQuery);
+        return queryWithDataPermission(MessageOutboxMapper.class, "selectList",
+                () -> outboxService.list(commonQuery));
     }
 
     /**

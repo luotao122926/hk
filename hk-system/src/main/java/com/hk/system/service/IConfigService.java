@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.domain.dto.ConfigDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.Config;
 
@@ -25,7 +26,7 @@ public interface IConfigService extends IService<Config> {
      * @param config 参数配置信息
      * @return 参数配置集合
      */
-    List<Config> selectConfigList(Config config);
+    List<Config> selectConfigList(ConfigDTO config);
 
     /**
      * 批量删除参数信息

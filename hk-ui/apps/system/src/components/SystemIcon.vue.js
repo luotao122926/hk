@@ -32,7 +32,7 @@ const iconMap = {
     log: '\u25CE',
     logs: '\u25CE',
     operlog: '\u25CE',
-    logininfor: '\u21AA',
+    logininfo: '\u21AA',
     platform: '\u25C6',
     business: '\u25C7'
 };

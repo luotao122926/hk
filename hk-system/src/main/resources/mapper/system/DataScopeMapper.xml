@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.DataScopeMapper">
-    <resultMap id="DataScopeResult" type="com.hk.system.domain.DataScope">
-        <id property="id" column="id"/>
+    <resultMap id="DataScopeResult" type="com.hk.system.domain.DataScope" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="roleId" column="role_id"/>
         <result property="roleKey" column="role_key"/>
         <result property="roleName" column="role_name"/>
@@ -10,43 +9,32 @@
         <result property="dataScope" column="data_scope"/>
         <result property="deptIds" column="dept_ids"/>
         <result property="includeChildren" column="include_children"/>
-        <result property="status" column="status"/>
-        <result property="remark" column="remark"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
     </resultMap>
 
-    <resultMap id="DataScopeVoResult" type="com.hk.system.domain.vo.DataScopeVO">
-        <id property="id" column="id"/>
+    <resultMap id="DataScopeVoResult" type="com.hk.system.domain.vo.DataScopeVO" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="roleId" column="role_id"/>
         <result property="roleKey" column="role_key"/>
         <result property="roleName" column="role_name"/>
         <result property="scopeName" column="scope_name"/>
         <result property="dataScope" column="data_scope"/>
         <result property="includeChildren" column="include_children"/>
-        <result property="status" column="status"/>
-        <result property="remark" column="remark"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
     </resultMap>
 
     <sql id="dataScopeColumns">
-        id
-        , role_id
-        , scope_name
-        , data_scope
-        , dept_ids
-        , include_children
-        , status
-        , remark
-        , create_by
-        , create_time
-        , update_by
-        , update_time, role_key, role_name
+        id,
+        role_id,
+        scope_name,
+        data_scope,
+        dept_ids,
+        include_children,
+        status,
+        remark,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        role_key,
+        role_name
     </sql>
 
     <sql id="dataScopeVoColumns">
@@ -54,35 +42,37 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        role_id
-        , scope_name
-        , data_scope
-        , dept_ids
-        , include_children
-        , status
-        , remark
-        , create_by
-        , create_time
-        , update_by
-        , update_time, role_key, role_name
+        id,
+        role_id,
+        scope_name,
+        data_scope,
+        dept_ids,
+        include_children,
+        status,
+        remark,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        role_key,
+        role_name
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.roleId}
-        ,
-        #{item.scopeName},
-        #{item.dataScope},
-        #{item.deptIds},
-        #{item.includeChildren},
-        #{item.status},
-        #{item.remark},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime}
-        ,
-        #{item.roleKey},
-        #{item.roleName}
+        #{item.id},
+        #{item.roleId},
+            #{item.scopeName},
+            #{item.dataScope},
+            #{item.deptIds},
+            #{item.includeChildren},
+            #{item.status},
+            #{item.remark},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.roleKey},
+            #{item.roleName}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -111,29 +101,37 @@
             when #{item.id} then #{item.includeChildren}
         </foreach>
         else include_children end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        else status end,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        else remark end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        else update_by end,
-        update_time = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateTime}
-        </foreach>
-        else update_time end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="list.id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into sys_data_scope
         (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">

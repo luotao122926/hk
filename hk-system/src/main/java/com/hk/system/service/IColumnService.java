@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.domain.dto.ColumnDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.Column;
 
@@ -12,7 +13,7 @@ import java.util.List;
  * @date 2026-08-19 10:50:00
  */
 public interface IColumnService extends IService<Column> {
-    List<Column> selectColumnList(Column query);
+    List<Column> selectColumnList(ColumnDTO query);
 
     List<Column> selectColumnAll();
 

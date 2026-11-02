@@ -1,5 +1,6 @@
 package com.hk.basicdata.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.basicdata.domain.TransferPath;
@@ -42,6 +43,7 @@ class TransferPathMapperTest {
         configuration.setEnvironment(new Environment("transfer", new JdbcTransactionFactory(), source));
         String resource = "mapper/basicdata/TransferPathMapper.xml";
         try (var input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
@@ -49,9 +51,9 @@ class TransferPathMapperTest {
             if (!Files.exists(root.resolve("sql"))) {
                 root = root.getParent();
             }
-            String migration = Files.readString(root.resolve("sql/mysql/升级/20261030_转运路径.sql"));
-            String ddl = migration.substring(migration.indexOf("CREATE TABLE IF NOT EXISTS"),
-                    migration.indexOf("COMMENT='转运路径';") + "COMMENT='转运路径';".length())
+            String migration = Files.readString(root.resolve("sql/mysql/hk-basic/01_基础主数据/DDL.sql"));
+            int start = migration.indexOf("CREATE TABLE IF NOT EXISTS `transfer_path`");
+            String ddl = migration.substring(start, migration.indexOf(';', start) + 1)
                     .replaceAll(" ENGINE=InnoDB[^;]+;", ";");
             try (var statement = session.getConnection().createStatement()) {
                 statement.execute(ddl);

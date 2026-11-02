@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.PlanParameterMapper">
-    <resultMap id="PlanParameterResult" type="com.hk.basicdata.domain.PlanParameter">
-        <id property="id" column="id"/>
+    <resultMap id="PlanParameterResult" type="com.hk.basicdata.domain.PlanParameter" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="planUnitId" column="plan_unit_id"/>
         <result property="lotSizeRule" column="lot_size_rule"/>
         <result property="lotSizeBase" column="lot_size_base"/>
@@ -15,27 +14,40 @@
         <result property="inventoryTarget" column="inventory_target"/>
         <result property="holdingCostRate" column="holding_cost_rate"/>
         <result property="maxInventory" column="max_inventory"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <sql id="planParameterColumns">
-        id
-        , plan_unit_id, lot_size_rule, lot_size_base, lot_size_max, safety_stock_level, safety_coverage_days, frozen_days, slushy_days, plan_bucket_granularity, inventory_target, holding_cost_rate, max_inventory, status, create_by, create_time, update_by, update_time, remark
+        id,
+        plan_unit_id,
+        lot_size_rule,
+        lot_size_base,
+        lot_size_max,
+        safety_stock_level,
+        safety_coverage_days,
+        frozen_days,
+        slushy_days,
+        plan_bucket_granularity,
+        inventory_target,
+        holding_cost_rate,
+        max_inventory,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
 
     <resultMap id="PlanParameterVOResult" type="com.hk.basicdata.domain.vo.PlanParameterVO"
                extends="PlanParameterResult"/>
 
     <sql id="batchInsertColumns">
+
         <include refid="planParameterColumns"/>
     </sql>
 
     <sql id="batchInsertValues">
+
         #{item.id}
         ,
         #{item.planUnitId},
@@ -119,26 +131,34 @@
             when #{item.id} then #{item.maxInventory}
         </foreach>
         else max_inventory end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        else status end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        else update_by end,
-        update_time = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateTime}
-        </foreach>
-        else update_time end,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        else remark end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectPlanParameterList" resultMap="PlanParameterVOResult">
@@ -146,9 +166,10 @@
         <include refid="planParameterColumns"/>
         from plan_parameter
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="planUnitId != null">
                 and plan_unit_id = #{planUnitId}
             </if>
@@ -185,40 +206,11 @@
             <if test="maxInventory != null">
                 and max_inventory = #{maxInventory}
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="createBy != null and createBy != ''">
-                and create_by = #{createBy}
-            </if>
-            <if test="createTime != null">
-                and create_time = #{createTime}
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                and update_by = #{updateBy}
-            </if>
-            <if test="updateTime != null">
-                and update_time = #{updateTime}
-            </if>
-            <if test="remark != null and remark != ''">
-                and remark = #{remark}
-            </if>
-            <if test="createTimeStart != null">
-                and create_time &gt;= #{createTimeStart}
-            </if>
-            <if test="createTimeEnd != null">
-                and create_time &lt;= #{createTimeEnd}
-            </if>
-            <if test="updateTimeStart != null">
-                and update_time &gt;= #{updateTimeStart}
-            </if>
-            <if test="updateTimeEnd != null">
-                and update_time &lt;= #{updateTimeEnd}
-            </if>
+
         </where>
     </select>
 
-    <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="executeBatchInsert">
         insert into plan_parameter (<include refid="batchInsertColumns"/>) values
         <foreach collection="list" item="item" separator=",">
             (<include refid="batchInsertValues"/>)
@@ -228,10 +220,9 @@
     <update id="executeBatchUpdate">
         update plan_parameter set
         <include refid="batchUpdateColumns"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>
 

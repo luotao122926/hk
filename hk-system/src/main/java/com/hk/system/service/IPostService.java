@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.domain.dto.PostDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.Post;
 
@@ -17,7 +18,7 @@ public interface IPostService extends IService<Post> {
      * @param post 岗位信息
      * @return 岗位列表
      */
-    List<Post> selectPostList(Post post);
+    List<Post> selectPostList(PostDTO post);
 
     /**
      * 查询所有岗位

@@ -1,5 +1,6 @@
 package com.hk.basicdata.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.github.pagehelper.PageHelper;
@@ -49,6 +50,7 @@ class DemandMapperTest {
         configuration.addInterceptor(new PageInterceptor());
         String resource = "mapper/basicdata/CustomerMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
@@ -101,6 +103,7 @@ class DemandMapperTest {
         configuration.addInterceptor(new PageInterceptor());
         String resource = "mapper/basicdata/SalesOrderMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
@@ -154,6 +157,7 @@ class DemandMapperTest {
         configuration.addInterceptor(new PageInterceptor());
         String resource = "mapper/basicdata/DemandMapper.xml";
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {

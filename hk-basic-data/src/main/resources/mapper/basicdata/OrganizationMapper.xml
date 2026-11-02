@@ -3,51 +3,61 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.OrganizationMapper">
-    <resultMap id="OrganizationResult" type="com.hk.basicdata.domain.Organization">
-        <id property="id" column="id"/>
+    <resultMap id="OrganizationResult" type="com.hk.basicdata.domain.Organization" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="orgCode" column="org_code"/>
         <result property="orgName" column="org_name"/>
         <result property="parentOrgCode" column="parent_org_code"/>
         <result property="parentOrgId" column="parent_org_id"/>
         <result property="parentOrgName" column="parent_org_name"/>
         <result property="orgLevel" column="org_level"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="OrganizationVOResult" type="com.hk.basicdata.domain.vo.OrganizationVO" extends="OrganizationResult"/>
 
     <sql id="organizationColumns">
-        id
-        ,
-               org_code,
-               org_name,
-               parent_org_code,
-               org_level,
-               status,
-               create_by,
-               create_time,
-               update_by,
-               update_time,
-               remark, parent_org_id, parent_org_name
+        id,
+        org_code,
+        org_name,
+        parent_org_code,
+        org_level,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        parent_org_id,
+        parent_org_name
     </sql>
     <sql id="OrganizationVOColumns">
         <include refid="organizationColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
-        org_code
-        , org_name, parent_org_code, org_level, status, create_by, create_time, remark, parent_org_id, parent_org_name
+        id,
+        org_code,
+        org_name,
+        parent_org_code,
+        org_level,
+        status,
+        create_by,
+        create_time,
+        remark,
+        parent_org_id,
+        parent_org_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.orgCode}, #{item.orgName}, #{item.parentOrgCode}, #{item.orgLevel}, #{item.status},
-            #{item.createBy}, current_timestamp,
-            #{item.remark}, #{item.parentOrgId}, #{item.parentOrgName})
+            (#{item.id}, #{item.orgCode},
+            #{item.orgName},
+            #{item.parentOrgCode},
+            #{item.orgLevel},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.parentOrgId},
+            #{item.parentOrgName})
         </foreach>
     </sql>
 
@@ -82,22 +92,28 @@
             when #{item.id} then #{item.orgLevel}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectOrganizationList" parameterType="com.hk.basicdata.domain.dto.OrganizationDTO"
@@ -106,9 +122,10 @@
         <include refid="organizationColumns"/>
         from production_org
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="orgCode != null and orgCode != ''">
                 and org_code like concat('%', #{orgCode}, '%')
             </if>
@@ -121,12 +138,7 @@
             <if test="orgLevel != null">
                 and org_level = #{orgLevel}
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="remark != null and remark != ''">
-                and remark like concat('%', #{remark}, '%')
-            </if>
+
             <if test="parentOrgId != null">
                 and parent_org_id = #{parentOrgId}
             </if>
@@ -180,18 +192,15 @@
     </select>
 
     <insert id="executeBatchInsert">
-        insert into production_org (<include refid="batchInsertColumns"/>)
-        values
+        insert into production_org (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update production_org
-        set
+        update production_org set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

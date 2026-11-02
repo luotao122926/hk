@@ -3,17 +3,21 @@ package com.hk.system.mapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
+import com.hk.common.core.mybatis.mapper.BaseSql;
+import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.sql.Connection;
 import java.sql.Statement;
 import java.util.UUID;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -24,6 +28,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * @date 2026-10-15 16:50:00
  */
 class RelationTableMappingTest {
+
+    /**
+     * 验证系统菜单校验读取统一主键 id，并正确排除不存在的菜单及空集合。
+     *
+     * @throws Exception 映射加载或数据库执行失败时抛出
+     */
+    @Test
+    void validatesMenusUsingUnifiedPrimaryKey() throws Exception {
+        UnpooledDataSource source = new UnpooledDataSource("org.h2.Driver",
+                "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL", "sa", "");
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        configuration.setEnvironment(new Environment("menu-primary-key", new JdbcTransactionFactory(), source));
+        BaseSql.register(configuration);
+        String resource = "mapper/system/SystemMenuMapper.xml";
+        try (var input = getClass().getClassLoader().getResourceAsStream(resource)) {
+            new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
+        }
+        try (SqlSession session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession();
+             Statement statement = session.getConnection().createStatement()) {
+            statement.execute("create table sys_menu(id bigint primary key)");
+            statement.execute("insert into sys_menu(id) values(10),(20)");
+            SystemMenuMapper mapper = session.getMapper(SystemMenuMapper.class);
+            assertEquals(List.of(10L), mapper.selectExistingMenuIds(List.of(10L, 99L)));
+            assertEquals(List.of(), mapper.selectExistingMenuIds(List.of()));
+        }
+    }
 
     /**
      * 仅创建实际表名，验证原生列表和计数查询均可读取关系数据。

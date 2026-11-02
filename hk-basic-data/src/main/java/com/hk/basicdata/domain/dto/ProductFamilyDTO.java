@@ -2,7 +2,7 @@ package com.hk.basicdata.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,12 +15,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class ProductFamilyDTO extends BaseDTO {
-
-    /**
-     * 产品组标识。
-     */
-    private Long id;
+public class ProductFamilyDTO extends BaseQueryDTO {
 
     /**
      * 产品组编码。

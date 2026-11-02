@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.api.domain.dto.DictTypeDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.DictType;
 
@@ -17,7 +18,7 @@ public interface DictTypeMapper extends BatchMapper<DictType> {
      * @param dictType 字典类型信息
      * @return 字典类型集合信息
      */
-    List<DictType> selectDictTypeList(DictType dictType);
+    List<DictType> selectDictTypeList(DictTypeDTO dictType);
 
     /**
      * 根据所有字典类型

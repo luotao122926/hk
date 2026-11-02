@@ -2,6 +2,8 @@ package com.hk.common.datasource.handler;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.utils.sql.SqlUtil;
+import com.hk.common.core.web.domain.BaseEntity;
 import org.apache.ibatis.reflection.MetaObject;
 
 import java.util.Date;
@@ -27,6 +29,10 @@ public class AuditMetaObjectHandler implements MetaObjectHandler {
      */
     @Override
     public void insertFill(MetaObject metaObject) {
+        if (metaObject.getOriginalObject() instanceof BaseEntity entity) {
+            SqlUtil.fillInsertFields(entity);
+            return;
+        }
         String username = getCurrentUsername();
         Date now = new Date();
         fillWhenEmpty(metaObject, "createBy", username);
@@ -42,6 +48,10 @@ public class AuditMetaObjectHandler implements MetaObjectHandler {
      */
     @Override
     public void updateFill(MetaObject metaObject) {
+        if (metaObject.getOriginalObject() instanceof BaseEntity entity) {
+            SqlUtil.fillUpdateFields(entity);
+            return;
+        }
         if (metaObject.hasSetter("updateBy")) {
             metaObject.setValue("updateBy", getCurrentUsername());
         }
