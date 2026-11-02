@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.apache.ibatis.executor.keygen.Jdbc3KeyGenerator;
@@ -95,6 +96,7 @@ class DataScopeMapperXmlTest {
     private void parse(Configuration configuration, String path) {
         try (InputStream input = getClass().getClassLoader().getResourceAsStream(path)) {
             assertTrue(input != null, "映射文件不存在：" + path);
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, path, configuration.getSqlFragments()).parse();
         } catch (Exception ex) {
             throw new AssertionError("映射文件解析失败：" + path, ex);

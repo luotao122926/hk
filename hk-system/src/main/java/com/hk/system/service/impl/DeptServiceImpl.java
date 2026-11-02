@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.api.domain.dto.DeptDTO;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
@@ -45,7 +46,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
      * @return 部门信息集合
      */
     @Override
-    public List<Dept> selectDeptList(Dept dept) {
+    public List<Dept> selectDeptList(DeptDTO dept) {
         return deptMapper.selectDeptList(dept);
     }
 
@@ -56,7 +57,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
      * @return 部门树信息集合
      */
     @Override
-    public List<TreeSelect> selectDeptTreeList(Dept dept) {
+    public List<TreeSelect> selectDeptTreeList(DeptDTO dept) {
         List<Dept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
         return buildDeptTreeSelect(depts);
     }
@@ -177,7 +178,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
     @Override
     public void checkDeptDataScope(Long deptId) {
         if (!SecurityUtils.isAdmin() && StringUtils.isNotNull(deptId)) {
-            Dept dept = new Dept();
+            DeptDTO dept = new DeptDTO();
             dept.setId(deptId);
             List<Dept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
             if (StringUtils.isEmpty(depts)) {

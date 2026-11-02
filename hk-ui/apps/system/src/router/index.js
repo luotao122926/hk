@@ -160,9 +160,9 @@ const router = createRouter({
                     meta: { title: '操作日志', description: '查询系统操作记录、请求信息与执行结果。' }
                 },
                 {
-                    path: 'logininfor',
-                    name: 'logininfor',
-                    component: getPageComponent('logininfor'),
+                    path: 'loginInfo',
+                    name: 'loginInfo',
+                    component: getPageComponent('loginInfo'),
                     meta: { title: '登录日志', description: '查询账号登录记录、登录状态与访问来源。' }
                 },
                 {
@@ -177,6 +177,12 @@ const router = createRouter({
                     name: 'file-operation-logs',
                     component: getPageComponent('file-operation-logs'),
                     meta: { title: '上传文件日志', description: '查询文件上传、下载及存储操作记录。' }
+                },
+                {
+                    path: 'import-logs',
+                    name: 'import-logs',
+                    component: getPageComponent('import-logs'),
+                    meta: { title: '导入日志', description: '查询数据导入记录、处理数量与错误明细。' }
                 },
                 {
                     path: 'job/tasks',

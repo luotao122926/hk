@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.workflow.mapper.WorkflowProcessVersionMapper">
-    <resultMap id="WorkflowProcessVersionResult" type="com.hk.workflow.domain.WorkflowProcessVersion">
-        <id property="id" column="id"/>
+    <resultMap id="WorkflowProcessVersionResult" type="com.hk.workflow.domain.WorkflowProcessVersion" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="definitionId" column="definition_id"/>
         <result property="definitionCode" column="definition_code"/>
         <result property="definitionName" column="definition_name"/>
@@ -15,14 +14,8 @@
         <result property="version" column="version"/>
         <result property="publishedBy" column="published_by"/>
         <result property="publishedAt" column="published_at"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
-    <resultMap id="WorkflowProcessVersionVOResult" type="com.hk.workflow.domain.vo.WorkflowProcessVersionVO">
-        <id property="id" column="id"/>
+    <resultMap id="WorkflowProcessVersionVOResult" type="com.hk.workflow.domain.vo.WorkflowProcessVersionVO" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="definitionId" column="definition_id"/>
         <result property="definitionCode" column="definition_code"/>
         <result property="definitionName" column="definition_name"/>
@@ -39,17 +32,30 @@
         <result property="version" column="version"/>
         <result property="publishedBy" column="published_by"/>
         <result property="publishedAt" column="published_at"/>
-        <result property="createTime" column="create_time"/>
     </resultMap>
     <sql id="workflowProcessVersionListColumns">
-        pv
-        .
-        id
-        , pv.definition_id, definition.definition_code, definition.definition_name,
-        definition.business_type, definition.extension_service, definition.title_field, definition.icon,
-        pv.version_no, pv.version_status, pv.model_json, pv.bpmn_xml,
-        pv.deployment_id, pv.process_definition_id, pv.version,
-        pv.published_by, pv.published_at, pv.create_time
+        pv.id,
+        pv.definition_id,
+        definition.definition_code,
+        definition.definition_name,
+        definition.business_type,
+        definition.extension_service,
+        definition.title_field,
+        definition.icon,
+        pv.version_no,
+        pv.version_status,
+        pv.model_json,
+        pv.bpmn_xml,
+        pv.deployment_id,
+        pv.process_definition_id,
+        pv.version,
+        pv.published_by,
+        pv.published_at,
+        pv.create_time,
+        pv.create_by,
+            pv.update_by,
+            pv.update_time,
+            pv.remark
     </sql>
     <select id="selectProcessVersionList" resultMap="WorkflowProcessVersionVOResult">
         select
@@ -57,6 +63,34 @@
         from wf_process_version pv
         inner join wf_business_definition definition on definition.id = pv.definition_id
         <where>
+            <!-- 非标准表仅处理实际存在的基础字段。 -->
+            <bind name="_baseQuery" value="_parameter instanceof com.hk.common.core.web.domain.BaseQueryDTO ? _parameter : (_parameter instanceof java.util.Map ? (_parameter.containsKey('query') ? _parameter.get('query') : (_parameter.containsKey('user') ? _parameter.get('user') : (_parameter.containsKey('param1') ? _parameter.get('param1') : null))) : null)"/>
+            <if test="_baseQuery instanceof com.hk.common.core.web.domain.BaseQueryDTO">
+                <if test="_baseQuery.id != null">
+                    and pv.id = #{_baseQuery.id}
+                </if>
+                <if test="_baseQuery.createBy != null and _baseQuery.createBy != ''">
+                    and pv.create_by like concat('%', #{_baseQuery.createBy}, '%')
+                </if>
+                <if test="_baseQuery.createTimeStart != null">
+                    and pv.create_time &gt;= #{_baseQuery.createTimeStart}
+                </if>
+                <if test="_baseQuery.createTimeEnd != null">
+                    and pv.create_time &lt;= #{_baseQuery.createTimeEnd}
+                </if>
+                <if test="_baseQuery.updateBy != null and _baseQuery.updateBy != ''">
+                    and pv.update_by like concat('%', #{_baseQuery.updateBy}, '%')
+                </if>
+                <if test="_baseQuery.updateTimeStart != null">
+                    and pv.update_time &gt;= #{_baseQuery.updateTimeStart}
+                </if>
+                <if test="_baseQuery.updateTimeEnd != null">
+                    and pv.update_time &lt;= #{_baseQuery.updateTimeEnd}
+                </if>
+                <if test="_baseQuery.remark != null and _baseQuery.remark != ''">
+                    and pv.remark like concat('%', #{_baseQuery.remark}, '%')
+                </if>
+            </if>
             <if test="definitionId != null">
                 and pv.definition_id = #{definitionId}
             </if>
@@ -75,16 +109,28 @@
             <if test="versionStatus != null and versionStatus != ''">
                 and pv.version_status = #{versionStatus}
             </if>
-            <if test="createTime != null and createTime != ''">
-                and pv.create_time = #{createTime}
-            </if>
+
         </where>
     </select>
     <sql id="workflowProcessVersionColumns">
-        id
-        , definition_id, version_no, version_status, model_json, bpmn_xml,
-        deployment_id, process_definition_id, version, published_by,
-        published_at, create_by, create_time, update_by, update_time, remark, definition_code, definition_name
+        id,
+        definition_id,
+        version_no,
+        version_status,
+        model_json,
+        bpmn_xml,
+        deployment_id,
+        process_definition_id,
+        version,
+        published_by,
+        published_at,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        definition_code,
+        definition_name
     </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into wf_process_version (<include refid="workflowProcessVersionColumns"/>)

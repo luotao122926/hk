@@ -2,7 +2,7 @@ package com.hk.basicdata.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,12 +20,7 @@ import java.math.BigDecimal;
  */
 @Getter
 @Setter
-public class BomDTO extends BaseDTO {
-
-    /**
-     * BOM标识。
-     */
-    private Long id;
+public class BomDTO extends BaseQueryDTO {
 
     /**
      * 物料标识快照。

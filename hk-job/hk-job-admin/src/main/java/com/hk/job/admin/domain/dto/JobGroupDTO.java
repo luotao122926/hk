@@ -1,6 +1,6 @@
 package com.hk.job.admin.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,12 +12,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class JobGroupDTO extends BaseDTO {
-
-    /**
-     * 执行器组标识。
-     */
-    private Long id;
+public class JobGroupDTO extends BaseQueryDTO {
 
     /**
      * 执行器应用名称。

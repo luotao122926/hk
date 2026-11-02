@@ -2,22 +2,23 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobLockMapper">
-    <resultMap id="jobLockResultMap" type="com.hk.job.admin.domain.JobLock">
-        <id column="id" property="id"/>
+    <resultMap id="jobLockResultMap" type="com.hk.job.admin.domain.JobLock" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result column="lock_name" property="lockName"/>
     </resultMap>
 
     <sql id="jobLockColumns">
-        t
-        .
-        lock_name
+        t.lock_name
     </sql>
 
     <select id="scheduleLock" resultType="java.lang.String">
         SELECT
         <include refid="jobLockColumns"/>
         FROM job_lock AS t
-        WHERE t.lock_name = 'schedule_lock'
+        WHERE
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.keyCondition">
+            <property name="keyColumn" value="t.lock_name"/>
+            <property name="collection" value="{'schedule_lock'}"/>
+        </include>
         FOR UPDATE
     </select>
 </mapper>

@@ -21,7 +21,7 @@ public interface IRoleService extends IService<Role> {
      * @param role 角色信息
      * @return 角色数据集合信息
      */
-    List<Role> selectRoleList(Role role);
+    List<Role> selectRoleList(RoleDTO role);
 
     /**
      * 根据用户ID查询角色列表

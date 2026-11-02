@@ -1,6 +1,6 @@
 package com.hk.integration.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationOperationType;
 import com.hk.integration.enums.IntegrationParameterPosition;
@@ -17,12 +17,7 @@ import java.util.Map;
  */
 @Getter
 @Setter
-public class IntegrationApiDefinitionDTO extends BaseDTO {
-
-    /**
-     * 接口定义标识。
-     */
-    private Long id;
+public class IntegrationApiDefinitionDTO extends BaseQueryDTO {
 
     /**
      * 第三方系统编码。

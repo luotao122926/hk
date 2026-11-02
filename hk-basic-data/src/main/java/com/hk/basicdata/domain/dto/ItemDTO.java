@@ -7,7 +7,7 @@ import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,12 +24,7 @@ import java.time.LocalDate;
  */
 @Getter
 @Setter
-public class ItemDTO extends BaseDTO {
-
-    /**
-     * 物料技术标识。
-     */
-    private Long id;
+public class ItemDTO extends BaseQueryDTO {
 
     /**
      * 物料代码。

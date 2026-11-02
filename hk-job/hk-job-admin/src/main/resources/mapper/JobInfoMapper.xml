@@ -2,19 +2,13 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobInfoMapper">
-    <resultMap id="JobInfo" type="com.hk.job.admin.domain.JobInfo">
+    <resultMap id="JobInfo" type="com.hk.job.admin.domain.JobInfo" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result column="id" property="id"/>
 
         <result column="job_group" property="jobGroup"/>
         <result property="jobGroupAppname" column="job_group_appname"/>
         <result property="jobGroupName" column="job_group_name"/>
         <result column="name" property="name"/>
-
-        <result column="create_time" property="createTime"/>
-        <result column="update_time" property="updateTime"/>
-        <result column="create_by" property="createBy"/>
-        <result column="update_by" property="updateBy"/>
-        <result column="remark" property="remark"/>
         <result column="status" property="status"/>
 
         <result column="author" property="author"/>
@@ -46,37 +40,36 @@
     <resultMap id="JobInfoVO" type="com.hk.job.admin.domain.vo.JobInfoVO" extends="JobInfo"/>
 
     <sql id="jobInfoColumns">
-        t
-        .
-        id
-        ,
-		t.job_group,
-		t.name,
-		t.create_time,
-		t.update_time,
-		t.create_by,
-		t.update_by,
-		t.remark,
-		t.status,
-		t.author,
-		t.alarm_email,
-		t.schedule_type,
-		t.schedule_conf,
-		t.misfire_strategy,
-		t.executor_route_strategy,
-		t.executor_handler,
-		t.executor_param,
-		t.executor_block_strategy,
-		t.executor_timeout,
-		t.executor_fail_retry_count,
-		t.glue_type,
-		t.glue_source,
-		t.glue_remark,
-		t.glue_updatetime,
-		t.child_jobid,
-		t.trigger_status,
-		t.trigger_last_time,
-		t.trigger_next_time, t.job_group_appname, t.job_group_name
+        t.id,
+        t.job_group,
+        t.name,
+        t.create_time,
+            t.update_time,
+        t.create_by,
+            t.update_by,
+            t.remark,
+        t.status,
+        t.author,
+        t.alarm_email,
+        t.schedule_type,
+        t.schedule_conf,
+        t.misfire_strategy,
+        t.executor_route_strategy,
+        t.executor_handler,
+        t.executor_param,
+        t.executor_block_strategy,
+        t.executor_timeout,
+        t.executor_fail_retry_count,
+        t.glue_type,
+        t.glue_source,
+        t.glue_remark,
+        t.glue_updatetime,
+        t.child_jobid,
+        t.trigger_status,
+        t.trigger_last_time,
+        t.trigger_next_time,
+        t.job_group_appname,
+        t.job_group_name
     </sql>
 
     <select id="pageList" parameterType="com.hk.job.admin.domain.dto.JobInfoDTO" resultMap="JobInfoVO">
@@ -84,6 +77,9 @@
         <include refid="jobInfoColumns"/>
         FROM job_info AS t
         <trim prefix="WHERE" prefixOverrides="AND | OR">
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
             <if test="jobGroup gt 0">
                 AND t.job_group = #{jobGroup}
             </if>
@@ -99,12 +95,7 @@
             <if test="author != null and author != ''">
                 AND t.author like CONCAT(CONCAT('%', #{author}), '%')
             </if>
-            <if test="createTime != null">
-                AND t.create_time = #{createTime}
-            </if>
-            <if test="remark != null and remark != ''">
-                AND t.remark like CONCAT(CONCAT('%', #{remark}), '%')
-            </if>
+
         </trim>
         ORDER BY id DESC
         LIMIT #{offset}, #{pagesize}
@@ -114,6 +105,9 @@
         SELECT count(1)
         FROM job_info AS t
         <trim prefix="WHERE" prefixOverrides="AND | OR">
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
             <if test="jobGroup gt 0">
                 AND t.job_group = #{jobGroup}
             </if>
@@ -129,12 +123,7 @@
             <if test="author != null and author != ''">
                 AND t.author like CONCAT(CONCAT('%', #{author}), '%')
             </if>
-            <if test="createTime != null">
-                AND t.create_time = #{createTime}
-            </if>
-            <if test="remark != null and remark != ''">
-                AND t.remark like CONCAT(CONCAT('%', #{remark}), '%')
-            </if>
+
         </trim>
     </select>
 
@@ -227,9 +216,11 @@
     </update>
 
     <delete id="delete" parameterType="java.util.HashMap">
-        DELETE
-        FROM job_info
-        WHERE id = #{id}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="job_info"/>
+            <property name="keyColumn" value="id"/>
+            <property name="keyProperty" value="id"/>
+        </include>
     </delete>
 
     <select id="getJobsByGroup" parameterType="java.util.HashMap" resultMap="JobInfo">
@@ -243,7 +234,6 @@
         SELECT count(1)
         FROM job_info
     </select>
-
 
     <select id="scheduleJobQuery" parameterType="java.util.HashMap" resultMap="JobInfo">
         SELECT

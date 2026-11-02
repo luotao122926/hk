@@ -1,5 +1,6 @@
 package com.hk.basicdata.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.basicdata.domain.PoolCapacityBucket;
@@ -132,6 +133,7 @@ class PoolPlanningMapperTest {
         configuration.setEnvironment(new Environment("pools", new JdbcTransactionFactory(), dataSource));
         String resource = "mapper/basicdata/" + model + "Mapper.xml";
         try (var input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         return new MybatisSqlSessionFactoryBuilder().build(configuration).openSession();

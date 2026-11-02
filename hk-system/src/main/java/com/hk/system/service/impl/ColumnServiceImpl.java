@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.domain.dto.ColumnDTO;
 import com.hk.common.core.common.factory.CommonEnumFactory;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
@@ -65,7 +66,7 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
     @Resource
     private ObjectMapper objectMapper;
 
-    public List<Column> selectColumnList(Column query) {
+    public List<Column> selectColumnList(ColumnDTO query) {
         return columnMapper.selectColumnList(query);
     }
 

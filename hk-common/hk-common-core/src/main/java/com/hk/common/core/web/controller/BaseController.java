@@ -46,13 +46,13 @@ public class BaseController {
     public void initBinder(WebDataBinder binder) {
         binder.registerCustomEditor(Date.class, new PropertyEditorSupport() {
             /**
-             * 将请求中的日期字符串转换为日期对象。
+             * 使用多格式解析保留请求时间，避免日期专用重载截断时分秒。
              *
              * @param text 请求中的日期字符串
              */
             @Override
             public void setAsText(String text) {
-                setValue(DateUtils.parseDate(text));
+                setValue(DateUtils.parseDate((Object) text));
             }
         });
         registerEnumBinders(binder);

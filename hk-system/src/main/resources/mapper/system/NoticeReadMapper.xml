@@ -3,8 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.NoticeReadMapper">
-    <resultMap type="com.hk.system.domain.NoticeRead" id="SysNoticeReadResult">
-        <id property="id" column="id"/>
+    <resultMap type="com.hk.system.domain.NoticeRead" id="SysNoticeReadResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="noticeId" column="notice_id"/>
         <result property="noticeTitle" column="notice_title"/>
         <result property="userId" column="user_id"/>
@@ -82,10 +81,11 @@
 
     <!-- 閸掔娀娅庨崗顒€鎲￠弮鑸电閻炲棗鍑＄拠鏄忣唶瑜?-->
     <delete id="deleteByNoticeIds">
-        delete from sys_notice_read where notice_id in
-        <foreach collection="noticeIds" item="noticeId" open="(" separator="," close=")">
-            #{noticeId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_notice_read"/>
+            <property name="keyColumn" value="notice_id"/>
+            <property name="collection" value="noticeIds"/>
+        </include>
     </delete>
 
     <!-- 閺屻儴顕楀鏌ユ鐠囩粯鐓囬崗顒€鎲￠惃鍕暏閹村嘲鍨悰顭掔礉閺€顖涘瘮閹稿娅ヨぐ鏇炴倳/閻劍鍩涢崥宥喣佺化濠勭摣闁?-->
@@ -111,23 +111,30 @@
     </select>
 
     <sql id="batchInsertColumns">
-        notice_id
-        , user_id, read_time, create_by, create_time, update_by, update_time, remark, notice_title, user_name, nick_name
+        notice_id,
+        user_id,
+        read_time,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        notice_title,
+        user_name,
+        nick_name
     </sql>
     <sql id="batchInsertValues">
-        #{item.noticeId}
-        ,
-        #{item.userId},
-        #{item.readTime},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime},
-        #{item.remark}
-        ,
-        #{item.noticeTitle},
-        #{item.userName},
-        #{item.nickName}
+        #{item.noticeId},
+            #{item.userId},
+            #{item.readTime},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark},
+            #{item.noticeTitle},
+            #{item.userName},
+            #{item.nickName}
     </sql>
     <sql id="batchUpdateSet">
         notice_title = case id
@@ -154,15 +161,27 @@
         read_time = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.readTime}
     </foreach> else read_time end,
-        update_by = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateBy}
-    </foreach> else update_by end,
-        update_time = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.updateTime}
-    </foreach> else update_time end,
-        remark = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.remark}
-    </foreach> else remark end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
@@ -174,9 +193,8 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_notice_read set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

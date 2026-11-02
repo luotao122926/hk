@@ -2,7 +2,7 @@ package com.hk.system.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,12 +15,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class CalculationRuleInputDTO extends BaseDTO {
-
-    /**
-     * 输入参数标识。
-     */
-    private Long id;
+public class CalculationRuleInputDTO extends BaseQueryDTO {
 
     /**
      * 所属计算规则标识。

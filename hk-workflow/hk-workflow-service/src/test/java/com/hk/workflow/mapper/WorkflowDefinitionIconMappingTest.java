@@ -1,5 +1,6 @@
 package com.hk.workflow.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.hk.workflow.convert.WorkflowBusinessDefinitionConvert;
 import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionDTO;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
@@ -43,6 +44,7 @@ class WorkflowDefinitionIconMappingTest {
         for (String resource : new String[]{"mapper/workflow/WorkflowBusinessDefinitionMapper.xml",
                 "mapper/workflow/WorkflowProcessVersionMapper.xml"}) {
             try (var input = Resources.getResourceAsStream(resource)) {
+                BaseSql.register(configuration);
                 new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
             }
         }

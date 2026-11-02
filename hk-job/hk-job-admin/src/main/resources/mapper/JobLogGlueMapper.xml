@@ -2,39 +2,31 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobLogGlueMapper">
-    <resultMap id="JobLogGlue" type="com.hk.job.admin.domain.JobLogGlue">
+    <resultMap id="JobLogGlue" type="com.hk.job.admin.domain.JobLogGlue" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result column="id" property="id"/>
         <result column="job_id" property="jobId"/>
         <result property="jobName" column="job_name"/>
         <result column="glue_type" property="glueType"/>
         <result column="glue_source" property="glueSource"/>
         <result column="glue_remark" property="glueRemark"/>
-        <result column="create_time" property="createTime"/>
-        <result column="update_time" property="updateTime"/>
-        <result column="create_by" property="createBy"/>
-        <result column="update_by" property="updateBy"/>
-        <result column="remark" property="remark"/>
         <result column="status" property="status"/>
     </resultMap>
 
     <resultMap id="JobLogGlueVO" type="com.hk.job.admin.domain.vo.JobLogGlueVO" extends="JobLogGlue"/>
 
     <sql id="jobLogGlueColumns">
-        t
-        .
-        id
-        ,
-		t.job_id,
-		t.glue_type,
-		t.glue_source,
-		t.glue_remark,
-		t.create_time,
-		t.update_time,
-		t.create_by,
-		t.update_by,
-		t.remark,
-		t.status,
-		t.job_name
+        t.id,
+        t.job_id,
+        t.glue_type,
+        t.glue_source,
+        t.glue_remark,
+        t.create_time,
+            t.update_time,
+        t.create_by,
+            t.update_by,
+            t.remark,
+        t.status,
+        t.job_name
     </sql>
 
     <insert id="save" parameterType="com.hk.job.admin.domain.JobLogGlue" useGeneratedKeys="true" keyProperty="id">
@@ -59,6 +51,9 @@
         <include refid="jobLogGlueColumns"/>
         FROM job_logglue AS t
         WHERE t.job_id = #{jobId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
         ORDER BY id DESC
     </select>
 

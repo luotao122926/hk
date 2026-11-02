@@ -1,5 +1,6 @@
 package com.hk.workflow.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.session.Configuration;
@@ -37,6 +38,7 @@ class WorkflowMapperXmlTest {
      */
     private static void parse(String resource, Configuration configuration) throws Exception {
         try (InputStream input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             XMLMapperBuilder builder = new XMLMapperBuilder(
                     input, configuration, resource, configuration.getSqlFragments());
             builder.parse();

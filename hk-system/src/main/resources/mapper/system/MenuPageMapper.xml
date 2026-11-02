@@ -1,21 +1,22 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.MenuPageMapper">
-    <resultMap id="Result" type="com.hk.system.domain.MenuPage">
+    <resultMap id="Result" type="com.hk.system.domain.MenuPage" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <id property="menuId" column="menu_id"/>
         <id property="pageId" column="page_id"/>
     </resultMap>
     <sql id="baseColumns">
-        menu_id
-        , page_id
+        menu_id,
+        page_id
     </sql>
     <sql id="batchInsertColumns">
-        menu_id
-        , page_id
+        menu_id,
+        page_id
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.menuId}, #{item.pageId})
+            (#{item.menuId},
+            #{item.pageId})
         </foreach>
     </sql>
     <select id="selectMenuPageList" resultMap="Result">
@@ -55,20 +56,22 @@
         order by menu_id
     </select>
     <insert id="executeBatchInsert">
-        insert ignore into sys_menu_page (<include refid="batchInsertColumns"/>)
-        values
+        insert ignore into sys_menu_page (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
     <delete id="deleteByPageIds">
-        delete from sys_menu_page where page_id in
-        <foreach collection="pageIds" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_menu_page"/>
+            <property name="keyColumn" value="page_id"/>
+            <property name="collection" value="pageIds"/>
+        </include>
     </delete>
     <delete id="deleteByMenuId">
-        delete
-        from sys_menu_page
-        where menu_id = #{menuId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="sys_menu_page"/>
+            <property name="keyColumn" value="menu_id"/>
+            <property name="keyProperty" value="menuId"/>
+        </include>
     </delete>
     <select id="countByMenuId" resultType="java.lang.Integer">
         select count(1)

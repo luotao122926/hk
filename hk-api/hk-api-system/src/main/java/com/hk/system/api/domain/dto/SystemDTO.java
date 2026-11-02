@@ -2,7 +2,7 @@ package com.hk.system.api.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,12 +16,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class SystemDTO extends BaseDTO {
-
-    /**
-     * 系统标识。
-     */
-    private Long id;
+public class SystemDTO extends BaseQueryDTO {
 
     /**
      * 系统编码。
@@ -59,19 +54,9 @@ public class SystemDTO extends BaseDTO {
     private Long[] menuIds;
 
     /**
-     * 创建者账号。
-     */
-    private String createBy;
-
-    /**
      * 创建时间。
      */
     private Date createTime;
-
-    /**
-     * 更新者账号。
-     */
-    private String updateBy;
 
     /**
      * 更新时间。

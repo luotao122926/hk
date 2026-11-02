@@ -1,6 +1,6 @@
 package com.hk.workflow.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,12 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class WorkflowEventOutboxDTO extends BaseDTO {
-
-    /**
-     * 发件箱记录标识。
-     */
-    private Long id;
+public class WorkflowEventOutboxDTO extends BaseQueryDTO {
 
     /**
      * 申请标识。

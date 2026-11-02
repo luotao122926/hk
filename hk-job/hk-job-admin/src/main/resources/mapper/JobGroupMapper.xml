@@ -2,29 +2,29 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobGroupMapper">
-    <resultMap id="JobGroup" type="com.hk.job.admin.domain.JobGroup">
-        <result column="id" property="id"/>
+    <resultMap id="JobGroup" type="com.hk.job.admin.domain.JobGroup" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result column="app_name" property="appname"/>
         <result column="name" property="name"/>
         <result column="address_type" property="addressType"/>
         <result column="address_list" property="addressList"/>
         <result column="access_token" property="accessToken"/>
-        <result column="update_time" property="updateTime"/>
     </resultMap>
 
     <resultMap id="JobGroupVO" type="com.hk.job.admin.domain.vo.JobGroupVO" extends="JobGroup"/>
 
     <sql id="jobGroupColumns">
-        t
-        .
-        id
-        ,
-		t.app_name,
-		t.name,
-		t.address_type,
-		t.address_list,
-		t.access_token,
-		t.update_time
+        t.id,
+        t.app_name,
+        t.name,
+        t.address_type,
+        t.address_list,
+        t.access_token,
+        t.update_time,
+        t.status,
+            t.create_by,
+            t.create_time,
+            t.update_by,
+            t.remark
     </sql>
 
     <select id="findAll" resultMap="JobGroup">
@@ -58,9 +58,11 @@
     </update>
 
     <delete id="remove" parameterType="java.lang.Integer">
-        DELETE
-        FROM job_group
-        WHERE id = #{id}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="job_group"/>
+            <property name="keyColumn" value="id"/>
+            <property name="keyProperty" value="id"/>
+        </include>
     </delete>
 
     <select id="load" parameterType="java.lang.Integer" resultMap="JobGroup">
@@ -82,6 +84,9 @@
         <include refid="jobGroupColumns"/>
         FROM job_group AS t
         <trim prefix="WHERE" prefixOverrides="AND | OR">
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
             <if test="appname != null and appname != ''">
                 AND t.app_name like CONCAT(CONCAT('%', #{appname}), '%')
             </if>
@@ -97,6 +102,9 @@
         SELECT count(1)
         FROM job_group AS t
         <trim prefix="WHERE" prefixOverrides="AND | OR">
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
             <if test="appname != null and appname != ''">
                 AND t.app_name like CONCAT(CONCAT('%', #{appname}), '%')
             </if>

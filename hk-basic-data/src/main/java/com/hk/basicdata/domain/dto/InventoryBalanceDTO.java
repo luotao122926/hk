@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hk.basicdata.enums.InventoryType;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,12 +22,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class InventoryBalanceDTO extends BaseDTO {
-
-    /**
-     * 技术主键。
-     */
-    private Long id;
+public class InventoryBalanceDTO extends BaseQueryDTO {
 
     /**
      * 计划单元标识。
@@ -149,22 +144,10 @@ public class InventoryBalanceDTO extends BaseDTO {
     private BigDecimal inventoryUpperLimit;
 
     /**
-     * 创建人。
-     */
-    @Size(max = 64, message = "创建人不能超过64个字符")
-    private String createBy;
-
-    /**
      * 创建时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
-
-    /**
-     * 更新人。
-     */
-    @Size(max = 64, message = "更新人不能超过64个字符")
-    private String updateBy;
 
     /**
      * 更新时间。
@@ -183,30 +166,6 @@ public class InventoryBalanceDTO extends BaseDTO {
      */
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate shelfLifeUntilEnd;
-
-    /**
-     * 创建时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeStart;
-
-    /**
-     * 创建时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createTimeEnd;
-
-    /**
-     * 更新时间查询起点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeStart;
-
-    /**
-     * 更新时间查询终点。
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTimeEnd;
 
     /**
      * 获取启停状态。

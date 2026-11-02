@@ -3,7 +3,7 @@ package com.hk.basicdata.domain.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,12 +19,7 @@ import java.time.LocalDate;
  */
 @Getter
 @Setter
-public class ItemSubstituteDTO extends BaseDTO {
-
-    /**
-     * 替代关系技术主键。
-     */
-    private Long id;
+public class ItemSubstituteDTO extends BaseQueryDTO {
 
     /**
      * 主物料标识快照。

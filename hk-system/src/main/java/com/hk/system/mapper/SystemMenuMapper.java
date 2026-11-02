@@ -25,7 +25,13 @@ public interface SystemMenuMapper extends BatchMapper<SystemMenu> {
 
     List<Long> selectMenuListBySystemId(@Param("systemId") Long systemId);
 
-    List<Long> selectPageIdsByMenuIds(@Param("menuIds") List<Long> menuIds);
+    /**
+     * 查询菜单主表中实际存在的菜单主键。
+     *
+     * @param menuIds 待校验菜单标识集合
+     * @return 实际存在的菜单标识集合
+     */
+    List<Long> selectExistingMenuIds(@Param("menuIds") List<Long> menuIds);
 
     List<Long> selectMenuIdsBySystemAndMenuIds(@Param("systemId") Long systemId,
                                                @Param("menuIds") List<Long> menuIds);

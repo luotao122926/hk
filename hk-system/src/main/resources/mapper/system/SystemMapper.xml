@@ -3,53 +3,61 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.SystemMapper">
-    <resultMap type="com.hk.system.domain.System" id="SysSystemResult">
-        <id property="id" column="id"/>
+    <resultMap type="com.hk.system.domain.System" id="SysSystemResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="systemCode" column="system_code"/>
         <result property="systemName" column="system_name"/>
         <result property="systemType" column="system_type"/>
         <result property="icon" column="icon"/>
         <result property="path" column="path"/>
         <result property="orderNum" column="order_num"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <resultMap id="SystemVOResult" type="com.hk.system.api.domain.vo.SystemVO" extends="SysSystemResult"/>
 
     <sql id="systemColumns">
-        id
-        ,
-               system_code,
-               system_name,
-               system_type,
-               icon,
-               path,
-               order_num,
-               status,
-               create_by,
-               create_time,
-               update_by,
-               update_time,
-               remark
+        id,
+        system_code,
+        system_name,
+        system_type,
+        icon,
+        path,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <sql id="SystemVOColumns">
         <include refid="systemColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
-        system_code
-        , system_name, system_type, icon, path, order_num, status, create_by, create_time, remark
+        system_code,
+        system_name,
+        system_type,
+        icon,
+        path,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.systemCode}, #{item.systemName}, #{item.systemType}, #{item.icon}, #{item.path}, #{item.orderNum},
-            #{item.status}, #{item.createBy}, current_timestamp, #{item.remark})
+            (#{item.systemCode},
+            #{item.systemName},
+            #{item.systemType},
+            #{item.icon},
+            #{item.path},
+            #{item.orderNum},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark})
         </foreach>
     </sql>
 
@@ -84,32 +92,39 @@
             when #{item.id} then #{item.orderNum}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
-    <select id="selectSystemList" parameterType="com.hk.system.domain.System" resultMap="SysSystemResult">
+    <select id="selectSystemList" parameterType="com.hk.system.api.domain.dto.SystemDTO" resultMap="SysSystemResult">
         select
         <include refid="systemColumns"/>
         from sys_system
         where 1 = 1
-        <if test="id != null and id != 0">
-            and id = #{id}
-        </if>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
         <if test="systemCode != null and systemCode != ''">
             and system_code like concat('%', #{systemCode}, '%')
         </if>
@@ -127,18 +142,6 @@
         </if>
         <if test="orderNum != null">
             and order_num = #{orderNum}
-        </if>
-        <if test="status != null and status != ''">
-            and status = #{status}
-        </if>
-        <if test="remark != null and remark != ''">
-            and remark like concat('%', #{remark}, '%')
-        </if>
-        <if test="params.beginTime != null and params.beginTime != ''">
-            and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
-        </if>
-        <if test="params.endTime != null and params.endTime != ''">
-            and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
         </if>
     </select>
 
@@ -210,18 +213,15 @@
     </select>
 
     <insert id="executeBatchInsert">
-        insert into sys_system (<include refid="batchInsertColumns"/>)
-        values
+        insert into sys_system (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update sys_system
-        set
+        update sys_system set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

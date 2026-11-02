@@ -37,9 +37,8 @@ public class ConfigController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(ConfigDTO query) {
-        Config config = configConvert.toEntity(query);
         startPage();
-        List<Config> list = configService.selectConfigList(config);
+        List<Config> list = configService.selectConfigList(query);
         return getDataTable(list, configConvert.toVoList(list));
     }
 

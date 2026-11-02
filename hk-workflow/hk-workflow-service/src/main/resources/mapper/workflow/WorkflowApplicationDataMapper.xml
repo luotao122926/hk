@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.workflow.mapper.WorkflowApplicationDataMapper">
-    <resultMap id="WorkflowApplicationDataResult" type="com.hk.workflow.domain.WorkflowApplicationData">
-        <id property="id" column="id"/>
+    <resultMap id="WorkflowApplicationDataResult" type="com.hk.workflow.domain.WorkflowApplicationData" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="applicationId" column="application_id"/>
         <result property="applicationBusinessId" column="application_business_id"/>
         <result property="applicationTitle" column="application_title"/>
@@ -18,15 +17,29 @@
         <result property="displayValueJson" column="display_value_json"/>
         <result property="orderNum" column="order_num"/>
         <result property="fieldConfigJson" column="field_config_json"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
     <sql id="workflowApplicationDataColumns">
-        id
-        , application_id, parent_id, node_type, field_key, field_path, field_label, data_type, storage_value_json, display_value_json, order_num, field_config_json, create_by, create_time, update_by, update_time, remark, application_business_id, application_title, parent_field_key, parent_field_label
+        id,
+        application_id,
+        parent_id,
+        node_type,
+        field_key,
+        field_path,
+        field_label,
+        data_type,
+        storage_value_json,
+        display_value_json,
+        order_num,
+        field_config_json,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        application_business_id,
+        application_title,
+        parent_field_key,
+        parent_field_label
     </sql>
     <insert id="executeBatchInsert">
         insert into wf_application_data (<include refid="workflowApplicationDataColumns"/>) values

@@ -37,9 +37,8 @@ public class PostController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(PostDTO query) {
-        Post post = postConvert.toEntity(query);
         startPage();
-        List<Post> list = postService.selectPostList(post);
+        List<Post> list = postService.selectPostList(query);
         return getDataTable(list, postConvert.toVoList(list));
     }
 
@@ -118,7 +117,7 @@ public class PostController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(PostDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<Post> list = postService.selectPostList(postConvert.toEntity(query));
+        List<Post> list = postService.selectPostList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getPostName() + "（" + item.getPostCode() + "）", item.getId())));
     }

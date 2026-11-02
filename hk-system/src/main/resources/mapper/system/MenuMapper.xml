@@ -3,8 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.MenuMapper">
-    <resultMap type="com.hk.system.domain.Menu" id="SysMenuResult">
-        <id property="id" column="id"/>
+    <resultMap type="com.hk.system.domain.Menu" id="SysMenuResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="menuName" column="menu_name"/>
         <result property="parentId" column="parent_id"/>
         <result property="parentMenuName" column="parent_menu_name"/>
@@ -13,14 +12,8 @@
         <result property="isFrame" column="is_frame"/>
         <result property="isCache" column="is_cache"/>
         <result property="visible" column="visible"/>
-        <result property="status" column="status"/>
         <result property="perms" column="perms"/>
         <result property="icon" column="icon"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <resultMap id="MenuVOResult" type="com.hk.system.domain.vo.MenuVO" extends="SysMenuResult"/>
@@ -43,37 +36,60 @@
     </resultMap>
 
     <sql id="menuColumns">
-        id
-        ,
-               menu_name,
-               parent_id,
-               order_num,
-               path,
-               is_frame,
-               is_cache,
-               visible,
-               status,
-               perms,
-               icon,
-               create_by,
-               create_time,
-               update_by,
-               update_time,
-               remark, parent_menu_name
+        id,
+        menu_name,
+        parent_id,
+        order_num,
+        path,
+        is_frame,
+        is_cache,
+        visible,
+        status,
+        perms,
+        icon,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        parent_menu_name
     </sql>
     <sql id="MenuVOColumns">
         <include refid="menuColumns"/>
     </sql>
     <sql id="batchInsertColumns">
-        menu_name
-        , parent_id, order_num, path, is_frame, is_cache, visible, status, perms, icon, create_by, create_time, remark, parent_menu_name
+        menu_name,
+        parent_id,
+        order_num,
+        path,
+        is_frame,
+        is_cache,
+        visible,
+        status,
+        perms,
+        icon,
+        create_by,
+        create_time,
+        remark,
+        parent_menu_name
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.menuName}, #{item.parentId}, #{item.orderNum}, #{item.path}, #{item.isFrame}, #{item.isCache},
-            #{item.visible}, #{item.status}, #{item.perms}, #{item.icon}, #{item.createBy}, current_timestamp,
-            #{item.remark}, #{item.parentMenuName})
+            (#{item.menuName},
+            #{item.parentId},
+            #{item.orderNum},
+            #{item.path},
+            #{item.isFrame},
+            #{item.isCache},
+            #{item.visible},
+            #{item.status},
+            #{item.perms},
+            #{item.icon},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.parentMenuName})
         </foreach>
     </sql>
 
@@ -118,11 +134,13 @@
             when #{item.id} then #{item.visible}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         perms = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.perms}
@@ -134,16 +152,20 @@
         </foreach>
         end,
         update_time = current_timestamp,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectMenuList" parameterType="com.hk.system.domain.dto.MenuDTO" resultMap="SysMenuResult">
@@ -151,9 +173,10 @@
         <include refid="menuColumns"/>
         from sys_menu
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="parentId != null">
                 and parent_id = #{parentId}
             </if>
@@ -175,15 +198,11 @@
             <if test="visible != null and visible != ''">
                 and visible = #{visible}
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
+
             <if test="icon != null and icon != ''">
                 and icon = #{icon}
             </if>
-            <if test="remark != null and remark != ''">
-                and remark like concat('%', #{remark}, '%')
-            </if>
+
             <if test="systemId != null">
                 and exists (select 1
                 from sys_system_menu scoped_relation
@@ -345,18 +364,15 @@
     </update>
 
     <insert id="executeBatchInsert">
-        insert into sys_menu (<include refid="batchInsertColumns"/>)
-        values
+        insert into sys_menu (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update sys_menu
-        set
+        update sys_menu set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

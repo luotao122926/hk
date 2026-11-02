@@ -36,9 +36,8 @@ public class SystemController extends BaseController {
 
     @GetMapping("/list")
     public TableDataInfo list(SystemDTO query) {
-        System system = systemConvert.toEntity(query);
         startPage();
-        List<System> list = systemService.selectSystemList(system);
+        List<System> list = systemService.selectSystemList(query);
         return getDataTable(list, systemConvert.toVoList(list));
     }
 
@@ -100,7 +99,7 @@ public class SystemController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<System> list = systemService.selectSystemList(new System());
+        List<System> list = systemService.selectSystemList(new SystemDTO());
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getSystemName() + "（" + item.getSystemCode() + "）", item.getId())));
     }

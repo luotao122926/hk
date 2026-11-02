@@ -1,6 +1,6 @@
 package com.hk.job.admin.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,12 +14,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class JobInfoDTO extends BaseDTO {
-
-    /**
-     * 任务标识。
-     */
-    private Long id;
+public class JobInfoDTO extends BaseQueryDTO {
 
     /**
      * 创建时间查询条件。

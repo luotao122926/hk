@@ -234,7 +234,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      * @return 用户信息集合信息
      */
     @Override
-    public List<User> selectAllocatedList(User user, Long roleId) {
+    public List<User> selectAllocatedList(UserDTO user, Long roleId) {
         return userMapper.selectAllocatedList(user, roleId);
     }
 
@@ -245,7 +245,7 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, User, UserVO> i
      * @return 用户信息集合信息
      */
     @Override
-    public List<User> selectUnallocatedList(User user, Long roleId) {
+    public List<User> selectUnallocatedList(UserDTO user, Long roleId) {
         return userMapper.selectUnallocatedList(user, roleId);
     }
 

@@ -3,8 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.ItemSpecificationMapper">
-    <resultMap id="ItemSpecificationResult" type="com.hk.basicdata.domain.ItemSpecification">
-        <id property="id" column="id"/>
+    <resultMap id="ItemSpecificationResult" type="com.hk.basicdata.domain.ItemSpecification" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="itemId" column="item_id"/>
         <result property="itemCode" column="item_code"/>
         <result property="itemName" column="item_name"/>
@@ -12,46 +11,56 @@
         <result property="materialSource" column="material_source"/>
         <result property="specification" column="specification"/>
         <result property="specificationData" column="specification_data"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="ItemSpecificationVOResult" type="com.hk.basicdata.domain.vo.ItemSpecificationVO"
                extends="ItemSpecificationResult"/>
 
     <sql id="itemSpecificationColumns">
-        id
-        ,
-               item_id,
-               item_code,
-               item_name,
-               material_type,
-               material_source,
-               specification,
-               specification_data,
-               status,
-               create_by,
-               create_time,
-               update_by,
-               update_time,
-               remark
+        id,
+        item_id,
+        item_code,
+        item_name,
+        material_type,
+        material_source,
+        specification,
+        specification_data,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <sql id="ItemSpecificationVOColumns">
         <include refid="itemSpecificationColumns"/>
     </sql>
 
     <sql id="batchInsertColumns">
-        item_id
-        , item_code, item_name, material_type, material_source, specification, specification_data, status, create_by, create_time, remark
+        item_id,
+        item_code,
+        item_name,
+        material_type,
+        material_source,
+        specification,
+        specification_data,
+        status,
+        create_by,
+        create_time,
+        remark
     </sql>
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.materialType}, #{item.materialSource},
-            #{item.specification}, #{item.specificationData}, #{item.status}, #{item.createBy}, current_timestamp,
+            (#{item.itemId},
+            #{item.itemCode},
+            #{item.itemName},
+            #{item.materialType},
+            #{item.materialSource},
+            #{item.specification},
+            #{item.specificationData},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
             #{item.remark})
         </foreach>
     </sql>
@@ -92,22 +101,28 @@
             when #{item.id} then #{item.specificationData}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectItemSpecificationList" parameterType="com.hk.basicdata.domain.dto.ItemSpecificationDTO"
@@ -116,9 +131,10 @@
         <include refid="itemSpecificationColumns"/>
         from item_specification
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="itemId != null">
                 and item_id = #{itemId}
             </if>
@@ -140,12 +156,7 @@
             <if test="specificationData != null and specificationData != ''">
                 and specification_data like concat('%', #{specificationData}, '%')
             </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="remark != null and remark != ''">
-                and remark like concat('%', #{remark}, '%')
-            </if>
+
         </where>
     </select>
 
@@ -159,18 +170,15 @@
     </select>
 
     <insert id="executeBatchInsert">
-        insert into item_specification (<include refid="batchInsertColumns"/>)
-        values
+        insert into item_specification (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update item_specification
-        set
+        update item_specification set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

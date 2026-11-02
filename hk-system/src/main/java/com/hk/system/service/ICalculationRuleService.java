@@ -24,7 +24,7 @@ public interface ICalculationRuleService extends IService<CalculationRule> {
      * @param rule 查询条件
      * @return 计算规则列表
      */
-    List<CalculationRule> selectCalculationRuleList(CalculationRule rule);
+    List<CalculationRule> selectCalculationRuleList(CalculationRuleDTO rule);
 
     /**
      * 批量组装计算规则及其输入参数响应对象。

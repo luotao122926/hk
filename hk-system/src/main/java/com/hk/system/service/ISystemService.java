@@ -13,7 +13,7 @@ import java.util.List;
  * @author hk
  */
 public interface ISystemService extends IService<System> {
-    List<System> selectSystemList(System system);
+    List<System> selectSystemList(SystemDTO system);
 
     List<System> selectSystemAll();
 

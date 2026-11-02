@@ -2,44 +2,65 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.common.message.core.persistence.mapper.MessageOutboxMapper">
     <sql id="batchInsertColumns">
-        delivery_id
-        , message_id, business_type, topic, message_group, channel, send_type, consume_mode, consume_required, consume_status, consume_error_message, consumed_time, payload_json, content, title, receivers_json, status, retry_count, error_message, create_by, create_time, update_by, update_time, remark
+        delivery_id,
+        message_id,
+        business_type,
+        topic,
+        message_group,
+        channel,
+        send_type,
+        consume_mode,
+        consume_required,
+        consume_status,
+        consume_error_message,
+        consumed_time,
+        payload_json,
+        content,
+        title,
+        receivers_json,
+        status,
+        retry_count,
+        error_message,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <sql id="batchInsertValues">
-        #{item.deliveryId}
-        ,
-        #{item.messageId},
-        #{item.businessType},
-        #{item.topic},
-        #{item.messageGroup},
-        #{item.channel},
-        #{item.sendType},
-        #{item.consumeMode},
-        #{item.consumeRequired},
-        #{item.consumeStatus},
-        #{item.consumeErrorMessage},
-        #{item.consumedTime},
-        #{item.payloadJson},
-        #{item.content},
-        #{item.title},
-        #{item.receiversJson},
-        #{item.status},
-        #{item.retryCount},
-        #{item.errorMessage},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime},
-        #{item.remark}
+        #{item.deliveryId},
+            #{item.messageId},
+            #{item.businessType},
+            #{item.topic},
+            #{item.messageGroup},
+            #{item.channel},
+            #{item.sendType},
+            #{item.consumeMode},
+            #{item.consumeRequired},
+            #{item.consumeStatus},
+            #{item.consumeErrorMessage},
+            #{item.consumedTime},
+            #{item.payloadJson},
+            #{item.content},
+            #{item.title},
+            #{item.receiversJson},
+            #{item.status},
+            #{item.retryCount},
+            #{item.errorMessage},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark}
     </sql>
     <sql id="batchUpdateSet">
-        status = case id
-        <foreach collection="list" item="item">
-            <if test="item.status != null">
-                when #{item.id} then #{item.status}
-            </if>
-        </foreach>
-        else status end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="true"/>
+        </include>,
         retry_count = case id
         <foreach collection="list" item="item">
             <if test="item.retryCount != null">
@@ -75,27 +96,27 @@
             </if>
         </foreach>
         else consumed_time end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            <if test="item.updateBy != null">
-                when #{item.id} then #{item.updateBy}
-            </if>
-        </foreach>
-        else update_by end,
-        update_time = case id
-        <foreach collection="list" item="item">
-            <if test="item.updateTime != null">
-                when #{item.id} then #{item.updateTime}
-            </if>
-        </foreach>
-        else update_time end,
-        remark = case id
-        <foreach collection="list" item="item">
-            <if test="item.remark != null">
-                when #{item.id} then #{item.remark}
-            </if>
-        </foreach>
-        else remark end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="true"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="true"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="true"/>
+        </include>
     </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
         insert into sys_message_outbox (<include refid="batchInsertColumns"/>) values
@@ -106,9 +127,8 @@
     <update id="executeBatchUpdate" parameterType="java.util.List">
         update sys_message_outbox set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

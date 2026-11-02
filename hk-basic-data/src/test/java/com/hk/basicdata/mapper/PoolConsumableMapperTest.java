@@ -1,5 +1,6 @@
 package com.hk.basicdata.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.basicdata.domain.PoolConsumable;
@@ -43,6 +44,7 @@ class PoolConsumableMapperTest {
         configuration.setEnvironment(new Environment("pool-consumable", new JdbcTransactionFactory(), source));
         String resource = "mapper/basicdata/PoolConsumableMapper.xml";
         try (var input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {

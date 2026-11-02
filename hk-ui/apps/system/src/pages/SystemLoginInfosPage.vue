@@ -2,42 +2,45 @@
 import {computed, inject, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
-import {formatDisplayTime} from '@hk/core'
+import {formatDisplayTime, type SystemAuditFields} from '@hk/core'
 import SystemExcelActions from '../components/SystemPlatformExcelActions.vue'
 import SystemDynamicQueryBar from '../components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../components/SystemPagination.vue'
 import SystemAuditTableColumns from '../components/SystemAuditTableColumns.vue'
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
-import {useSystemLogininfors} from '../composables/useSystemLogininfors'
+import {useSystemLoginInfos} from '../composables/useSystemLoginInfos'
 
 const service = getService('system')
 const pageAccess = inject(SYSTEM_PAGE_ACCESS_KEY)
 const permittedColumnCodes = computed(() => new Set(pageAccess?.value.columnCodes || []))
+const auditColumnCodes: (keyof SystemAuditFields)[] = ['createBy', 'createTime', 'updateBy', 'updateTime', 'remark']
+const auditFields = computed(() => auditColumnCodes.filter(hasColumn))
 const {
   loading,
   rows,
   total,
   query,
   hasRows,
-  fetchLogininfors,
+  fetchLoginInfos,
   resetFilters
-} = useSystemLogininfors()
+} = useSystemLoginInfos()
 
 function hasColumn(code: string) {
-  return Boolean(pageAccess?.value.unrestricted || permittedColumnCodes.value.has(code))
+  return Boolean(pageAccess?.value.loaded
+      && (pageAccess.value.unrestricted || permittedColumnCodes.value.has(code)))
 }
 
 async function handleSearch() {
   query.pageNum = 1
-  await fetchLogininfors()
+  await fetchLoginInfos()
 }
 
 async function handleReset() {
   resetFilters()
-  await fetchLogininfors()
+  await fetchLoginInfos()
 }
 
-onMounted(fetchLogininfors)
+onMounted(fetchLoginInfos)
 </script>
 
 <template>
@@ -60,11 +63,11 @@ onMounted(fetchLogininfors)
             <SystemExcelActions
                 :has-rows="rows.length > 0"
                 :query="query"
-                business-type="logininfor"
+                business-type="loginInfo"
                 embedded
                 filename="登录日志.xlsx"
                 service-name="system"
-                @imported="fetchLogininfors"
+                @imported="fetchLoginInfos"
             />
           </template>
         </SystemDynamicQueryBar>
@@ -79,7 +82,7 @@ onMounted(fetchLogininfors)
               <th v-if="hasColumn('status')" data-column-code="status">登录状态</th>
               <th v-if="hasColumn('msg')" data-column-code="msg">描述</th>
               <th v-if="hasColumn('accessTime')" data-column-code="accessTime">访问时间</th>
-              <SystemAuditTableColumns mode="header"/>
+              <SystemAuditTableColumns :fields="auditFields" mode="header"/>
             </tr>
             </thead>
             <tbody>
@@ -93,7 +96,7 @@ onMounted(fetchLogininfors)
               </td>
               <td v-if="hasColumn('msg')">{{ row.msg || '-' }}</td>
               <td v-if="hasColumn('accessTime')">{{ formatDisplayTime(row.accessTime) }}</td>
-              <SystemAuditTableColumns :row="row" mode="cells"/>
+              <SystemAuditTableColumns :fields="auditFields" :row="row" mode="cells"/>
             </tr>
             </tbody>
           </table>
@@ -103,7 +106,7 @@ onMounted(fetchLogininfors)
             v-model:page-num="query.pageNum"
             v-model:page-size="query.pageSize"
             :total="total"
-            @change="fetchLogininfors"
+            @change="fetchLoginInfos"
         />
       </section>
     </div>

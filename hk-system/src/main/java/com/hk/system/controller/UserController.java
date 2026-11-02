@@ -421,6 +421,6 @@ public class UserController extends BaseController {
      */
     @GetMapping("/deptTree")
     public AjaxResult<?> deptTree(DeptDTO query) {
-        return success(deptService.selectDeptTreeList(deptConvert.toEntity(query)));
+        return success(deptService.selectDeptTreeList(query));
     }
 }

@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.workflow.mapper.WorkflowApplicationMapper">
-    <resultMap id="WorkflowApplicationResult" type="com.hk.workflow.domain.WorkflowApplication">
-        <id property="id" column="id"/>
+    <resultMap id="WorkflowApplicationResult" type="com.hk.workflow.domain.WorkflowApplication" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="businessType" column="business_type"/>
         <result property="businessId" column="business_id"/>
         <result property="title" column="title"/>
-        <result property="status" column="status"/>
         <result property="applicantId" column="applicant_id"/>
         <result property="applicantCode" column="applicant_code"/>
         <result property="applicantName" column="applicant_name"/>
@@ -24,11 +22,6 @@
         <result property="extensionService" column="extension_service"/>
         <result property="traceId" column="trace_id"/>
         <result property="version" column="version"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
         <result property="definitionId" column="definition_id"/>
         <result property="definitionCode" column="definition_code"/>
         <result property="definitionName" column="definition_name"/>
@@ -63,23 +56,63 @@
         </constructor>
     </resultMap>
     <sql id="workflowApplicationColumns">
-        id
-        , business_type, business_id, title, status, applicant_id, applicant_name, applicant_dept_id, submitted_at, finished_at, return_count, return_target_node, process_version_id, process_definition_id, process_instance_id, starter_selections_json, request_id, extension_service, trace_id, version, create_by, create_time, update_by, update_time, remark
-    , definition_id, definition_code, definition_name
-    , applicant_code, applicant_dept_name
+        id,
+        business_type,
+        business_id,
+        title,
+        status,
+        applicant_id,
+        applicant_name,
+        applicant_dept_id,
+        submitted_at,
+        finished_at,
+        return_count,
+        return_target_node,
+        process_version_id,
+        process_definition_id,
+        process_instance_id,
+        starter_selections_json,
+        request_id,
+        extension_service,
+        trace_id,
+        version,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        definition_id,
+        definition_code,
+        definition_name,
+        applicant_code,
+        applicant_dept_name
     </sql>
     <sql id="workflowApplicationListItemColumns">
         id
-        as application_id, business_type, business_id, title, status, applicant_name,
-        submitted_at, finished_at, version
+        as application_id,
+        business_type,
+        business_id,
+        title,
+        status,
+        applicant_name,
+        submitted_at,
+        finished_at,
+        version
     </sql>
     <sql id="workflowTaskListItemColumns">
-        task_scope
-        .
-        task_id
-        , task_scope.application_id, task_scope.node_code, task_scope.task_name,
-        task_scope.business_type, task_scope.business_id, task_scope.title, task_scope.applicant_name,
-        task_scope.status, task_scope.assignee, null as assignee_name, task_scope.started_at, task_scope.completed_at,
+        task_scope.task_id,
+        task_scope.application_id,
+        task_scope.node_code,
+        task_scope.task_name,
+        task_scope.business_type,
+        task_scope.business_id,
+        task_scope.title,
+        task_scope.applicant_name,
+        task_scope.status,
+        task_scope.assignee,
+        null as assignee_name,
+        task_scope.started_at,
+        task_scope.completed_at,
         task_scope.application_version
     </sql>
     <sql id="workflowTaskFilters">
@@ -153,6 +186,9 @@
         from ACT_RU_TASK task
         inner join wf_application application on application.process_instance_id = task.PROC_INST_ID_
         where task.SUSPENSION_STATE_ = 1
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="application."/>
+            </include>
         and (task.ASSIGNEE_ = #{userId} or (task.ASSIGNEE_ is null and exists (
         select 1 from ACT_RU_IDENTITYLINK candidate
         where candidate.TASK_ID_ = task.ID_ and candidate.TYPE_ = 'candidate'
@@ -177,6 +213,9 @@
         inner join wf_application application on application.id = log.application_id
         left join ACT_HI_TASKINST history on history.ID_ = log.task_id
         where log.operator_id = #{userId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="application."/>
+            </include>
         and log.task_id is not null and log.task_id != ''
         and log.result_json is not null and trim(log.result_json) != ''
         and not exists (
@@ -196,9 +235,10 @@
         <include refid="workflowApplicationListItemColumns"/>
         from wf_application
         where applicant_id = #{applicantId}
-        <if test="status != null and status != ''">
-            and status = #{status}
-        </if>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
         <if test="businessType != null and businessType != ''">
             and business_type = #{businessType}
         </if>
@@ -264,9 +304,13 @@
         definition_name=case id <foreach collection="list" item="item">
         when #{item.id} then #{item.definitionName}
     </foreach> else definition_name end,
-        status = case id <foreach collection="list" item="item">
-        when #{item.id} then #{item.status}
-    </foreach> end, title = case id <foreach collection="list" item="item">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>, title = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.title}
     </foreach> end, version = case id <foreach collection="list" item="item">
         when #{item.id} then #{item.version}

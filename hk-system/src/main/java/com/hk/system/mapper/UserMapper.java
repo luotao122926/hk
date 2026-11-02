@@ -47,7 +47,7 @@ public interface UserMapper extends BatchMapper<User> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<User> selectAllocatedList(@Param("user") User user, @Param("roleId") Long roleId);
+    List<User> selectAllocatedList(@Param("user") UserDTO user, @Param("roleId") Long roleId);
 
     /**
      * 根据条件分页查询未分配用户角色列表
@@ -55,7 +55,7 @@ public interface UserMapper extends BatchMapper<User> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<User> selectUnallocatedList(@Param("user") User user, @Param("roleId") Long roleId);
+    List<User> selectUnallocatedList(@Param("user") UserDTO user, @Param("roleId") Long roleId);
 
     /**
      * 通过用户名查询用户

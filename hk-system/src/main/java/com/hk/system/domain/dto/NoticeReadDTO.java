@@ -1,6 +1,6 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,12 +14,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class NoticeReadDTO extends BaseDTO {
-
-    /**
-     * 阅读记录标识。
-     */
-    private Long id;
+public class NoticeReadDTO extends BaseQueryDTO {
 
     /**
      * 公告标识。

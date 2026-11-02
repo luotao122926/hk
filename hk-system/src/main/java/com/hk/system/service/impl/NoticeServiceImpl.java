@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.domain.dto.NoticeDTO;
 import com.hk.common.core.enums.CommonStatus;
 
 import com.hk.common.core.exception.ServiceException;
@@ -56,7 +57,7 @@ public class NoticeServiceImpl extends BaseServiceImpl<NoticeMapper, Notice, Not
      * @return 公告集合
      */
     @Override
-    public List<Notice> selectNoticeList(Notice notice) {
+    public List<Notice> selectNoticeList(NoticeDTO notice) {
         return noticeMapper.selectNoticeList(notice);
     }
 

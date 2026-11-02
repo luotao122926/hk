@@ -3,7 +3,7 @@ package com.hk.system.api.domain.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -19,12 +19,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class DictDataDTO extends BaseDTO {
-
-    /**
-     * 创建者账号。
-     */
-    private String createBy;
+public class DictDataDTO extends BaseQueryDTO {
 
     /**
      * 创建时间。
@@ -33,20 +28,10 @@ public class DictDataDTO extends BaseDTO {
     private Date createTime;
 
     /**
-     * 更新者账号。
-     */
-    private String updateBy;
-
-    /**
      * 更新时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
-
-    /**
-     * 字典数据标识。
-     */
-    private Long id;
 
     /**
      * 字典显示顺序。

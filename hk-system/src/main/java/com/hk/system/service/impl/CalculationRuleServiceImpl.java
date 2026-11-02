@@ -88,7 +88,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      * @return 计算规则列表
      */
     @Override
-    public List<CalculationRule> selectCalculationRuleList(CalculationRule rule) {
+    public List<CalculationRule> selectCalculationRuleList(CalculationRuleDTO rule) {
         return calculationRuleMapper.selectCalculationRuleList(rule);
     }
 
@@ -251,7 +251,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      */
     @Override
     public void reloadEnabledRules() {
-        CalculationRule query = new CalculationRule();
+        CalculationRuleDTO query = new CalculationRuleDTO();
         query.setStatus(CommonStatus.ENABLED.getCode());
         List<CalculationRule> rules = calculationRuleMapper.selectCalculationRuleList(query);
         Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);

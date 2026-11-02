@@ -102,7 +102,7 @@
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DML.sql",
-      "sha256": "b39ab971468f1ffdee1e153db54cacce1e3affafdc059630fac6b3846aeba5cb"
+      "sha256": "bb90eef51de71970f09bf2097e0e86c9fd5ac66d30dce7ee7342cb7f6ad53a3b"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
@@ -126,7 +126,7 @@
     },
     {
       "path": "sql/mysql/hk/04_公共日志/DML.sql",
-      "sha256": "6663b3d5f63f6af0124c5bb26b019264c71e9638b7a646ce69743e89590ccd07"
+      "sha256": "0d6ce131a6ac897e4fa6ef866aa6397a31a91206b2d5a8330b3f96fea5f06507"
     },
     {
       "path": "sql/mysql/hk/04_公共消息/DDL.sql",

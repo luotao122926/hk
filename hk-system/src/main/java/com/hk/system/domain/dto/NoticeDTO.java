@@ -3,7 +3,7 @@ package com.hk.system.domain.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -17,12 +17,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class NoticeDTO extends BaseDTO {
-
-    /**
-     * 公告标识。
-     */
-    private Long id;
+public class NoticeDTO extends BaseQueryDTO {
 
     /**
      * 公告标题。

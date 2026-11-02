@@ -61,7 +61,7 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
     private SystemConvert systemConvert;
 
     @Override
-    public List<System> selectSystemList(System system) {
+    public List<System> selectSystemList(SystemDTO system) {
         return systemMapper.selectSystemList(system);
     }
 
@@ -261,7 +261,7 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
         if (menuIds.isEmpty()) {
             return List.of();
         }
-        List<Long> validMenuIds = systemMenuMapper.selectPageIdsByMenuIds(menuIds);
+        List<Long> validMenuIds = systemMenuMapper.selectExistingMenuIds(menuIds);
         if (validMenuIds.size() != menuIds.size()) {
             throw new ServiceException("系统只能关联有效的菜单目录");
         }

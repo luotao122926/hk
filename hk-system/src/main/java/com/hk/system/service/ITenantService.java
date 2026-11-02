@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.domain.dto.TenantDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.domain.Tenant;
 
@@ -19,7 +20,7 @@ public interface ITenantService extends IService<Tenant> {
      * @param tenant 查询条件
      * @return 租户列表
      */
-    List<Tenant> selectTenantList(Tenant tenant);
+    List<Tenant> selectTenantList(TenantDTO tenant);
 
     /**
      * 查询用户可访问的启用租户，系统管理账号返回全部租户。

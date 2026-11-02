@@ -55,17 +55,17 @@ public class SysLoginService {
         long loginStartNanos = System.nanoTime();
         String loginIp = IpUtils.getIpAddr();
         if (StringUtils.isAnyBlank(username, password)) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户/密码必须填写", loginIp);
+            recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, "用户/密码必须填写", loginIp);
             throw new ServiceException("用户/密码必须填写");
         }
         if (password.length() < UserConstants.PASSWORD_MIN_LENGTH
                 || password.length() > UserConstants.PASSWORD_MAX_LENGTH) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户密码不在指定范围", loginIp);
+            recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, "用户密码不在指定范围", loginIp);
             throw new ServiceException("用户密码不在指定范围");
         }
         if (username.length() < UserConstants.USERNAME_MIN_LENGTH
                 || username.length() > UserConstants.USERNAME_MAX_LENGTH) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户名不在指定范围内", loginIp);
+            recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, "用户名不在指定范围内", loginIp);
             throw new ServiceException("用户名不在指定范围内");
         }
 
@@ -79,11 +79,11 @@ public class SysLoginService {
         LoginUser userInfo = userResult.getData();
         UserVO user = userInfo.getSysUser();
         if (UserStatus.DELETED.getCode().equals(user.getDelFlag())) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
+            recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
         }
         if (CommonStatus.DISABLED.getCode().equals(user.getStatus())) {
-            recordLogService.recordLoginInfor(username, Constants.LOGIN_FAIL, "用户已停用，请联系管理员", loginIp);
+            recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, "用户已停用，请联系管理员", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已停用");
         }
 
@@ -91,7 +91,7 @@ public class SysLoginService {
         passwordService.validate(user, password, loginIp);
         long passwordMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - passwordStartNanos);
         long asyncSubmitStartNanos = System.nanoTime();
-        recordLogService.recordLoginInfor(username, Constants.LOGIN_SUCCESS, "登录成功", loginIp);
+        recordLogService.recordLoginInfo(username, Constants.LOGIN_SUCCESS, "登录成功", loginIp);
         recordLogService.recordUserLogin(user.getId(), loginIp, DateUtils.getNowDate());
         long asyncSubmitMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - asyncSubmitStartNanos);
         long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - loginStartNanos);
@@ -104,7 +104,7 @@ public class SysLoginService {
      * 退出
      */
     public void logout(String loginName) {
-        recordLogService.recordLoginInfor(loginName, Constants.LOGOUT, "退出成功", IpUtils.getIpAddr());
+        recordLogService.recordLoginInfo(loginName, Constants.LOGOUT, "退出成功", IpUtils.getIpAddr());
     }
 
     /**
@@ -152,6 +152,6 @@ public class SysLoginService {
         if (AjaxResult.FAIL == registerResult.getCode()) {
             throw new ServiceException(registerResult.getMsg());
         }
-        recordLogService.recordLoginInfor(username, Constants.REGISTER, "注册成功", IpUtils.getIpAddr());
+        recordLogService.recordLoginInfo(username, Constants.REGISTER, "注册成功", IpUtils.getIpAddr());
     }
 }

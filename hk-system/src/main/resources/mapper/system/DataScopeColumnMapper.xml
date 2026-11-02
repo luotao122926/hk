@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.DataScopeColumnMapper">
-    <resultMap id="DataScopeColumnResult" type="com.hk.system.domain.DataScopeColumn">
-        <id property="id" column="id"/>
+    <resultMap id="DataScopeColumnResult" type="com.hk.system.domain.DataScopeColumn" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="dataScopeId" column="data_scope_id"/>
         <result property="scopeName" column="scope_name"/>
         <result property="pageId" column="page_id"/>
@@ -17,16 +16,9 @@
         <result property="valueContent" column="value_content"/>
         <result property="valueLabels" column="value_labels"/>
         <result property="orderNum" column="order_num"/>
-        <result property="status" column="status"/>
-        <result property="remark" column="remark"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
     </resultMap>
 
-    <resultMap id="DataScopeColumnVoResult" type="com.hk.system.domain.vo.DataScopeColumnVO">
-        <id property="id" column="id"/>
+    <resultMap id="DataScopeColumnVoResult" type="com.hk.system.domain.vo.DataScopeColumnVO" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="pageId" column="page_id"/>
         <result property="pageName" column="page_name"/>
         <result property="columnId" column="column_id"/>
@@ -37,36 +29,31 @@
         <result property="operator" column="operator"/>
         <result property="valueType" column="value_type"/>
         <result property="orderNum" column="order_num"/>
-        <result property="status" column="status"/>
-        <result property="remark" column="remark"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
         <result property="scopeName" column="scope_name"/>
     </resultMap>
 
     <sql id="dataScopeColumnColumns">
-        id
-        , data_scope_id
-        , page_id
-        , page_name
-        , column_id
-        , column_label
-        , field_code
-        , data_type
-        , data_source
-        , operator
-        , value_type
-        , value_content
-        , value_labels
-        , order_num
-        , status
-        , remark
-        , create_by
-        , create_time
-        , update_by
-        , update_time, scope_name
+        id,
+        data_scope_id,
+        page_id,
+        page_name,
+        column_id,
+        column_label,
+        field_code,
+        data_type,
+        data_source,
+        operator,
+        value_type,
+        value_content,
+        value_labels,
+        order_num,
+        status,
+        remark,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        scope_name
     </sql>
 
     <sql id="dataScopeColumnVoColumns">
@@ -74,50 +61,49 @@
     </sql>
 
     <sql id="batchInsertColumns">
-        data_scope_id
-        , page_id
-        , page_name
-        , column_id
-        , column_label
-        , field_code
-        , data_type
-        , data_source
-        , operator
-        , value_type
-        , value_content
-        , value_labels
-        , order_num
-        , status
-        , remark
-        , create_by
-        , create_time
-        , update_by
-        , update_time, scope_name
+        data_scope_id,
+        page_id,
+        page_name,
+        column_id,
+        column_label,
+        field_code,
+        data_type,
+        data_source,
+        operator,
+        value_type,
+        value_content,
+        value_labels,
+        order_num,
+        status,
+        remark,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        scope_name
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.dataScopeId}
-        ,
-        #{item.pageId},
-        #{item.pageName},
-        #{item.columnId},
-        #{item.columnLabel},
-        #{item.fieldCode},
-        #{item.dataType},
-        #{item.dataSource},
-        #{item.operator},
-        #{item.valueType},
-        #{item.valueContent},
-        #{item.valueLabels},
-        #{item.orderNum},
-        #{item.status},
-        #{item.remark},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime}
-        ,
-        #{item.scopeName}
+        #{item.dataScopeId},
+            #{item.pageId},
+            #{item.pageName},
+            #{item.columnId},
+            #{item.columnLabel},
+            #{item.fieldCode},
+            #{item.dataType},
+            #{item.dataSource},
+            #{item.operator},
+            #{item.valueType},
+            #{item.valueContent},
+            #{item.valueLabels},
+            #{item.orderNum},
+            #{item.status},
+            #{item.remark},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.scopeName}
     </sql>
 
     <sql id="batchUpdateColumns">
@@ -186,26 +172,34 @@
             when #{item.id} then #{item.orderNum}
         </foreach>
         else order_num end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        else status end,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        else remark end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        else update_by end,
-        update_time = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateTime}
-        </foreach>
-        else update_time end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="list.id" keyColumn="id">

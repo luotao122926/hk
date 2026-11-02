@@ -1,7 +1,7 @@
 package com.hk.integration.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import com.hk.integration.enums.IntegrationAuthType;
 import com.hk.integration.enums.IntegrationDirection;
 import com.hk.integration.enums.IntegrationParameterPosition;
@@ -18,12 +18,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-public class IntegrationAuthDefinitionDTO extends BaseDTO {
-
-    /**
-     * 鉴权配置标识。
-     */
-    private Long id;
+public class IntegrationAuthDefinitionDTO extends BaseQueryDTO {
 
     /**
      * 第三方系统编码。

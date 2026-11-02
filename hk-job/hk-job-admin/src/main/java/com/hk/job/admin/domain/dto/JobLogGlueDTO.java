@@ -1,6 +1,6 @@
 package com.hk.job.admin.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,7 +12,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class JobLogGlueDTO extends BaseDTO {
+public class JobLogGlueDTO extends BaseQueryDTO {
 
     /**
      * 任务标识。

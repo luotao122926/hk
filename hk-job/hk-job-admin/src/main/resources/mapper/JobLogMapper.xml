@@ -2,8 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobLogMapper">
-    <resultMap id="JobLog" type="com.hk.job.admin.domain.JobLog">
-        <result column="id" property="id"/>
+    <resultMap id="JobLog" type="com.hk.job.admin.domain.JobLog" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
 
         <result column="job_group" property="jobGroup"/>
         <result property="jobGroupAppname" column="job_group_appname"/>
@@ -31,24 +30,30 @@
     <resultMap id="JobLogVO" type="com.hk.job.admin.domain.vo.JobLogVO" extends="JobLog"/>
 
     <sql id="jobLogColumns">
-        t
-        .
-        id
-        ,
-		t.job_group,
-		t.job_id,
-		t.executor_address,
-		t.executor_handler,
-		t.executor_param,
-		t.executor_sharding_param,
-		t.executor_fail_retry_count,
-		t.trigger_time,
-		t.trigger_code,
-		t.trigger_msg,
-		t.handle_time,
-		t.handle_code,
-		t.handle_msg,
-		t.alarm_status, t.job_name, t.job_group_appname, t.job_group_name
+        t.id,
+        t.job_group,
+        t.job_id,
+        t.executor_address,
+        t.executor_handler,
+        t.executor_param,
+        t.executor_sharding_param,
+        t.executor_fail_retry_count,
+        t.trigger_time,
+        t.trigger_code,
+        t.trigger_msg,
+        t.handle_time,
+        t.handle_code,
+        t.handle_msg,
+        t.alarm_status,
+        t.job_name,
+        t.job_group_appname,
+        t.job_group_name,
+        t.status,
+            t.create_by,
+            t.create_time,
+            t.update_by,
+            t.update_time,
+            t.remark
     </sql>
 
     <select id="pageList" parameterType="com.hk.job.admin.domain.dto.JobLogDTO" resultMap="JobLogVO">
@@ -56,6 +61,9 @@
         <include refid="jobLogColumns"/>
         FROM job_log AS t
         <trim prefix="WHERE" prefixOverrides="AND | OR">
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
             <if test="jobGroup gt 0">
                 AND t.job_group = #{jobGroup}
             </if>
@@ -90,6 +98,9 @@
         SELECT count(1)
         FROM job_log AS t
         <trim prefix="WHERE" prefixOverrides="AND | OR">
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
             <if test="jobGroup gt 0">
                 AND t.job_group = #{jobGroup}
             </if>
@@ -124,7 +135,6 @@
         FROM job_log AS t
         WHERE t.id = #{id}
     </select>
-
 
     <insert id="save" parameterType="com.hk.job.admin.domain.JobLog" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO job_log (`job_group`,
@@ -161,9 +171,11 @@
     </update>
 
     <delete id="delete">
-        delete
-        from job_log
-        WHERE job_id = #{jobId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="job_log"/>
+            <property name="keyColumn" value="job_id"/>
+            <property name="keyProperty" value="jobId"/>
+        </include>
     </delete>
     <select id="findLogReport" resultType="java.util.Map">
         SELECT IFNULL(COUNT(handle_code), 0)                                    triggerDayCount,
@@ -209,11 +221,11 @@
     </select>
 
     <delete id="clearLog">
-        delete from job_log
-        WHERE id in
-        <foreach collection="logIds" item="item" open="(" close=")" separator=",">
-            #{item}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="job_log"/>
+            <property name="keyColumn" value="id"/>
+            <property name="collection" value="logIds"/>
+        </include>
     </delete>
 
     <select id="findFailJobLogIds" resultType="long">

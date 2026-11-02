@@ -2,7 +2,7 @@ package com.hk.workflow.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -17,12 +17,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class WorkflowBusinessDefinitionDTO extends BaseDTO {
-
-    /**
-     * 流程定义标识。
-     */
-    private Long id;
+public class WorkflowBusinessDefinitionDTO extends BaseQueryDTO {
 
     /**
      * 全局稳定业务类型编码。

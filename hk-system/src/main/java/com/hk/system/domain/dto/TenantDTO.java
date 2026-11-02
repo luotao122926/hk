@@ -2,7 +2,7 @@ package com.hk.system.domain.dto;
 
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -16,12 +16,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class TenantDTO extends BaseDTO {
-
-    /**
-     * 租户标识。
-     */
-    private Long id;
+public class TenantDTO extends BaseQueryDTO {
 
     /**
      * 租户编码。

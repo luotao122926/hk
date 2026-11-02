@@ -1,5 +1,6 @@
 package com.hk.algorithm.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.session.Configuration;
@@ -36,6 +37,7 @@ class AlgorithmMapperXmlTest {
      */
     private void parse(Configuration configuration, String resource) throws Exception {
         try (InputStream inputStream = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             XMLMapperBuilder builder = new XMLMapperBuilder(
                     inputStream, configuration, resource, configuration.getSqlFragments());
             builder.parse();

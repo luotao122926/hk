@@ -1,6 +1,6 @@
 package com.hk.workflow.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -15,7 +15,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class WorkflowTaskQueryDTO extends BaseDTO {
+public class WorkflowTaskQueryDTO extends BaseQueryDTO {
 
     /**
      * 当前登录用户标识，由服务端覆盖客户端传值。

@@ -1,6 +1,6 @@
 package com.hk.system.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -14,12 +14,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class ConfigDTO extends BaseDTO {
-
-    /**
-     * 参数配置标识。
-     */
-    private Long id;
+public class ConfigDTO extends BaseQueryDTO {
 
     /**
      * 参数名称。

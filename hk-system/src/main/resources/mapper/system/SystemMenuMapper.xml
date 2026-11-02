@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.SystemMenuMapper">
-    <resultMap type="com.hk.system.domain.SystemMenu" id="SysSystemMenuResult">
+    <resultMap type="com.hk.system.domain.SystemMenu" id="SysSystemMenuResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="systemId" column="system_id"/>
         <result property="menuId" column="menu_id"/>
     </resultMap>
@@ -36,13 +36,14 @@
         where menu_id = #{menuId}
     </select>
 
-    <select id="selectPageIdsByMenuIds" resultType="java.lang.Long">
-        select menu_id
+    <select id="selectExistingMenuIds" resultType="java.lang.Long">
+        select id
         from sys_menu
-        where menu_id in
-        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
-            #{menuId}
-        </foreach>
+        where
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.keyCondition">
+            <property name="keyColumn" value="id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
     </select>
 
     <select id="selectMenuIdsBySystemAndMenuIds" resultType="java.lang.Long">
@@ -56,23 +57,27 @@
     </select>
 
     <delete id="deleteSystemMenuBySystemId">
-        delete
-        from sys_system_menu
-        where system_id = #{systemId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="sys_system_menu"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="keyProperty" value="systemId"/>
+        </include>
     </delete>
 
     <delete id="deleteSystemMenuBySystemIds">
-        delete from sys_system_menu where system_id in
-        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
-            #{systemId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_system_menu"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="collection" value="systemIds"/>
+        </include>
     </delete>
 
     <delete id="deleteByMenuIds">
-        delete from sys_system_menu where menu_id in
-        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
-            #{menuId}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_system_menu"/>
+            <property name="keyColumn" value="menu_id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
     </delete>
 
     <delete id="deleteSystemMenuBySystemIdAndMenuId">
@@ -90,13 +95,12 @@
     </insert>
 
     <sql id="batchInsertColumns">
-        system_id
-        , menu_id
+        system_id,
+        menu_id
     </sql>
     <sql id="batchInsertValues">
-        #{item.systemId}
-        ,
-        #{item.menuId}
+        #{item.systemId},
+            #{item.menuId}
     </sql>
     <insert id="executeBatchInsert" parameterType="java.util.List">
         insert into sys_system_menu (<include refid="batchInsertColumns"/>) values

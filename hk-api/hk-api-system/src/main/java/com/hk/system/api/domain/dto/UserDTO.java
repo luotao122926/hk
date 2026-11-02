@@ -3,7 +3,7 @@ package com.hk.system.api.domain.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,12 +18,7 @@ import java.util.List;
  */
 @Getter
 @Setter
-public class UserDTO extends BaseDTO {
-
-    /**
-     * 创建者账号。
-     */
-    private String createBy;
+public class UserDTO extends BaseQueryDTO {
 
     /**
      * 创建时间。
@@ -32,20 +27,10 @@ public class UserDTO extends BaseDTO {
     private Date createTime;
 
     /**
-     * 更新者账号。
-     */
-    private String updateBy;
-
-    /**
      * 更新时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
-
-    /**
-     * 用户标识。
-     */
-    private Long id;
 
     /**
      * 批量查询的用户标识。

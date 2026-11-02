@@ -3,7 +3,7 @@ package com.hk.system.api;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.system.api.domain.dto.LogininforDTO;
+import com.hk.system.api.domain.dto.LoginInfoDTO;
 import com.hk.system.api.domain.dto.OperLogDTO;
 import com.hk.system.api.factory.RemoteLogFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -31,10 +31,10 @@ public interface RemoteLogService {
     /**
      * 保存访问记录
      *
-     * @param sysLogininfor 访问实体
+     * @param sysLoginInfo 访问实体
      * @param source        请求来源
      * @return 结果
      */
-    @PostMapping("/logininfor")
-    AjaxResult<Boolean> saveLogininfor(@RequestBody LogininforDTO sysLogininfor, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
+    @PostMapping("/loginInfo/add")
+    AjaxResult<Boolean> saveLoginInfo(@RequestBody LoginInfoDTO sysLoginInfo, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 }

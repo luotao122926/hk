@@ -16937,16 +16937,16 @@ SELECT 501,
        0,
        '登录日志',
        2,
-       'logininfor',
-       'system/logininfor/index',
+       'loginInfo',
+       'system/loginInfo/index',
        '',
        '',
        1,
        0,
        '0',
        '0',
-       'system:logininfor:list',
-       'logininfor',
+       'system:loginInfo:list',
+       'loginInfo',
        'admin',
        '2026-07-09 15:34:49',
        '',
@@ -25515,3 +25515,74 @@ INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name,
 SELECT p.id, p.page_name, 0, 'remark', '备注', 'STRING', NULL, 16, '0', 'system', NOW()
 FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'remark');
+
+-- 2026-11-02：新增导入日志页面，绑定系统日志菜单，登记查询、重置、详情及日志字段，不默认授予角色。
+INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time, remark)
+SELECT 0, '导入日志', 5, 'import-logs', 'hk-system/import-logs/index', 'import-logs', '0', '0', 'upload', 'system', NOW(), '数据导入记录与错误明细'
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE path = 'import-logs' OR component = 'hk-system/import-logs/index');
+
+INSERT INTO sys_menu_page (menu_id, page_id)
+SELECT m.id, p.id FROM sys_menu m JOIN sys_page p ON p.path = 'import-logs'
+WHERE m.path = 'log'
+AND NOT EXISTS (SELECT 1 FROM sys_menu_page target WHERE target.menu_id = m.id AND target.page_id = p.id);
+
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, actions.btn_name, actions.order_num, '0', 'system', NOW()
+FROM sys_page p
+JOIN (SELECT '查询' AS btn_name, 1 AS order_num UNION ALL SELECT '重置', 2 UNION ALL SELECT '详情', 3) actions
+WHERE p.path = 'import-logs'
+AND NOT EXISTS (SELECT 1 FROM sys_btn b WHERE b.page_id = p.id AND b.btn_name = actions.btn_name);
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, fields.column_code, fields.column_name, fields.data_type, NULL, fields.order_num, '0', 'system', NOW()
+FROM sys_page p
+JOIN (
+    SELECT 'businessType' AS column_code, '业务类型' AS column_name, 'STRING' AS data_type, 1 AS order_num
+    UNION ALL SELECT 'totalCount', '总条数', 'NUMBER', 2
+    UNION ALL SELECT 'successCount', '成功条数', 'NUMBER', 3
+    UNION ALL SELECT 'errorCount', '失败条数', 'NUMBER', 4
+    UNION ALL SELECT 'errorLog', '错误明细', 'STRING', 5
+    UNION ALL SELECT 'createBy', '创建人', 'STRING', 6
+    UNION ALL SELECT 'createTime', '创建时间', 'DATETIME', 7
+    UNION ALL SELECT 'updateBy', '更新人', 'STRING', 8
+    UNION ALL SELECT 'updateTime', '更新时间', 'DATETIME', 9
+    UNION ALL SELECT 'remark', '备注', 'STRING', 10
+) fields
+WHERE p.path = 'import-logs'
+AND NOT EXISTS (SELECT 1 FROM sys_column c WHERE c.page_id = p.id AND c.column_code = fields.column_code);
+
+-- 2026-11-02：规范登录日志代码及页面命名为 loginInfo，保留页面标识与既有授权，补齐基础列资源。
+UPDATE sys_page
+SET path = 'loginInfo', component = 'system/loginInfo/index', icon = 'loginInfo',
+    route_name = CASE WHEN route_name IN ('logininfor', 'logininfors', 'login-infor') THEN 'loginInfo' ELSE route_name END,
+    perms = REPLACE(perms, 'system:logininfor:', 'system:loginInfo:'), update_by = 'system', update_time = NOW()
+WHERE path IN ('logininfor', 'logininfors', 'login-infor')
+   OR component IN ('system/logininfor/index', 'system/logininfor');
+
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, fields.column_code, fields.column_name, fields.data_type, NULL, fields.order_num, '0', 'system', NOW()
+FROM sys_page p
+JOIN (
+    SELECT 'createBy' AS column_code, '创建人' AS column_name, 'STRING' AS data_type, 6 AS order_num
+    UNION ALL SELECT 'createTime', '创建时间', 'DATETIME', 7
+    UNION ALL SELECT 'updateBy', '更新人', 'STRING', 8
+    UNION ALL SELECT 'updateTime', '更新时间', 'DATETIME', 9
+    UNION ALL SELECT 'remark', '备注', 'STRING', 10
+) fields
+WHERE p.component = 'system/loginInfo/index'
+AND NOT EXISTS (SELECT 1 FROM sys_column c WHERE c.page_id = p.id AND c.column_code = fields.column_code);
+
+-- 2026-11-02：用户技术编号退出可见列与查询配置，部门排序只通过新增/编辑维护。
+UPDATE sys_column c
+INNER JOIN sys_page p ON p.id = c.page_id
+SET c.status = '1', c.update_by = 'system', c.update_time = NOW()
+WHERE (p.component IN ('system/user/index', 'hk-system/user/index') OR p.path IN ('user', 'users'))
+  AND c.column_code IN ('id', 'userId')
+  AND c.status <> '1';
+
+UPDATE sys_btn b
+INNER JOIN sys_page p ON p.id = b.page_id
+SET b.status = '1', b.update_by = 'system', b.update_time = NOW()
+WHERE (p.component IN ('system/dept/index', 'hk-system/dept/index') OR p.path IN ('dept', 'depts'))
+  AND b.btn_name = '保存排序'
+  AND b.status <> '1';

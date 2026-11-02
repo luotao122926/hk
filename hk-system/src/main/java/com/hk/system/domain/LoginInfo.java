@@ -18,7 +18,7 @@ import java.util.Date;
 @Getter
 @Setter
 @TableName("sys_logininfor")
-public class Logininfor extends BaseEntity {
+public class LoginInfo extends BaseEntity {
 
     /**
      * 用户账号

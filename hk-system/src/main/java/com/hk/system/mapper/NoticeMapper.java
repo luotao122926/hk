@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.domain.dto.NoticeDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Notice;
 
@@ -17,5 +18,5 @@ public interface NoticeMapper extends BatchMapper<Notice> {
      * @param notice 公告信息
      * @return 公告集合
      */
-    List<Notice> selectNoticeList(Notice notice);
+    List<Notice> selectNoticeList(NoticeDTO notice);
 }

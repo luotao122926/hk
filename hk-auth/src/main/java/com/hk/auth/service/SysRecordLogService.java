@@ -6,7 +6,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.RemoteLogService;
 import com.hk.system.api.RemoteUserService;
-import com.hk.system.api.domain.dto.LogininforDTO;
+import com.hk.system.api.domain.dto.LoginInfoDTO;
 import com.hk.system.api.domain.dto.UserDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -40,18 +40,18 @@ public class SysRecordLogService {
      * @param loginIp  登录地址
      */
     @Async
-    public void recordLoginInfor(String username, String status, String message, String loginIp) {
-        LogininforDTO loginInfor = new LogininforDTO();
-        loginInfor.setUserName(username);
-        loginInfor.setIpaddr(loginIp);
-        loginInfor.setMsg(message);
+    public void recordLoginInfo(String username, String status, String message, String loginIp) {
+        LoginInfoDTO loginInfo = new LoginInfoDTO();
+        loginInfo.setUserName(username);
+        loginInfo.setIpaddr(loginIp);
+        loginInfo.setMsg(message);
         if (StringUtils.equalsAny(status, Constants.LOGIN_SUCCESS, Constants.LOGOUT, Constants.REGISTER)) {
-            loginInfor.setStatus(Constants.LOGIN_SUCCESS_STATUS);
+            loginInfo.setStatus(Constants.LOGIN_SUCCESS_STATUS);
         } else if (Constants.LOGIN_FAIL.equals(status)) {
-            loginInfor.setStatus(Constants.LOGIN_FAIL_STATUS);
+            loginInfo.setStatus(Constants.LOGIN_FAIL_STATUS);
         }
         try {
-            AjaxResult<Boolean> result = remoteLogService.saveLogininfor(loginInfor, SecurityConstants.INNER);
+            AjaxResult<Boolean> result = remoteLogService.saveLoginInfo(loginInfo, SecurityConstants.INNER);
             if (result == null || AjaxResult.FAIL == result.getCode()) {
                 log.error("异步保存登录日志失败，username={}，status={}，message={}",
                         username, status, result == null ? "远程调用未返回结果" : result.getMsg());

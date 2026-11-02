@@ -40,9 +40,8 @@ public class NoticeController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(NoticeDTO query) {
-        Notice notice = noticeConvert.toEntity(query);
         startPage();
-        List<Notice> list = noticeService.selectNoticeList(notice);
+        List<Notice> list = noticeService.selectNoticeList(query);
         return getDataTable(list, noticeConvert.toVoList(list));
     }
 
@@ -56,7 +55,7 @@ public class NoticeController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(NoticeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<Notice> list = noticeService.selectNoticeList(noticeConvert.toEntity(query));
+        List<Notice> list = noticeService.selectNoticeList(query);
         return success(getLabelValuePage(list, currentPage,
                 item -> new LabelValue<>(item.getNoticeTitle(), item.getId())));
     }

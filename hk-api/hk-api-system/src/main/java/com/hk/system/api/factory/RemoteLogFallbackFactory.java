@@ -2,7 +2,7 @@ package com.hk.system.api.factory;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.RemoteLogService;
-import com.hk.system.api.domain.dto.LogininforDTO;
+import com.hk.system.api.domain.dto.LoginInfoDTO;
 import com.hk.system.api.domain.dto.OperLogDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +28,7 @@ public class RemoteLogFallbackFactory implements FallbackFactory<RemoteLogServic
             }
 
             @Override
-            public AjaxResult<Boolean> saveLogininfor(LogininforDTO sysLogininfor, String source) {
+            public AjaxResult<Boolean> saveLoginInfo(LoginInfoDTO sysLoginInfo, String source) {
                 return AjaxResult.fail("保存登录日志失败:" + throwable.getMessage());
             }
         };

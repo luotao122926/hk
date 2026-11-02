@@ -1,7 +1,7 @@
 package com.hk.system.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,12 +15,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class LogininforDTO extends BaseDTO {
-
-    /**
-     * 创建者账号。
-     */
-    private String createBy;
+public class LoginInfoDTO extends BaseQueryDTO {
 
     /**
      * 创建时间。
@@ -29,20 +24,10 @@ public class LogininforDTO extends BaseDTO {
     private Date createTime;
 
     /**
-     * 更新者账号。
-     */
-    private String updateBy;
-
-    /**
      * 更新时间。
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
-
-    /**
-     * 登录日志标识。
-     */
-    private Long id;
 
     /**
      * 用户名称。

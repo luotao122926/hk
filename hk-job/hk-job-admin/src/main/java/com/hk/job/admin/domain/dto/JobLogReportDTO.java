@@ -1,6 +1,6 @@
 package com.hk.job.admin.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,7 +14,7 @@ import java.util.Date;
  */
 @Getter
 @Setter
-public class JobLogReportDTO extends BaseDTO {
+public class JobLogReportDTO extends BaseQueryDTO {
 
     /**
      * 统计开始日期。

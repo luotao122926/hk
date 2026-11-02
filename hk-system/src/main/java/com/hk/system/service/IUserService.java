@@ -47,7 +47,7 @@ public interface IUserService extends IService<User> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<User> selectAllocatedList(User user, Long roleId);
+    List<User> selectAllocatedList(UserDTO user, Long roleId);
 
     /**
      * 根据条件分页查询未分配用户角色列表
@@ -55,7 +55,7 @@ public interface IUserService extends IService<User> {
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    List<User> selectUnallocatedList(User user, Long roleId);
+    List<User> selectUnallocatedList(UserDTO user, Long roleId);
 
     /**
      * 通过用户名查询用户

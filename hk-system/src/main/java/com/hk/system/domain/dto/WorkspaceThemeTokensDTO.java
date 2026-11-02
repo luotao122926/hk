@@ -1,7 +1,7 @@
 package com.hk.system.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -17,7 +17,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @JsonIgnoreProperties({"status", "remark"})
-public class WorkspaceThemeTokensDTO extends BaseDTO {
+public class WorkspaceThemeTokensDTO extends BaseQueryDTO {
 
     /**
      * 普通颜色允许的格式。

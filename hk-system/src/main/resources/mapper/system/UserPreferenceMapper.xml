@@ -1,45 +1,52 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.UserPreferenceMapper">
-    <resultMap id="UserPreferenceResult" type="com.hk.system.domain.UserPreference">
-        <id property="id" column="id"/>
+    <resultMap id="UserPreferenceResult" type="com.hk.system.domain.UserPreference" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="userId" column="user_id"/>
         <result property="userName" column="user_name"/>
         <result property="nickName" column="nick_name"/>
         <result property="preferenceKey" column="preference_key"/>
         <result property="preferenceValue" column="preference_value"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <sql id="userPreferenceColumns">
-        id
-        , user_id, preference_key, preference_value,
-        create_by, create_time, update_by, update_time, remark, user_name, nick_name
+        id,
+        user_id,
+        preference_key,
+        preference_value,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        user_name,
+        nick_name
     </sql>
 
     <sql id="batchInsertColumns">
-        user_id
-        , preference_key, preference_value,
-        create_by, create_time, update_by, update_time, remark, user_name, nick_name
+        user_id,
+        preference_key,
+        preference_value,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        user_name,
+        nick_name
     </sql>
 
     <sql id="batchInsertValues">
-        #{item.userId}
-        ,
-        #{item.preferenceKey},
-        #{item.preferenceValue},
-        #{item.createBy},
-        #{item.createTime},
-        #{item.updateBy},
-        #{item.updateTime},
-        #{item.remark}
-        ,
-        #{item.userName},
-        #{item.nickName}
+        #{item.userId},
+            #{item.preferenceKey},
+            #{item.preferenceValue},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark},
+            #{item.userName},
+            #{item.nickName}
     </sql>
 
     <sql id="batchUpdateSet">
@@ -74,27 +81,27 @@
             </if>
         </foreach>
         else preference_value end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            <if test="item.updateBy != null">
-                when #{item.id} then #{item.updateBy}
-            </if>
-        </foreach>
-        else update_by end,
-        update_time = case id
-        <foreach collection="list" item="item">
-            <if test="item.updateTime != null">
-                when #{item.id} then #{item.updateTime}
-            </if>
-        </foreach>
-        else update_time end,
-        remark = case id
-        <foreach collection="list" item="item">
-            <if test="item.remark != null">
-                when #{item.id} then #{item.remark}
-            </if>
-        </foreach>
-        else remark end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="true"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="true"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="true"/>
+        </include>
     </sql>
 
     <insert id="executeBatchInsert" parameterType="java.util.List"
@@ -106,12 +113,10 @@
     </insert>
 
     <update id="executeBatchUpdate" parameterType="java.util.List">
-        update sys_user_preference
-        set
+        update sys_user_preference set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>

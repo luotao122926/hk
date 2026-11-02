@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.api.domain.dto.DeptDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.Dept;
 import org.apache.ibatis.annotations.Param;
@@ -18,7 +19,7 @@ public interface DeptMapper extends BatchMapper<Dept> {
      * @param dept 部门信息
      * @return 部门信息集合
      */
-    List<Dept> selectDeptList(Dept dept);
+    List<Dept> selectDeptList(DeptDTO dept);
 
     /**
      * 根据角色ID查询部门树信息

@@ -1,5 +1,6 @@
 package com.hk.system.service;
 
+import com.hk.system.domain.dto.NoticeDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.api.domain.dto.SystemNoticePublishDTO;
 import com.hk.system.domain.Notice;
@@ -19,7 +20,7 @@ public interface INoticeService extends IService<Notice> {
      * @param notice 公告信息
      * @return 公告集合
      */
-    List<Notice> selectNoticeList(Notice notice);
+    List<Notice> selectNoticeList(NoticeDTO notice);
 
     /**
      * 幂等发布一条定向系统通知。

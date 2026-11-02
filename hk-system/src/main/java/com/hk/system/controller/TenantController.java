@@ -1,5 +1,6 @@
 package com.hk.system.controller;
 
+import com.hk.system.domain.dto.TenantDTO;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -9,7 +10,6 @@ import com.hk.common.log.enums.BusinessType;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.system.convert.TenantConvert;
 import com.hk.system.domain.Tenant;
-import com.hk.system.domain.dto.TenantDTO;
 import com.hk.system.service.ITenantService;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -48,9 +48,8 @@ public class TenantController extends BaseController {
      */
     @GetMapping("/list")
     public TableDataInfo list(TenantDTO query) {
-        Tenant tenant = tenantConvert.toEntity(query);
         startPage();
-        List<Tenant> list = tenantService.selectTenantList(tenant);
+        List<Tenant> list = tenantService.selectTenantList(query);
         return getDataTable(list);
     }
 
@@ -64,7 +63,7 @@ public class TenantController extends BaseController {
     @GetMapping("/options")
     public AjaxResult<?> options(TenantDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
-        List<Tenant> list = tenantService.selectTenantList(tenantConvert.toEntity(query));
+        List<Tenant> list = tenantService.selectTenantList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getTenantName() + "（" + item.getTenantCode() + "）", item.getId())));
     }

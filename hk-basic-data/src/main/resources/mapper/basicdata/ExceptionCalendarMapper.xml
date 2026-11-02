@@ -1,32 +1,38 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.ExceptionCalendarMapper">
-    <resultMap id="ExceptionCalendarResult" type="com.hk.basicdata.domain.ExceptionCalendar">
-        <id property="id" column="id"/>
+    <resultMap id="ExceptionCalendarResult" type="com.hk.basicdata.domain.ExceptionCalendar" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="resourceId" column="resource_id"/>
         <result property="resourceCode" column="resource_code"/>
         <result property="resourceName" column="resource_name"/>
         <result property="rule" column="rule"/>
         <result property="maintenanceHours" column="maintenance_hours"/>
         <result property="sourceType" column="source_type"/>
-        <result property="status" column="status"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
     <resultMap id="ExceptionCalendarVOResult" type="com.hk.basicdata.domain.vo.ExceptionCalendarVO" extends="ExceptionCalendarResult"/>
     <sql id="exceptionCalendarColumns">
-        id, resource_id, resource_code, resource_name, rule, maintenance_hours, source_type, status, create_by, create_time, update_by, update_time, remark
+        id,
+        resource_id,
+        resource_code,
+        resource_name,
+        rule,
+        maintenance_hours,
+        source_type,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <select id="selectExceptionCalendarList" resultMap="ExceptionCalendarVOResult">
         select <include refid="exceptionCalendarColumns"/>
         from exception_calendar
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="resourceId != null">
                 and resource_id = #{resourceId}
             </if>
@@ -45,36 +51,7 @@
             <if test="sourceType != null and sourceType != ''">
                 and source_type = #{sourceType}
             </if>
-            <if test="createBy != null and createBy != ''">
-                and create_by = #{createBy}
-            </if>
-            <if test="createTime != null">
-                and create_time = #{createTime}
-            </if>
-            <if test="updateBy != null and updateBy != ''">
-                and update_by = #{updateBy}
-            </if>
-            <if test="updateTime != null">
-                and update_time = #{updateTime}
-            </if>
-            <if test="createTimeStart != null">
-                and create_time &gt;= #{createTimeStart}
-            </if>
-            <if test="createTimeEnd != null">
-                and create_time &lt;= #{createTimeEnd}
-            </if>
-            <if test="updateTimeStart != null">
-                and update_time &gt;= #{updateTimeStart}
-            </if>
-            <if test="updateTimeEnd != null">
-                and update_time &lt;= #{updateTimeEnd}
-            </if>
-            <if test="status != null and status != ''">
-                and status = #{status}
-            </if>
-            <if test="remark != null and remark != ''">
-                and remark like concat('%', #{remark}, '%')
-            </if>
+
         </where>
     </select>
     <insert id="executeBatchInsert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
@@ -116,26 +93,34 @@
                 when #{item.id} then #{item.sourceType}
             </foreach>
             else source_type end,
-            status = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.status}
-            </foreach>
-            else status end,
-            update_by = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateBy}
-            </foreach>
-            else update_by end,
-            update_time = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.updateTime}
-            </foreach>
-            else update_time end,
-            remark = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.remark}
-            </foreach>
-            else remark end,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="status"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="status"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_by"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateBy"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_time"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateTime"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="remark"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="remark"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
         </set>
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>

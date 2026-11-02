@@ -1,22 +1,42 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.common.log.mapper.OperLogMapper">
-    <resultMap id="OperLogResult" type="com.hk.common.log.domain.OperLog">
-        <id property="id" column="id"/>
+    <resultMap id="OperLogResult" type="com.hk.common.log.domain.OperLog" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
     </resultMap>
     <resultMap id="OperLogVOResult" type="com.hk.common.log.domain.vo.OperLogVO" extends="OperLogResult"/>
     <sql id="operLogColumns">
-        id
-        , title, business_type, method, request_method, operator_type, oper_name, dept_name, oper_url, oper_ip, oper_location, oper_param, json_result, status, error_msg, oper_time, cost_time, create_by, create_time, update_by, update_time, remark
+        id,
+        title,
+        business_type,
+        method,
+        request_method,
+        operator_type,
+        oper_name,
+        dept_name,
+        oper_url,
+        oper_ip,
+        oper_location,
+        oper_param,
+        json_result,
+        status,
+        error_msg,
+        oper_time,
+        cost_time,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
     </sql>
     <select id="selectOperLogList" parameterType="com.hk.common.log.domain.dto.OperLogDTO" resultMap="OperLogVOResult">
         select
         <include refid="operLogColumns"/>
         from sys_oper_log
         <where>
-            <if test="id != null">
-                and id = #{id}
-            </if>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
             <if test="title != null and title != ''">
                 and title like concat('%', #{title}, '%')
             </if>
@@ -59,9 +79,7 @@
             <if test="jsonResult != null and jsonResult != ''">
                 and json_result like concat('%', #{jsonResult}, '%')
             </if>
-            <if test="status != null">
-                and status = #{status}
-            </if>
+
             <if test="errorMsg != null and errorMsg != ''">
                 and error_msg like concat('%', #{errorMsg}, '%')
             </if>

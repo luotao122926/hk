@@ -2,25 +2,20 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.job.admin.mapper.JobRegistryMapper">
-    <resultMap id="JobRegistry" type="com.hk.job.admin.domain.JobRegistry">
-        <result column="id" property="id"/>
+    <resultMap id="JobRegistry" type="com.hk.job.admin.domain.JobRegistry" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result column="registry_group" property="registryGroup"/>
         <result column="registry_key" property="registryKey"/>
         <result column="registry_value" property="registryValue"/>
-        <result column="update_time" property="updateTime"/>
     </resultMap>
 
     <resultMap id="JobRegistryVO" type="com.hk.job.admin.domain.vo.JobRegistryVO" extends="JobRegistry"/>
 
     <sql id="jobRegistryColumns">
-        t
-        .
-        id
-        ,
-		t.registry_group,
-		t.registry_key,
-		t.registry_value,
-		t.update_time
+        t.id,
+        t.registry_group,
+        t.registry_key,
+        t.registry_value,
+        t.update_time
     </sql>
 
     <select id="findDead" parameterType="java.util.HashMap" resultType="java.lang.Integer">
@@ -30,11 +25,11 @@
     </select>
 
     <delete id="removeDead" parameterType="java.lang.Integer">
-        DELETE FROM job_registry
-        WHERE id in
-        <foreach collection="ids" item="item" open="(" close=")" separator=",">
-            #{item}
-        </foreach>
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="job_registry"/>
+            <property name="keyColumn" value="id"/>
+            <property name="collection" value="ids"/>
+        </include>
     </delete>
 
     <select id="findAll" parameterType="com.hk.job.admin.domain.dto.JobRegistryDTO" resultMap="JobRegistryVO">
@@ -42,6 +37,9 @@
         <include refid="jobRegistryColumns"/>
         FROM job_registry AS t
         WHERE t.update_time <![CDATA[ > ]]> DATE_ADD(#{nowTime},INTERVAL -#{timeout} SECOND)
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="t."/>
+            </include>
     </select>
 
     <insert id="registrySaveOrUpdate">

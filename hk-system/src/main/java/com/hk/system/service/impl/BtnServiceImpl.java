@@ -1,5 +1,6 @@
 package com.hk.system.service.impl;
 
+import com.hk.system.domain.dto.BtnDTO;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.system.domain.Btn;
 import com.hk.system.domain.vo.BtnVO;
@@ -33,7 +34,7 @@ public class BtnServiceImpl extends BaseServiceImpl<BtnMapper, Btn, BtnVO> imple
     @Resource
     private PageBtnMapper pageBtnMapper;
 
-    public List<Btn> selectBtnList(Btn query) {
+    public List<Btn> selectBtnList(BtnDTO query) {
         return btnMapper.selectBtnList(query);
     }
 

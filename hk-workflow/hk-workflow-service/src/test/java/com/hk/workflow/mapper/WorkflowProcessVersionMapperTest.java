@@ -1,5 +1,6 @@
 package com.hk.workflow.mapper;
 
+import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.hk.workflow.domain.dto.WorkflowProcessVersionQueryDTO;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
@@ -27,6 +28,7 @@ class WorkflowProcessVersionMapperTest {
         MybatisConfiguration configuration = new MybatisConfiguration();
         String resource = "mapper/workflow/WorkflowProcessVersionMapper.xml";
         try (var input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
         WorkflowProcessVersionQueryDTO query = new WorkflowProcessVersionQueryDTO();
@@ -51,6 +53,7 @@ class WorkflowProcessVersionMapperTest {
         MybatisConfiguration configuration = new MybatisConfiguration();
         String resource = "mapper/workflow/WorkflowProcessVersionMapper.xml";
         try (var input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
 
@@ -71,6 +74,7 @@ class WorkflowProcessVersionMapperTest {
         MybatisConfiguration configuration = new MybatisConfiguration();
         String resource = "mapper/workflow/WorkflowProcessVersionMapper.xml";
         try (var input = Resources.getResourceAsStream(resource)) {
+            BaseSql.register(configuration);
             new XMLMapperBuilder(input, configuration, resource, configuration.getSqlFragments()).parse();
         }
 

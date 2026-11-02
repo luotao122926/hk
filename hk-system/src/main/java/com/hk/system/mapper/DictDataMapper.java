@@ -1,5 +1,6 @@
 package com.hk.system.mapper;
 
+import com.hk.system.api.domain.dto.DictDataDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.domain.DictData;
 import org.apache.ibatis.annotations.Param;
@@ -18,7 +19,7 @@ public interface DictDataMapper extends BatchMapper<DictData> {
      * @param dictData 字典数据信息
      * @return 字典数据集合信息
      */
-    List<DictData> selectDictDataList(DictData dictData);
+    List<DictData> selectDictDataList(DictDataDTO dictData);
 
     /**
      * 根据字典类型查询字典数据

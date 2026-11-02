@@ -3,33 +3,34 @@ function toQueryString(query) {
     const params = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
+            const text = String(value);
+            params.set(key, /Time(?:Start|End)?$/.test(key) ? text.replace('T', ' ') : text);
         }
     });
     return params.toString();
 }
-export function listLogininfors(query) {
+export function listLoginInfos(query) {
     const queryString = toQueryString(query);
     return request({
-        path: `/system/logininfor/list${queryString ? `?${queryString}` : ''}`,
+        path: `/system/loginInfo/list${queryString ? `?${queryString}` : ''}`,
         method: 'GET'
     });
 }
-export function deleteLogininfor(infoId) {
+export function deleteLoginInfo(infoId) {
     return request({
-        path: `/system/logininfor/remove/${infoId}`,
+        path: `/system/loginInfo/remove/${infoId}`,
         method: 'DELETE'
     });
 }
-export function unlockLogininfor(userName) {
+export function unlockLoginInfo(userName) {
     return request({
-        path: `/system/logininfor/unlock/${encodeURIComponent(userName)}`,
+        path: `/system/loginInfo/unlock/${encodeURIComponent(userName)}`,
         method: 'GET'
     });
 }
-export function cleanLogininfors() {
+export function cleanLoginInfos() {
     return request({
-        path: '/system/logininfor/clean',
+        path: '/system/loginInfo/clean',
         method: 'DELETE'
     });
 }

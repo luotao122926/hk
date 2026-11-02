@@ -1,6 +1,6 @@
 package com.hk.workflow.domain.dto;
 
-import com.hk.common.core.web.domain.BaseDTO;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,12 +13,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class WorkflowProcessVersionDTO extends BaseDTO {
-
-    /**
-     * 流程版本标识。
-     */
-    private Long id;
+public class WorkflowProcessVersionDTO extends BaseQueryDTO {
 
     /**
      * 所属流程定义标识。

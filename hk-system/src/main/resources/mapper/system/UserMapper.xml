@@ -3,8 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.system.mapper.UserMapper">
-    <resultMap type="com.hk.system.domain.User" id="SysUserResult">
-        <id property="id" column="id"/>
+    <resultMap type="com.hk.system.domain.User" id="SysUserResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="deptId" column="dept_id"/>
         <result property="deptName" column="dept_name"/>
         <result property="userName" column="user_name"/>
@@ -15,16 +14,10 @@
         <result property="sex" column="sex"/>
         <result property="avatar" column="avatar"/>
         <result property="password" column="password"/>
-        <result property="status" column="status"/>
         <result property="delFlag" column="del_flag"/>
         <result property="loginIp" column="login_ip"/>
         <result property="loginDate" column="login_date"/>
         <result property="pwdUpdateDate" column="pwd_update_date"/>
-        <result property="createBy" column="create_by"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
-        <result property="remark" column="remark"/>
     </resultMap>
 
     <resultMap id="UserVOResult" type="com.hk.system.api.domain.vo.UserVO" extends="SysUserResult">
@@ -47,33 +40,47 @@
     </resultMap>
 
     <sql id="userColumns">
-        u
-        .
-        id
-        ,
-               u.dept_id,
-               u.user_name,
-               u.user_type,
-               u.nick_name,
-               u.email,
-               u.avatar,
-               u.phonenumber,
-               u.password,
-               u.sex,
-               u.status,
-               u.del_flag,
-               u.login_ip,
-               u.login_date,
-               u.pwd_update_date,
-               u.create_by,
-               u.create_time,
-               u.update_by,
-               u.update_time,
-               u.remark, u.dept_name
+        u.id,
+        u.dept_id,
+        u.user_name,
+        u.user_type,
+        u.nick_name,
+        u.email,
+        u.avatar,
+        u.phonenumber,
+        u.password,
+        u.sex,
+        u.status,
+        u.del_flag,
+        u.login_ip,
+        u.login_date,
+        u.pwd_update_date,
+        u.create_by,
+            u.create_time,
+            u.update_by,
+            u.update_time,
+            u.remark,
+        u.dept_name
     </sql>
     <sql id="batchInsertColumns">
-        dept_id
-        , user_name, user_type, nick_name, email, phonenumber, sex, avatar, password, status, del_flag, login_ip, login_date, pwd_update_date, create_by, create_time, remark, dept_name
+        dept_id,
+        user_name,
+        user_type,
+        nick_name,
+        email,
+        phonenumber,
+        sex,
+        avatar,
+        password,
+        status,
+        del_flag,
+        login_ip,
+        login_date,
+        pwd_update_date,
+        create_by,
+        create_time,
+        remark,
+        dept_name
     </sql>
 
     <select id="selectWorkflowOrganizationUsers" resultMap="WorkflowOrganizationUserResult">
@@ -119,9 +126,23 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.deptId}, #{item.userName}, #{item.userType}, #{item.nickName}, #{item.email}, #{item.phonenumber},
-            #{item.sex}, #{item.avatar}, #{item.password}, #{item.status}, #{item.delFlag}, #{item.loginIp},
-            #{item.loginDate}, #{item.pwdUpdateDate}, #{item.createBy}, current_timestamp, #{item.remark},
+            (#{item.deptId},
+            #{item.userName},
+            #{item.userType},
+            #{item.nickName},
+            #{item.email},
+            #{item.phonenumber},
+            #{item.sex},
+            #{item.avatar},
+            #{item.password},
+            #{item.status},
+            #{item.delFlag},
+            #{item.loginIp},
+            #{item.loginDate},
+            #{item.pwdUpdateDate},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
             #{item.deptName})
         </foreach>
     </sql>
@@ -177,11 +198,13 @@
             when #{item.id} then #{item.password}
         </foreach>
         end,
-        status = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.status}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         del_flag = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.delFlag}
@@ -202,17 +225,21 @@
             when #{item.id} then #{item.pwdUpdateDate}
         </foreach>
         end,
-        update_by = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.updateBy}
-        </foreach>
-        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
         update_time = current_timestamp,
-        remark = case id
-        <foreach collection="list" item="item">
-            when #{item.id} then #{item.remark}
-        </foreach>
-        end
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
     </sql>
 
     <select id="selectUserDetailById" resultMap="UserVOResult">
@@ -230,6 +257,9 @@
         u
         left join sys_dept d on u.dept_id = d.id
         where u.del_flag = '0'
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="u."/>
+            </include>
         <if test="userIds != null">
             <choose>
                 <when test="!userIds.isEmpty()">
@@ -241,9 +271,7 @@
                 <otherwise>AND 1 = 0</otherwise>
             </choose>
         </if>
-        <if test="id != null and id != 0">
-            AND u.id = #{id}
-        </if>
+
         <if test="userName != null and userName != ''">
             AND u.user_name like concat('%', #{userName}, '%')
         </if>
@@ -262,9 +290,7 @@
         <if test="avatar != null and avatar != ''">
             AND u.avatar = #{avatar}
         </if>
-        <if test="status != null and status != ''">
-            AND u.status = #{status}
-        </if>
+
         <if test="phonenumber != null and phonenumber != ''">
             AND u.phonenumber like concat('%', #{phonenumber}, '%')
         </if>
@@ -289,9 +315,7 @@
         <if test="pwdUpdateDateEnd != null">
             AND u.pwd_update_date &lt;= #{pwdUpdateDateEnd}
         </if>
-        <if test="remark != null and remark != ''">
-            AND u.remark like concat('%', #{remark}, '%')
-        </if>
+
         <if test="deptId != null and deptId != 0">
             AND u.dept_id = #{deptId}
         </if>
@@ -340,12 +364,6 @@
         <if test="user.remark != null and user.remark != ''">
             AND u.remark like concat('%', #{user.remark}, '%')
         </if>
-        <if test="user.params.beginTime != null and user.params.beginTime != ''">
-            AND u.create_time &gt;= #{user.params.beginTime}
-        </if>
-        <if test="user.params.endTime != null and user.params.endTime != ''">
-            AND u.create_time &lt;= #{user.params.endTime}
-        </if>
     </sql>
 
     <select id="selectAllocatedList" resultMap="SysUserResult">
@@ -355,6 +373,9 @@
         left join sys_user_role ur on u.id = ur.user_id
         left join sys_role r on r.id = ur.role_id
         where u.del_flag = '0' and r.id = #{roleId}
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="u."/>
+            </include>
         <include refid="allocatedUserConditions"/>
     </select>
 
@@ -365,6 +386,9 @@
         left join sys_user_role ur on u.id = ur.user_id
         left join sys_role r on r.id = ur.role_id
         where u.del_flag = '0' and (r.id != #{roleId} or r.id IS NULL)
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="u."/>
+            </include>
         and u.id not in (select u.id from sys_user u inner join sys_user_role ur on u.id = ur.user_id and
         ur.role_id = #{roleId})
         <include refid="allocatedUserConditions"/>
@@ -489,18 +513,15 @@
     </delete>
 
     <insert id="executeBatchInsert">
-        insert into sys_user (<include refid="batchInsertColumns"/>)
-        values
+        insert into sys_user (<include refid="batchInsertColumns"/>) values
         <include refid="batchInsertValues"/>
     </insert>
 
     <update id="executeBatchUpdate">
-        update sys_user
-        set
+        update sys_user set
         <include refid="batchUpdateSet"/>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">
-            #{item.id}
-        </foreach>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
     </update>
 </mapper>
