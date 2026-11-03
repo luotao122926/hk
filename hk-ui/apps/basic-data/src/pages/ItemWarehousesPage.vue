@@ -89,7 +89,6 @@ onMounted(fetchRows)
           </tbody>
         </table>
         <p v-if="loading">正在加载物料仓库关系...</p>
-        <p v-else-if="!hasRows">暂无物料仓库关系</p>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchRows"/>

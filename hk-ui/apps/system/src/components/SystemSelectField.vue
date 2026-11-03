@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch} from 'vue'
 
 export interface SystemSelectOption {
   value?: string | number
@@ -21,6 +21,7 @@ const props = withDefaults(defineProps<{
   optionLabel?: string
   loadingMore?: boolean
   hasMore?: boolean
+  searchable?: boolean
 }>(), {
   modelValue: undefined,
   options: () => [],
@@ -32,7 +33,8 @@ const props = withDefaults(defineProps<{
   optionValue: '',
   optionLabel: '',
   loadingMore: false,
-  hasMore: false
+  hasMore: false,
+  searchable: false
 })
 
 const emit = defineEmits<{
@@ -42,8 +44,10 @@ const emit = defineEmits<{
 }>()
 
 const rootRef = ref<HTMLElement | null>(null)
-const triggerRef = ref<HTMLButtonElement | null>(null)
+const triggerRef = ref<HTMLElement | null>(null)
 const panelRef = ref<HTMLDivElement | null>(null)
+const searchInput = useTemplateRef<HTMLInputElement>('searchInput')
+const searchText = shallowRef('')
 const open = ref(false)
 const panelStyle = ref<Record<string, string>>({})
 let positionFrame: number | null = null
@@ -64,6 +68,13 @@ const normalizedOptions = computed<Array<{ value: string | number; label: string
       }
     })
 )
+
+const filteredOptions = computed(() => {
+  const keyword = props.searchable ? searchText.value.trim().toLocaleLowerCase() : ''
+  return keyword
+      ? normalizedOptions.value.filter(option => option.label.toLocaleLowerCase().includes(keyword))
+      : normalizedOptions.value
+})
 
 function selectedValues(): Array<string | number> {
   const value = props.modelValue
@@ -149,7 +160,12 @@ function toggleOpen() {
       zIndex: '300'
     }
     open.value = true
-    void adjustPosition(true).then(schedulePosition)
+    void adjustPosition(true).then(() => {
+      schedulePosition()
+      if (open.value && props.searchable) {
+        searchInput.value?.focus({preventScroll: true})
+      }
+    })
   } else {
     close()
   }
@@ -157,6 +173,7 @@ function toggleOpen() {
 
 function close() {
   open.value = false
+  searchText.value = ''
   if (positionFrame !== null) {
     cancelAnimationFrame(positionFrame)
     positionFrame = null
@@ -178,7 +195,7 @@ function selectOption(option: { value: string | number; label: string; disabled?
   }
   emit('update:modelValue', option.value)
   emit('change', option.value)
-  open.value = false
+  close()
 }
 
 function clearValue(event: MouseEvent) {
@@ -194,15 +211,42 @@ function clearValue(event: MouseEvent) {
 
 function handleTriggerKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value) {
+    event.preventDefault()
     close()
     triggerRef.value?.focus()
   }
+  if (props.searchable && (event.key === 'Enter' || event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    if (event.isComposing) {
+      return
+    }
+    event.preventDefault()
+    if (!open.value) {
+      toggleOpen()
+    } else {
+      handlePanelKeydown(event)
+    }
+  }
+}
+
+function handleSearchInput(event: Event) {
+  searchText.value = (event.target as HTMLInputElement).value
+  if (!open.value) {
+    toggleOpen()
+  }
+}
+
+function focusSearch() {
+  if (!open.value) {
+    toggleOpen()
+  }
+  searchInput.value?.focus({preventScroll: true})
 }
 
 function handleDocumentClick(event: MouseEvent) {
   const root = rootRef.value
   const panel = panelRef.value
-  if (root && panel && !root.contains(event.target as Node) && !panel.contains(event.target as Node)) {
+  const path = event.composedPath()
+  if (root && panel && !path.includes(root) && !path.includes(panel)) {
     close()
   }
 }
@@ -214,9 +258,21 @@ function handleViewportChange() {
 }
 
 function handlePanelKeydown(event: KeyboardEvent) {
+  if (props.searchable && event.isComposing) {
+    return
+  }
   if (event.key === 'Escape') {
+    event.preventDefault()
     close()
     triggerRef.value?.focus()
+    return
+  }
+  if (props.searchable && event.key === 'Enter' && event.target === searchInput.value && !event.isComposing) {
+    event.preventDefault()
+    const option = filteredOptions.value.find(option => !option.disabled)
+    if (option) {
+      selectOption(option)
+    }
     return
   }
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
@@ -239,6 +295,9 @@ function handlePanelScroll(event: Event) {
     return
   }
   const panel = event.currentTarget as HTMLElement
+  if (props.searchable && panel.scrollTop === 0) {
+    return
+  }
   if (panel.scrollHeight - panel.scrollTop - panel.clientHeight <= 24) {
     emit('load-more')
   }
@@ -246,6 +305,15 @@ function handlePanelScroll(event: Event) {
 
 watch(normalizedOptions, () => {
   if (open.value) {
+    schedulePosition()
+  }
+})
+
+watch(searchText, () => {
+  if (open.value) {
+    if (panelRef.value) {
+      panelRef.value.scrollTop = 0
+    }
     schedulePosition()
   }
 })
@@ -268,7 +336,22 @@ onBeforeUnmount(() => {
 <template>
   <div ref="rootRef" :class="[`system-select--${size}`, { 'is-open': open, 'is-disabled': disabled }]"
        class="system-select">
+    <div v-if="searchable" ref="triggerRef" class="system-select__trigger" tabindex="-1" @click="focusSearch">
+      <input ref="searchInput" :value="open ? searchText : displayText" :disabled="disabled"
+             :placeholder="displayText || placeholder" :aria-expanded="open" aria-label="筛选选项"
+             aria-autocomplete="list" aria-haspopup="listbox" autocomplete="off" role="combobox" type="search"
+             class="system-select__trigger-input" @focus="focusSearch" @input="handleSearchInput"
+             @keydown="handleTriggerKeydown"/>
+      <button v-if="clearable && selectedValues().length > 0" aria-label="清除" :disabled="disabled"
+              class="system-select__clear system-select__icon-button" type="button" @click="clearValue">×</button>
+      <button aria-label="展开或收起选项" :disabled="disabled" :aria-expanded="open"
+              class="system-select__caret system-select__icon-button" type="button" @click.stop="toggleOpen">
+        <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+             stroke-width="2.2" viewBox="0 0 24 24" width="16"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
     <button
+        v-else
         ref="triggerRef"
         :aria-expanded="open"
         :disabled="disabled"
@@ -292,27 +375,34 @@ onBeforeUnmount(() => {
     </button>
 
     <Teleport to="body">
-      <div v-if="open" ref="panelRef" :style="panelStyle" class="system-select__panel" role="listbox"
+      <div v-if="open" ref="panelRef" :role="searchable ? undefined : 'listbox'" :style="panelStyle" class="system-select__panel"
            @keydown="handlePanelKeydown" @scroll.stop="handlePanelScroll">
-        <div
-            v-for="option in normalizedOptions"
-            :key="String(option.value)"
-            :aria-disabled="option.disabled || undefined"
-            :aria-selected="isSelected(option.value)"
-            :class="{ 'is-selected': isSelected(option.value), 'is-disabled': option.disabled }"
-            class="system-select__option"
-            role="option"
-            tabindex="0"
-            @click="selectOption(option)"
-        >
-          <span :title="option.label" class="system-select__option-label">{{ option.label }}</span>
-          <span v-if="isSelected(option.value)" aria-hidden="true" class="system-select__check">
-            <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                 stroke-width="2.4"
-                 viewBox="0 0 24 24" width="16"><path d="M20 6 9 17l-5-5"/></svg>
-          </span>
+        <div :role="searchable ? 'listbox' : undefined">
+          <div
+              v-for="option in filteredOptions"
+              :key="String(option.value)"
+              :aria-disabled="option.disabled || undefined"
+              :aria-selected="isSelected(option.value)"
+              :class="{ 'is-selected': isSelected(option.value), 'is-disabled': option.disabled }"
+              class="system-select__option"
+              role="option"
+              tabindex="0"
+              @click="selectOption(option)"
+          >
+            <span :title="option.label" class="system-select__option-label">{{ option.label }}</span>
+            <span v-if="isSelected(option.value)" aria-hidden="true" class="system-select__check">
+              <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                   stroke-width="2.4"
+                   viewBox="0 0 24 24" width="16"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+          </div>
+          <div v-if="searchable && !filteredOptions.length && !loadingMore" class="system-select__loading" role="status">
+            {{ hasMore ? '已加载选项中无匹配项' : '暂无匹配选项' }}
+          </div>
         </div>
         <div v-if="loadingMore" class="system-select__loading">加载中...</div>
+        <button v-if="searchable && hasMore" :disabled="loadingMore" class="system-select__load-more" type="button"
+                @click="emit('load-more')">{{ loadingMore ? '加载中...' : '加载更多' }}</button>
       </div>
     </Teleport>
   </div>
@@ -429,6 +519,68 @@ onBeforeUnmount(() => {
   background: #a9c8dc;
   border-radius: 8px;
   border: 2px solid #ffffff;
+}
+
+.system-select .system-select__trigger > .system-select__trigger-input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  box-shadow: none;
+}
+
+.system-select__trigger-input::placeholder {
+  color: #9db3c3;
+  font-weight: 500;
+}
+
+.system-select__trigger-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.system-select .system-select__icon-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.system-select.is-disabled .system-select__trigger {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+.system-select__load-more {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hk-primary, #0099cc);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.system-select__load-more:hover,
+.system-select__load-more:focus-visible {
+  background: var(--hk-primary-soft, #eef7fd);
+}
+
+.system-select__load-more:disabled {
+  cursor: not-allowed;
+  opacity: .62;
 }
 
 .system-select__option {

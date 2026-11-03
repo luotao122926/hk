@@ -279,12 +279,34 @@
 
 .system-content .system-table-layout-scrollbar {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     flex: 0 0 auto;
     overflow-x: auto;
     overflow-y: hidden;
     container-type: inline-size;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
+    scroll-behavior: auto;
+    scrollbar-gutter: auto;
+    overscroll-behavior-x: none;
+    scrollbar-color: #a9c8dc #edf3f8;
+}
+
+.system-content .system-table-layout-scrollbar::-webkit-scrollbar {
+    height: 10px;
+}
+
+.system-content .system-table-layout-scrollbar::-webkit-scrollbar-track {
+    background: #edf3f8;
+    border-radius: 5px;
+}
+
+.system-content .system-table-layout-scrollbar::-webkit-scrollbar-thumb {
+    background: #a9c8dc;
+    border: 2px solid #edf3f8;
+    border-radius: 5px;
 }
 
 .system-content .hk-panel:has(> .system-pagination) > .system-table-layout-scrollbar:not([hidden]) {

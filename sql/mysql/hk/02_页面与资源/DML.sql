@@ -25622,3 +25622,28 @@ WHERE (p.component IN (
       WHERE existing.page_id = p.id
         AND existing.column_code COLLATE utf8mb4_unicode_ci = fields.column_code COLLATE utf8mb4_unicode_ci
   );
+
+-- 2026-11-03：仓库、BOM、物料替代料关联查询使用编码分页下拉
+-- 查询字段保留业务编码，选项展示名称与编码；不使用返回技术主键的下拉接口。
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+SET c.data_type = 'API',
+    c.order_num = CASE c.column_code
+        WHEN 'orgCode' THEN 1
+        WHEN 'primaryItemCode' THEN 0
+        WHEN 'substituteItemCode' THEN 1
+        ELSE c.order_num
+    END,
+    c.data_source = CASE
+        WHEN p.component = 'hk-basic-data/warehouses/index'
+            THEN '/basic-data/organization/codeLabelValueOptions'
+        ELSE '/basic-data/item/codeOptions'
+    END,
+    c.data_source_params = NULL,
+    c.update_by = 'system',
+    c.update_time = NOW()
+WHERE (p.component = 'hk-basic-data/warehouses/index' AND c.column_code = 'orgCode')
+   OR (p.component = 'hk-basic-data/standard-bom-data/index'
+       AND c.column_code IN ('materialCode', 'parentMaterialCode'))
+   OR (p.component = 'hk-basic-data/item-substitutes/index'
+       AND c.column_code IN ('primaryItemCode', 'substituteItemCode'));

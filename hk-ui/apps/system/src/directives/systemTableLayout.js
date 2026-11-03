@@ -3,6 +3,13 @@ const OPERATION_COLUMN_MIN_WIDTH = 104;
 const OPERATION_COLUMN_MAX_WIDTH = 136;
 const OPERATION_COLUMN_VIEWPORT_RATIO = 0.085;
 const states = new WeakMap();
+function horizontalScrollRange(element) {
+    const style = getComputedStyle(element);
+    const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
+    const viewport = element.scrollHeight > element.clientHeight ? element.clientWidth : element.offsetWidth - borders;
+    return Math.max(0, element.scrollWidth - viewport);
+}
+
 function isVisible(header) {
     return !header.classList.contains('system-column-access-hidden')
         && header.getAttribute('aria-hidden') !== 'true'
@@ -63,16 +70,16 @@ function ensureScrollbar(wrapper, state) {
     track.className = 'system-table-layout-scrollbar__track';
     bar.append(track);
     wrapper.insertAdjacentElement('afterend', bar);
-    const onBarScroll = () => {
-        if (wrapper.scrollLeft !== bar.scrollLeft) {
-            wrapper.scrollLeft = bar.scrollLeft;
+    const synchronizeScroll = (source, target) => {
+        const sourceRange = horizontalScrollRange(source);
+        const targetRange = horizontalScrollRange(target);
+        const position = sourceRange > 0 ? source.scrollLeft / sourceRange * targetRange : 0;
+        if (Math.abs(target.scrollLeft - position) > 1) {
+            target.scrollLeft = position;
         }
     };
-    const onWrapperScroll = () => {
-        if (bar.scrollLeft !== wrapper.scrollLeft) {
-            bar.scrollLeft = wrapper.scrollLeft;
-        }
-    };
+    const onBarScroll = () => synchronizeScroll(bar, wrapper);
+    const onWrapperScroll = () => synchronizeScroll(wrapper, bar);
     bar.addEventListener('scroll', onBarScroll, { passive: true });
     wrapper.addEventListener('scroll', onWrapperScroll, { passive: true });
     const binding = { bar, track, onBarScroll, onWrapperScroll };
@@ -132,10 +139,8 @@ function layoutTable(table, state) {
     const scrollbar = ensureScrollbar(wrapper, state);
     scrollbar.bar.hidden = dataColumnCount <= MAX_VISIBLE_DATA_COLUMNS;
     // 两个视口预留相同的滚动槽，轨道直接使用表格的实际宽度，避免 cqw 容器差异造成边缘回弹。
-    setStyleProperty(scrollbar.track, 'width', `${table.offsetWidth}px`);
-    if (scrollbar.bar.scrollLeft !== wrapper.scrollLeft) {
-        scrollbar.bar.scrollLeft = wrapper.scrollLeft;
-    }
+    const scrollRange = Math.max(0, table.offsetWidth - wrapper.clientWidth);
+    setStyleProperty(scrollbar.track, 'width', `${scrollbar.bar.clientWidth + scrollRange}px`);
     if (scrollbar.bar.hidden) {
         wrapper.scrollLeft = 0;
     }

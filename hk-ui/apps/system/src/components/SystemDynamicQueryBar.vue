@@ -83,6 +83,7 @@ function reset() {
             :loading-more="field.optionsLoadingMore"
             :model-value="query[field.code] as string | number | null"
             :options="field.options || []"
+            :searchable="field.dataType === DataType.API"
             :placeholder="field.optionsLoading ? '枚举加载中...' : field.placeholder || `请选择${field.label}`"
             @update:model-value="setValue(field.code, $event)"
             @load-more="dynamicQuery.loadMoreOptions(field)"

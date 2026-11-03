@@ -108,7 +108,6 @@ onMounted(() => Promise.all([fetchWarehouses(), fetchOrganizations()]))
           </tbody>
         </table>
         <div v-if="loading" class="warehouse-empty">正在加载仓库数据...</div>
-        <div v-else-if="!hasRows" class="warehouse-empty">暂无仓库数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                         @change="fetchWarehouses"/>

@@ -106,7 +106,7 @@ async function selectWarehouse(value: string | number | Array<string | number> |
       <label class="system-dialog-field" data-column-code="itemCode">
         <span>物料代码</span>
         <SystemPagedSelectField v-model="model.itemCode" :has-more="itemHasMore" :loading-more="itemLoading"
-                                :options="itemOptions" placeholder="请选择物料"
+                                :options="itemOptions" placeholder="请选择物料" searchable
                                 @load-more="loadOptions('item')"/>
       </label>
       <label class="system-dialog-field" data-column-code="warehouseCode">

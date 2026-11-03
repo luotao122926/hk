@@ -20,6 +20,13 @@ interface TableLayoutState {
 
 const states = new WeakMap<HTMLElement, TableLayoutState>()
 
+function horizontalScrollRange(element: HTMLElement) {
+    const style = getComputedStyle(element)
+    const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0)
+    const viewport = element.scrollHeight > element.clientHeight ? element.clientWidth : element.offsetWidth - borders
+    return Math.max(0, element.scrollWidth - viewport)
+}
+
 function isVisible(header: HTMLTableCellElement) {
     return !header.classList.contains('system-column-access-hidden')
         && header.getAttribute('aria-hidden') !== 'true'
@@ -89,16 +96,16 @@ function ensureScrollbar(wrapper: HTMLElement, state: TableLayoutState) {
     bar.append(track)
     wrapper.insertAdjacentElement('afterend', bar)
 
-    const onBarScroll = () => {
-        if (wrapper.scrollLeft !== bar.scrollLeft) {
-            wrapper.scrollLeft = bar.scrollLeft
+    const synchronizeScroll = (source: HTMLElement, target: HTMLElement) => {
+        const sourceRange = horizontalScrollRange(source)
+        const targetRange = horizontalScrollRange(target)
+        const position = sourceRange > 0 ? source.scrollLeft / sourceRange * targetRange : 0
+        if (Math.abs(target.scrollLeft - position) > 1) {
+            target.scrollLeft = position
         }
     }
-    const onWrapperScroll = () => {
-        if (bar.scrollLeft !== wrapper.scrollLeft) {
-            bar.scrollLeft = wrapper.scrollLeft
-        }
-    }
+    const onBarScroll = () => synchronizeScroll(bar, wrapper)
+    const onWrapperScroll = () => synchronizeScroll(wrapper, bar)
     bar.addEventListener('scroll', onBarScroll, {passive: true})
     wrapper.addEventListener('scroll', onWrapperScroll, {passive: true})
     const binding = {bar, track, onBarScroll, onWrapperScroll}
@@ -169,10 +176,9 @@ function layoutTable(table: HTMLTableElement, state: TableLayoutState) {
     const scrollbar = ensureScrollbar(wrapper, state)
     scrollbar.bar.hidden = dataColumnCount <= MAX_VISIBLE_DATA_COLUMNS
     // 两个视口预留相同的滚动槽，轨道直接使用表格的实际宽度，避免 cqw 容器差异造成边缘回弹。
-    setStyleProperty(scrollbar.track, 'width', `${table.offsetWidth}px`)
-    if (scrollbar.bar.scrollLeft !== wrapper.scrollLeft) {
-        scrollbar.bar.scrollLeft = wrapper.scrollLeft
-    }
+    // 将两个视口的差值计入轨道，保证相同滚动距离对应相同位置。
+    const scrollRange = Math.max(0, table.offsetWidth - wrapper.clientWidth)
+    setStyleProperty(scrollbar.track, 'width', `${scrollbar.bar.clientWidth + scrollRange}px`)
     if (scrollbar.bar.hidden) {
         wrapper.scrollLeft = 0
     }

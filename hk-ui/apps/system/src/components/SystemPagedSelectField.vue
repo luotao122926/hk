@@ -14,7 +14,8 @@ withDefaults(defineProps<{
   optionLabel?: string
   loadingMore?: boolean
   hasMore?: boolean
-}>(), {options: () => [], clearable: true, loadingMore: false, hasMore: false, size: 'default'})
+  searchable?: boolean
+}>(), {options: () => [], clearable: true, loadingMore: false, hasMore: false, searchable: false, size: 'default'})
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | number | Array<string | number> | null]
