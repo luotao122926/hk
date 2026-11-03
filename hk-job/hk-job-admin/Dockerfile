@@ -12,7 +12,7 @@ ENV TZ=PRC
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 # copy jar
-ADD target/hk-job-admin-*.jar /app.jar
+ADD target/hk-job.jar /app.jar
 
 # expose port
 EXPOSE 8080
