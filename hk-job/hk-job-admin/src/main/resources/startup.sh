@@ -4,8 +4,8 @@ set -e
 APP_NAME="job"
 APP_PORT="8205"
 
-APP_HOME="/home/luogu/app/hk/job"
-LOG_DIR="/data/app/logs/hk/job"
+APP_HOME="${APP_HOME:-/home/luogu/app/hk/job}"
+LOG_DIR="${LOG_DIR:-${LOG_HOME:-${APP_HOME}/log}}"
 
 JAR_FILE="${APP_HOME}/hk-job.jar"
 PID_FILE="${APP_HOME}/job.pid"
@@ -13,9 +13,24 @@ PID_FILE="${APP_HOME}/job.pid"
 JAVA_BIN="${JAVA_BIN:-java}"
 JAVA_OPTS="${JAVA_OPTS:--Xms512m -Xmx1024m}"
 
-LOG_DATE="$(date '+%Y-%m-%d')"
-STDOUT_LOG="${LOG_DIR}/${APP_NAME}-${LOG_DATE}.log"
-ERROR_LOG="${LOG_DIR}/${APP_NAME}-error-${LOG_DATE}.log"
+# 日志目录和启动时间戳同时传给 Logback，避免应用日志写入其他目录。
+mkdir -p "${APP_HOME}" "${LOG_DIR}"
+LOG_DIR="$(cd "${LOG_DIR}" && pwd)"
+while true; do
+  LOG_TIMESTAMP="$(date '+%Y-%m-%d_%H-%M-%S')"
+  STDOUT_LOG="${LOG_DIR}/${APP_NAME}-${LOG_TIMESTAMP}.log"
+  ERROR_LOG="${LOG_DIR}/${APP_NAME}-error-${LOG_TIMESTAMP}.log"
+  APPLICATION_LOG="${LOG_DIR}/hk-job-${LOG_TIMESTAMP}.log"
+  if [ ! -e "${STDOUT_LOG}" ] && [ ! -e "${ERROR_LOG}" ] && [ ! -e "${APPLICATION_LOG}" ]; then
+    break
+  fi
+  sleep 1
+done
+
+# 日志无法创建时直接退出，不停止当前仍在运行的服务。
+: > "${STDOUT_LOG}"
+: > "${ERROR_LOG}"
+: > "${APPLICATION_LOG}"
 
 echo "========================================"
 echo "Starting ${APP_NAME}"
@@ -24,9 +39,8 @@ echo "Jar: ${JAR_FILE}"
 echo "Port: ${APP_PORT}"
 echo "Stdout log: ${STDOUT_LOG}"
 echo "Error log: ${ERROR_LOG}"
+echo "Application log: ${APPLICATION_LOG}"
 echo "========================================"
-
-mkdir -p "${APP_HOME}" "${LOG_DIR}"
 
 if [ ! -f "${JAR_FILE}" ]; then
   echo "ERROR: jar file not found: ${JAR_FILE}"
@@ -93,9 +107,11 @@ cd "${APP_HOME}"
 
 nohup "${JAVA_BIN}" \
   ${JAVA_OPTS} \
+  "-DLOG_HOME=${LOG_DIR}" \
+  "-DLOG_TIMESTAMP=${LOG_TIMESTAMP}" \
   -Dserver.port="${APP_PORT}" \
   -jar "${JAR_FILE}" \
-  >> "${STDOUT_LOG}" 2>> "${ERROR_LOG}" &
+  >> "${STDOUT_LOG}" 2>> "${ERROR_LOG}" < /dev/null &
 
 NEW_PID="$!"
 echo "${NEW_PID}" > "${PID_FILE}"

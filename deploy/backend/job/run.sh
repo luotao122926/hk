@@ -66,13 +66,13 @@ start() {
     return 1
   fi
   read -r -a java_args <<< "$JAVA_OPTS"
-  if [[ -z "${STARTUP_TIMESTAMP:-}" ]]; then
+  if [[ -z "${LOG:-}" ]]; then
     prepare_launch
   fi
   cd "$SCRIPT_DIR"
-  nohup "$JAVA_BIN" "${java_args[@]}" "-DLOG_HOME=$LOG_DIR" "-DLOG_TIMESTAMP=${STARTUP_TIMESTAMP//:/-}" -jar "$JAR" \
+  nohup "$JAVA_BIN" "${java_args[@]}" "-DLOG_HOME=$LOG_DIR" "-DLOG_TIMESTAMP=$STARTUP_TIMESTAMP" -jar "$JAR" \
     "--spring.profiles.active=$SPRING_PROFILES_ACTIVE" "--server.port=$PORT" \
-    "--logging.file.path=$LOG_DIR" "--logging.file.name=$LOG_DIR/application-${STARTUP_TIMESTAMP//:/-}.log" \
+    "--logging.file.path=$LOG_DIR" "--logging.file.name=$LOG_DIR/application-$STARTUP_TIMESTAMP.log" \
     "--spring.config.additional-location=optional:file:$SCRIPT_DIR/config/" \
     > "$LOG" 2>&1 < /dev/null 9>&- &
   PID=$!
@@ -94,16 +94,19 @@ start() {
 prepare_launch() {
   mkdir -p "$LOG_DIR" "$BACKUP_DIR"
   while true; do
-    STARTUP_TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S')"
+    STARTUP_TIMESTAMP="$(date '+%Y-%m-%d_%H-%M-%S')"
     LOG="$LOG_DIR/console-$STARTUP_TIMESTAMP.log"
     BACKUP="$BACKUP_DIR/$(basename "$JAR" .jar)-$STARTUP_TIMESTAMP.jar"
-    if [[ ! -e "$LOG" && ! -e "$BACKUP" ]]; then
+    if [[ ! -e "$LOG" && ! -e "$BACKUP" && ! -e "$LOG_DIR/hk-job-$STARTUP_TIMESTAMP.log" ]]; then
       break
     fi
     sleep 1
   done
   # 使用真实文件副本；备份失败时不停止当前服务。
   cp -- "$JAR" "$BACKUP"
+  # 停止旧进程前确认控制台日志和应用日志都可以创建。
+  : > "$LOG"
+  : > "$LOG_DIR/hk-job-$STARTUP_TIMESTAMP.log"
   echo "$SERVICE_NAME JAR 备份：$BACKUP"
 }
 stop() {
