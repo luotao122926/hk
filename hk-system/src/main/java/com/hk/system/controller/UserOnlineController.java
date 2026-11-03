@@ -45,8 +45,8 @@ public class UserOnlineController extends BaseController {
      * @param query 在线用户查询条件
      * @return 在线用户分页数据
      */
-    @GetMapping("/list")
-    public TableDataInfo list(UserOnlineDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody UserOnlineDTO query) {
         Collection<String> keys = redisService.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
         List<UserOnline> userOnlineList = new ArrayList<>();
         for (String key : keys) {

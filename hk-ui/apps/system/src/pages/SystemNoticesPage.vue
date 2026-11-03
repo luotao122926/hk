@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {SystemRowActions} from '@hk/ui'
@@ -123,7 +124,7 @@ onMounted(fetchNotices)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
         <div class="notice-table-wrap system-table-layout-wrap">
           <table class="notice-table system-table--managed">
             <thead>

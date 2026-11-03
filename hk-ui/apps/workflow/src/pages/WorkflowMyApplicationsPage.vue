@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue'
+import {vSystemListLoading} from '@hk/ui'
+import {onMounted, ref, shallowRef} from 'vue'
 import {formatDisplayTime, listMyWorkflowApplications, showError, type WorkflowApplicationListItem} from '@hk/core'
 import {SystemButton} from '@hk/ui'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -16,6 +17,7 @@ const status = ref('')
 const pageNum = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const loading = shallowRef(false)
 const {visibleColumns, pageAccess} = useWorkflowTableColumns([
   {code: 'title', label: '标题'}, {code: 'businessType', label: '业务类型'},
   {code: 'status', label: '状态'}, {code: 'submittedAt', label: '提交时间'},
@@ -23,6 +25,7 @@ const {visibleColumns, pageAccess} = useWorkflowTableColumns([
 ])
 
 async function load() {
+  loading.value = true
   try {
     const response = await listMyWorkflowApplications({
       status: status.value,
@@ -32,7 +35,10 @@ async function load() {
     rows.value = response.rows || []
     total.value = response.total || 0
   } catch (cause) {
+    loading.value = false
     await showError(cause instanceof Error ? cause.message : '申请加载失败')
+  } finally {
+    loading.value = false
   }
 }
 
@@ -55,7 +61,7 @@ onMounted(load)
         <SystemButton variant="ghost" @click="status = ''; pageNum = 1; load()">重置</SystemButton>
       </div>
     </div>
-    <div class="workflow-panel workflow-standard-results system-standard-results-panel">
+    <div v-system-list-loading="loading" class="workflow-panel workflow-standard-results system-standard-results-panel">
       <div class="workflow-table-wrap">
         <table v-if="pageAccess?.loaded" class="workflow-table">
           <thead>

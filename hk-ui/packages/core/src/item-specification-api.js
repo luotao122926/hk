@@ -1,18 +1,6 @@
-import { request } from './request';
-function buildQuery(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listItemSpecifications(query) {
-    const queryString = buildQuery(query);
-    return request({
-        path: `/basic-data/itemSpecification/list${queryString ? `?${queryString}` : ''}`
-    });
+    return queryRequest(`/basic-data/itemSpecification/list`, query);
 }
 export function getItemSpecification(id) {
     return request({ path: `/basic-data/itemSpecification/getInfo/${id}` });

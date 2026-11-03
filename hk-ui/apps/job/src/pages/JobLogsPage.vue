@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {computed, onMounted, reactive, ref, shallowRef} from 'vue'
 import {formatDisplayTime, type JobLogQuery, type JobLogRow, killJobLog, listJobLogs, showNotice} from '@hk/core'
@@ -106,7 +107,7 @@ onMounted(load)
                              @reset="handleReset" @search="handleSearch"/>
     </section>
 
-    <section class="hk-panel system-standard-results-panel">
+    <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
       <div class="job-log-table-wrap system-table-layout-wrap">
         <table class="job-log-table system-table--managed">
           <thead>

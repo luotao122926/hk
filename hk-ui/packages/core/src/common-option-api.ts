@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import {resolveCurrentServicePrefix} from '@hk/config/runtime'
 
 export interface LabelValue<T extends string | number = string | number> {
@@ -44,6 +44,18 @@ export interface LabelValuePage<
 
 const optionRequestCache = new Map<string, Promise<LabelValuePage<string | number, LabelValue<string | number>>>>()
 
+/** 接收查询 DTO 的选项接口使用 POST，标量选项接口继续使用 GET。 */
+const OBJECT_QUERY_OPTION_PATHS = new Set([
+    '/system/dept/options',
+    '/system/dict/type/options',
+    '/system/menu/options',
+    '/system/notice/options',
+    '/system/post/options',
+    '/system/role/options',
+    '/system/tenant/options',
+    '/system/user/options'
+])
+
 function normalizeApiPath(path: string) {
     const normalized = path.trim()
     if (!normalized.startsWith('/') || normalized.startsWith('//')
@@ -81,7 +93,13 @@ export function getCommonApiOptions<
         return cached as Promise<LabelValuePage<T, O>>
     }
 
-    const pending = request<{ data?: LabelValuePage<T, O> | O[] }>({path: requestPath, method: 'GET', showError})
+    const [pathname, embeddedQuery = ''] = apiPath.split('?', 2)
+    const response = OBJECT_QUERY_OPTION_PATHS.has(pathname)
+        ? queryRequest<{ data?: LabelValuePage<T, O> | O[] }>(pathname, {
+            ...Object.fromEntries(new URLSearchParams(embeddedQuery)), ...params, pageNum: Math.max(pageNum, 1)
+        }, {showError})
+        : request<{ data?: LabelValuePage<T, O> | O[] }>({path: requestPath, method: 'GET', showError})
+    const pending = response
         .then(response => {
             const data = response.data
             if (Array.isArray(data)) {

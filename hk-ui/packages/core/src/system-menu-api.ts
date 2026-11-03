@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 import type {TreeNode} from './system-role-api'
 
@@ -59,22 +59,8 @@ export interface MenuTreeNode {
     children?: MenuTreeNode[]
 }
 
-function toQueryString(query: MenuListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listMenus(query: MenuListQuery) {
-    const queryString = toQueryString(query)
-    return request<MenuListResponse>({
-        path: `/system/menu/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<MenuListResponse>(`/system/menu/list`, query)
 }
 
 export function getMenu(menuId: string | number) {
@@ -85,11 +71,7 @@ export function getMenu(menuId: string | number) {
 }
 
 export function getMenuTreeSelect(query: MenuListQuery = {}) {
-    const queryString = toQueryString(query)
-    return request<{ data: MenuTreeNode[] }>({
-        path: `/system/menu/treeselect${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<{ data: MenuTreeNode[] }>(`/system/menu/treeselect`, query)
 }
 
 export function getMenuPageTree(menuId?: string | number) {

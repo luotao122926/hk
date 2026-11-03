@@ -24,6 +24,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -83,24 +85,24 @@ public class JobInfoController extends BaseController {
         return AjaxResult.ok(Map.of("frontend", "/hk/job/", "page", "jobs"));
     }
 
-    @RequestMapping({"/pageList", "/list"})
+    @PostMapping({"/pageList", "/list"})
     @ResponseBody
-    public TableDataInfo pageList(JobInfoDTO query) {
+    public TableDataInfo pageList(@RequestBody JobInfoDTO query) {
 
         // page
         return jobService.pageList(query);
     }
 
-    @RequestMapping("/insert")
+    @PostMapping("/insert")
     @ResponseBody
-    public AjaxResult<String> add(JobInfoDTO request) {
+    public AjaxResult<String> add(@RequestBody JobInfoDTO request) {
         // opt
         return jobService.add(request, SecurityUtils.getUsername());
     }
 
-    @RequestMapping("/update")
+    @PostMapping("/update")
     @ResponseBody
-    public AjaxResult<String> update(JobInfoDTO request) {
+    public AjaxResult<String> update(@RequestBody JobInfoDTO request) {
         // opt
         return jobService.update(request, SecurityUtils.getUsername());
     }

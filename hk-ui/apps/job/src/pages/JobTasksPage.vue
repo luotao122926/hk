@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {computed, onMounted, reactive, ref, shallowRef} from 'vue'
 import {
@@ -17,6 +18,7 @@ import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQ
 import SystemMoreActions from '../../../system/src/components/SystemMoreActions.vue'
 import SystemPagedSelectField from '../../../system/src/components/SystemPagedSelectField.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import {useSystemColumnOptions} from '../../../system/src/composables/useSystemColumnOptions'
 import JobScheduleConfigField from '../components/JobScheduleConfigField.vue'
@@ -212,7 +214,7 @@ onMounted(load)
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="hk-panel system-standard-results-panel">
+    <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
       <div class="task-table-wrap system-table-layout-wrap">
         <table class="task-table system-table--managed">
           <thead>
@@ -223,8 +225,7 @@ onMounted(load)
             <th data-column-code="scheduleConf">调度配置</th>
             <th data-column-code="triggerStatus">运行状态</th>
             <th data-column-code="triggerNextTime">下次执行时间</th>
-            <th data-column-code="createTime">创建时间</th>
-            <th data-column-code="remark">备注</th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -237,8 +238,7 @@ onMounted(load)
             <td><span :class="row.triggerStatus === 1 ? 'is-active' : 'is-inactive'"
                       class="task-status">{{ row.triggerStatus === 1 ? '运行中' : '已停止' }}</span></td>
             <td>{{ formatDisplayTime(row.triggerNextTime) }}</td>
-            <td>{{ formatDisplayTime(row.createTime) }}</td>
-            <td>{{ row.remark || '-' }}</td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td>
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row)">编辑</SystemButton>

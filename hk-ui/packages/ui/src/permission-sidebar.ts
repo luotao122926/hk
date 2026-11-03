@@ -225,5 +225,5 @@ export function usePermissionSidebarSearch(
         keyword.value = ''
     }
 
-    return {keyword, results, clear}
+    return {keyword, results, pageIndex, clear}
 }

@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {computed, onMounted, reactive, ref, shallowRef} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
 import {
-  formatDisplayTime,
   listWorkflowDefinitions,
   listWorkflowProcesses,
   showError,
@@ -12,6 +12,7 @@ import {
 import {SystemButton} from '@hk/ui'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
 import WorkflowDefinitionSelectDialog from '../components/WorkflowDefinitionSelectDialog.vue'
 import WorkflowProcessDesignerWorkspace from '../components/process/WorkflowProcessDesignerWorkspace.vue'
 import {useWorkflowBusinessTypeOptions} from '../composables/useWorkflowBusinessTypeOptions'
@@ -43,8 +44,7 @@ const {visibleColumns, pageAccess} = useWorkflowTableColumns([
   {code: 'definitionCode', label: '定义编码'},
   {code: 'definitionName', label: '定义名称'},
   {code: 'versionNo', label: '流程版本'},
-  {code: 'versionStatus', label: '版本状态'},
-  {code: 'createTime', label: '创建时间'}
+  {code: 'versionStatus', label: '版本状态'}
 ])
 const definitionOptions = computed(() => definitionCatalog.value.map(item => ({
   value: item.definitionCode,
@@ -146,7 +146,7 @@ onMounted(async () => {
         </SystemDynamicQueryBar>
       </div>
 
-      <div class="workflow-panel workflow-standard-results system-standard-results-panel">
+      <div v-system-list-loading="loading" class="workflow-panel workflow-standard-results system-standard-results-panel">
         <div class="workflow-table-wrap">
           <table v-if="pageAccess?.loaded" class="workflow-table">
             <thead>
@@ -155,6 +155,7 @@ onMounted(async () => {
                   column.label
                 }}
               </th>
+              <SystemAuditTableColumns mode="header"/>
               <th class="system-table-operation-column">操作</th>
             </tr>
             </thead>
@@ -170,8 +171,8 @@ onMounted(async () => {
                     class="workflow-badge">{{
                     getVersionStatusLabel(row.versionStatus)
                   }}</span></td>
-                <td v-else-if="column.code === 'createTime'">{{ formatDisplayTime(row.createTime) }}</td>
               </template>
+              <SystemAuditTableColumns :row="row" mode="cells"/>
               <td class="workflow-row-actions system-table-operation-cell">
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openDesigner(row)">编辑</SystemButton>
               </td>

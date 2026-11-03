@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface ProductionLineRow {
     id?: number
@@ -38,21 +38,8 @@ interface ProductionLineDetailResponse {
     data: ProductionLineRow
 }
 
-function buildProductionLineQuery(query: ProductionLineQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listProductionLines(query: ProductionLineQuery) {
-    const queryString = buildProductionLineQuery(query)
-    return request<ProductionLineListResponse>({
-        path: `/basic-data/productionLine/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<ProductionLineListResponse>(`/basic-data/productionLine/list`, query)
 }
 
 export function getProductionLine(id: string | number) {

@@ -12,8 +12,6 @@ import com.hk.basicdata.service.IExceptionCalendarService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import jakarta.validation.Validator;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,14 +26,11 @@ import java.util.List;
 @Service
 public class ExceptionCalendarServiceImpl extends BaseServiceImpl<ExceptionCalendarMapper, ExceptionCalendar, ExceptionCalendarVO> implements IExceptionCalendarService {
 
-    @Autowired
+    @jakarta.annotation.Resource
     private ExceptionCalendarConvert converter;
 
-    @Autowired
+    @jakarta.annotation.Resource
     private ResourceMapper relatedMapper;
-
-    @Autowired
-    private Validator validator;
 
     /**
      * 查询当前页面允许访问的主数据。

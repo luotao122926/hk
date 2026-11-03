@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取仓库名称与编码选项，选项值为仓库编码。 */
+export function listWarehouseLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/warehouse/labelValueOptions', pageNum)
+}
 
 export interface WarehouseRow {
     id?: number
@@ -38,21 +44,8 @@ interface WarehouseDetailResponse {
     data: WarehouseRow
 }
 
-function buildWarehouseQuery(query: WarehouseQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listWarehouses(query: WarehouseQuery) {
-    const queryString = buildWarehouseQuery(query)
-    return request<WarehouseListResponse>({
-        path: `/basic-data/warehouse/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<WarehouseListResponse>(`/basic-data/warehouse/list`, query)
 }
 
 export function getWarehouse(id: string | number) {

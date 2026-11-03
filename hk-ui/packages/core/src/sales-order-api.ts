@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取销售订单行选项，选项值为订单行编号。 */
+export function listSalesOrderLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/salesOrder/labelValueOptions', pageNum)
+}
 
 export interface SalesOrderRow {
     id?: number
@@ -48,15 +54,7 @@ export function createEmptySalesOrder(): SalesOrderRow {
 }
 
 export function listSalesOrders(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: SalesOrderRow[]; total: number }>({
-        path: `/basic-data/salesOrder/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: SalesOrderRow[]; total: number }>(`/basic-data/salesOrder/list`, query, {showError: false})
 }
 
 export function getSalesOrder(id: number) {

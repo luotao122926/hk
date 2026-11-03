@@ -55,8 +55,8 @@ public class ItemController extends BaseController {
      * @param query 查询条件
      * @return 分页物料主数据
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ItemDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ItemDTO query) {
         startPage();
         List<ItemVO> list = itemService.selectItemList(query);
         return getDataTable(list, list);

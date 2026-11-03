@@ -1,20 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            const text = String(value);
-            params.set(key, /Time(?:Start|End)?$/.test(key) ? text.replace('T', ' ') : text);
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listLoginInfos(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/loginInfo/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/loginInfo/list`, query);
 }
 export function deleteLoginInfo(infoId) {
     return request({

@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取产品组名称选项，沿用后端字符串形式的产品组标识。 */
+export function listProductFamilyLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/productFamily/labelValueOptions', pageNum)
+}
 
 export interface ProductFamilyRow {
     id?: number
@@ -41,21 +47,8 @@ interface ProductFamilyOptionsResponse {
     data: ProductFamilyRow[]
 }
 
-function buildProductFamilyQuery(query: ProductFamilyQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listProductFamilies(query: ProductFamilyQuery) {
-    const queryString = buildProductFamilyQuery(query)
-    return request<ProductFamilyListResponse>({
-        path: `/basic-data/productFamily/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<ProductFamilyListResponse>(`/basic-data/productFamily/list`, query)
 }
 
 export function getProductFamily(id: string | number) {

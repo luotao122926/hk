@@ -33,8 +33,8 @@ public class HolidayRuleController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(HolidayRuleDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody HolidayRuleDTO query) {
         startPage();
         List<HolidayRuleVO> rows = service.selectHolidayRuleList(query);
         return getDataTable(rows, rows);

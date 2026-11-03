@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface ProductGroupSpecificationRow {
     id?: number
@@ -37,21 +37,8 @@ interface ProductGroupSpecificationDetailResponse {
     data: ProductGroupSpecificationRow
 }
 
-function buildQuery(query: ProductGroupSpecificationQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listProductGroupSpecifications(query: ProductGroupSpecificationQuery) {
-    const queryString = buildQuery(query)
-    return request<ProductGroupSpecificationListResponse>({
-        path: `/basic-data/productGroupSpecification/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<ProductGroupSpecificationListResponse>(`/basic-data/productGroupSpecification/list`, query)
 }
 
 export function getProductGroupSpecification(id: string | number) {

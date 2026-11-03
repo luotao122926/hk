@@ -45,9 +45,6 @@ public class PlanUnitServiceImpl extends BaseServiceImpl<PlanUnitMapper, PlanUni
     @Resource
     private PlanLocationMapper planLocationMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 删除前检查计划参数关联，避免留下无所属单元的参数。
      *

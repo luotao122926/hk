@@ -38,8 +38,8 @@ public class ResourcePoolController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ResourcePoolDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ResourcePoolDTO query) {
         startPage();
         List<ResourcePoolVO> rows = resourcePoolService.selectResourcePoolList(query);
         return getDataTable(rows, rows);

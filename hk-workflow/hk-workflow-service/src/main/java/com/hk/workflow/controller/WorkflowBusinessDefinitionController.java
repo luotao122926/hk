@@ -33,8 +33,8 @@ public class WorkflowBusinessDefinitionController extends BaseController {
      * @param query 查询条件
      * @return 业务类型分页列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(WorkflowBusinessDefinitionDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody WorkflowBusinessDefinitionDTO query) {
         startPage();
         List<WorkflowBusinessDefinitionVO> list = workflowBusinessDefinitionService.selectList(query);
         return getDataTable(list);

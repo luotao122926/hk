@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface ExceptionCalendarRow {
     id?: number
@@ -30,15 +30,7 @@ export function createEmptyExceptionCalendar(): ExceptionCalendarRow {
 }
 
 export function listExceptionCalendars(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: ExceptionCalendarRow[]; total: number }>({
-        path: `/basic-data/exceptionCalendar/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: ExceptionCalendarRow[]; total: number }>(`/basic-data/exceptionCalendar/list`, query, {showError: false})
 }
 
 export function getExceptionCalendar(id: number) {

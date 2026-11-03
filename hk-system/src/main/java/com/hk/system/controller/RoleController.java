@@ -70,8 +70,8 @@ public class RoleController extends BaseController {
     @Resource
     private IDataScopeService dataScopeService;
 
-    @GetMapping("/list")
-    public TableDataInfo list(RoleDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody RoleDTO query) {
         startPage();
         List<Role> list = roleService.selectRoleList(query);
         return getDataTable(list, roleConvert.toVoList(list));
@@ -211,16 +211,16 @@ public class RoleController extends BaseController {
      * @param pageNum 页码
      * @return 角色下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(RoleDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody RoleDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Role> list = roleService.selectRoleList(query);
         return success(getLabelValuePage(list, currentPage, item ->
                 new LabelValue<>(item.getRoleName() + "（" + item.getRoleKey() + "）", item.getId())));
     }
 
-    @GetMapping("/allocatedList")
-    public TableDataInfo allocatedList(UserDTO user) {
+    @PostMapping("/allocatedList")
+    public TableDataInfo allocatedList(@RequestBody UserDTO user) {
         startPage();
         List<User> list = userService.selectAllocatedList(user, user.getRoleId());
         List<UserVO> views = userConvert.toVoList(list);
@@ -228,8 +228,8 @@ public class RoleController extends BaseController {
         return getDataTable(list, views);
     }
 
-    @GetMapping("/unallocatedList")
-    public TableDataInfo unallocatedList(UserDTO user) {
+    @PostMapping("/unallocatedList")
+    public TableDataInfo unallocatedList(@RequestBody UserDTO user) {
         startPage();
         List<User> list = userService.selectUnallocatedList(user, user.getRoleId());
         List<UserVO> views = userConvert.toVoList(list);

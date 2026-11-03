@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface DeptListQuery {
@@ -37,30 +37,12 @@ export interface DeptFormResponse {
     data?: DeptRow
 }
 
-function toQueryString(query: DeptListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listDepts(query: DeptListQuery) {
-    const queryString = toQueryString(query)
-    return request<DeptListResponse>({
-        path: `/system/dept/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<DeptListResponse>(`/system/dept/list`, query)
 }
 
 export function getDeptTreeSelect(query: Omit<DeptListQuery, 'pageNum' | 'pageSize'> = {}) {
-    const queryString = toQueryString(query)
-    return request<{ data: DeptTreeNode[] }>({
-        path: `/system/dept/treeselect${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<{ data: DeptTreeNode[] }>(`/system/dept/treeselect`, query)
 }
 
 export function listDeptExcludeChild(deptId: string | number) {

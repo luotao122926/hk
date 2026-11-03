@@ -11,6 +11,7 @@
   key；子类只提供校验值及提示名称，不重复维护缓存逻辑；验证空值跳过、组合键、重复行号及并发批次隔离行为。
 - Mapper namespace、XML 路径、resultMap 类型和 Java 包名一致；列表查询覆盖全部可查询字段并保留完整返回列。
 - 每个列表接口只有一个实体或 DTO 查询参数，查询前完成数据库分页；没有内存分页或无条件逐条持久化循环。
+- 对象查询均为 POST JSON＋`@RequestBody`，不存在 GET 对象绑定或未限定方法的对象查询；前端、动态选项和 Feign 契约已同步，分页排序 URL 参数及日期/数组条件绑定通过验证。
 - 逐项核对 DTO/VO 边界：Controller 接收 DTO 并返回 VO，Service 和 Mapper 的自定义查询使用 DTO 入参、VO 出参；
   ServiceImpl 仅在内部持久化或校验流程中转换实体；Excel 服务通过 Convert 完成模型转换。
 - Excel 枚举字段必须核对 `@Excel` 使用 `EnumExcelConverter`，`args` 指向继承 `BaseCodeEnum` 的枚举，

@@ -1,4 +1,4 @@
-import { request } from './request';
+import { queryRequest, request } from './request';
 import { resolveCurrentServicePrefix } from '@hk/config/runtime';
 export function parseArrayOptions(dataSource) {
     if (!dataSource?.trim()) {
@@ -26,6 +26,17 @@ export function parseArrayOptions(dataSource) {
     }
 }
 const optionRequestCache = new Map();
+/** 接收查询 DTO 的选项接口使用 POST，标量选项接口继续使用 GET。 */
+const OBJECT_QUERY_OPTION_PATHS = new Set([
+    '/system/dept/options',
+    '/system/dict/type/options',
+    '/system/menu/options',
+    '/system/notice/options',
+    '/system/post/options',
+    '/system/role/options',
+    '/system/tenant/options',
+    '/system/user/options'
+]);
 function normalizeApiPath(path) {
     const normalized = path.trim();
     if (!normalized.startsWith('/') || normalized.startsWith('//')
@@ -57,7 +68,13 @@ export function getCommonApiOptions(path, pageNum = 1, params = {}, showError = 
     if (cached) {
         return cached;
     }
-    const pending = request({ path: requestPath, method: 'GET', showError })
+    const [pathname, embeddedQuery = ''] = apiPath.split('?', 2);
+    const response = OBJECT_QUERY_OPTION_PATHS.has(pathname)
+        ? queryRequest(pathname, {
+            ...Object.fromEntries(new URLSearchParams(embeddedQuery)), ...params, pageNum: Math.max(pageNum, 1)
+        }, { showError })
+        : request({ path: requestPath, method: 'GET', showError });
+    const pending = response
         .then(response => {
         const data = response.data;
         if (Array.isArray(data)) {

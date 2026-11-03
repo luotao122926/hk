@@ -1,18 +1,6 @@
-import { request } from './request';
-function buildProductionLineQuery(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listProductionLines(query) {
-    const queryString = buildProductionLineQuery(query);
-    return request({
-        path: `/basic-data/productionLine/list${queryString ? `?${queryString}` : ''}`
-    });
+    return queryRequest(`/basic-data/productionLine/list`, query);
 }
 export function getProductionLine(id) {
     return request({ path: `/basic-data/productionLine/getInfo/${id}` });

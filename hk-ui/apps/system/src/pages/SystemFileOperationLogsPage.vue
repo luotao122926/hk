@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {computed, inject, onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
@@ -73,7 +74,7 @@ onMounted(fetchLogs)
           </template>
         </SystemDynamicQueryBar>
       </section>
-      <section class="hk-panel log-results system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel log-results system-standard-results-panel">
         <div class="log-table-wrap system-table-layout-wrap">
           <table class="log-table system-table--managed">
             <thead>

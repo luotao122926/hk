@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取设备名称与编码选项，选项值为设备编码。 */
+export function listEquipmentLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/equipment/labelValueOptions', pageNum)
+}
 
 export interface EquipmentRow {
     id?: number
@@ -34,19 +40,8 @@ interface EquipmentDetailResponse {
     data: EquipmentRow
 }
 
-function buildQuery(query: EquipmentQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listEquipments(query: EquipmentQuery) {
-    const queryString = buildQuery(query)
-    return request<EquipmentListResponse>({path: `/basic-data/equipment/list${queryString ? `?${queryString}` : ''}`})
+    return queryRequest<EquipmentListResponse>(`/basic-data/equipment/list`, query)
 }
 
 export function getEquipment(id: string | number) {

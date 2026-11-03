@@ -5,8 +5,10 @@ import com.hk.basicdata.domain.ItemWarehouse;
 import com.hk.basicdata.domain.dto.ItemWarehouseDTO;
 import com.hk.basicdata.domain.vo.ItemWarehouseVO;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.model.LabelValue;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 物料仓库关系业务接口。
@@ -23,6 +25,14 @@ public interface IItemWarehouseService extends IService<ItemWarehouse> {
      * @return 物料仓库关系
      */
     List<ItemWarehouseVO> selectItemWarehouseList(ItemWarehouseDTO query);
+
+    /**
+     * 根据条件与当前页面权限构建仓库编码到物料选项集合的映射，不进行分页。
+     *
+     * @param query 关系筛选条件，空对象表示查询全部可访问关系
+     * @return 存在匹配关系的仓库及其物料选项，物料按编码去重
+     */
+    Map<String, List<LabelValue<String>>> selectWarehouseItemMap(ItemWarehouseDTO query);
 
     /**
      * 校验并新增物料仓库关系。

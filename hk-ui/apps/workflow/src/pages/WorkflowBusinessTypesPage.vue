@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted, reactive, ref} from 'vue'
 import {
@@ -13,6 +14,7 @@ import {
 } from '@hk/core'
 import {SystemButton} from '@hk/ui'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
 import SystemDialog from '../../../system/src/components/SystemDialog.vue'
 import SystemDynamicQueryBar from '../../../system/src/components/SystemDynamicQueryBar.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
@@ -151,7 +153,7 @@ onMounted(async () => {
         </template>
       </SystemDynamicQueryBar>
     </div>
-    <div class="workflow-panel workflow-standard-results system-standard-results-panel">
+    <div v-system-list-loading="loading" class="workflow-panel workflow-standard-results system-standard-results-panel">
       <div class="workflow-table-wrap">
         <table v-if="pageAccess?.loaded" class="workflow-table">
           <thead>
@@ -160,6 +162,7 @@ onMounted(async () => {
                 column.label
               }}
             </th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -178,6 +181,7 @@ onMounted(async () => {
                   row.status === '0' ? '启用' : '停用'
                 }}</span></td>
             </template>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="workflow-table-actions">
               <SystemButton data-button-name="编辑" variant="ghost" @click="resetForm(row)">编辑</SystemButton>
               <SystemButton data-button-name="启用|停用" variant="secondary" @click="toggle(row)">

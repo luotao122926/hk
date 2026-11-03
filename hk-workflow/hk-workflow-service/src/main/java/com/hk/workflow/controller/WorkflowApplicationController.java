@@ -32,8 +32,8 @@ public class WorkflowApplicationController extends BaseController {
      * @param query 申请查询条件
      * @return 当前用户申请分页
      */
-    @GetMapping("/my/list")
-    public TableDataInfo myApplications(WorkflowApplicationDTO query) {
+    @PostMapping("/my/list")
+    public TableDataInfo myApplications(@RequestBody WorkflowApplicationDTO query) {
         query.setApplicantId(String.valueOf(SecurityUtils.getUserId()));
         startPage();
         List<WorkflowApplicationListItemVO> rows = applicationService.selectMyApplicationList(query);

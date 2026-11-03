@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface PostListQuery {
@@ -28,22 +28,8 @@ export interface PostFormResponse {
     data?: PostRow
 }
 
-function toQueryString(query: PostListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listPosts(query: PostListQuery) {
-    const queryString = toQueryString(query)
-    return request<PostListResponse>({
-        path: `/system/post/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<PostListResponse>(`/system/post/list`, query)
 }
 
 export function getPost(postId: string | number) {

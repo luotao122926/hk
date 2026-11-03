@@ -34,9 +34,6 @@ public class PoolCapacityBucketServiceImpl extends BaseServiceImpl<PoolCapacityB
     @Resource
     private ResourcePoolMapper resourcePoolMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 按当前页面数据权限查询主数据。
      *

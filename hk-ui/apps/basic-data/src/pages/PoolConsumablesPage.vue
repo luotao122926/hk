@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {vSystemListLoading} from '@hk/ui'
 import {onMounted, ref} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
 import {getCommonEnumOptions, type LabelValue, showError, showNotice} from '@hk/core'
@@ -56,7 +57,7 @@ onMounted(async () => {
         </template>
       </SystemDynamicQueryBar>
     </section>
-    <section class="hk-panel basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="hk-panel basic-data-results system-standard-results-panel">
       <PoolConsumableTable :rows="rows" :loading="loading" :enums="enums" @edit="openEdit" @remove="remove"/>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total" @change="fetchRows"/>
     </section>

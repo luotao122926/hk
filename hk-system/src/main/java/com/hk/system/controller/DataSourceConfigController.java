@@ -46,8 +46,8 @@ public class DataSourceConfigController extends BaseController {
      * @param query 查询条件
      * @return 分页数据源配置列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(DataSourceConfigDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody DataSourceConfigDTO query) {
         startPage();
         DataSourceConfig config = dataSourceConfigConvert.toEntity(query);
         List<DataSourceConfig> list = dataSourceConfigService.selectDataSourceConfigList(config);

@@ -36,9 +36,6 @@ public class SalesOrderServiceImpl extends BaseServiceImpl<SalesOrderMapper, Sal
     private SalesOrderConvert salesOrderConvert;
 
     @Resource
-    private Validator validator;
-
-    @Resource
     private CustomerMapper customerMapper;
 
     /**

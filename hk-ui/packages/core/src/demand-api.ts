@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface DemandRow {
     id?: number
@@ -38,15 +38,7 @@ export function createEmptyDemand(): DemandRow {
 }
 
 export function listDemands(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: DemandRow[]; total: number }>({
-        path: `/basic-data/demand/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: DemandRow[]; total: number }>(`/basic-data/demand/list`, query, {showError: false})
 }
 
 export function getDemand(id: number) {

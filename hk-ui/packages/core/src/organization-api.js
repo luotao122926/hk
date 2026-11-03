@@ -1,18 +1,6 @@
-import { request } from './request';
-function buildOrganizationQuery(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listOrganizations(query) {
-    const queryString = buildOrganizationQuery(query);
-    return request({
-        path: `/basic-data/organization/list${queryString ? `?${queryString}` : ''}`
-    });
+    return queryRequest(`/basic-data/organization/list`, query);
 }
 export function listOrganizationOptions() {
     return request({ path: '/basic-data/organization/options' });

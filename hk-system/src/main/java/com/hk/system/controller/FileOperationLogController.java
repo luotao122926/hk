@@ -9,7 +9,8 @@ import com.hk.common.file.log.FileOperationLogVO;
 import com.hk.common.file.mapper.FileOperationLogMapper;
 import org.apache.ibatis.session.SqlSessionFactory;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,8 +42,8 @@ public class FileOperationLogController extends BaseController {
      * @param query 查询条件
      * @return 文件日志分页数据
      */
-    @GetMapping("/list")
-    public TableDataInfo list(FileOperationLogQuery query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody FileOperationLogQuery query) {
         startPage();
         List<FileOperationLogVO> rows = permissionQueryExecutor.execute(sqlSessionFactory.getConfiguration(),
                 FileOperationLogMapper.class, "selectFileOperationLogList", null, null, Map.of(),

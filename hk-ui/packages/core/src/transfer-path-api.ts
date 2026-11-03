@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface TransferPathRow {
     id?: number
@@ -48,15 +48,7 @@ export function createEmptyTransferPath(): TransferPathRow {
 }
 
 export function listTransferPaths(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: TransferPathRow[]; total: number }>({
-        path: `/basic-data/transferPath/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: TransferPathRow[]; total: number }>(`/basic-data/transferPath/list`, query, {showError: false})
 }
 
 export function getTransferPath(id: number) {

@@ -25586,3 +25586,39 @@ SET b.status = '1', b.update_by = 'system', b.update_time = NOW()
 WHERE (p.component IN ('system/dept/index', 'hk-system/dept/index') OR p.path IN ('dept', 'depts'))
   AND b.btn_name = '保存排序'
   AND b.status <> '1';
+
+-- 2026-11-02：补齐生产组织及同类列表的基础展示列，保留既有列标识、启停状态与角色授权。
+-- 页面共用 SystemAuditTableColumns；仅补齐缺失资源，不为普通角色自动授予新增列。
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type,
+                        data_source, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, fields.column_code, fields.column_name, fields.data_type,
+       NULL, COALESCE((SELECT MAX(current_column.order_num)
+                       FROM sys_column current_column WHERE current_column.page_id = p.id), 0) + fields.field_order,
+       '0', 'system', NOW()
+FROM sys_page p
+CROSS JOIN (
+    SELECT 'createBy' AS column_code, '创建人' AS column_name, 'STRING' AS data_type, 1 AS field_order
+    UNION ALL SELECT 'createTime', '创建时间', 'DATETIME', 2
+    UNION ALL SELECT 'updateBy', '更新人', 'STRING', 3
+    UNION ALL SELECT 'updateTime', '更新时间', 'DATETIME', 4
+    UNION ALL SELECT 'remark', '备注', 'STRING', 5
+) fields
+WHERE (p.component IN (
+           'hk-basic-data/organizations/index', 'hk-basic-data/equipments/index',
+           'hk-basic-data/items/index', 'hk-basic-data/item-specifications/index',
+           'hk-basic-data/item-substitutes/index', 'hk-basic-data/product-families/index',
+           'hk-basic-data/product-groups/index', 'hk-basic-data/product-group-specifications/index',
+           'hk-basic-data/production-lines/index', 'hk-basic-data/standard-bom-data/index',
+           'hk-basic-data/tools/index', 'hk-basic-data/warehouses/index',
+           'hk-workflow/business-types/index', 'hk-workflow/processes/index', 'hk-workflow/outbox/index',
+           'hk-job/jobs/index', 'hk-system/jobs/index')
+       OR p.path IN (
+           'organizations', 'equipments', 'items', 'item-specifications', 'item-substitutes',
+           'product-families', 'product-group-specifications', 'production-lines',
+           'ibp/standard-bom-data', 'tools', 'warehouses',
+           'workflow/business-types', 'workflow/processes', 'workflow/outbox', 'job/tasks', 'jobs'))
+  AND NOT EXISTS (
+      SELECT 1 FROM sys_column existing
+      WHERE existing.page_id = p.id
+        AND existing.column_code COLLATE utf8mb4_unicode_ci = fields.column_code COLLATE utf8mb4_unicode_ci
+  );

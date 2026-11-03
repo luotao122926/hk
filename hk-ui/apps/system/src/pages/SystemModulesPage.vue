@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {SystemRowActions} from '@hk/ui'
@@ -93,7 +94,7 @@ onMounted(state.fetchSystemModules)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="state.loading.value" class="hk-panel system-standard-results-panel">
         <div class="module-table-wrap system-table-layout-wrap">
           <table class="module-table system-table--managed">
             <thead>

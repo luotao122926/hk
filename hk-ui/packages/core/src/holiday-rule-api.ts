@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface HolidayRuleRow {
     id?: number
@@ -28,15 +28,7 @@ export function createEmptyHolidayRule(): HolidayRuleRow {
 }
 
 export function listHolidayRules(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: HolidayRuleRow[]; total: number }>({
-        path: `/basic-data/holidayRule/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: HolidayRuleRow[]; total: number }>(`/basic-data/holidayRule/list`, query, {showError: false})
 }
 
 export function getHolidayRule(id: number) {

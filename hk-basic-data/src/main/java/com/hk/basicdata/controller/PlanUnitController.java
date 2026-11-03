@@ -42,8 +42,8 @@ public class PlanUnitController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(PlanUnitDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody PlanUnitDTO query) {
         startPage();
         List<PlanUnitVO> rows = planUnitService.selectPlanUnitList(query);
         return getDataTable(rows, rows);

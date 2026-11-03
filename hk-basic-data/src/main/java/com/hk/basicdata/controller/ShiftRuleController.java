@@ -33,8 +33,8 @@ public class ShiftRuleController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ShiftRuleDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ShiftRuleDTO query) {
         startPage();
         List<ShiftRuleVO> rows = service.selectShiftRuleList(query);
         return getDataTable(rows, rows);

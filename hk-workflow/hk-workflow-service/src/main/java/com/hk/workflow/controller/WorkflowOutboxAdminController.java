@@ -33,8 +33,8 @@ public class WorkflowOutboxAdminController extends BaseController {
      * @param query 查询条件
      * @return 发件箱记录分页列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(@Validated WorkflowEventOutboxDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@Validated @RequestBody WorkflowEventOutboxDTO query) {
         startPage();
         List<WorkflowEventOutboxVO> rows = outboxService.selectList(query);
         return getDataTable(rows);

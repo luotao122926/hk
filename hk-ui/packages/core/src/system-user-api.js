@@ -1,19 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listUsers(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/user/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/user/list`, query);
 }
 export function changeUserStatus(userId, status) {
     return request({
@@ -53,10 +40,7 @@ export function deleteUser(userId) {
     });
 }
 export function listDeptTree() {
-    return request({
-        path: '/system/user/deptTree',
-        method: 'GET'
-    });
+    return queryRequest('/system/user/deptTree', {});
 }
 export function resetUserPassword(userId, password) {
     return request({

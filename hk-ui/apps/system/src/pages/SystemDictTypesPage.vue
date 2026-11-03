@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
@@ -112,7 +113,7 @@ onMounted(fetchDictTypes)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
         <div class="dict-table-wrap system-table-layout-wrap">
           <table class="dict-table system-table--managed">
             <thead>

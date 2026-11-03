@@ -13,6 +13,7 @@ import com.hk.basicdata.mapper.WarehouseMapper;
 import com.hk.basicdata.service.IItemWarehouseService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
@@ -20,7 +21,10 @@ import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 物料仓库关系业务实现。
@@ -41,9 +45,6 @@ public class ItemWarehouseServiceImpl extends BaseServiceImpl<ItemWarehouseMappe
     @Resource
     private WarehouseMapper warehouseMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 对主数据查询执行当前页面的数据权限过滤。
      *
@@ -54,6 +55,28 @@ public class ItemWarehouseServiceImpl extends BaseServiceImpl<ItemWarehouseMappe
     public List<ItemWarehouseVO> selectItemWarehouseList(ItemWarehouseDTO query) {
         return queryWithDataPermission(ItemWarehouseMapper.class, "selectItemWarehouseList",
                 () -> getBaseMapper().selectItemWarehouseList(query));
+    }
+
+    /**
+     * 将权限过滤后的关系按仓库编码分组，同一仓库中的物料按编码去重。
+     *
+     * @param query 关系筛选条件
+     * @return 仓库编码到物料名称与编码选项集合的映射
+     */
+    @Override
+    public Map<String, List<LabelValue<String>>> selectWarehouseItemMap(ItemWarehouseDTO query) {
+        List<ItemWarehouseVO> rows = selectItemWarehouseList(query);
+        Map<String, Map<String, LabelValue<String>>> grouped = new LinkedHashMap<>();
+        for (ItemWarehouseVO row : rows) {
+            grouped.computeIfAbsent(row.getWarehouseCode(), key -> new LinkedHashMap<>())
+                    .putIfAbsent(row.getItemCode(), new LabelValue<>(
+                            row.getItemName() + "（" + row.getItemCode() + "）", row.getItemCode()));
+        }
+        Map<String, List<LabelValue<String>>> result = new LinkedHashMap<>();
+        grouped.forEach((warehouseCode, items) -> {
+            result.put(warehouseCode, new ArrayList<>(items.values()));
+        });
+        return result;
     }
 
     /**

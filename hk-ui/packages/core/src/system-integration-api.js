@@ -1,19 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listIntegrationApis(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/integration/integration/api/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/integration/integration/api/list`, query);
 }
 export function getIntegrationApi(id) {
     return request({

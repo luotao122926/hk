@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface UserListQuery {
@@ -111,22 +111,8 @@ export interface UserProfileResponse {
     postGroup?: string
 }
 
-function toQueryString(query: UserListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listUsers(query: UserListQuery) {
-    const queryString = toQueryString(query)
-    return request<UserListResponse>({
-        path: `/system/user/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<UserListResponse>(`/system/user/list`, query)
 }
 
 export function changeUserStatus(userId: string | number, status: string) {
@@ -172,10 +158,7 @@ export function deleteUser(userId: string | number) {
 }
 
 export function listDeptTree() {
-    return request<DeptTreeResponse>({
-        path: '/system/user/deptTree',
-        method: 'GET'
-    })
+    return queryRequest<DeptTreeResponse>('/system/user/deptTree', {})
 }
 
 export function resetUserPassword(userId: string | number, password: string) {

@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface RoleListQuery {
@@ -107,22 +107,8 @@ export interface RoleDeptTreeResponse {
     checkedKeys: Array<string | number>
 }
 
-function toQueryString(query: RoleListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listRoles(query: RoleListQuery) {
-    const queryString = toQueryString(query)
-    return request<RoleListResponse>({
-        path: `/system/role/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<RoleListResponse>(`/system/role/list`, query)
 }
 
 export function getRole(roleId: string | number, showError = true) {
@@ -171,10 +157,7 @@ export function getRoleMenuTree(roleId: string | number) {
 }
 
 export function getMenuTree() {
-    return request<{ data: TreeNode[] }>({
-        path: '/system/menu/treeselect',
-        method: 'GET'
-    })
+    return queryRequest<{ data: TreeNode[] }>('/system/menu/treeselect', {})
 }
 
 export function getRoleResourceTree(roleId?: string | number) {
@@ -215,19 +198,11 @@ export function updateRoleTenantScope(payload: Pick<RoleRow, 'id' | 'tenantIds'>
 }
 
 export function listAllocatedRoleUsers(query: RoleUserListQuery) {
-    const queryString = toQueryString(query)
-    return request<RoleUserListResponse>({
-        path: `/system/role/allocatedList${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<RoleUserListResponse>(`/system/role/allocatedList`, query)
 }
 
 export function listUnallocatedRoleUsers(query: RoleUserListQuery) {
-    const queryString = toQueryString(query)
-    return request<RoleUserListResponse>({
-        path: `/system/role/unallocatedList${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<RoleUserListResponse>(`/system/role/unallocatedList`, query)
 }
 
 export function cancelRoleUser(roleId: string | number, userId: string | number) {

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted} from 'vue'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import OrganizationFormDialog from '../components/OrganizationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -60,7 +62,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="organization-results hk-panel basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="organization-results hk-panel basic-data-results system-standard-results-panel">
       <div class="organization-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="organization-table">
           <thead>
@@ -70,7 +72,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <th data-column-code="parentOrgCode">上级组织</th>
             <th data-column-code="orgLevel">层级</th>
             <th data-column-code="status">状态</th>
-            <th data-column-code="createTime">创建时间</th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="organization-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -82,7 +84,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
             <td>{{ row.orgLevel }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="organization-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
-            <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="system-table-operation-cell">
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑
@@ -100,8 +102,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
           </tr>
           </tbody>
         </table>
-        <div v-if="loading" class="organization-empty">正在加载组织数据...</div>
-        <div v-else-if="!hasRows" class="organization-empty">暂无组织数据</div>
+        <div v-if="!loading && !hasRows" class="organization-empty">暂无组织数据</div>
       </div>
       <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize"
                         :total="total" @change="fetchOrganizations"/>
@@ -197,6 +198,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
 
 
 .organization-results {
+  position: relative;
   min-height: 520px;
   display: flex;
   flex-direction: column;
@@ -204,6 +206,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
   border-top: 0;
   border-radius: 0 0 8px 8px;
 }
+
 
 .organization-results__error {
   margin: 0 0 14px;

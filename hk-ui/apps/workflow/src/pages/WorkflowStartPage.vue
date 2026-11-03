@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import WorkflowStartCatalog from '../components/WorkflowStartCatalog.vue'
 import {useWorkflowStart} from '../composables/useWorkflowStart'
 import {useWorkflowTableColumns} from '../composables/useWorkflowTableColumns'
@@ -14,7 +15,7 @@ const {pageAccess, hasColumn} = useWorkflowTableColumns([
 
 <template>
   <section class="workflow-page workflow-special-page workflow-start-page">
-    <div class="workflow-panel system-standard-results-panel workflow-start-surface">
+    <div v-system-list-loading="loading" class="workflow-panel system-standard-results-panel workflow-start-surface">
       <WorkflowStartCatalog
           v-if="pageAccess?.loaded"
           :definitions="definitions"

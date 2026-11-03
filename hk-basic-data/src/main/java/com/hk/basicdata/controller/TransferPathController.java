@@ -33,8 +33,8 @@ public class TransferPathController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(TransferPathDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody TransferPathDTO query) {
         startPage();
         List<TransferPathVO> rows = service.selectTransferPathList(query);
         return getDataTable(rows, rows);

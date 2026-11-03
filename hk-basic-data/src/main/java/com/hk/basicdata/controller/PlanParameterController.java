@@ -35,8 +35,8 @@ public class PlanParameterController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(PlanParameterDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody PlanParameterDTO query) {
         startPage();
         List<PlanParameterVO> rows = planParameterService.selectPlanParameterList(query);
         return getDataTable(rows, rows);

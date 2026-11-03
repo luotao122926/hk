@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface MessageOutboxListQuery {
@@ -40,22 +40,8 @@ export interface MessageOutboxListResponse {
     rows: MessageOutboxRow[]
 }
 
-function toQueryString(query: MessageOutboxListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listMessageOutboxes(query: MessageOutboxListQuery) {
-    const queryString = toQueryString(query)
-    return request<MessageOutboxListResponse>({
-        path: `/system/message/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<MessageOutboxListResponse>(`/system/message/list`, query)
 }
 
 export function resendMessageOutbox(outboxId: string | number) {

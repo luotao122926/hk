@@ -45,8 +45,8 @@ public class WorkflowTaskController extends BaseController {
      * @param query 任务筛选条件，用户范围由当前登录信息确定
      * @return 当前用户待办任务
      */
-    @GetMapping("/todo")
-    public TableDataInfo todo(WorkflowTaskQueryDTO query) {
+    @PostMapping("/todo")
+    public TableDataInfo todo(@RequestBody WorkflowTaskQueryDTO query) {
         startPage();
         return getDataTable(taskQueryService.todo(String.valueOf(SecurityUtils.getUserId()), query));
     }
@@ -57,8 +57,8 @@ public class WorkflowTaskController extends BaseController {
      * @param query 任务筛选条件，用户范围由当前登录信息确定
      * @return 当前用户已办任务
      */
-    @GetMapping("/done")
-    public TableDataInfo done(WorkflowTaskQueryDTO query) {
+    @PostMapping("/done")
+    public TableDataInfo done(@RequestBody WorkflowTaskQueryDTO query) {
         startPage();
         return getDataTable(taskQueryService.done(String.valueOf(SecurityUtils.getUserId()), query));
     }

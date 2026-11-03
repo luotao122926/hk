@@ -25,8 +25,8 @@ public class ColumnController extends BaseController {
     @Resource
     private ColumnConvert columnConvert;
 
-    @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") ColumnDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ColumnDTO query) {
         startPage();
         var list = columnService.selectColumnList(query);
         return getDataTable(list, columnConvert.toVoList(list));

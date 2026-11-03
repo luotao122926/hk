@@ -1,5 +1,6 @@
 package com.hk.workflow.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.common.core.web.domain.BaseQueryDTO;
 import lombok.Getter;
 import lombok.Setter;
@@ -77,12 +78,14 @@ public class WorkflowTaskQueryDTO extends BaseQueryDTO {
      * 任务开始日期范围下界。
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date startedAtStart;
 
     /**
      * 任务开始日期范围上界，包含当天。
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date startedAtEnd;
 
     /**
@@ -95,12 +98,14 @@ public class WorkflowTaskQueryDTO extends BaseQueryDTO {
      * 任务办理日期范围下界。
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date completedAtStart;
 
     /**
      * 任务办理日期范围上界，包含当天。
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date completedAtEnd;
 
     /**

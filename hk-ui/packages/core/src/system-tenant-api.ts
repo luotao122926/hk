@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {TenantOption} from './system-role-api'
 import type {SystemAuditFields} from './system-api-model'
 
@@ -35,22 +35,8 @@ export interface AccessibleTenantResponse {
     data?: TenantOption[]
 }
 
-function toQueryString(query: TenantListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listTenants(query: TenantListQuery) {
-    const queryString = toQueryString(query)
-    return request<TenantListResponse>({
-        path: `/system/tenant/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<TenantListResponse>(`/system/tenant/list`, query)
 }
 
 export function listAccessibleTenants() {

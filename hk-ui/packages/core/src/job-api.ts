@@ -1,4 +1,5 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import type {SystemAuditFields} from './system-api-model'
 
 export interface JobGroupRow {
     id?: number
@@ -10,7 +11,7 @@ export interface JobGroupRow {
     updateTime?: string
 }
 
-export interface JobInfoRow {
+export interface JobInfoRow extends SystemAuditFields {
     id?: number
     jobGroup: number
     name: string
@@ -96,37 +97,15 @@ interface DataResponse<T> {
     data: T
 }
 
-function queryString(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
-function formBody(payload: Record<string, unknown>) {
-    const body = new URLSearchParams()
-    Object.entries(payload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-            body.set(key, String(value))
-        }
-    })
-    return body
-}
-
 export function listJobGroups(query: JobGroupListQuery = {pageNum: 1, pageSize: 10}) {
-    const params = queryString({...query, offset: (query.pageNum - 1) * query.pageSize, pagesize: query.pageSize})
-    return request<ListResponse<JobGroupRow>>({path: `/job/jobgroup/list?${params}`})
+    return queryRequest<ListResponse<JobGroupRow>>(`/job/jobgroup/list`, {...query, offset: (query.pageNum - 1) * query.pageSize, pagesize: query.pageSize})
 }
 
 export function saveJobGroup(payload: JobGroupRow) {
     return request<DataResponse<unknown>>({
         path: `/job/jobgroup/${payload.id ? 'update' : 'insert'}`,
         method: 'POST',
-        body: formBody(payload as unknown as Record<string, unknown>),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'}
+        body: JSON.stringify(payload)
     })
 }
 
@@ -135,16 +114,14 @@ export function deleteJobGroup(id: number) {
 }
 
 export function listJobs(query: JobListQuery) {
-    const params = queryString({...query, offset: (query.pageNum - 1) * query.pageSize, pagesize: query.pageSize})
-    return request<ListResponse<JobInfoRow>>({path: `/job/jobinfo/list?${params}`})
+    return queryRequest<ListResponse<JobInfoRow>>(`/job/jobinfo/list`, {...query, offset: (query.pageNum - 1) * query.pageSize, pagesize: query.pageSize})
 }
 
 export function saveJob(payload: JobInfoRow) {
     return request<DataResponse<unknown>>({
         path: `/job/jobinfo/${payload.id ? 'update' : 'insert'}`,
         method: 'POST',
-        body: formBody(payload as unknown as Record<string, unknown>),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'}
+        body: JSON.stringify(payload)
     })
 }
 
@@ -160,8 +137,7 @@ export function triggerJob(id: number, executorParam = '', addressList = '') {
 }
 
 export function listJobLogs(query: JobLogQuery) {
-    const params = queryString({...query, offset: (query.pageNum - 1) * query.pageSize, pagesize: query.pageSize})
-    return request<ListResponse<JobLogRow>>({path: `/job/joblog/list?${params}`})
+    return queryRequest<ListResponse<JobLogRow>>(`/job/joblog/list`, {...query, offset: (query.pageNum - 1) * query.pageSize, pagesize: query.pageSize})
 }
 
 export function killJobLog(id: number) {

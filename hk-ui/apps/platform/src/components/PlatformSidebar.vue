@@ -4,7 +4,6 @@ import type {FavoritePage, PermissionMenu, PermissionPage, PermissionSystem} fro
 import {SidebarCollapseButton, SidebarMenuTree, usePermissionSidebarTree} from '@hk/ui'
 import PlatformIcon from './PlatformIcon.vue'
 import PlatformFavorites from './PlatformFavorites.vue'
-import PlatformPageSearch from './PlatformPageSearch.vue'
 import type {PlatformPageSearchItem} from '../composables/usePlatformPageSearch'
 import {getNavigationFavorites} from '../../../shared/pageNavigationResources'
 
@@ -39,6 +38,8 @@ function selectSearchResult(item: PlatformPageSearchItem) {
   emit('selectPage', item.menu, item.page)
 }
 
+defineExpose({selectSearchResult})
+
 function emitFavoriteContextmenu(event: MouseEvent, favorite: FavoritePage) {
   emit('favoriteContextmenu', event, favorite)
 }
@@ -67,13 +68,6 @@ function emitPageContextmenu(event: MouseEvent, menu: PermissionMenu, page: Perm
       <p v-else class="platform-sidebar__system-name">{{ selectedSystem?.name || '业务管理平台' }}</p>
       <SidebarCollapseButton v-model:collapsed="collapsed"/>
     </div>
-
-    <PlatformPageSearch
-        :collapsed="collapsed"
-        :menus="menus"
-        :system="selectedSystem"
-        @select="selectSearchResult"
-    />
 
     <nav aria-label="业务菜单" class="platform-sidebar__nav">
       <PlatformFavorites

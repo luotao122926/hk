@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 物料仓库关系管理接口。
@@ -46,11 +47,22 @@ public class ItemWarehouseController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ItemWarehouseDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ItemWarehouseDTO query) {
         startPage();
         List<ItemWarehouseVO> rows = itemWarehouseService.selectItemWarehouseList(query);
         return getDataTable(rows, rows);
+    }
+
+    /**
+     * 查询仓库编码到物料选项集合的映射，不进行分页。
+     *
+     * @param query 关系筛选条件，空对象表示查询全部可访问关系
+     * @return 各仓库关联的物料选项，物料选项值为物料编码
+     */
+    @PostMapping("/warehouseItemMap")
+    public AjaxResult<Map<String, List<LabelValue<String>>>> warehouseItemMap(@RequestBody ItemWarehouseDTO query) {
+        return success(itemWarehouseService.selectWarehouseItemMap(query));
     }
 
     /**

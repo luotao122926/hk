@@ -55,8 +55,8 @@ public class IntegrationApiDefinitionController extends BaseController {
      * @param request 查询条件
      * @return 分页接口配置
      */
-    @GetMapping("/list")
-    public TableDataInfo list(IntegrationApiDefinitionDTO request) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody IntegrationApiDefinitionDTO request) {
         startPage();
         List<IntegrationApiDefinition> list = apiDefinitionService.selectIntegrationApiDefinitionList(request);
         return getDataTable(list, apiDefinitionConvert.toVoList(list));

@@ -39,8 +39,8 @@ public class CustomerController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(CustomerDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody CustomerDTO query) {
         startPage();
         List<CustomerVO> rows = customerService.selectCustomerList(query);
         return getDataTable(rows, rows);

@@ -1,19 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listPosts(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/post/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/post/list`, query);
 }
 export function getPost(postId) {
     return request({

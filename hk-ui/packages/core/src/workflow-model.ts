@@ -1,4 +1,5 @@
 import type {DataType} from './common-enums'
+import type {SystemAuditFields} from './system-api-model'
 import type {ApiDataSourceParam, ColumnDataType} from './system-resource-api'
 
 export type WorkflowApplicationStatus = 'APPROVING' | 'RETURNED' | 'APPROVED' | 'REJECTED'
@@ -16,7 +17,7 @@ export interface WorkflowDefinitionContext {
     extensionService?: string
 }
 
-export interface WorkflowBusinessDefinition extends WorkflowDefinitionContext {
+export interface WorkflowBusinessDefinition extends WorkflowDefinitionContext, SystemAuditFields {
     id: WorkflowId
     extensionService: string
     titleField?: string
@@ -123,7 +124,7 @@ export interface WorkflowProcessModel {
     edges: WorkflowProcessEdge[]
 }
 
-export interface WorkflowProcessVersion {
+export interface WorkflowProcessVersion extends SystemAuditFields {
     id: WorkflowId
     definitionId: WorkflowId
     definitionCode?: string
@@ -178,7 +179,7 @@ export interface WorkflowTaskListItem {
     applicationVersion: number
 }
 
-export interface WorkflowOutboxEvent {
+export interface WorkflowOutboxEvent extends SystemAuditFields {
     id: number
     applicationId: number
     eventId: string

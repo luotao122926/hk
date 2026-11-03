@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {formatDisplayTime, type WorkflowTaskListItem} from '@hk/core'
 import {SystemButton} from '@hk/ui'
 import SystemPagination from '../../../../system/src/components/SystemPagination.vue'
@@ -45,7 +46,7 @@ function statusClass(status: string) {
 </script>
 
 <template>
-  <div class="workflow-panel workflow-standard-results system-standard-results-panel">
+  <div v-system-list-loading="loading" class="workflow-panel workflow-standard-results system-standard-results-panel">
     <div aria-label="任务类型" class="workflow-tabs workflow-task-tabs" role="tablist">
       <button :aria-selected="mode === 'todo'" :class="{active: mode === 'todo'}" role="tab" type="button"
               @click="emit('changeTab', 'todo')">待办

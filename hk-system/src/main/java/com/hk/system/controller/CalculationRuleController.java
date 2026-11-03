@@ -49,8 +49,8 @@ public class CalculationRuleController extends BaseController {
      * @param query 查询条件
      * @return 分页计算规则
      */
-    @GetMapping("/list")
-    public TableDataInfo list(CalculationRuleDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody CalculationRuleDTO query) {
         startPage();
         List<CalculationRule> list = calculationRuleService.selectCalculationRuleList(query);
         List<CalculationRuleVO> voList = calculationRuleService.assembleCalculationRuleVos(list);

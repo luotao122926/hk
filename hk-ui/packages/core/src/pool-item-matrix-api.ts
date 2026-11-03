@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface PoolItemMatrixRow {
     id?: number
@@ -36,16 +36,10 @@ export function createEmptyPoolItemMatrix(): PoolItemMatrixRow {
 }
 
 export function listPoolItemMatrices(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{
+    return queryRequest<{
         rows: PoolItemMatrixRow[];
         total: number
-    }>({path: `/basic-data/poolItemMatrix/list?${params.toString()}`, showError: false})
+    }>(`/basic-data/poolItemMatrix/list`, query, {showError: false})
 }
 
 export function getPoolItemMatrix(id: number) {

@@ -39,8 +39,8 @@ public class ItemSpecificationController extends BaseController {
      * @param query 查询条件
      * @return 分页物料规格
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ItemSpecificationDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ItemSpecificationDTO query) {
         startPage();
         List<ItemSpecificationVO> list = itemSpecificationService.selectItemSpecificationList(query);
         return getDataTable(list, list);

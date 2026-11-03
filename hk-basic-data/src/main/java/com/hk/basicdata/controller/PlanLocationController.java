@@ -43,8 +43,8 @@ public class PlanLocationController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(PlanLocationDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody PlanLocationDTO query) {
         startPage();
         List<PlanLocationVO> rows = planLocationService.selectPlanLocationList(query);
         return getDataTable(rows, rows);

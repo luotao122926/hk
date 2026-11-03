@@ -1,8 +1,10 @@
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue'
+import {vSystemListLoading} from '@hk/ui'
+import {onMounted, ref, shallowRef} from 'vue'
 import {formatDisplayTime, listWorkflowOutbox, retryWorkflowOutbox, showError, type WorkflowOutboxEvent} from '@hk/core'
 import {SystemButton} from '@hk/ui'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import {useWorkflowTableColumns} from '../composables/useWorkflowTableColumns'
 import {useWorkflowEnumOptions} from '../composables/useWorkflowEnumOptions'
@@ -14,21 +16,26 @@ const status = ref('')
 const pageNum = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const loading = shallowRef(false)
 const {visibleColumns, pageAccess} = useWorkflowTableColumns([
   {code: 'eventType', label: '事件类型'},
   {code: 'seq', label: '事件序号'}, {code: 'eventVersion', label: '事件版本'},
   {code: 'targetService', label: '目标服务'}, {code: 'status', label: '投递状态'},
   {code: 'retryCount', label: '重试次数'}, {code: 'lastError', label: '最近错误'},
-  {code: 'deliveredAt', label: '投递完成时间'}, {code: 'createTime', label: '创建时间'}
+  {code: 'deliveredAt', label: '投递完成时间'}
 ])
 
 async function load() {
+  loading.value = true
   try {
     const response = await listWorkflowOutbox({status: status.value, pageNum: pageNum.value, pageSize: pageSize.value})
     rows.value = response.rows || []
     total.value = response.total || 0
   } catch (cause) {
+    loading.value = false
     await showError(cause instanceof Error ? cause.message : '事件加载失败')
+  } finally {
+    loading.value = false
   }
 }
 
@@ -60,7 +67,7 @@ onMounted(load)
         <SystemButton variant="ghost" @click="status = ''; pageNum = 1; load()">重置</SystemButton>
       </div>
     </div>
-    <div class="workflow-panel workflow-standard-results system-standard-results-panel">
+    <div v-system-list-loading="loading" class="workflow-panel workflow-standard-results system-standard-results-panel">
       <div class="workflow-table-wrap">
         <table v-if="pageAccess?.loaded" class="workflow-table">
           <thead>
@@ -69,6 +76,7 @@ onMounted(load)
                 column.label
               }}
             </th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -85,8 +93,8 @@ onMounted(load)
               <td v-else-if="column.code === 'retryCount'">{{ row.retryCount }}</td>
               <td v-else-if="column.code === 'lastError'">{{ row.lastError || '-' }}</td>
               <td v-else-if="column.code === 'deliveredAt'">{{ formatDisplayTime(row.deliveredAt) || '-' }}</td>
-              <td v-else-if="column.code === 'createTime'">{{ formatDisplayTime(row.createTime) || '-' }}</td>
             </template>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="workflow-table-actions">
               <SystemButton v-if="row.status !== 'COMPLETED'" variant="danger" @click="retry(row)">重投</SystemButton>
             </td>

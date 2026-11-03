@@ -42,8 +42,8 @@ public class MessageController extends BaseController {
      * @param query 查询条件
      * @return 分页消息列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(MessageOutboxQueryDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody MessageOutboxQueryDTO query) {
         startPage();
         List<MessageOutbox> list = messageService.selectOutboxList(query);
         List<MessageOutboxVO> voList = outboxConvert.toVoList(list);

@@ -64,8 +64,8 @@ public class WorkflowProcessDesignController extends BaseController {
      * @param query 流程版本查询条件
      * @return 流程版本分页列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(WorkflowProcessVersionQueryDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody WorkflowProcessVersionQueryDTO query) {
         startPage();
         List<WorkflowProcessVersionVO> list = processVersionService.selectList(query);
         return getDataTable(list);

@@ -35,9 +35,6 @@ public class WipInventoryServiceImpl extends BaseServiceImpl<WipInventoryMapper,
     @Resource
     private PlanUnitMapper planUnitMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 对在制库存主查询应用当前页面数据权限。
      *

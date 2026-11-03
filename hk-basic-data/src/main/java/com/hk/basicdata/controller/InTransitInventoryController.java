@@ -35,8 +35,8 @@ public class InTransitInventoryController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(InTransitInventoryDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody InTransitInventoryDTO query) {
         startPage();
         List<InTransitInventoryVO> rows = inTransitInventoryService.selectInTransitInventoryList(query);
         return getDataTable(rows, rows);

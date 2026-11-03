@@ -1,5 +1,5 @@
 import { ApiDataSourceParamSource, DataType } from './common-enums';
-import { request } from './request';
+import { queryRequest, request } from './request';
 import { getAllCommonApiOptions, getCommonApiOptions } from './common-option-api';
 export const COLUMN_DATA_TYPE_OPTIONS = [
     { value: DataType.STRING, label: '字符串' },
@@ -30,7 +30,7 @@ function queryString(query) {
     return value ? `?${value}` : '';
 }
 export function listPages(query) {
-    return request({ path: `/system/page/list${queryString(query)}`, method: 'GET' });
+    return queryRequest(`/system/page/list`, query);
 }
 export async function listPageOptions(query = {}, pageNum = 1) {
     const page = await getCommonApiOptions('/system/page/options', pageNum, query);
@@ -85,7 +85,7 @@ export function deletePage(ids) {
     return request({ path: `/system/page/remove/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE' });
 }
 export function listBtns(query) {
-    return request({ path: `/system/btn/list${queryString(query)}`, method: 'GET' });
+    return queryRequest(`/system/btn/list`, query);
 }
 export async function listBtnOptions() {
     const options = await getAllCommonApiOptions('/system/btn/options', {}, true);
@@ -104,7 +104,7 @@ export function deleteBtn(ids) {
     return request({ path: `/system/btn/remove/${Array.isArray(ids) ? ids.join(',') : ids}`, method: 'DELETE' });
 }
 export function listColumns(query) {
-    return request({ path: `/system/column/list${queryString(query)}`, method: 'GET' });
+    return queryRequest(`/system/column/list`, query);
 }
 export async function listColumnOptions(pageNum = 1) {
     const page = await getCommonApiOptions('/system/column/options', pageNum);

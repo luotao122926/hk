@@ -1,19 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listMessageOutboxes(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/message/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/message/list`, query);
 }
 export function resendMessageOutbox(outboxId) {
     return request({

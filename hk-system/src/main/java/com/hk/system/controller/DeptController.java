@@ -40,8 +40,8 @@ public class DeptController extends BaseController {
     /**
      * 获取部门列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(DeptDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody DeptDTO query) {
         startPage();
         List<Dept> depts = deptService.selectDeptList(query);
         return getDataTable(depts, deptConvert.toVoList(depts));
@@ -53,8 +53,8 @@ public class DeptController extends BaseController {
      * @param query 部门查询条件
      * @return 部门下拉树
      */
-    @GetMapping("/treeselect")
-    public AjaxResult<?> treeselect(DeptDTO query) {
+    @PostMapping("/treeselect")
+    public AjaxResult<?> treeselect(@RequestBody DeptDTO query) {
         return success(deptService.selectDeptTreeList(query));
     }
 
@@ -65,8 +65,8 @@ public class DeptController extends BaseController {
      * @param pageNum 页码
      * @return 部门下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(DeptDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody DeptDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Dept> list = deptService.selectDeptList(query);
         return success(getLabelValuePage(list, currentPage,

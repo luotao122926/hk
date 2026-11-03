@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {computed, onMounted} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
@@ -146,7 +147,7 @@ onMounted(fetchAll)
         </div>
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
         <div class="table-head">
           <div>
             <p class="hk-eyebrow">已分配</p>
@@ -220,7 +221,7 @@ onMounted(fetchAll)
         />
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
         <div class="table-head">
           <div>
             <p class="hk-eyebrow">待分配</p>

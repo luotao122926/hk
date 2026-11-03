@@ -1,20 +1,7 @@
-import { request } from './request';
+import { queryRequest, request } from './request';
 import { getAllCommonApiOptions } from './common-option-api';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
 export function listSystemModules(query = {}) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/system/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/system/list`, query);
 }
 export function getSystemModule(systemId) {
     return request({

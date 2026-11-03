@@ -30,8 +30,8 @@ public class OperLogController extends BaseController {
     @Resource
     private OperLogConvert operLogConvert;
 
-    @GetMapping("/list")
-    public TableDataInfo list(OperLogDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody OperLogDTO query) {
         startPage();
         List<OperLogVO> list = operLogService.selectOperLogList(query);
         return getDataTable(list, list);

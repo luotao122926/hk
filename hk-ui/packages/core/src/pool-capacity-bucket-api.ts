@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取池产能桶选项，选项值为时桶标识。 */
+export function listPoolCapacityBucketLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<number>('/basic-data/poolCapacityBucket/labelValueOptions', pageNum)
+}
 
 export interface PoolCapacityBucketRow {
     id?: number
@@ -31,16 +37,10 @@ export function createEmptyPoolCapacityBucket(): PoolCapacityBucketRow {
 }
 
 export function listPoolCapacityBuckets(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{
+    return queryRequest<{
         rows: PoolCapacityBucketRow[];
         total: number
-    }>({path: `/basic-data/poolCapacityBucket/list?${params.toString()}`, showError: false})
+    }>(`/basic-data/poolCapacityBucket/list`, query, {showError: false})
 }
 
 export function getPoolCapacityBucket(id: number) {

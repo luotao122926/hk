@@ -1,5 +1,5 @@
 import {runtimeEnv} from '@hk/config/runtime'
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {
     ApprovalRuleDescriptor,
     WorkflowApplicationDetail,
@@ -37,7 +37,7 @@ const queryString = (values: Record<string, unknown>) => {
 }
 
 export const listWorkflowDefinitions = (query: Record<string, unknown> = {}) =>
-    request<TableResult<WorkflowBusinessDefinition>>({path: `${root}/business-definition/list?${queryString(query)}`})
+    queryRequest<TableResult<WorkflowBusinessDefinition>>(`${root}/business-definition/list`, query)
 export const createWorkflowDefinition = (body: Partial<WorkflowBusinessDefinition>) =>
     request<AjaxResult<unknown>>({path: `${root}/business-definition`, method: 'POST', body: JSON.stringify(body)})
 export const updateWorkflowDefinition = (body: Partial<WorkflowBusinessDefinition>) =>
@@ -50,7 +50,7 @@ export const changeWorkflowDefinitionStatus = (row: WorkflowBusinessDefinition, 
 export const listWorkflowProcessVersions = (definitionId?: WorkflowId, definitionCode?: string) =>
     request<AjaxResult<WorkflowProcessVersion[]>>({path: `${root}/process-design/versions?${queryString(definitionCode ? {definitionCode} : {definitionId})}`})
 export const listWorkflowProcesses = (query: Record<string, unknown> = {}) =>
-    request<TableResult<WorkflowProcessVersion>>({path: `${root}/process-design/list?${queryString(query)}`})
+    queryRequest<TableResult<WorkflowProcessVersion>>(`${root}/process-design/list`, query)
 export const listPublishedWorkflowProcessVersions = () =>
     request<AjaxResult<WorkflowProcessVersion[]>>({path: `${root}/process-design/published`})
 export const saveWorkflowProcessDraft = (body: Record<string, unknown>) =>
@@ -76,14 +76,14 @@ export const publishWorkflowDesign = (body: Record<string, unknown>) =>
     request<AjaxResult<unknown>>({path: `${root}/process-design/publish`, method: 'POST', body: JSON.stringify(body)})
 
 export const listMyWorkflowApplications = (query: Record<string, unknown> = {}) =>
-    request<TableResult<WorkflowApplicationListItem>>({path: `${root}/application/my/list?${queryString(query)}`})
+    queryRequest<TableResult<WorkflowApplicationListItem>>(`${root}/application/my/list`, query)
 export const getWorkflowApplicationDetail = (applicationId: string, taskId?: string) =>
     request<AjaxResult<WorkflowApplicationDetail>>({path: `${root}/application/${applicationId}/detail${taskId ? `?${queryString({taskId})}` : ''}`})
 export const listWorkflowTasks = (type: 'todo' | 'done', query: Record<string, unknown> = {}) =>
-    request<TableResult<WorkflowTaskListItem>>({path: `${root}/task/${type}?${queryString(query)}`})
+    queryRequest<TableResult<WorkflowTaskListItem>>(`${root}/task/${type}`, query)
 export const executeWorkflowTaskAction = (body: Record<string, unknown>) =>
     request<AjaxResult<unknown>>({path: `${root}/task/action`, method: 'POST', body: JSON.stringify(body)})
 export const listWorkflowOutbox = (query: Record<string, unknown> = {}) =>
-    request<TableResult<WorkflowOutboxEvent>>({path: `${root}/outbox/list?${queryString(query)}`})
+    queryRequest<TableResult<WorkflowOutboxEvent>>(`${root}/outbox/list`, query)
 export const retryWorkflowOutbox = (id: number) =>
     request<AjaxResult<unknown>>({path: `${root}/outbox/${id}/retry`, method: 'PUT'})

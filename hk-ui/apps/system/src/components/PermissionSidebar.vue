@@ -8,11 +8,11 @@ import {permissionPageLocation, usePermissionNavigation} from '../composables/us
 import SystemFavoritePages from './SystemFavoritePages.vue'
 import SystemPageContextMenu from './SystemPageContextMenu.vue'
 import {useSystemFavorites} from '../composables/useSystemFavorites'
-import SystemPageSearch from './SystemPageSearch.vue'
 import type {SystemPageSearchItem} from '../composables/useSystemPageSearch'
 import {getNavigationFavorites} from '../../../shared/pageNavigationResources'
 
-const {menus, selectedSystem, isActive, load} = usePermissionNavigation()
+const props = defineProps<{navigation: ReturnType<typeof usePermissionNavigation>}>()
+const {menus, selectedSystem, isActive, load} = props.navigation
 const router = useRouter()
 const collapsed = defineModel<boolean>('collapsed', {default: false})
 const {
@@ -106,6 +106,8 @@ const visibleFavorites = computed(() => getNavigationFavorites(favorites.value, 
     String(item.systemId) === String(selectedSystem.value?.systemId)
 ))
 
+defineExpose({selectSearchResult})
+
 onMounted(() => {
   void Promise.allSettled([load(), loadFavorites()])
 })
@@ -124,13 +126,6 @@ onBeforeUnmount(() => {
       <p v-else class="permission-sidebar__system-name">{{ selectedSystem?.name || '系统管理' }}</p>
       <SidebarCollapseButton v-model:collapsed="collapsed"/>
     </div>
-
-    <SystemPageSearch
-        :collapsed="collapsed"
-        :menus="menus"
-        :system="selectedSystem"
-        @select="selectSearchResult"
-    />
 
     <nav aria-label="系统菜单" class="permission-sidebar__nav">
       <SystemFavoritePages

@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface LoginInfoListQuery extends Record<string, unknown> {
@@ -34,23 +34,8 @@ export interface LoginInfoListResponse {
     rows: LoginInfoRow[]
 }
 
-function toQueryString(query: LoginInfoListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            const text = String(value)
-            params.set(key, /Time(?:Start|End)?$/.test(key) ? text.replace('T', ' ') : text)
-        }
-    })
-    return params.toString()
-}
-
 export function listLoginInfos(query: LoginInfoListQuery) {
-    const queryString = toQueryString(query)
-    return request<LoginInfoListResponse>({
-        path: `/system/loginInfo/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<LoginInfoListResponse>(`/system/loginInfo/list`, query)
 }
 
 export function deleteLoginInfo(infoId: string | number) {

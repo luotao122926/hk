@@ -47,9 +47,6 @@ public class SupplyMethodServiceImpl extends BaseServiceImpl<SupplyMethodMapper,
     @Resource
     private BomMapper bomMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 查询应用当前页面数据权限的主数据。
      *

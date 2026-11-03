@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface WipInventoryRow {
     id?: number
@@ -38,15 +38,7 @@ export function createEmptyWipInventory(): WipInventoryRow {
 }
 
 export function listWipInventories(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: WipInventoryRow[]; total: number }>({
-        path: `/basic-data/wipInventory/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: WipInventoryRow[]; total: number }>(`/basic-data/wipInventory/list`, query, {showError: false})
 }
 
 export function getWipInventory(id: number) {

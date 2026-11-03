@@ -39,9 +39,6 @@ public class PlanParameterServiceImpl extends BaseServiceImpl<PlanParameterMappe
     @Resource
     private PlanUnitMapper planUnitMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 对计划参数主查询应用当前页面数据权限。
      *

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import WorkspaceAppearanceMenu from './WorkspaceAppearanceMenu.vue'
 import WorkspaceUserMenu from './WorkspaceUserMenu.vue'
+import WorkspacePageSearch from './WorkspacePageSearch.vue'
+import type {PermissionMenu, PermissionSystem} from '@hk/core'
+import type {PermissionSidebarSearchItem} from './permission-sidebar'
 
 const props = defineProps<{
   title: string
@@ -8,10 +11,13 @@ const props = defineProps<{
   userAvatar?: string
   userLabel?: string
   userHref?: string
+  searchSystem?: PermissionSystem
+  searchMenus?: PermissionMenu[]
 }>()
 
 const emit = defineEmits<{
   logout: []
+  selectPage: [item: PermissionSidebarSearchItem]
 }>()
 </script>
 
@@ -22,6 +28,8 @@ const emit = defineEmits<{
       <header class="hk-workspace-header">
         <h1>{{ title }}</h1>
         <div class="hk-workspace-header__actions">
+          <WorkspacePageSearch v-if="searchMenus" :menus="searchMenus" :system="searchSystem"
+                               @select="emit('selectPage', $event)"/>
           <slot name="header-actions"/>
           <WorkspaceAppearanceMenu :user-id="props.userId"/>
           <WorkspaceUserMenu

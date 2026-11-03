@@ -33,9 +33,6 @@ public class DemandServiceImpl extends BaseServiceImpl<DemandMapper, Demand, Dem
     @Resource
     private DemandConvert demandConvert;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 查询受当前页面数据权限管控的主数据。
      *

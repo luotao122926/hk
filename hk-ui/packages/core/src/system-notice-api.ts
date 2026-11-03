@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface NoticeListQuery {
@@ -64,11 +64,7 @@ function toQueryString(query: NoticeListQuery) {
 }
 
 export function listNotices(query: NoticeListQuery) {
-    const queryString = toQueryString(query)
-    return request<NoticeListResponse>({
-        path: `/system/notice/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<NoticeListResponse>(`/system/notice/list`, query)
 }
 
 export function getNotice(noticeId: string | number) {

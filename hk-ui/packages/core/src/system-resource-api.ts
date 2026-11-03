@@ -1,5 +1,5 @@
 import {ApiDataSourceParamSource, DataType} from './common-enums'
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 import {getAllCommonApiOptions, getCommonApiOptions, type LabelValue} from './common-option-api'
 
@@ -117,7 +117,7 @@ function queryString(query: Record<string, unknown>) {
 }
 
 export function listPages(query: Record<string, unknown>) {
-    return request<ResourceListResponse<PageRow>>({path: `/system/page/list${queryString(query)}`, method: 'GET'})
+    return queryRequest<ResourceListResponse<PageRow>>(`/system/page/list`, query)
 }
 
 export async function listPageOptions(query: Record<string, unknown> = {}, pageNum = 1) {
@@ -180,7 +180,7 @@ export function deletePage(ids: string | number | Array<string | number>) {
 }
 
 export function listBtns(query: Record<string, unknown>) {
-    return request<ResourceListResponse<BtnRow>>({path: `/system/btn/list${queryString(query)}`, method: 'GET'})
+    return queryRequest<ResourceListResponse<BtnRow>>(`/system/btn/list`, query)
 }
 
 export async function listBtnOptions() {
@@ -205,7 +205,7 @@ export function deleteBtn(ids: string | number | Array<string | number>) {
 }
 
 export function listColumns(query: Record<string, unknown>) {
-    return request<ResourceListResponse<ColumnRow>>({path: `/system/column/list${queryString(query)}`, method: 'GET'})
+    return queryRequest<ResourceListResponse<ColumnRow>>(`/system/column/list`, query)
 }
 
 export async function listColumnOptions(pageNum = 1) {

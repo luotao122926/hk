@@ -1,18 +1,11 @@
-import { request } from './request';
-function buildProductFamilyQuery(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
+import { queryRequest, request } from './request';
+import { getCommonApiOptions } from './common-option-api';
+/** 分页获取产品组名称选项，沿用后端字符串形式的产品组标识。 */
+export function listProductFamilyLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions('/basic-data/productFamily/labelValueOptions', pageNum);
 }
 export function listProductFamilies(query) {
-    const queryString = buildProductFamilyQuery(query);
-    return request({
-        path: `/basic-data/productFamily/list${queryString ? `?${queryString}` : ''}`
-    });
+    return queryRequest(`/basic-data/productFamily/list`, query);
 }
 export function getProductFamily(id) {
     return request({ path: `/basic-data/productFamily/getInfo/${id}` });

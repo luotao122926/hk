@@ -101,8 +101,8 @@ public class UserController extends BaseController {
     /**
      * 获取用户列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(UserDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody UserDTO query) {
         startPage();
         List<UserVO> list = userService.selectUserList(query);
         for (UserVO view : list) {
@@ -118,8 +118,8 @@ public class UserController extends BaseController {
      * @param pageNum 页码
      * @return 用户下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(UserDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody UserDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<UserVO> list = userService.selectUserList(query);
         return success(getLabelValuePage(list, currentPage, item ->
@@ -419,8 +419,8 @@ public class UserController extends BaseController {
     /**
      * 获取部门树列表
      */
-    @GetMapping("/deptTree")
-    public AjaxResult<?> deptTree(DeptDTO query) {
+    @PostMapping("/deptTree")
+    public AjaxResult<?> deptTree(@RequestBody DeptDTO query) {
         return success(deptService.selectDeptTreeList(query));
     }
 }

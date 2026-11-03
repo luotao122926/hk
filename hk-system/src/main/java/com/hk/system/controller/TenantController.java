@@ -46,8 +46,8 @@ public class TenantController extends BaseController {
      * @param query 查询条件
      * @return 分页租户列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(TenantDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody TenantDTO query) {
         startPage();
         List<Tenant> list = tenantService.selectTenantList(query);
         return getDataTable(list);
@@ -60,8 +60,8 @@ public class TenantController extends BaseController {
      * @param pageNum 页码
      * @return 租户下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(TenantDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody TenantDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Tenant> list = tenantService.selectTenantList(query);
         return success(getLabelValuePage(list, currentPage, item ->

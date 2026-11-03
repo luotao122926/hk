@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface SupplyMethodRow {
     id?: number
@@ -56,15 +56,7 @@ export function createEmptySupplyMethod(): SupplyMethodRow {
 }
 
 export function listSupplyMethods(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: SupplyMethodRow[]; total: number }>({
-        path: `/basic-data/supplyMethod/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: SupplyMethodRow[]; total: number }>(`/basic-data/supplyMethod/list`, query, {showError: false})
 }
 
 export function getSupplyMethod(id: number) {

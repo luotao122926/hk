@@ -49,9 +49,9 @@ public class JobGroupController extends BaseController {
         return AjaxResult.ok("/hk/job/");
     }
 
-    @RequestMapping({"/pageList", "/list"})
+    @PostMapping({"/pageList", "/list"})
     @ResponseBody
-    public TableDataInfo pageList(JobGroupDTO query) {
+    public TableDataInfo pageList(@RequestBody JobGroupDTO query) {
 
         // page query
         List<JobGroupVO> list = jobGroupMapper.pageList(query);
@@ -78,9 +78,9 @@ public class JobGroupController extends BaseController {
                 item -> new LabelValue<>(item.getName(), item.getId())));
     }
 
-    @RequestMapping("/insert")
+    @PostMapping("/insert")
     @ResponseBody
-    public AjaxResult<String> insert(JobGroupDTO request) {
+    public AjaxResult<String> insert(@RequestBody JobGroupDTO request) {
         JobGroup jobGroup = jobGroupConvert.toEntity(request);
 
         // valid appname
@@ -134,9 +134,9 @@ public class JobGroupController extends BaseController {
         return (ret > 0) ? AjaxResult.ok() : AjaxResult.fail();
     }
 
-    @RequestMapping("/update")
+    @PostMapping("/update")
     @ResponseBody
-    public AjaxResult<String> update(JobGroupDTO request) {
+    public AjaxResult<String> update(@RequestBody JobGroupDTO request) {
         JobGroup jobGroup = jobGroupConvert.toEntity(request);
         if (jobGroup.getId() == null || jobGroup.getId() < 1) {
             return AjaxResult.fail(I18nUtil.getString("system_opt_error"));

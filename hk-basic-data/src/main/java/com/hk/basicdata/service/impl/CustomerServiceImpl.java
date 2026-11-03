@@ -32,9 +32,6 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
     @Resource
     private CustomerConvert customerConvert;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 查询受当前页面数据权限管控的主数据。
      *

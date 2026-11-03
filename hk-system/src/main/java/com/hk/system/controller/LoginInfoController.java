@@ -38,8 +38,8 @@ public class LoginInfoController extends BaseController {
      * @param query 登录日志查询条件
      * @return 登录日志分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(LoginInfoDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody LoginInfoDTO query) {
         startPage();
         List<LoginInfoVO> list = loginInfoService.selectLoginInfoList(query);
         return getDataTable(list);

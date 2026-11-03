@@ -1,19 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listMenus(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/menu/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/menu/list`, query);
 }
 export function getMenu(menuId) {
     return request({
@@ -22,11 +9,7 @@ export function getMenu(menuId) {
     });
 }
 export function getMenuTreeSelect(query = {}) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/menu/treeselect${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/menu/treeselect`, query);
 }
 export function getMenuPageTree(menuId) {
     const queryString = menuId ? new URLSearchParams({ menuId: String(menuId) }).toString() : '';

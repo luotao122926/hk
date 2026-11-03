@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted, ref} from 'vue'
-import {formatDisplayTime, type ItemRow, listItemOptions, showNotice} from '@hk/core'
+import {type ItemRow, listItemOptions, showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import ItemSpecificationFormDialog from '../components/ItemSpecificationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -68,7 +70,7 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="specification-results hk-panel basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="specification-results hk-panel basic-data-results system-standard-results-panel">
       <div class="specification-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="specification-table">
           <thead>
@@ -78,7 +80,7 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
             <th data-column-code="specification">规格</th>
             <th data-column-code="specificationData">规格数据</th>
             <th data-column-code="status">状态</th>
-            <th data-column-code="createTime">创建时间</th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="specification-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -90,7 +92,7 @@ onMounted(() => Promise.all([fetchRows(), fetchItemOptions()]))
             <td>{{ row.specificationData || '-' }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="specification-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
-            <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="system-table-operation-cell">
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted} from 'vue'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import ProductFamilyFormDialog from '../components/ProductFamilyFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -59,7 +61,7 @@ onMounted(fetchProductFamilies)
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="product-family-results hk-panel basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="product-family-results hk-panel basic-data-results system-standard-results-panel">
       <div class="product-family-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="product-family-table">
           <thead>
@@ -68,7 +70,7 @@ onMounted(fetchProductFamilies)
             <th data-column-code="productFamilyName">产品组名称</th>
             <th data-column-code="aggLevel">聚合层级</th>
             <th data-column-code="status">状态</th>
-            <th data-column-code="createTime">创建时间</th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="product-family-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -79,7 +81,7 @@ onMounted(fetchProductFamilies)
             <td>{{ row.aggLevel }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="product-family-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
-            <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="system-table-operation-cell">
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑

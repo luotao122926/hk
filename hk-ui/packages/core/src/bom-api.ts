@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface BomRow {
     id?: number
@@ -40,19 +40,8 @@ interface BomDetailResponse {
     data: BomRow
 }
 
-function buildQuery(query: BomQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listBoms(query: BomQuery) {
-    const queryString = buildQuery(query)
-    return request<BomListResponse>({path: `/basic-data/bom/list${queryString ? `?${queryString}` : ''}`})
+    return queryRequest<BomListResponse>(`/basic-data/bom/list`, query)
 }
 
 export function getBom(id: string | number) {

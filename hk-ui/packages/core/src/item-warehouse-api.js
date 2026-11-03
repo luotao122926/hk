@@ -1,17 +1,16 @@
-import { request } from './request';
+import { queryRequest, request } from './request';
+/** 按关系条件获取完整仓库物料映射，空条件获取全部可访问关系。 */
+export function getWarehouseItemMap(query = {}) {
+    return request({
+        path: '/basic-data/itemWarehouse/warehouseItemMap',
+        method: 'POST', body: JSON.stringify(query)
+    });
+}
 export function createEmptyItemWarehouse() {
     return { itemCode: '', warehouseCode: '', status: '0', remark: '' };
 }
 export function listItemWarehouses(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return request({
-        path: `/basic-data/itemWarehouse/list?${params.toString()}`, showError: false
-    });
+    return queryRequest(`/basic-data/itemWarehouse/list`, query, { showError: false });
 }
 export function getItemWarehouse(id) {
     return request({
