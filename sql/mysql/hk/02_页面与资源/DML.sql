@@ -25647,3 +25647,18 @@ WHERE (p.component = 'hk-basic-data/warehouses/index' AND c.column_code = 'orgCo
        AND c.column_code IN ('materialCode', 'parentMaterialCode'))
    OR (p.component = 'hk-basic-data/item-substitutes/index'
        AND c.column_code IN ('primaryItemCode', 'substituteItemCode'));
+
+-- 2026-11-03：事件投递标准查询及枚举数据源修正
+UPDATE sys_column c JOIN sys_page p ON p.id=c.page_id
+SET c.data_type=CASE WHEN c.column_code IN ('eventType','status') THEN 'ENUM' ELSE c.data_type END,
+    c.data_source=CASE c.column_code WHEN 'eventType' THEN 'WorkflowEventType'
+        WHEN 'status' THEN 'WorkflowOutboxStatus' ELSE c.data_source END,
+    c.order_num=CASE c.column_code WHEN 'eventType' THEN 1 WHEN 'status' THEN 2 WHEN 'targetService' THEN 3 ELSE c.order_num END,
+    c.status=CASE WHEN c.column_code IN ('lastError','eventVersion') THEN '1' ELSE c.status END,
+    c.update_by='system',c.update_time=NOW()
+WHERE p.component='hk-workflow/outbox/index'
+  AND c.column_code IN ('eventType','status','targetService','lastError','eventVersion');
+INSERT INTO sys_btn (page_id,page_name,btn_name,order_num,status,create_by,create_time)
+SELECT p.id,p.page_name,'重投',2,'0','system',NOW() FROM sys_page p
+WHERE p.component='hk-workflow/outbox/index'
+  AND NOT EXISTS (SELECT 1 FROM sys_btn b WHERE b.page_id=p.id AND b.btn_name='重投');
