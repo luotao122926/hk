@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest} from './request'
 
 export interface ImportLogRow {
     id: number | string
@@ -30,14 +30,5 @@ export interface ImportLogListQuery extends Record<string, unknown> {
 }
 
 export function listImportLogs(query: ImportLogListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return request<{rows: ImportLogRow[], total: number}>({
-        path: `/system/importLog/list?${params.toString()}`,
-        method: 'GET'
-    })
+    return queryRequest<{rows: ImportLogRow[], total: number}>(`/system/importLog/list`, query)
 }

@@ -4,6 +4,7 @@
 - `hk-api-*` 或 Feign 契约模块只承载远程接口、DTO、VO 和必要的独立响应模型，不放置持久化实体或 Convert。
 - Feign 对象入参使用 DTO，对象返回使用 VO 或专用响应模型；基础类型和集合可直接返回。Feign 接口内部不得执行 Entity、DTO、VO
   转换。
+- Feign 对象查询使用 POST＋`@RequestBody`，与服务端 JSON 契约保持一致，不使用 GET＋`@SpringQueryMap` 传输对象；标量、路径参数查询可使用 GET。
 - 新增 Feign 方法前必须检索目标服务已有远程契约。同一业务领域、同一目标服务且权限边界一致的方法，应合并到已有契约；不得因单个方法创建
   `RemoteXxxService` 平行接口。
 - DTO、VO 不得引用或嵌套数据库实体；关联对象使用对应 DTO、VO 或中立契约模型。

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, onMounted, shallowRef, toRef, watch} from 'vue'
+import {computed, onMounted, shallowRef, toRef, useTemplateRef, watch} from 'vue'
 import {
   type FavoritePage,
   type FavoritePageContext,
@@ -29,6 +29,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ logout: [] }>()
 const navigation = usePlatformNavigation(toRef(props, 'permissionResource'))
+const sidebar = useTemplateRef<InstanceType<typeof PlatformSidebar>>('sidebar')
 const tenantContext = useTenantContext()
 const favorites = usePlatformFavorites()
 const history = usePlatformHistoryTabs()
@@ -209,10 +210,14 @@ onMounted(() => {
       :user-href="systemProfileHref"
       :user-id="profile?.id"
       :user-label="profile?.nickName || profile?.userName || '用户'"
+      :search-menus="navigation.menus.value"
+      :search-system="navigation.selectedSystem.value"
+      @select-page="sidebar?.selectSearchResult($event)"
       @logout="emit('logout')"
   >
     <template #sidebar>
       <PlatformSidebar
+          ref="sidebar"
           v-model:collapsed="sidebarCollapsed"
           :favorites="favorites.favorites.value"
           :favorites-loading="favorites.loading.value"

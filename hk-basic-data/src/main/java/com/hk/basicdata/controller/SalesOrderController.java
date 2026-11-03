@@ -1,5 +1,7 @@
 package com.hk.basicdata.controller;
 
+import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -34,11 +36,26 @@ public class SalesOrderController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(SalesOrderDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody SalesOrderDTO query) {
         startPage();
         List<SalesOrderVO> rows = salesOrderService.selectSalesOrderList(query);
         return getDataTable(rows, rows);
+    }
+
+    /**
+     * 分页查询销售订单行选项，选项值为订单行编号。
+     *
+     * @param pageNum 页码
+     * @return 每页十条的客户名称与订单行编号选项
+     */
+    @GetMapping("/labelValueOptions")
+    public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<SalesOrderVO> rows = salesOrderService.selectSalesOrderList(new SalesOrderDTO());
+        return success(getLabelValuePage(rows, currentPage,
+                row -> new LabelValue<>(row.getCustomerName() + "（" + row.getOrderLineId() + "）",
+                        row.getOrderLineId())));
     }
 
     /**

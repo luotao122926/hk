@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取资源名称与编码选项，选项值为资源编码。 */
+export function listResourceLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/resource/labelValueOptions', pageNum)
+}
 
 export interface ResourceRow {
     id?: number
@@ -21,15 +27,7 @@ export function createEmptyResource(): ResourceRow {
 }
 
 export function listResources(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: ResourceRow[]; total: number }>({
-        path: `/basic-data/resource/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: ResourceRow[]; total: number }>(`/basic-data/resource/list`, query, {showError: false})
 }
 
 export function getResource(id: number) {

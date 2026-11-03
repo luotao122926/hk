@@ -5,6 +5,8 @@ import com.hk.basicdata.domain.Warehouse;
 import com.hk.basicdata.domain.dto.WarehouseDTO;
 import com.hk.basicdata.domain.vo.WarehouseVO;
 import com.hk.basicdata.service.IWarehouseService;
+import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -39,11 +41,26 @@ public class WarehouseController extends BaseController {
      * @param query 查询条件
      * @return 分页仓库信息
      */
-    @GetMapping("/list")
-    public TableDataInfo list(WarehouseDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody WarehouseDTO query) {
         startPage();
         List<WarehouseVO> list = warehouseService.selectWarehouseList(query);
         return getDataTable(list, list);
+    }
+
+    /**
+     * 分页查询仓库选项，选项值为仓库编码。
+     *
+     * @param pageNum 页码
+     * @return 每页十条的仓库名称与编码选项
+     */
+    @GetMapping("/labelValueOptions")
+    public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<WarehouseVO> rows = warehouseService.selectWarehouseList(new WarehouseDTO());
+        return success(getLabelValuePage(rows, currentPage,
+                row -> new LabelValue<>(row.getWarehouseName() + "（" + row.getWarehouseCode() + "）",
+                        row.getWarehouseCode())));
     }
 
     /**

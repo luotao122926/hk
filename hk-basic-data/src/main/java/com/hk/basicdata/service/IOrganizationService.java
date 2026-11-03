@@ -24,6 +24,14 @@ public interface IOrganizationService extends IService<Organization> {
     List<OrganizationVO> selectOrganizationList(OrganizationDTO query);
 
     /**
+     * 按查询条件及当前页面权限返回组织层级树，不分页。
+     *
+     * @param query 查询条件
+     * @return 组织树，未返回父节点的组织作为根节点
+     */
+    List<OrganizationVO> selectOrganizationTree(OrganizationDTO query);
+
+    /**
      * 查询全部可选组织。
      *
      * @return 组织信息列表

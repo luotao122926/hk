@@ -35,9 +35,6 @@ public class InTransitInventoryServiceImpl extends BaseServiceImpl<InTransitInve
     @Resource
     private PlanUnitMapper planUnitMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 对在途库存主查询应用当前页面数据权限。
      *

@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface ItemSubstituteRow {
     id?: number
@@ -43,21 +43,8 @@ interface ItemSubstituteDetailResponse {
     data: ItemSubstituteRow
 }
 
-function buildQuery(query: ItemSubstituteQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listItemSubstitutes(query: ItemSubstituteQuery) {
-    const queryString = buildQuery(query)
-    return request<ItemSubstituteListResponse>({
-        path: `/basic-data/itemSubstitute/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<ItemSubstituteListResponse>(`/basic-data/itemSubstitute/list`, query)
 }
 
 export function getItemSubstitute(id: string | number) {

@@ -1,16 +1,6 @@
-import { request } from './request';
-function buildQuery(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listTools(query) {
-    const queryString = buildQuery(query);
-    return request({ path: `/basic-data/tool/list${queryString ? `?${queryString}` : ''}` });
+    return queryRequest(`/basic-data/tool/list`, query);
 }
 export function getTool(id) {
     return request({ path: `/basic-data/tool/getInfo/${id}` });

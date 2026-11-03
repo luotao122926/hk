@@ -34,8 +34,8 @@ public class SystemController extends BaseController {
     @Resource
     private SystemConvert systemConvert;
 
-    @GetMapping("/list")
-    public TableDataInfo list(SystemDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody SystemDTO query) {
         startPage();
         List<System> list = systemService.selectSystemList(query);
         return getDataTable(list, systemConvert.toVoList(list));

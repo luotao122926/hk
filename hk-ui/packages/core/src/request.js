@@ -13,7 +13,7 @@ const DEFAULT_DATA_SOURCE_SERVICES = new Set([
 function resolveRequestPath(options) {
     const method = String(options.method || 'GET').toUpperCase();
     const [pathname, queryString = ''] = options.path.split('?', 2);
-    if (method !== 'GET' || !pathname.toLowerCase().endsWith('/list')) {
+    if (!['GET', 'POST'].includes(method) || !pathname.toLowerCase().endsWith('/list')) {
         return options.path;
     }
     const query = new URLSearchParams(queryString);
@@ -217,6 +217,34 @@ export async function downloadFile(path, query, fallbackFilename, downloadOption
     link.click();
     link.remove();
     URL.revokeObjectURL(objectUrl);
+}
+/** 对象查询使用 JSON 请求体；分页、排序继续交给后端公共分页上下文解析。 */
+export function queryRequest(path, query = {}, options = {}) {
+    const [pathname, queryString = ''] = path.split('?', 2);
+    const params = new URLSearchParams(queryString);
+    const controls = new Set(['pageNum', 'pageSize', 'orderByColumn', 'isAsc', 'reasonable']);
+    const body = {};
+    for (const [key, value] of Object.entries(query)) {
+        if (value === undefined || value === null || value === '') {
+            continue;
+        }
+        if (controls.has(key)) {
+            params.set(key, String(value));
+        }
+        else {
+            // 日期时间控件使用本地 ISO 格式，后端统一使用带空格的日期时间格式。
+            body[key] = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value)
+                ? value.replace('T', ' ') + (value.length === 16 ? ':00' : '')
+                : value;
+        }
+    }
+    const search = params.toString();
+    return request({
+        ...options,
+        path: `${pathname}${search ? `?${search}` : ''}`,
+        method: 'POST',
+        body: JSON.stringify(body)
+    });
 }
 export async function request(options) {
     const requestStartedAt = performance.now();

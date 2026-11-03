@@ -163,7 +163,7 @@ function reset() {
 
 .system-dynamic-query-bar__fields {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 14px;
   column-gap: 16px;
   flex: 1 1 0;
@@ -241,6 +241,18 @@ function reset() {
 
 .system-dynamic-query-bar__search {
   flex: 0 0 auto;
+}
+
+@media (max-width: 1440px) {
+  .system-dynamic-query-bar__fields {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1280px) {
+  .system-dynamic-query-bar__fields {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1180px) {

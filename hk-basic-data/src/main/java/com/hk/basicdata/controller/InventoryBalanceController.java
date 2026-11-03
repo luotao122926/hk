@@ -35,8 +35,8 @@ public class InventoryBalanceController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(InventoryBalanceDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody InventoryBalanceDTO query) {
         startPage();
         List<InventoryBalanceVO> rows = inventoryBalanceService.selectInventoryBalanceList(query);
         return getDataTable(rows, rows);

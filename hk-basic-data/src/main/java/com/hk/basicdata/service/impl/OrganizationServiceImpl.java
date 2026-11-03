@@ -46,6 +46,58 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
     }
 
     /**
+     * 一次查询权限范围内的组织，通过业务编码组装树，避免逐层查询。
+     * 未返回的父节点不补查，循环层级直接拒绝，避免生成循环引用。
+     *
+     * @param query 查询条件
+     * @return 组织层级树
+     */
+    @Override
+    public List<OrganizationVO> selectOrganizationTree(OrganizationDTO query) {
+        List<OrganizationVO> rows = queryWithDataPermission(OrganizationMapper.class, "selectOrganizationList",
+                () -> organizationMapper.selectOrganizationList(query));
+        Map<String, OrganizationVO> byCode = new LinkedHashMap<>();
+        for (OrganizationVO row : rows) {
+            row.setParent(null);
+            row.setChildren(new ArrayList<>());
+            if (row.getOrgCode() == null || row.getOrgCode().isBlank()) {
+                throw new ServiceException("组织编码为空，无法构建组织树");
+            }
+            if (byCode.putIfAbsent(row.getOrgCode().toLowerCase(Locale.ROOT), row) != null) {
+                throw new ServiceException("组织编码重复，无法构建组织树");
+            }
+        }
+        Map<String, String> visited = new HashMap<>();
+        List<OrganizationVO> roots = new ArrayList<>();
+        for (Map.Entry<String, OrganizationVO> entry : byCode.entrySet()) {
+            OrganizationVO row = entry.getValue();
+            String parentCode = row.getParentOrgCode();
+            OrganizationVO parent = parentCode == null ? null : byCode.get(parentCode.toLowerCase(Locale.ROOT));
+            if (parent == null) {
+                roots.add(row);
+            } else {
+                parent.getChildren().add(row);
+            }
+
+            // 标记本次遍历的起点；再次遇到同一起点标记表示闭环，其他标记表示已检查路径。
+            String current = entry.getKey();
+            while (current != null && byCode.containsKey(current)) {
+                String previous = visited.putIfAbsent(current, entry.getKey());
+                if (previous != null) {
+                    if (previous.equals(entry.getKey())) {
+                        throw new ServiceException("组织存在循环层级，无法构建组织树");
+                    }
+                    break;
+                }
+                String ancestorCode = byCode.get(current).getParentOrgCode();
+                current = ancestorCode == null || ancestorCode.isBlank()
+                        ? null : ancestorCode.toLowerCase(Locale.ROOT);
+            }
+        }
+        return roots;
+    }
+
+    /**
      * 批量组装直接上级组织，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 只补全一层上级，不递归加载祖先，避免循环关联。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。

@@ -45,8 +45,8 @@ public class MenuController extends BaseController {
      * @param query 菜单查询条件
      * @return 菜单列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(MenuDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody MenuDTO query) {
         startPage();
         List<Menu> menus = menuService.selectMenuList(query);
         return getDataTable(menus, menuConvert.toVoList(menus));
@@ -66,8 +66,8 @@ public class MenuController extends BaseController {
      * @param query 菜单查询条件
      * @return 菜单下拉树
      */
-    @GetMapping("/treeselect")
-    public AjaxResult<?> treeselect(MenuDTO query) {
+    @PostMapping("/treeselect")
+    public AjaxResult<?> treeselect(@RequestBody MenuDTO query) {
         List<Menu> menus = menuService.selectMenuList(query);
         return success(menuService.buildMenuTreeSelect(menus));
     }
@@ -94,8 +94,8 @@ public class MenuController extends BaseController {
      * @param pageNum 页码
      * @return 菜单下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(MenuDTO query,
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody MenuDTO query,
                                  @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Menu> list = menuService.selectMenuList(query);

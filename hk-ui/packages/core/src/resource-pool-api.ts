@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取资源池名称与编码选项，选项值为资源池编码。 */
+export function listResourcePoolLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/resourcePool/labelValueOptions', pageNum)
+}
 
 export interface ResourcePoolRow {
     id?: number
@@ -30,15 +36,7 @@ export function createEmptyResourcePool(): ResourcePoolRow {
 }
 
 export function listResourcePools(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: ResourcePoolRow[]; total: number }>({
-        path: `/basic-data/resourcePool/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: ResourcePoolRow[]; total: number }>(`/basic-data/resourcePool/list`, query, {showError: false})
 }
 
 export function getResourcePool(id: number) {

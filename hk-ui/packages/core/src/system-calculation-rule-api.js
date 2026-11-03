@@ -1,18 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listCalculationRules(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/calculationRule/list${queryString ? `?${queryString}` : ''}`
-    });
+    return queryRequest(`/system/calculationRule/list`, query);
 }
 export function getCalculationRule(ruleId) {
     return request({ path: `/system/calculationRule/getInfo/${ruleId}` });

@@ -5,6 +5,8 @@ import com.hk.basicdata.domain.vo.PoolCapacityBucketVO;
 
 import com.hk.basicdata.service.IPoolCapacityBucketService;
 
+import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -35,11 +37,26 @@ public class PoolCapacityBucketController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(PoolCapacityBucketDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody PoolCapacityBucketDTO query) {
         startPage();
         List<PoolCapacityBucketVO> rows = poolCapacityBucketService.selectPoolCapacityBucketList(query);
         return getDataTable(rows, rows);
+    }
+
+    /**
+     * 分页查询池产能桶选项，通过资源池、日期和粒度区分时桶。
+     *
+     * @param pageNum 页码
+     * @return 每页十条的时桶选项，选项值为时桶标识
+     */
+    @GetMapping("/labelValueOptions")
+    public AjaxResult<LabelValuePage<Long>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<PoolCapacityBucketVO> rows = poolCapacityBucketService.selectPoolCapacityBucketList(new PoolCapacityBucketDTO());
+        return success(getLabelValuePage(rows, currentPage,
+                row -> new LabelValue<>(row.getPoolName() + "（" + row.getPoolCode() + " / "
+                        + row.getBucketStartDate() + " / " + row.getBucketGranularity() + "）", row.getId())));
     }
 
     /**

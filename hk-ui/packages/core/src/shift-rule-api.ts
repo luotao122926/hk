@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface ShiftRuleRow {
     id?: number
@@ -30,15 +30,7 @@ export function createEmptyShiftRule(): ShiftRuleRow {
 }
 
 export function listShiftRules(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: ShiftRuleRow[]; total: number }>({
-        path: `/basic-data/shiftRule/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: ShiftRuleRow[]; total: number }>(`/basic-data/shiftRule/list`, query, {showError: false})
 }
 
 export function getShiftRule(id: number) {

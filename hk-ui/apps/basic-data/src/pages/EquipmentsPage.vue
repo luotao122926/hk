@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
@@ -58,7 +60,7 @@ onMounted(fetchEquipments)
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="equipment-results hk-panel basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="equipment-results hk-panel basic-data-results system-standard-results-panel">
       <div class="equipment-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="equipment-table">
           <thead>
@@ -67,7 +69,7 @@ onMounted(fetchEquipments)
             <th data-column-code="equipmentName">设备名称</th>
             <th data-column-code="arrivalTime">到货时间</th>
             <th data-column-code="status">状态</th>
-            <th data-column-code="createTime">创建时间</th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="equipment-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -78,7 +80,7 @@ onMounted(fetchEquipments)
             <td>{{ formatDisplayTime(row.arrivalTime) || '-' }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"
                       class="equipment-status">{{ row.status === '0' ? '启用' : '停用' }}</span></td>
-            <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="system-table-operation-cell">
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑

@@ -12,6 +12,7 @@ import com.hk.basicdata.service.IHolidayRuleService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,13 +29,13 @@ import java.util.List;
 @Service
 public class HolidayRuleServiceImpl extends BaseServiceImpl<HolidayRuleMapper, HolidayRule, HolidayRuleVO> implements IHolidayRuleService {
 
-    @Autowired
+    @Resource
     private HolidayRuleConvert converter;
 
-    @Autowired
+    @Resource
     private OrganizationMapper relatedMapper;
 
-    @Autowired
+    @Resource
     private Validator validator;
 
     /**

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {onMounted, ref} from 'vue'
 import {runtimeEnv} from '@hk/config/runtime'
 import {formatDisplayTime, getCommonEnumOptions, type LabelValue, showError, showNotice} from '@hk/core'
@@ -56,7 +57,7 @@ onMounted(async () => {
         </template>
       </SystemDynamicQueryBar>
     </section>
-    <section class="hk-panel basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="hk-panel basic-data-results system-standard-results-panel">
       <div class="basic-data-table-wrap system-table-layout-wrap">
         <table>
           <thead>

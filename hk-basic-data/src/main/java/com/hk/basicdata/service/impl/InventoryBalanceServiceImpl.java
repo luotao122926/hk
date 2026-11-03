@@ -40,9 +40,6 @@ public class InventoryBalanceServiceImpl extends BaseServiceImpl<InventoryBalanc
     @Resource
     private WarehouseMapper warehouseMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 对库存余额主查询应用当前页面数据权限。
      *

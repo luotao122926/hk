@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest} from './request'
 
 export interface FileOperationLogListQuery {
     pageNum?: number
@@ -35,20 +35,6 @@ export interface FileOperationLogListResponse {
     rows: FileOperationLogRow[]
 }
 
-function queryString(query: FileOperationLogListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listFileOperationLogs(query: FileOperationLogListQuery) {
-    const search = queryString(query)
-    return request<FileOperationLogListResponse>({
-        path: `/system/fileOperationLog/list${search ? `?${search}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<FileOperationLogListResponse>(`/system/fileOperationLog/list`, query)
 }

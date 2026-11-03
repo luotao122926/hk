@@ -162,5 +162,5 @@ export function usePermissionSidebarSearch(systemSource, menusSource) {
     function clear() {
         keyword.value = '';
     }
-    return { keyword, results, clear };
+    return { keyword, results, pageIndex, clear };
 }

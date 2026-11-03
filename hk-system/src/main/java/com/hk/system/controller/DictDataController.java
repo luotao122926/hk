@@ -36,8 +36,8 @@ public class DictDataController extends BaseController {
     @Resource
     private IDictTypeService dictTypeService;
 
-    @GetMapping("/list")
-    public TableDataInfo list(DictDataDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody DictDataDTO query) {
         startPage();
         List<DictData> list = dictDataService.selectDictDataList(query);
         return getDataTable(list, dictDataConvert.toVoList(list));

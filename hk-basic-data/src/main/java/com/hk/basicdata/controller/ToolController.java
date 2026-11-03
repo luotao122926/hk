@@ -39,8 +39,8 @@ public class ToolController extends BaseController {
      * @param query 查询条件
      * @return 分页工具信息
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ToolDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ToolDTO query) {
         startPage();
         List<ToolVO> list = toolService.selectToolList(query);
         return getDataTable(list, list);

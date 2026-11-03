@@ -39,9 +39,6 @@ public class PoolItemMatrixServiceImpl extends BaseServiceImpl<PoolItemMatrixMap
     @Resource
     private ItemMapper itemMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 按当前页面数据权限查询主数据。
      *

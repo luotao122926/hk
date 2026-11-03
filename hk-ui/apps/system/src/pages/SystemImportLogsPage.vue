@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {vSystemListLoading} from '@hk/ui'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {getService, runtimeEnv} from '@hk/config/runtime'
@@ -21,7 +22,7 @@ onMounted(fetchLogs)
         <SystemDynamicQueryBar :query="query" :loading="loading" :enum-service-prefix="runtimeEnv.prefixes.system"
                                @search="search" @reset="reset"/>
       </section>
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
         <ImportLogTable :rows="rows" :loading="loading" @detail="showDetail"/>
         <SystemPagination v-model:page-num="query.pageNum" v-model:page-size="query.pageSize" :total="total"
                           @change="fetchLogs"/>

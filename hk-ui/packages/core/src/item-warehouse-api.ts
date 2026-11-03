@@ -1,4 +1,20 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import type {LabelValue} from './common-option-api'
+
+/** 仓库编码对应的物料选项集合，选项值为物料编码。 */
+export type WarehouseItemMap = Record<string, LabelValue<string>[]>
+
+export type WarehouseItemMapQuery = Partial<Pick<ItemWarehouseRow,
+    'id' | 'itemId' | 'itemCode' | 'itemName' | 'warehouseId' | 'warehouseCode' | 'warehouseName'
+    | 'orgId' | 'orgCode' | 'orgName' | 'status'>>
+
+/** 按关系条件获取完整仓库物料映射，空条件获取全部可访问关系。 */
+export function getWarehouseItemMap(query: WarehouseItemMapQuery = {}) {
+    return request<{data: WarehouseItemMap}>({
+        path: '/basic-data/itemWarehouse/warehouseItemMap',
+        method: 'POST', body: JSON.stringify(query)
+    })
+}
 
 export interface ItemWarehouseRow {
     id?: number
@@ -24,15 +40,7 @@ export function createEmptyItemWarehouse(): ItemWarehouseRow {
 }
 
 export function listItemWarehouses(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: ItemWarehouseRow[]; total: number }>({
-        path: `/basic-data/itemWarehouse/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: ItemWarehouseRow[]; total: number }>(`/basic-data/itemWarehouse/list`, query, {showError: false})
 }
 
 export function getItemWarehouse(id: number) {

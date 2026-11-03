@@ -1,24 +1,35 @@
-import { request } from './request';
+import { queryRequest, request } from './request';
+import { getCommonApiOptions } from './common-option-api';
+/** 分页获取客户名称与编码选项，选项值为客户编码。 */
+export function listCustomerLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions('/basic-data/customer/labelValueOptions', pageNum);
+}
 export function createEmptyCustomer() {
-    return { customerCode: "", customerName: "", customerGrade: "", contactPhone: "", address: "", status: "0", createBy: "", createTime: null, updateBy: "", updateTime: null, remark: "" };
+    return {
+        customerCode: "",
+        customerName: "",
+        customerGrade: "",
+        contactPhone: "",
+        address: "",
+        status: "0",
+        createBy: "",
+        createTime: null,
+        updateBy: "",
+        updateTime: null,
+        remark: ""
+    };
 }
 export function listCustomers(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return request({
-        path: `/basic-data/customer/list?${params.toString()}`, showError: false
-    });
+    return queryRequest(`/basic-data/customer/list`, query, { showError: false });
 }
 export function getCustomer(id) {
     return request({ path: `/basic-data/customer/getInfo/${id}`, showError: false });
 }
 export function saveCustomer(row) {
-    return request({ path: `/basic-data/customer/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
-        body: JSON.stringify(row), showError: false });
+    return request({
+        path: `/basic-data/customer/${row.id ? 'edit' : 'add'}`, method: row.id ? 'PUT' : 'POST',
+        body: JSON.stringify(row), showError: false
+    });
 }
 export function deleteCustomer(id) {
     return request({ path: `/basic-data/customer/remove/${id}`, method: 'DELETE', showError: false });

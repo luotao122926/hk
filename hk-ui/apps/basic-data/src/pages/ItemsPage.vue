@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted} from 'vue'
 import {formatDisplayTime, showNotice} from '@hk/core'
@@ -56,7 +58,7 @@ onMounted(fetchItems)
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="hk-panel material-results basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="hk-panel material-results basic-data-results system-standard-results-panel">
       <div class="material-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="material-table">
           <thead>
@@ -79,8 +81,7 @@ onMounted(fetchItems)
             <th data-column-code="expiryCostRate">过期成本率（元/件·天）</th>
             <th data-column-code="unitCost">单位生产成本（元/件）</th>
             <th data-column-code="status">状态</th>
-            <th data-column-code="createTime">创建时间</th>
-            <th data-column-code="remark">备注</th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="material-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -104,8 +105,7 @@ onMounted(fetchItems)
             <td>{{ row.expiryCostRate ?? '-' }}</td>
             <td>{{ row.unitCost ?? '-' }}</td>
             <td>{{ row.status === '0' ? '启用' : '停用' }}</td>
-            <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
-            <td>{{ row.remark || '-' }}</td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="system-table-operation-cell">
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑

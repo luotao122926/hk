@@ -23,7 +23,7 @@
 - `v-system-button-access` 隐藏未授权的业务按钮，同时保留必要的结构性控件。
 - `v-system-column-access` 根据授权的列编码控制表格、表单、编辑和详情区域；当显示标签与 DTO 字段不同，必须显式声明真实列编码。
 - `v-system-table-layout` 计算容器相对列宽、固定操作列，并在分页器前提供外置横向滚动条。
-- `v-system-table-sort` 添加共享排序控件，向现有 GET 列表接口发送 `orderByColumn` 与 `isAsc`。
+- `v-system-table-sort` 添加共享排序控件，向列表接口发送 URL 参数 `orderByColumn` 与 `isAsc`，对象查询使用 POST JSON 请求体。
 - `v-system-table-truncate` 负责非交互文本截断和完整内容浮层，不得在页面重新实现截断函数或 `title` 提示。
 
 ## 组合式函数边界

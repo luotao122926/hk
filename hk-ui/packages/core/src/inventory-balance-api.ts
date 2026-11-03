@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface InventoryBalanceRow {
     id?: number
@@ -50,15 +50,7 @@ export function createEmptyInventoryBalance(): InventoryBalanceRow {
 }
 
 export function listInventoryBalances(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: InventoryBalanceRow[]; total: number }>({
-        path: `/basic-data/inventoryBalance/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: InventoryBalanceRow[]; total: number }>(`/basic-data/inventoryBalance/list`, query, {showError: false})
 }
 
 export function getInventoryBalance(id: number) {

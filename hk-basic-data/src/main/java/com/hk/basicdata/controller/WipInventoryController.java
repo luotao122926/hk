@@ -35,8 +35,8 @@ public class WipInventoryController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(WipInventoryDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody WipInventoryDTO query) {
         startPage();
         List<WipInventoryVO> rows = wipInventoryService.selectWipInventoryList(query);
         return getDataTable(rows, rows);

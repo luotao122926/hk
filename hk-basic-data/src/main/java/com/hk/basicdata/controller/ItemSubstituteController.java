@@ -39,8 +39,8 @@ public class ItemSubstituteController extends BaseController {
      * @param query 查询条件
      * @return 分页物料替代料关系
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ItemSubstituteDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ItemSubstituteDTO query) {
         startPage();
         List<ItemSubstituteVO> list = itemSubstituteService.selectItemSubstituteList(query);
         return getDataTable(list, list);

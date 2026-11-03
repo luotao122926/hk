@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {computed, inject, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {AppShell} from '@hk/ui/shell'
@@ -221,7 +222,7 @@ onMounted(fetchUsers)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
         <div v-if="pageAccess?.loaded" class="users-table-wrap system-table-layout-wrap">
           <table class="users-table system-table--managed">
             <thead>

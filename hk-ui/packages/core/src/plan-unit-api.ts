@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface PlanUnitRow {
     id?: number
@@ -22,15 +22,7 @@ export function createEmptyPlanUnit(): PlanUnitRow {
 }
 
 export function listPlanUnits(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: PlanUnitRow[]; total: number }>({
-        path: `/basic-data/planUnit/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: PlanUnitRow[]; total: number }>(`/basic-data/planUnit/list`, query, {showError: false})
 }
 
 export function getPlanUnit(id: number) {

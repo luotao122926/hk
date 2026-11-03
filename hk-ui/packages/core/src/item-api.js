@@ -1,4 +1,4 @@
-import { request } from './request';
+import { queryRequest, request } from './request';
 export function createEmptyItem() {
     return {
         itemCode: '', itemName: '', productFamilyId: '', itemCategory: '成品', uom: '', makeOrBuy: '自制',
@@ -64,20 +64,8 @@ export function validateItem(item) {
         throw new Error('维护有效期止不能早于维护有效期起');
     }
 }
-function buildItemQuery(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
 export function listItems(query) {
-    const queryString = buildItemQuery(query);
-    return request({
-        path: `/basic-data/item/list${queryString ? `?${queryString}` : ''}`
-    });
+    return queryRequest(`/basic-data/item/list`, query);
 }
 export function getItem(id) {
     return request({ path: `/basic-data/item/getInfo/${id}` });

@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface InTransitInventoryRow {
     id?: number
@@ -40,15 +40,7 @@ export function createEmptyInTransitInventory(): InTransitInventoryRow {
 }
 
 export function listInTransitInventories(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: InTransitInventoryRow[]; total: number }>({
-        path: `/basic-data/inTransitInventory/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: InTransitInventoryRow[]; total: number }>(`/basic-data/inTransitInventory/list`, query, {showError: false})
 }
 
 export function getInTransitInventory(id: number) {

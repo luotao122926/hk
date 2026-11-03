@@ -39,8 +39,8 @@ public class BomController extends BaseController {
      * @param query 查询条件
      * @return 分页标准BOM数据
      */
-    @GetMapping("/list")
-    public TableDataInfo list(BomDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody BomDTO query) {
         startPage();
         List<BomVO> list = bomService.selectBomList(query);
         return getDataTable(list, list);

@@ -6,6 +6,8 @@ import com.github.pagehelper.PageHelper;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.web.domain.BaseEntity;
+import jakarta.annotation.Resource;
+import jakarta.validation.Validator;
 import org.apache.ibatis.session.Configuration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,9 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T extends BaseEn
 
     @Autowired(required = false)
     private PermissionQueryExecutor permissionQueryExecutor;
+
+    @Resource
+    protected Validator validator;
 
 
     /**

@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export type MaterialCategory = '成品' | '半成品' | '原材料'
 export type ItemMakeOrBuy = '采购' | '自制'
@@ -120,21 +120,8 @@ interface ItemOptionsResponse {
     data: ItemRow[]
 }
 
-function buildItemQuery(query: ItemQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listItems(query: ItemQuery) {
-    const queryString = buildItemQuery(query)
-    return request<ItemListResponse>({
-        path: `/basic-data/item/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<ItemListResponse>(`/basic-data/item/list`, query)
 }
 
 export function getItem(id: string | number) {

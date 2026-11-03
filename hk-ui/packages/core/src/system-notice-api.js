@@ -1,4 +1,4 @@
-import { request } from './request';
+import { queryRequest, request } from './request';
 function toQueryString(query) {
     const params = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
@@ -9,11 +9,7 @@ function toQueryString(query) {
     return params.toString();
 }
 export function listNotices(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/notice/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/notice/list`, query);
 }
 export function getNotice(noticeId) {
     return request({

@@ -39,8 +39,8 @@ public class ProductionLineController extends BaseController {
      * @param query 查询条件
      * @return 分页产线信息
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ProductionLineDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ProductionLineDTO query) {
         startPage();
         List<ProductionLineVO> list = productionLineService.selectProductionLineList(query);
         return getDataTable(list, list);

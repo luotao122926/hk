@@ -33,8 +33,8 @@ public class SupplyMethodController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(SupplyMethodDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody SupplyMethodDTO query) {
         startPage();
         List<SupplyMethodVO> rows = service.selectSupplyMethodList(query);
         return getDataTable(rows, rows);

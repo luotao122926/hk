@@ -35,8 +35,8 @@ public class PostController extends BaseController {
     /**
      * 获取岗位列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(PostDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody PostDTO query) {
         startPage();
         List<Post> list = postService.selectPostList(query);
         return getDataTable(list, postConvert.toVoList(list));
@@ -114,8 +114,8 @@ public class PostController extends BaseController {
      * @param pageNum 页码
      * @return 岗位下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(PostDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody PostDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Post> list = postService.selectPostList(query);
         return success(getLabelValuePage(list, currentPage, item ->

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, provide, reactive, shallowRef, watch} from 'vue'
+import {computed, provide, reactive, shallowRef, useTemplateRef, watch} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import {getPermissionContext, getUserProfile, usePagePermissions} from '@hk/core'
 import {logout} from '@hk/core/auth'
@@ -14,9 +14,12 @@ import {SYSTEM_BUTTON_ACCESS_KEY, vSystemButtonAccess} from '../directives/syste
 import {SYSTEM_PAGE_ACCESS_KEY} from '../composables/systemPageAccess'
 import {resolveAssociationColumnCodes} from '../composables/systemAssociationColumns'
 import {WorkspaceLayout} from '@hk/ui'
+import {usePermissionNavigation} from '../composables/usePermissionNavigation'
 
 const SIDEBAR_COLLAPSED_KEY = 'hk-system-sidebar-collapsed'
 const route = useRoute()
+const permissionNavigation = usePermissionNavigation()
+const sidebar = useTemplateRef<InstanceType<typeof PermissionSidebar>>('sidebar')
 const profile = getUserProfile()
 const profileHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/profile/info`
 const pagePermissions = usePagePermissions()
@@ -117,10 +120,13 @@ async function handleLogout() {
       :user-href="profileHref"
       :user-id="profile?.id"
       :user-label="profile?.nickName || profile?.userName || '用户'"
+      :search-menus="permissionNavigation.menus.value"
+      :search-system="permissionNavigation.selectedSystem.value"
+      @select-page="sidebar?.selectSearchResult($event)"
       @logout="handleLogout"
   >
     <template #sidebar>
-      <PermissionSidebar v-model:collapsed="sidebarCollapsed"/>
+      <PermissionSidebar ref="sidebar" v-model:collapsed="sidebarCollapsed" :navigation="permissionNavigation"/>
     </template>
     <template #tabs>
       <SystemHistoryTabs @invalidate="invalidateRouteViews"/>

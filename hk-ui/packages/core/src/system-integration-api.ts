@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export type IntegrationDirection = 'INBOUND' | 'OUTBOUND'
@@ -51,22 +51,8 @@ export interface IntegrationApiDetailResponse {
     data?: IntegrationApiRow
 }
 
-function toQueryString(query: IntegrationApiListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listIntegrationApis(query: IntegrationApiListQuery) {
-    const queryString = toQueryString(query)
-    return request<IntegrationApiListResponse>({
-        path: `/integration/integration/api/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<IntegrationApiListResponse>(`/integration/integration/api/list`, query)
 }
 
 export function getIntegrationApi(id: string | number) {

@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface OrganizationRow {
     id?: number
@@ -44,21 +44,8 @@ interface OrganizationOptionsResponse {
     data: OrganizationRow[]
 }
 
-function buildOrganizationQuery(query: OrganizationQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listOrganizations(query: OrganizationQuery) {
-    const queryString = buildOrganizationQuery(query)
-    return request<OrganizationListResponse>({
-        path: `/basic-data/organization/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<OrganizationListResponse>(`/basic-data/organization/list`, query)
 }
 
 export function listOrganizationOptions() {

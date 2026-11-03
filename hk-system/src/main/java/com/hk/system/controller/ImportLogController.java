@@ -6,7 +6,8 @@ import com.hk.common.core.excel.importer.service.ImportLogService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.page.TableDataInfo;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,8 +32,8 @@ public class ImportLogController extends BaseController {
      * @param query 查询条件
      * @return 导入日志分页数据
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ImportLogQuery query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ImportLogQuery query) {
         startPage();
         List<ImportLogVO> rows = importLogService.selectList(query);
         return getDataTable(rows);

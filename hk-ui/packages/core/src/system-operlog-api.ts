@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface OperlogListQuery {
     pageNum?: number
@@ -44,22 +44,8 @@ export interface OperlogListResponse {
     rows: OperlogRow[]
 }
 
-function toQueryString(query: OperlogListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listOperlogs(query: OperlogListQuery) {
-    const queryString = toQueryString(query)
-    return request<OperlogListResponse>({
-        path: `/system/operlog/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<OperlogListResponse>(`/system/operlog/list`, query)
 }
 
 export function deleteOperlog(operId: string | number) {

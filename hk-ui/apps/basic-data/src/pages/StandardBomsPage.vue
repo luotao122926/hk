@@ -1,7 +1,9 @@
 <script lang="ts" setup>
+import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {onMounted} from 'vue'
-import {formatDisplayTime, showNotice} from '@hk/core'
+import {showNotice} from '@hk/core'
 import {SystemButton, SystemRowActions} from '@hk/ui'
 import BomFormDialog from '../components/BomFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -57,7 +59,7 @@ onMounted(fetchRows)
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="bom-results hk-panel basic-data-results system-standard-results-panel">
+    <section v-system-list-loading="loading" class="bom-results hk-panel basic-data-results system-standard-results-panel">
       <div class="bom-table-wrap basic-data-table-wrap system-table-layout-wrap">
         <table class="bom-table">
           <thead>
@@ -69,7 +71,7 @@ onMounted(fetchRows)
             <th data-column-code="quantity">数量</th>
             <th data-column-code="version">版本号</th>
             <th data-column-code="status">状态</th>
-            <th data-column-code="createTime">创建时间</th>
+            <SystemAuditTableColumns mode="header"/>
             <th class="bom-table__operation system-table-operation-column">操作</th>
           </tr>
           </thead>
@@ -84,7 +86,7 @@ onMounted(fetchRows)
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'" class="bom-status">
               {{ row.status === '0' ? '启用' : '停用' }}
             </span></td>
-            <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>
+            <SystemAuditTableColumns :row="row" mode="cells"/>
             <td class="system-table-operation-cell">
               <SystemRowActions>
                 <SystemButton data-button-name="编辑" variant="ghost" @click="openEditForm(row.id || '')">编辑

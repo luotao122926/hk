@@ -5,6 +5,8 @@ import com.hk.basicdata.domain.Equipment;
 import com.hk.basicdata.domain.dto.EquipmentDTO;
 import com.hk.basicdata.domain.vo.EquipmentVO;
 import com.hk.basicdata.service.IEquipmentService;
+import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -39,11 +41,26 @@ public class EquipmentController extends BaseController {
      * @param query 查询条件
      * @return 分页设备信息
      */
-    @GetMapping("/list")
-    public TableDataInfo list(EquipmentDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody EquipmentDTO query) {
         startPage();
         List<EquipmentVO> list = equipmentService.selectEquipmentList(query);
         return getDataTable(list, list);
+    }
+
+    /**
+     * 分页查询设备选项，选项值为设备编码。
+     *
+     * @param pageNum 页码
+     * @return 每页十条的设备名称与编码选项
+     */
+    @GetMapping("/labelValueOptions")
+    public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<EquipmentVO> rows = equipmentService.selectEquipmentList(new EquipmentDTO());
+        return success(getLabelValuePage(rows, currentPage,
+                row -> new LabelValue<>(row.getEquipmentName() + "（" + row.getEquipmentCode() + "）",
+                        row.getEquipmentCode())));
     }
 
     /**

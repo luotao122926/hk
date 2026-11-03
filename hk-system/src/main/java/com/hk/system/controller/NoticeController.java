@@ -38,8 +38,8 @@ public class NoticeController extends BaseController {
     /**
      * 获取通知公告列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(NoticeDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody NoticeDTO query) {
         startPage();
         List<Notice> list = noticeService.selectNoticeList(query);
         return getDataTable(list, noticeConvert.toVoList(list));
@@ -52,8 +52,8 @@ public class NoticeController extends BaseController {
      * @param pageNum 页码
      * @return 公告下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(NoticeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody NoticeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<Notice> list = noticeService.selectNoticeList(query);
         return success(getLabelValuePage(list, currentPage,

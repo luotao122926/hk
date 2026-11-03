@@ -35,8 +35,8 @@ public class ConfigController extends BaseController {
     /**
      * 获取参数配置列表
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ConfigDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ConfigDTO query) {
         startPage();
         List<Config> list = configService.selectConfigList(query);
         return getDataTable(list, configConvert.toVoList(list));

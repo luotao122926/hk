@@ -44,9 +44,6 @@ public class PoolConsumableServiceImpl extends BaseServiceImpl<PoolConsumableMap
     @Resource
     private ItemMapper itemMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 按当前页面数据权限查询主数据。
      *

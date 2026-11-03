@@ -41,8 +41,8 @@ public class PageController extends BaseController {
      * @param request 页面查询条件
      * @return 页面分页数据
      */
-    @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") PageDTO request) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody PageDTO request) {
         startPage();
         List<Page> list = pageService.selectPageList(request);
         return getDataTable(list, pageConvert.toVoList(list));

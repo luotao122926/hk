@@ -1,5 +1,5 @@
 import {DataType} from './common-enums'
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export type CalculationInputType = `${DataType.NUMBER | DataType.STRING | DataType.BOOLEAN | DataType.DATE | DataType.DATETIME}`
@@ -67,21 +67,8 @@ interface CalculationRuleResultResponse {
     data: CalculationResult
 }
 
-function toQueryString(query: CalculationRuleListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listCalculationRules(query: CalculationRuleListQuery) {
-    const queryString = toQueryString(query)
-    return request<CalculationRuleListResponse>({
-        path: `/system/calculationRule/list${queryString ? `?${queryString}` : ''}`
-    })
+    return queryRequest<CalculationRuleListResponse>(`/system/calculationRule/list`, query)
 }
 
 export function getCalculationRule(ruleId: string | number) {

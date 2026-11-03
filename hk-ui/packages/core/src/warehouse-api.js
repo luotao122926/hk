@@ -1,18 +1,11 @@
-import { request } from './request';
-function buildWarehouseQuery(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
+import { queryRequest, request } from './request';
+import { getCommonApiOptions } from './common-option-api';
+/** 分页获取仓库名称与编码选项，选项值为仓库编码。 */
+export function listWarehouseLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions('/basic-data/warehouse/labelValueOptions', pageNum);
 }
 export function listWarehouses(query) {
-    const queryString = buildWarehouseQuery(query);
-    return request({
-        path: `/basic-data/warehouse/list${queryString ? `?${queryString}` : ''}`
-    });
+    return queryRequest(`/basic-data/warehouse/list`, query);
 }
 export function getWarehouse(id) {
     return request({ path: `/basic-data/warehouse/getInfo/${id}` });

@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取计划地点名称与编码选项，选项值为地点编码。 */
+export function listPlanLocationLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/planLocation/labelValueOptions', pageNum)
+}
 
 export interface PlanLocationRow {
     id?: number
@@ -21,15 +27,7 @@ export function createEmptyPlanLocation(): PlanLocationRow {
 }
 
 export function listPlanLocations(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: PlanLocationRow[]; total: number }>({
-        path: `/basic-data/planLocation/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: PlanLocationRow[]; total: number }>(`/basic-data/planLocation/list`, query, {showError: false})
 }
 
 export function getPlanLocation(id: number) {

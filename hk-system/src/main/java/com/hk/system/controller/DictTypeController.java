@@ -32,8 +32,8 @@ public class DictTypeController extends BaseController {
     @Resource
     private com.hk.system.convert.DictTypeConvert dictTypeConvert;
 
-    @GetMapping("/list")
-    public TableDataInfo list(DictTypeDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody DictTypeDTO query) {
         startPage();
         List<DictType> list = dictTypeService.selectDictTypeList(query);
         return getDataTable(list, dictTypeConvert.toVoList(list));
@@ -117,8 +117,8 @@ public class DictTypeController extends BaseController {
      * @param pageNum 页码
      * @return 字典类型下拉分页数据
      */
-    @GetMapping("/options")
-    public AjaxResult<?> options(DictTypeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody DictTypeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<DictType> list = dictTypeService.selectDictTypeList(query);
         return success(getLabelValuePage(list, currentPage, item ->

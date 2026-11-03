@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 
 export interface ConfigListQuery {
@@ -30,22 +30,8 @@ export interface ConfigFormResponse {
     data?: ConfigRow
 }
 
-function toQueryString(query: ConfigListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listConfigs(query: ConfigListQuery) {
-    const queryString = toQueryString(query)
-    return request<ConfigListResponse>({
-        path: `/system/config/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<ConfigListResponse>(`/system/config/list`, query)
 }
 
 export function getConfig(configId: string | number) {

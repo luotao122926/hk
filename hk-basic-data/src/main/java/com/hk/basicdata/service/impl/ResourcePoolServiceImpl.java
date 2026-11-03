@@ -13,6 +13,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,14 +32,11 @@ import java.util.Objects;
 public class ResourcePoolServiceImpl extends BaseServiceImpl<ResourcePoolMapper, ResourcePool, ResourcePoolVO>
         implements IResourcePoolService {
 
-    @Autowired
+    @Resource
     private ResourcePoolConvert converter;
 
-    @Autowired
+    @Resource
     private PlanLocationMapper referenceMapper;
-
-    @Autowired
-    private Validator validator;
 
     /**
      * 查询应用当前页面数据权限的主数据。

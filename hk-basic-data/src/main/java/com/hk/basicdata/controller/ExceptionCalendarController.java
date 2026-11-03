@@ -33,8 +33,8 @@ public class ExceptionCalendarController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ExceptionCalendarDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ExceptionCalendarDTO query) {
         startPage();
         List<ExceptionCalendarVO> rows = service.selectExceptionCalendarList(query);
         return getDataTable(rows, rows);

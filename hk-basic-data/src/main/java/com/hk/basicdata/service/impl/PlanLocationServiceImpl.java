@@ -37,9 +37,6 @@ public class PlanLocationServiceImpl extends BaseServiceImpl<PlanLocationMapper,
     @Resource
     private OrganizationMapper organizationMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 对计划地点主查询应用当前页面数据权限。
      *

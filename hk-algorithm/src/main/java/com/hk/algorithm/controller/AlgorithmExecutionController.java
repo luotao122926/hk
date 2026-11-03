@@ -98,8 +98,8 @@ public class AlgorithmExecutionController extends BaseController {
      * @param request 算法执行日志查询条件
      * @return 算法执行日志分页数据
      */
-    @GetMapping("/list")
-    public TableDataInfo list(AlgorithmExecutionLogDTO request) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody AlgorithmExecutionLogDTO request) {
         startPage();
         List<AlgorithmExecutionLog> list = executionService.list(request);
         List<AlgorithmExecutionLogVO> voList = executionLogConvert.toVoList(list);

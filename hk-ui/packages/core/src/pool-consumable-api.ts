@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface PoolConsumableRow {
     id?: number
@@ -44,15 +44,7 @@ export function createEmptyPoolConsumable(): PoolConsumableRow {
 }
 
 export function listPoolConsumables(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: PoolConsumableRow[]; total: number }>({
-        path: `/basic-data/poolConsumable/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: PoolConsumableRow[]; total: number }>(`/basic-data/poolConsumable/list`, query, {showError: false})
 }
 
 export function getPoolConsumable(id: number) {

@@ -25,7 +25,7 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 1. 从 DDL 或明确的领域对象确认表名、主键、字段类型、唯一约束、关联关系和是否需要页面或远程契约。
    关联其他业务表时，强制按实体规范检查并补齐来源表的 ID、业务编码、名称冗余字段及必要持久化映射，不在基类添加自动回填处理。
 2. 确认持久化职责所属业务模块，并先检索同领域已有 Mapper/XML、Service、Controller 和 Feign 契约；已有职责类可以自然承接时，直接扩展原类，再按实体、DTO/VO、Mapper/XML、Service、Controller 的依赖顺序生成或迁移代码。
-3. 列表查询只接收一个实体或 DTO 查询对象；分页由公共分页上下文处理，所有有效查询字段必须在 Wrapper 或 XML 中生效，不能以内存分页替代数据库分页。
+3. 对象查询使用 POST JSON，Controller/Feign 用 `@RequestBody` 承接，禁止 GET 对象绑定。列表只接收一个实体或 DTO 查询对象；分页、排序保留 URL 参数由公共分页上下文处理，所有有效查询字段必须在 Wrapper 或 XML 中生效，不能以内存分页替代数据库分页。
 4. 按批量规范处理多行新增、修改、复制和同步；公共批量接口负责分片，XML 只负责当前分片的一条多值 INSERT 或一条 CASE UPDATE。
 5. SQL 统一维护在 `sql/mysql/<数据库>/<功能>/DDL.sql`、`DML.sql`：结构维护 DDL，页面资源与历史数据修正维护 DML 的带日期幂等区段；不再新增日期、升级、临时或独立业务 SQL 文件。只有表结构变更时不虚构页面资源。
 6. 必须遵守 `code-documentation-rules` skill 的中文 JavaDoc 规则；业务类中的注册 Bean 不添加无意义注释。

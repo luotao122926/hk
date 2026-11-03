@@ -39,8 +39,8 @@ public class ProductGroupSpecificationController extends BaseController {
      * @param query 查询条件
      * @return 分页产品组规格
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ProductGroupSpecificationDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ProductGroupSpecificationDTO query) {
         startPage();
         List<ProductGroupSpecificationVO> list = productGroupSpecificationService
                 .selectProductGroupSpecificationList(query);

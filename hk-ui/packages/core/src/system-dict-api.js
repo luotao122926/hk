@@ -1,4 +1,4 @@
-import { request } from './request';
+import { queryRequest, request } from './request';
 import { getAllCommonApiOptions } from './common-option-api';
 export async function listDictDataOptions(dictType) {
     const query = encodeURIComponent(dictType);
@@ -8,21 +8,8 @@ export async function listDictDataOptions(dictType) {
     });
     return response.data || [];
 }
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
 export function listDictTypes(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/dict/type/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/dict/type/list`, query);
 }
 export function getDictType(dictId) {
     return request({
@@ -67,11 +54,7 @@ export async function listDictTypeOptions() {
     };
 }
 export function listDictData(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/dict/data/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/dict/data/list`, query);
 }
 export function getDictData(dictCode) {
     return request({

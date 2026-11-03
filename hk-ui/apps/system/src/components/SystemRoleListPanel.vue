@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {runtimeEnv} from '@hk/config/runtime'
 import {useRouter} from 'vue-router'
 import SystemButton from './SystemButton.vue'
@@ -73,7 +74,7 @@ function openRoleUsers(roleId?: string | number) {
       </SystemDynamicQueryBar>
     </section>
 
-    <section class="hk-panel system-standard-results-panel role-list-results-panel">
+    <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel role-list-results-panel">
       <div class="role-list-table-wrap system-table-layout-wrap">
         <table class="role-list-table system-table--managed">
           <thead>

@@ -12,6 +12,7 @@ import com.hk.basicdata.service.IShiftRuleService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,14 +29,11 @@ import java.util.List;
 @Service
 public class ShiftRuleServiceImpl extends BaseServiceImpl<ShiftRuleMapper, ShiftRule, ShiftRuleVO> implements IShiftRuleService {
 
-    @Autowired
+    @Resource
     private ShiftRuleConvert converter;
 
-    @Autowired
+    @Resource
     private ResourcePoolMapper relatedMapper;
-
-    @Autowired
-    private Validator validator;
 
     /**
      * 查询当前页面允许访问的主数据。

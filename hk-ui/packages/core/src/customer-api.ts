@@ -1,4 +1,10 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
+import {getCommonApiOptions} from './common-option-api'
+
+/** 分页获取客户名称与编码选项，选项值为客户编码。 */
+export function listCustomerLabelValueOptions(pageNum = 1) {
+    return getCommonApiOptions<string>('/basic-data/customer/labelValueOptions', pageNum)
+}
 
 export interface CustomerRow {
     id?: number
@@ -32,15 +38,7 @@ export function createEmptyCustomer(): CustomerRow {
 }
 
 export function listCustomers(query: Record<string, unknown>) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return request<{ rows: CustomerRow[]; total: number }>({
-        path: `/basic-data/customer/list?${params.toString()}`, showError: false
-    })
+    return queryRequest<{ rows: CustomerRow[]; total: number }>(`/basic-data/customer/list`, query, {showError: false})
 }
 
 export function getCustomer(id: number) {

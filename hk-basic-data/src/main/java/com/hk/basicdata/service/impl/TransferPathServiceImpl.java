@@ -42,9 +42,6 @@ public class TransferPathServiceImpl extends BaseServiceImpl<TransferPathMapper,
     @Resource
     private PlanLocationMapper locationMapper;
 
-    @Resource
-    private Validator validator;
-
     /**
      * 查询应用当前页面数据权限的主数据。
      *

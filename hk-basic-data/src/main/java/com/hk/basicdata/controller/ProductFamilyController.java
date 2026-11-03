@@ -6,6 +6,7 @@ import com.hk.basicdata.domain.dto.ProductFamilyDTO;
 import com.hk.basicdata.domain.vo.ProductFamilyVO;
 import com.hk.basicdata.service.IProductFamilyService;
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
@@ -40,8 +41,8 @@ public class ProductFamilyController extends BaseController {
      * @param query 查询条件
      * @return 分页产品组信息
      */
-    @GetMapping("/list")
-    public TableDataInfo list(ProductFamilyDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody ProductFamilyDTO query) {
         startPage();
         List<ProductFamilyVO> list = productFamilyService.selectProductFamilyList(query);
         return getDataTable(list, list);
@@ -64,7 +65,7 @@ public class ProductFamilyController extends BaseController {
      * @return 产品组下拉选项
      */
     @GetMapping("/labelValueOptions")
-    public AjaxResult<?> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+    public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<ProductFamilyVO> options = productFamilyService.selectProductFamilyOptions();
         return success(getLabelValuePage(options, currentPage,

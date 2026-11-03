@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 import {getAllCommonApiOptions} from './common-option-api'
 
@@ -38,22 +38,8 @@ export interface DataSourceConfigOptionsResponse {
     data?: DataSourceConfigRow[]
 }
 
-function toQueryString(query: DataSourceConfigListQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listDataSourceConfigs(query: DataSourceConfigListQuery) {
-    const queryString = toQueryString(query)
-    return request<DataSourceConfigListResponse>({
-        path: `/system/dataSourceConfig/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<DataSourceConfigListResponse>(`/system/dataSourceConfig/list`, query)
 }
 
 export async function listDataSourceConfigOptions(): Promise<DataSourceConfigOptionsResponse> {

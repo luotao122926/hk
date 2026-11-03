@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 
 export interface ToolRow {
     id?: number
@@ -34,19 +34,8 @@ interface ToolDetailResponse {
     data: ToolRow
 }
 
-function buildQuery(query: ToolQuery) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== '' && value !== undefined && value !== null) {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listTools(query: ToolQuery) {
-    const queryString = buildQuery(query)
-    return request<ToolListResponse>({path: `/basic-data/tool/list${queryString ? `?${queryString}` : ''}`})
+    return queryRequest<ToolListResponse>(`/basic-data/tool/list`, query)
 }
 
 export function getTool(id: string | number) {

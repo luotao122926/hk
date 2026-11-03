@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {DataType, showNotice} from '@hk/core'
 import {onMounted} from 'vue'
 import {AppShell} from '@hk/ui/shell'
@@ -64,7 +65,7 @@ onMounted(fetchRules)
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="loading" class="hk-panel system-standard-results-panel">
         <div class="calculation-rule-table-wrap system-table-layout-wrap">
           <table class="calculation-rule-table system-table--managed">
             <thead>

@@ -5,8 +5,14 @@
 - Controller 放在约定的 `controller` 包中，继承 `BaseController`，使用 `@RestController` 和 `@RequestMapping`。
 - 通过 `@Resource` 注入 Service，使用 `AjaxResult`、`TableDataInfo`、`@Log`、`BusinessType`、`SecurityUtils` 和
   `@Validated @RequestBody` 等项目公共能力。
-- `GET /list` 只能接收一个实体或 DTO 查询对象；调用 `startPage()` 后查询数据库并通过 `getDataTable(...)`
-  返回分页结果。分页参数由公共分页上下文解析，不作为独立方法参数。
+- 对象查询参数（DTO、实体、Map、集合等）统一使用 `@PostMapping` 和 `@RequestBody`，由 JSON 请求体承接；禁止使用
+  `@GetMapping`、`@SpringQueryMap`、`@ModelAttribute` 或未限定 HTTP 方法的 `@RequestMapping` 承接业务查询对象。
+  无参数、标量参数和路径参数查询可保留 GET；Servlet 请求/响应对象不属于业务查询对象。
+- `POST /list` 只能接收一个实体或 DTO 查询对象；调用 `startPage()` 后查询数据库并通过 `getDataTable(...)`
+  返回分页结果。`pageNum`、`pageSize`、`orderByColumn`、`isAsc`、`reasonable` 继续作为 URL 参数由公共分页上下文解析，
+  不混入业务查询请求体；独立选项页码参数同样保留 URL 参数。
+- 修改接口方法时同步前端 API、动态选项请求、Feign 和接口测试的 HTTP 方法、请求体与 Content-Type；检查分页、排序、日期、
+  数组和嵌套查询条件绑定，不保留 GET 对象查询兼容入口。
 - `GET /{id}` 使用 Service 的单条查询；新增、修改前执行必要的唯一性校验并写入审计字段；删除使用批量删除或业务校验删除方法。
 - 列表不得先查全量数据再使用 `subList`、`slice` 或前端分页；树形下拉等全量结构应使用独立接口。
 - 关联查询字段已存在于 DTO 时，XML 或 Wrapper 直接读取 DTO 字段，不得复制到实体 `params`。

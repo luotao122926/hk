@@ -1,26 +1,9 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listDepts(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/dept/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/dept/list`, query);
 }
 export function getDeptTreeSelect(query = {}) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/dept/treeselect${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/dept/treeselect`, query);
 }
 export function listDeptExcludeChild(deptId) {
     return request({

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {vSystemListLoading} from '@hk/ui'
 import {onMounted, reactive} from 'vue'
 import {AppShell} from '@hk/ui/shell'
 import {SystemRowActions} from '@hk/ui'
@@ -83,7 +84,7 @@ onMounted(async () => {
         </SystemDynamicQueryBar>
       </section>
 
-      <section class="hk-panel system-standard-results-panel">
+      <section v-system-list-loading="state.loading" class="hk-panel system-standard-results-panel">
         <div class="catalog-table-wrap system-table-layout-wrap">
           <table class="catalog-table system-table--managed">
             <thead>

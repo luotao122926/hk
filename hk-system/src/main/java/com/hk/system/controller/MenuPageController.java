@@ -5,8 +5,8 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.system.domain.dto.MenuPageDTO;
 import com.hk.system.service.IMenuPageService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,8 +19,8 @@ public class MenuPageController extends BaseController {
     @Resource
     private com.hk.system.convert.MenuPageConvert menuPageConvert;
 
-    @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") MenuPageDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody MenuPageDTO query) {
         startPage();
         var list = menuPageService.selectMenuPageList(menuPageConvert.toEntity(query));
         return getDataTable(list, menuPageConvert.toVoList(list));

@@ -1,0 +1,146 @@
+.system-list-loading-active {
+  position: relative;
+}
+
+.system-list-loading-progress {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 16px;
+  bottom: 56px;
+  left: 16px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--hk-primary, #0788b5), transparent) top / 100% 2px no-repeat;
+  pointer-events: none;
+}
+
+.system-list-loading-progress::before {
+  position: absolute;
+  inset: 2px 0 0;
+  content: '';
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--hk-primary, #0788b5) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--hk-primary, #0788b5) 9%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 80%, transparent);
+}
+
+.system-list-loading-progress::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(180deg,
+    transparent 35%,
+    color-mix(in srgb, var(--hk-primary, #0788b5) 5%, transparent) 46%,
+    color-mix(in srgb, var(--hk-primary, #0788b5) 22%, transparent) 50%,
+    transparent 51%);
+  transform: translateY(-100%);
+  animation: system-list-grid-scan 1.8s linear infinite;
+}
+
+.system-list-loading-progress > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.system-list-loading-active table tbody {
+  opacity: .45;
+  transition: opacity .18s ease;
+}
+
+.system-list-loading-active table.system-list-loading-empty tbody {
+  display: none;
+}
+
+.system-list-loading-active :is([class$='-empty'], [class$='__empty']):not(table) {
+  display: none;
+}
+
+.system-list-loading-skeleton {
+  display: grid;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.system-list-loading-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+}
+
+.system-list-loading-cell > span {
+  position: relative;
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--hk-primary, #0788b5) 8%, #eef3f7);
+}
+
+.system-list-loading-cell > span::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent);
+  transform: translateX(-100%);
+  animation: system-list-loading-sweep 1.5s ease-in-out infinite;
+}
+
+.system-list-loading-reveal > tr {
+  animation: system-list-row-reveal .32s ease-out both;
+  animation-delay: .196s;
+}
+
+.system-list-loading-reveal > tr:nth-child(1) { animation-delay: 0ms; }
+.system-list-loading-reveal > tr:nth-child(2) { animation-delay: 28ms; }
+.system-list-loading-reveal > tr:nth-child(3) { animation-delay: 56ms; }
+.system-list-loading-reveal > tr:nth-child(4) { animation-delay: 84ms; }
+.system-list-loading-reveal > tr:nth-child(5) { animation-delay: 112ms; }
+.system-list-loading-reveal > tr:nth-child(6) { animation-delay: 140ms; }
+.system-list-loading-reveal > tr:nth-child(7) { animation-delay: 168ms; }
+
+@keyframes system-list-loading-sweep {
+  to { transform: translateX(100%); }
+}
+
+@keyframes system-list-grid-scan {
+  to { transform: translateY(100%); }
+}
+
+@keyframes system-list-row-reveal {
+  from {
+    opacity: .15;
+    text-shadow: 0 0 8px color-mix(in srgb, var(--hk-primary, #0788b5) 45%, transparent);
+  }
+  45% {
+    text-shadow: 0 0 4px color-mix(in srgb, var(--hk-primary, #0788b5) 28%, transparent);
+  }
+  to {
+    opacity: 1;
+    text-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .system-list-loading-progress::before,
+  .system-list-loading-progress::after {
+    display: none;
+  }
+
+  .system-list-loading-progress::after,
+  .system-list-loading-cell > span::after,
+  .system-list-loading-reveal > tr {
+    animation: none;
+  }
+
+  .system-list-loading-active table tbody {
+    transition: none;
+  }
+}

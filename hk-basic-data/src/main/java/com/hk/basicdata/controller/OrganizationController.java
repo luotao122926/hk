@@ -13,6 +13,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
+import com.hk.common.security.annotation.ApiWhitelist;
 import com.hk.common.security.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -42,11 +43,22 @@ public class OrganizationController extends BaseController {
      * @param query 查询条件
      * @return 分页组织信息
      */
-    @GetMapping("/list")
-    public TableDataInfo list(OrganizationDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody OrganizationDTO query) {
         startPage();
         List<OrganizationVO> list = organizationService.selectOrganizationList(query);
         return getDataTable(list, list);
+    }
+
+    /**
+     * 查询组织层级树，不进行分页。
+     *
+     * @param query 查询条件
+     * @return 具有下级组织集合的层级树
+     */
+    @PostMapping("/tree")
+    public AjaxResult<List<OrganizationVO>> tree(@RequestBody OrganizationDTO query) {
+        return success(organizationService.selectOrganizationTree(query));
     }
 
     /**

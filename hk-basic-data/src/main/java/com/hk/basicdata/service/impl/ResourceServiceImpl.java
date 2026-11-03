@@ -30,13 +30,13 @@ import java.util.Objects;
 public class ResourceServiceImpl extends BaseServiceImpl<ResourceMapper, Resource, ResourceVO>
         implements IResourceService {
 
-    @Autowired
+    @jakarta.annotation.Resource
     private ResourceConvert converter;
 
-    @Autowired
+    @jakarta.annotation.Resource
     private ResourcePoolMapper referenceMapper;
 
-    @Autowired
+    @jakarta.annotation.Resource
     private Validator validator;
 
     /**

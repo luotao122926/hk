@@ -1,4 +1,4 @@
-import {request} from './request'
+import {queryRequest, request} from './request'
 import type {SystemAuditFields} from './system-api-model'
 import {getAllCommonApiOptions, type LabelValue} from './common-option-api'
 
@@ -70,22 +70,8 @@ export async function listDictDataOptions(dictType: string) {
     return response.data || []
 }
 
-function toQueryString(query: object) {
-    const params = new URLSearchParams()
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value))
-        }
-    })
-    return params.toString()
-}
-
 export function listDictTypes(query: DictTypeListQuery) {
-    const queryString = toQueryString(query)
-    return request<DictTypeListResponse>({
-        path: `/system/dict/type/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<DictTypeListResponse>(`/system/dict/type/list`, query)
 }
 
 export function getDictType(dictId: string | number) {
@@ -144,11 +130,7 @@ export async function listDictTypeOptions() {
 }
 
 export function listDictData(query: DictDataListQuery) {
-    const queryString = toQueryString(query)
-    return request<DictDataListResponse>({
-        path: `/system/dict/data/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    })
+    return queryRequest<DictDataListResponse>(`/system/dict/data/list`, query)
 }
 
 export function getDictData(dictCode: string | number) {

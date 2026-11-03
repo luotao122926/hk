@@ -35,8 +35,8 @@ public class PoolItemMatrixController extends BaseController {
      * @param query 查询条件
      * @return 分页结果
      */
-    @GetMapping("/list")
-    public TableDataInfo list(PoolItemMatrixDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody PoolItemMatrixDTO query) {
         startPage();
         List<PoolItemMatrixVO> rows = poolItemMatrixService.selectPoolItemMatrixList(query);
         return getDataTable(rows, rows);

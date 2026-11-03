@@ -1,19 +1,6 @@
-import { request } from './request';
-function toQueryString(query) {
-    const params = new URLSearchParams();
-    Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            params.set(key, String(value));
-        }
-    });
-    return params.toString();
-}
+import { queryRequest, request } from './request';
 export function listRoles(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/role/list${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/role/list`, query);
 }
 export function getRole(roleId, showError = true) {
     return request({
@@ -55,10 +42,7 @@ export function getRoleMenuTree(roleId) {
     });
 }
 export function getMenuTree() {
-    return request({
-        path: '/system/menu/treeselect',
-        method: 'GET'
-    });
+    return queryRequest('/system/menu/treeselect', {});
 }
 export function getRoleResourceTree(roleId) {
     return request({
@@ -93,18 +77,10 @@ export function updateRoleTenantScope(payload) {
     });
 }
 export function listAllocatedRoleUsers(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/role/allocatedList${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/role/allocatedList`, query);
 }
 export function listUnallocatedRoleUsers(query) {
-    const queryString = toQueryString(query);
-    return request({
-        path: `/system/role/unallocatedList${queryString ? `?${queryString}` : ''}`,
-        method: 'GET'
-    });
+    return queryRequest(`/system/role/unallocatedList`, query);
 }
 export function cancelRoleUser(roleId, userId) {
     return request({

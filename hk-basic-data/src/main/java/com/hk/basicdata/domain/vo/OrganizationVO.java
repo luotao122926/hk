@@ -3,6 +3,8 @@ package com.hk.basicdata.domain.vo;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 组织信息响应对象。
@@ -58,5 +60,10 @@ public class OrganizationVO extends BaseVO {
      * 组织层级，取值为1至99。
      */
     private Integer orgLevel;
+
+    /**
+     * 下级组织，树形接口使用，叶节点返回空集合。
+     */
+    private List<OrganizationVO> children = new ArrayList<>();
 
 }

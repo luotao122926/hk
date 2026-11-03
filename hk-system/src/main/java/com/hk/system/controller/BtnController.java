@@ -25,8 +25,8 @@ public class BtnController extends BaseController {
     @Resource
     private BtnConvert btnConvert;
 
-    @GetMapping("/list")
-    public TableDataInfo list(@ModelAttribute("query") BtnDTO query) {
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody BtnDTO query) {
         startPage();
         var list = btnService.selectBtnList(query);
         return getDataTable(list, btnConvert.toVoList(list));
