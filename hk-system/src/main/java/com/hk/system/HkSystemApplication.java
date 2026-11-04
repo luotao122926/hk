@@ -2,6 +2,7 @@ package com.hk.system;
 
 import com.hk.common.security.annotation.EnableCustomConfig;
 import com.hk.common.security.feign.FeignAutoConfiguration;
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -14,6 +15,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @EnableCustomConfig
 @EnableFeignClients(basePackages = "com.hk", defaultConfiguration = FeignAutoConfiguration.class)
 @SpringBootApplication
+@MapperScan(basePackages = "com.hk.system.*.mapper")
 public class HkSystemApplication {
     public static void main(String[] args) {
         SpringApplication.run(HkSystemApplication.class, args);

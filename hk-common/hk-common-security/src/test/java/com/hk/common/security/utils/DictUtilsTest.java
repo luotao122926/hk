@@ -4,8 +4,8 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.redis.service.RedisService;
-import com.hk.system.api.domain.vo.DictCacheVO;
-import com.hk.system.api.domain.vo.DictDataVO;
+import com.hk.system.api.dictionary.domain.vo.DictCacheVO;
+import com.hk.system.api.dictionary.domain.vo.DictDataVO;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;

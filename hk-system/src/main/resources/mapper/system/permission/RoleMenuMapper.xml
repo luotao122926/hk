@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.permission.mapper.RoleMenuMapper">
+    <resultMap type="com.hk.system.permission.domain.RoleMenu" id="SysRoleMenuResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="roleId" column="role_id"/>
+        <result property="systemId" column="system_id"/>
+        <result property="menuId" column="menu_id"/>
+    </resultMap>
+
+    <select id="selectByRoleIds" resultMap="SysRoleMenuResult">
+        select role_id, system_id, menu_id
+        from sys_role_menu
+        where role_id in
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
+    <select id="selectMenuIdsByRoleId" resultType="java.lang.Long">
+        select menu_id
+        from sys_role_menu
+        where role_id = #{roleId}
+        order by menu_id
+    </select>
+
+    <select id="selectByRoleId" resultMap="SysRoleMenuResult">
+        select role_id, system_id, menu_id
+        from sys_role_menu
+        where role_id = #{roleId}
+    </select>
+
+    <select id="checkMenuExistRole" resultType="java.lang.Integer">
+        select count(1)
+        from sys_role_menu
+        where menu_id = #{menuId}
+    </select>
+
+    <delete id="deleteRoleMenuByRoleId" parameterType="java.lang.Long">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="role_id"/>
+            <property name="keyProperty" value="roleId"/>
+        </include>
+    </delete>
+
+    <delete id="deleteRoleMenu" parameterType="java.lang.Long">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="role_id"/>
+            <property name="collection" value="array"/>
+        </include>
+    </delete>
+
+    <delete id="deleteBySystemAndMenuIds">
+        delete from sys_role_menu
+        where system_id = #{systemId}
+        and menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBySystemIds">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="collection" value="systemIds"/>
+        </include>
+    </delete>
+
+    <delete id="deleteByMenuIds">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_menu"/>
+            <property name="keyColumn" value="menu_id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
+    </delete>
+
+    <insert id="batchRoleMenu">
+        insert ignore into sys_role_menu(role_id, system_id, menu_id) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            (#{item.roleId},#{item.systemId},#{item.menuId})
+        </foreach>
+    </insert>
+
+    <sql id="batchInsertColumns">
+        role_id,
+        system_id,
+        menu_id
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.roleId},
+            #{item.systemId},
+            #{item.menuId}
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_role_menu (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <sql id="batchUpdateSet">
+        role_id
+        = role_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_role_menu set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (role_id = #{item.roleId} and system_id = #{item.systemId} and menu_id = #{item.menuId})
+        </foreach>
+    </update>
+</mapper>

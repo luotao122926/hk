@@ -7,7 +7,7 @@ import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.datasource.model.TenantDataSourceConfig;
 import com.hk.common.datasource.service.TenantRuntimeDataSourceManager;
-import com.hk.system.api.domain.vo.UserVO;
+import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

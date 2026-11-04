@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.calculation.mapper.CalculationRuleInputMapper">
+    <resultMap id="CalculationRuleInputResult" type="com.hk.system.calculation.domain.CalculationRuleInput" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="ruleId" column="rule_id"/>
+        <result property="ruleCode" column="rule_code"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="inputName" column="input_name"/>
+        <result property="inputLabel" column="input_label"/>
+        <result property="inputType" column="input_type"/>
+        <result property="decimalScale" column="decimal_scale"/>
+        <result property="required" column="required_flag"/>
+        <result property="defaultValue" column="default_value"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+
+    <resultMap id="CalculationRuleInputVOResult" type="com.hk.system.calculation.domain.vo.CalculationRuleInputVO"
+               extends="CalculationRuleInputResult"/>
+
+    <sql id="calculationRuleInputColumns">
+        id,
+        rule_id,
+        input_name,
+        input_label,
+        input_type,
+        decimal_scale,
+        required_flag,
+        default_value,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        rule_code,
+        rule_name
+    </sql>
+    <sql id="batchInsertColumns">
+        id,
+        rule_id,
+        input_name,
+        input_label,
+        input_type,
+        decimal_scale,
+        required_flag,
+        default_value,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        remark,
+        rule_code,
+        rule_name
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.ruleId},
+            #{item.inputName},
+            #{item.inputLabel},
+            #{item.inputType},
+            #{item.decimalScale},
+            #{item.required},
+            #{item.defaultValue},
+            #{item.orderNum},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.ruleCode},
+            #{item.ruleName})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        rule_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.ruleCode}
+        </foreach>
+        end,
+        rule_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.ruleName}
+        </foreach>
+        end,
+        rule_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.ruleId}
+        </foreach>
+        end,
+        input_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.inputName}
+        </foreach>
+        end,
+        input_label = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.inputLabel}
+        </foreach>
+        end,
+        input_type = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.inputType}
+        </foreach>
+        end,
+        decimal_scale = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.decimalScale}
+        </foreach>
+        end,
+        required_flag = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.required}
+        </foreach>
+        end,
+        default_value = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.defaultValue}
+        </foreach>
+        end,
+        order_num = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderNum}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectByRuleIds" resultMap="CalculationRuleInputResult">
+        select
+        <include refid="calculationRuleInputColumns"/>
+        from sys_calculation_rule_input
+        where rule_id in
+        <foreach collection="ruleIds" item="ruleId" open="(" separator="," close=")">
+            #{ruleId}
+        </foreach>
+        order by rule_id, order_num, id
+    </select>
+
+    <delete id="deleteByRuleIds">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_calculation_rule_input"/>
+            <property name="keyColumn" value="rule_id"/>
+            <property name="collection" value="ruleIds"/>
+        </include>
+    </delete>
+
+    <insert id="executeBatchInsert">
+        insert into sys_calculation_rule_input (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_calculation_rule_input set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

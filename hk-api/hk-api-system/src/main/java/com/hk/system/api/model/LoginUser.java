@@ -1,7 +1,7 @@
 package com.hk.system.api.model;
 
 import com.hk.common.core.model.DataScopePermission;
-import com.hk.system.api.domain.vo.UserVO;
+import com.hk.system.api.user.domain.vo.UserVO;
 import lombok.Getter;
 import lombok.Setter;
 

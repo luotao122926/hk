@@ -1,0 +1,128 @@
+package com.hk.system.dictionary.controller;
+
+import com.hk.common.core.web.controller.BaseController;
+import com.hk.common.core.web.domain.AjaxResult;
+import com.hk.common.core.web.page.TableDataInfo;
+import com.hk.common.log.annotation.Log;
+import com.hk.common.log.enums.BusinessType;
+import com.hk.common.security.utils.SecurityUtils;
+import com.hk.system.api.dictionary.domain.dto.DictTypeDTO;
+import com.hk.system.dictionary.domain.DictType;
+import com.hk.system.dictionary.domain.vo.DictTypeOptionVO;
+import com.hk.system.dictionary.service.IDictTypeService;
+import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 数据字典信息
+ *
+ * @author hk
+ */
+@RestController
+@RequestMapping("/dict/type")
+public class DictTypeController extends BaseController {
+
+    @Resource
+    private IDictTypeService dictTypeService;
+
+    @Resource
+    private com.hk.system.dictionary.convert.DictTypeConvert dictTypeConvert;
+
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody DictTypeDTO query) {
+        startPage();
+        List<DictType> list = dictTypeService.selectDictTypeList(query);
+        return getDataTable(list, dictTypeConvert.toVoList(list));
+    }
+
+    /**
+     * 查询字典类型详细
+     */
+    @GetMapping(value = "/getInfo/{dictId}")
+    public AjaxResult<?> getInfo(@PathVariable Long dictId) {
+        return success(dictTypeConvert.toVo(dictTypeService.getById(dictId)));
+    }
+
+    /**
+     * 新增字典类型
+     */
+    @Log(title = "字典类型", businessType = BusinessType.INSERT)
+    @PostMapping("/add")
+    public AjaxResult<?> add(@Validated @RequestBody DictTypeDTO request) {
+        DictType dict = dictTypeConvert.toEntity(request);
+        if (!dictTypeService.checkDictTypeUnique(dict.getDictType())) {
+            return error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
+        }
+        dict.setCreateBy(SecurityUtils.getUsername());
+        return toAjax(dictTypeService.save(dict));
+    }
+
+    /**
+     * 修改字典类型
+     */
+    @Log(title = "字典类型", businessType = BusinessType.UPDATE)
+    @PutMapping("/edit")
+    public AjaxResult<?> edit(@Validated @RequestBody DictTypeDTO request) {
+        DictType dict = dictTypeConvert.toEntity(request);
+        DictType original = dict.getId() == null ? null
+                : dictTypeService.getById(dict.getId());
+        if (original == null) {
+            return error("待修改的数据不存在");
+        }
+        if (!Objects.equals(original.getDictType(), dict.getDictType())
+                && !dictTypeService.checkDictTypeUnique(dict.getDictType())) {
+            return error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
+        }
+        dict.setUpdateBy(SecurityUtils.getUsername());
+        return toAjax(dictTypeService.updateById(dict));
+    }
+
+    /**
+     * 删除字典类型
+     */
+    @Log(title = "字典类型", businessType = BusinessType.DELETE)
+    @DeleteMapping("/remove/{dictIds}")
+    public AjaxResult<?> remove(@PathVariable Long[] dictIds) {
+        dictTypeService.deleteDictTypeByIds(dictIds);
+        return success();
+    }
+
+    /**
+     * 刷新字典缓存
+     */
+    @Log(title = "字典类型", businessType = BusinessType.CLEAN)
+    @DeleteMapping("/refreshCache")
+    public AjaxResult<?> refreshCache() {
+        dictTypeService.resetDictCache();
+        return success();
+    }
+
+    /**
+     * 获取字典选择框列表
+     */
+    @GetMapping("/optionSelect")
+    public AjaxResult<?> optionSelect() {
+        List<DictType> dictTypes = dictTypeService.selectDictTypeAll();
+        return success(dictTypeConvert.toVoList(dictTypes));
+    }
+
+    /**
+     * 分页查询字典类型下拉选项。
+     *
+     * @param query   字典类型查询条件
+     * @param pageNum 页码
+     * @return 字典类型下拉分页数据
+     */
+    @PostMapping("/options")
+    public AjaxResult<?> options(@RequestBody DictTypeDTO query, @RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<DictType> list = dictTypeService.selectDictTypeList(query);
+        return success(getLabelValuePage(list, currentPage, item ->
+                new DictTypeOptionVO(item.getDictName() + "（" + item.getDictType() + "）",
+                        item.getId(), item.getDictName(), item.getDictType())));
+    }
+}

@@ -2,10 +2,10 @@ package com.hk.basicdata.demand.service.excel;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.hk.basicdata.demand.convert.SalesOrderConvert;
-import com.hk.basicdata.demand.domain.Customer;
+import com.hk.basicdata.customer.domain.Customer;
 import com.hk.basicdata.demand.domain.SalesOrder;
 import com.hk.basicdata.demand.domain.excel.SalesOrderExcel;
-import com.hk.basicdata.demand.mapper.CustomerMapper;
+import com.hk.basicdata.customer.mapper.CustomerMapper;
 import com.hk.basicdata.demand.service.ISalesOrderService;
 import com.hk.common.core.excel.importer.model.ImportResult;
 import com.hk.common.core.excel.importer.service.ImportLogService;

@@ -36,9 +36,6 @@ public class IntegrationApiDefinitionServiceImpl
      * 参数占位符匹配规则。
      */
     private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("\\$\\{([^}]+)}");
-    /**
-     * 第三方接口定义数据层。
-     */
     @Resource
     private IntegrationApiDefinitionMapper apiDefinitionMapper;
 

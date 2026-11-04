@@ -4,8 +4,8 @@ import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.RemoteUserService;
-import com.hk.system.api.domain.dto.WorkflowOrganizationQuery;
-import com.hk.system.api.domain.vo.WorkflowOrganizationUserVO;
+import com.hk.system.api.organization.domain.dto.WorkflowOrganizationQuery;
+import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
 import org.springframework.stereotype.Component;
 

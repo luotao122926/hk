@@ -24,9 +24,6 @@ public class IntegrationAuthDefinitionServiceImpl
         extends BaseServiceImpl<IntegrationAuthDefinitionMapper, IntegrationAuthDefinition, IntegrationAuthDefinitionVO>
         implements IntegrationAuthDefinitionService {
 
-    /**
-     * 第三方接口鉴权配置数据层。
-     */
     @Resource
     private IntegrationAuthDefinitionMapper authDefinitionMapper;
 

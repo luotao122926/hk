@@ -25,7 +25,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 验证七个业务目录中的全部 Mapper 映射和启动类扫描路径，防止迁移后遗漏注册。
+ * 验证八个业务目录中的全部 Mapper 映射和启动类扫描路径，防止迁移后遗漏注册。
  *
  * @author hk
  * @date 2026-11-04 12:20:00
@@ -65,7 +65,7 @@ class BasicDataBusinessRegistrationTest {
             assertTrue(configuration.hasStatement(mapperName + ".executeBatchUpdate"), mapperName);
             assertNotNull(configuration.getResultMap(mapperName + "." + name.replace("Mapper", "Result")));
         }
-        assertEquals(Set.of("material", "organization", "planning", "resource", "calendar", "inventory", "demand"), groups);
+        assertEquals(Set.of("material", "organization", "planning", "resource", "calendar", "inventory", "demand", "customer"), groups);
         SqlSessionFactory factory = new MybatisSqlSessionFactoryBuilder().build(configuration);
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean("sqlSessionFactory", SqlSessionFactory.class, () -> factory);

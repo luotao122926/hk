@@ -2,8 +2,8 @@ package com.hk.system.api.factory;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.RemoteLogService;
-import com.hk.system.api.domain.dto.LoginInfoDTO;
-import com.hk.system.api.domain.dto.OperLogDTO;
+import com.hk.system.api.log.domain.dto.LoginInfoDTO;
+import com.hk.system.api.log.domain.dto.OperLogDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.FallbackFactory;

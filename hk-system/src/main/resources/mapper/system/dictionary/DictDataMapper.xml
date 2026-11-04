@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.dictionary.mapper.DictDataMapper">
+    <resultMap type="com.hk.system.dictionary.domain.DictData" id="SysDictDataResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="dictSort" column="dict_sort"/>
+        <result property="dictLabel" column="dict_label"/>
+        <result property="dictValue" column="dict_value"/>
+        <result property="dictTypeId" column="dict_type_id"/>
+        <result property="dictType" column="dict_type"/>
+        <result property="dictTypeName" column="dict_type_name"/>
+        <result property="cssClass" column="css_class"/>
+        <result property="listClass" column="list_class"/>
+        <result property="isDefault" column="is_default"/>
+    </resultMap>
+
+    <sql id="dictDataColumns">
+        id,
+        dict_sort,
+        dict_label,
+        dict_value,
+        dict_type,
+        css_class,
+        list_class,
+        is_default,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        dict_type_id,
+        dict_type_name
+    </sql>
+
+    <select id="selectDictDataList" parameterType="com.hk.system.api.dictionary.domain.dto.DictDataDTO" resultMap="SysDictDataResult">
+        select
+        <include refid="dictDataColumns"/>
+        from sys_dict_data
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="dictSort != null">
+                AND dict_sort = #{dictSort}
+            </if>
+            <if test="dictType != null and dictType != ''">
+                AND dict_type = #{dictType}
+            </if>
+            <if test="dictLabel != null and dictLabel != ''">
+                AND dict_label like concat('%', #{dictLabel}, '%')
+            </if>
+            <if test="dictValue != null and dictValue != ''">
+                AND dict_value like concat('%', #{dictValue}, '%')
+            </if>
+            <if test="cssClass != null and cssClass != ''">
+                AND css_class = #{cssClass}
+            </if>
+            <if test="listClass != null and listClass != ''">
+                AND list_class = #{listClass}
+            </if>
+            <if test="isDefault != null and isDefault != ''">
+                AND is_default = #{isDefault}
+            </if>
+
+            <if test="dictTypeId != null">
+                and dict_type_id = #{dictTypeId}
+            </if>
+            <if test="dictTypeName != null and dictTypeName != ''">
+                and dict_type_name like concat('%', #{dictTypeName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectDictDataByType" parameterType="java.lang.String" resultMap="SysDictDataResult">
+        select
+        <include refid="dictDataColumns"/>
+        from sys_dict_data
+        where status = '0' and dict_type = #{dictType} order by dict_sort asc
+    </select>
+
+    <select id="selectDictLabel" resultType="java.lang.String">
+        select dict_label
+        from sys_dict_data
+        where dict_type = #{dictType}
+          and dict_value = #{dictValue}
+    </select>
+
+    <select id="countDictDataByType" resultType="java.lang.Integer">
+        select count(1)
+        from sys_dict_data
+        where dict_type = #{dictType}
+    </select>
+
+    <update id="updateDictDataType" parameterType="java.lang.String">
+        update sys_dict_data
+        set dict_type = #{newDictType}
+        where dict_type = #{oldDictType}
+    </update>
+
+    <sql id="batchInsertColumns">
+        id,
+        dict_sort,
+        dict_label,
+        dict_value,
+        dict_type,
+        css_class,
+        list_class,
+        is_default,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        dict_type_id,
+        dict_type_name
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.id},
+        #{item.dictSort},
+            #{item.dictLabel},
+            #{item.dictValue},
+            #{item.dictType},
+            #{item.cssClass},
+            #{item.listClass},
+            #{item.isDefault},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark},
+            #{item.dictTypeId},
+            #{item.dictTypeName}
+    </sql>
+    <sql id="batchUpdateSet">
+        dict_type_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dictTypeId}
+        </foreach>
+        end,
+        dict_type_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dictTypeName}
+        </foreach>
+        end,
+        dict_sort = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dictSort}
+    </foreach> else dict_sort end,
+        dict_label = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dictLabel}
+    </foreach> else dict_label end,
+        dict_value = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dictValue}
+    </foreach> else dict_value end,
+        dict_type = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dictType}
+    </foreach> else dict_type end,
+        css_class = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.cssClass}
+    </foreach> else css_class end,
+        list_class = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.listClass}
+    </foreach> else list_class end,
+        is_default = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.isDefault}
+    </foreach> else is_default end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_dict_data (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_dict_data set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

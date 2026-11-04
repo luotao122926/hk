@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.resource.mapper.BtnMapper">
+    <resultMap id="SysBtnResult" type="com.hk.system.resource.domain.Btn" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
+        <result property="btnName" column="btn_name"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+
+    <resultMap id="BtnVOResult" type="com.hk.system.resource.domain.vo.BtnVO" extends="SysBtnResult"/>
+
+    <sql id="btnColumns">
+        id,
+        page_id,
+        btn_name,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        page_name
+    </sql>
+
+    <sql id="btnVOColumns">
+        <include refid="btnColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        id,
+        page_id,
+        btn_name,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        remark,
+        page_name
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.pageId},
+            #{item.btnName},
+            #{item.orderNum},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.pageName})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        page_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.pageName}
+        </foreach>
+        end,
+        page_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.pageId}
+        </foreach>
+        end,
+        btn_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.btnName}
+        </foreach>
+        end,
+        order_num = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderNum}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectBtnList" resultMap="SysBtnResult">
+        select
+        <include refid="btnColumns"/>
+        from sys_btn
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="query.btnName != null and query.btnName != ''">
+                and btn_name like concat('%',#{query.btnName},'%')
+            </if>
+            <if test="query.pageId != null">
+                and page_id=#{query.pageId}
+            </if>
+
+            <if test="query.orderNum != null">
+                and order_num = #{query.orderNum}
+            </if>
+
+            <if test="query.pageName != null and query.pageName != ''">
+                and page_name like concat('%', #{query.pageName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectBtnAll" resultMap="SysBtnResult">
+        select
+        <include refid="btnColumns"/>
+        from sys_btn order by order_num,id
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into sys_btn (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_btn set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

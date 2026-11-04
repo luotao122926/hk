@@ -13,7 +13,7 @@ import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
 import com.hk.common.message.core.model.MessageTarget;
 import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.domain.dto.MessageOutboxDTO;
+import com.hk.system.api.message.domain.dto.MessageOutboxDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;

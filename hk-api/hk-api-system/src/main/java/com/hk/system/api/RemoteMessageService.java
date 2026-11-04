@@ -2,10 +2,10 @@ package com.hk.system.api;
 
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.system.api.domain.dto.MessageConsumeDTO;
-import com.hk.system.api.domain.dto.MessageOutboxDTO;
-import com.hk.system.api.domain.dto.SystemNoticePublishDTO;
-import com.hk.system.api.domain.vo.MessageTemplateVO;
+import com.hk.system.api.message.domain.dto.MessageConsumeDTO;
+import com.hk.system.api.message.domain.dto.MessageOutboxDTO;
+import com.hk.system.api.notice.domain.dto.SystemNoticePublishDTO;
+import com.hk.system.api.message.domain.vo.MessageTemplateVO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

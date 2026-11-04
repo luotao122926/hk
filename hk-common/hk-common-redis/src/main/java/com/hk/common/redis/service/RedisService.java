@@ -18,9 +18,6 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class RedisService {
 
-    /**
-     * 项目统一序列化方式的 Redis 操作模板。
-     */
     @Resource(name = "redisTemplate")
     public RedisTemplate redisTemplate;
 
