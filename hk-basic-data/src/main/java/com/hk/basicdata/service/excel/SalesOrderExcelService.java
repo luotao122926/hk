@@ -76,10 +76,10 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
         Set<String> customerCodes = new LinkedHashSet<>();
         for (SalesOrder row : dataList) {
             if (row != null) {
-                if (row.getOrderLineId() == null || row.getOrderLineId().isBlank()) {
-                    row.setOrderLineId(UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+                if (row.getOrderCode() == null || row.getOrderCode().isBlank()) {
+                    row.setOrderCode(UUID.randomUUID().toString().replace("-", "").substring(0, 20));
                 }
-                codeSet.add(row.getOrderLineId());
+                codeSet.add(row.getOrderCode());
                 if (row.getCustomerCode() != null && !row.getCustomerCode().isBlank()) {
                     customerCodes.add(row.getCustomerCode());
                 }
@@ -88,8 +88,8 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
         Map<String, SalesOrder> existing = context.getCache(EXISTING, SalesOrder.class);
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> salesOrderService.list(
-                Wrappers.<SalesOrder>lambdaQuery().in(SalesOrder::getOrderLineId, batch)))
-                .forEach(row -> existing.put(normalize(row.getOrderLineId()), row));
+                Wrappers.<SalesOrder>lambdaQuery().in(SalesOrder::getOrderCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getOrderCode()), row));
 
         Map<String, Customer> customers = context.getCache(SOURCES, Customer.class);
         codes = new ArrayList<>(customerCodes);
@@ -110,7 +110,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
         if (item == null) {
             return null;
         }
-        return normalize(item.getOrderLineId());
+        return normalize(item.getOrderCode());
     }
 
     /**
@@ -120,7 +120,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      */
     @Override
     protected String getBatchUniqueLabel() {
-        return "订单行编号";
+        return "订单编码";
     }
 
     /**
@@ -133,7 +133,7 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
     @Override
     protected void validateForeignKey(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
         Customer customer = context.getCache(SOURCES, Customer.class).get(normalize(item.getCustomerCode()));
-        SalesOrder original = context.getCache(EXISTING, SalesOrder.class).get(normalize(item.getOrderLineId()));
+        SalesOrder original = context.getCache(EXISTING, SalesOrder.class).get(normalize(item.getOrderCode()));
         if (customer == null) {
             errors.add("客户编码不存在");
             return;
@@ -157,12 +157,12 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
      */
     @Override
     protected void validateUniqueness(SalesOrder item, ImportValidationContext<SalesOrder> context, List<String> errors) {
-        SalesOrder original = context.getCache(EXISTING, SalesOrder.class).get(normalize(item.getOrderLineId()));
+        SalesOrder original = context.getCache(EXISTING, SalesOrder.class).get(normalize(item.getOrderCode()));
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());
             } else {
-                errors.add("订单行编号已存在");
+                errors.add("订单编码已存在");
             }
         }
     }

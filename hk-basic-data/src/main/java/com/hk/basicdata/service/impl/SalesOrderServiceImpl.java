@@ -98,16 +98,16 @@ public class SalesOrderServiceImpl extends BaseServiceImpl<SalesOrderMapper, Sal
      * @param original 原记录，新增时为空
      */
     private void validateAndFill(SalesOrder entity, SalesOrder original) {
-        if (entity.getOrderLineId() == null || entity.getOrderLineId().isBlank()) {
-            entity.setOrderLineId(original != null ? original.getOrderLineId() : UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+        if (entity.getOrderCode() == null || entity.getOrderCode().isBlank()) {
+            entity.setOrderCode(original != null ? original.getOrderCode() : UUID.randomUUID().toString().replace("-", "").substring(0, 20));
         }
         var violations = validator.validate(salesOrderConvert.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        if ((original == null || !entity.getOrderLineId().equals(original.getOrderLineId()))
-                && count(Wrappers.<SalesOrder>lambdaQuery().eq(SalesOrder::getOrderLineId, entity.getOrderLineId())) > 0) {
-            throw new ServiceException("订单行编号已存在");
+        if ((original == null || !entity.getOrderCode().equals(original.getOrderCode()))
+                && count(Wrappers.<SalesOrder>lambdaQuery().eq(SalesOrder::getOrderCode, entity.getOrderCode())) > 0) {
+            throw new ServiceException("订单编码已存在");
         }
         Customer customer = customerMapper.selectOne(Wrappers.<Customer>lambdaQuery()
                 .eq(Customer::getCustomerCode, entity.getCustomerCode()));

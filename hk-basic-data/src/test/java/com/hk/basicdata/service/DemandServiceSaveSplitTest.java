@@ -60,7 +60,7 @@ class DemandServiceSaveSplitTest {
             SalesOrder original = new SalesOrder();
             original.setId(3L);
             original.setCustomerId(2L);
-            original.setOrderLineId("ORDER");
+            original.setOrderCode("ORDER");
             original.setStatus("1");
             original.setCreateBy("creator");
             original.setCreateTime(new Date(1000));
@@ -73,7 +73,7 @@ class DemandServiceSaveSplitTest {
             verify(service).updateById(updated.capture());
             SalesOrder row = updated.getValue();
             assertEquals(3L, row.getId());
-            assertEquals("ORDER", row.getOrderLineId());
+            assertEquals("ORDER", row.getOrderCode());
             assertEquals("1", row.getStatus());
             assertEquals("creator", row.getCreateBy());
             assertEquals(original.getCreateTime(), row.getCreateTime());

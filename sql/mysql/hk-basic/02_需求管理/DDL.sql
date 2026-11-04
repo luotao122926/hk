@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS `customer`
 CREATE TABLE `Sales_order`
 (
     `id`                   bigint                                 NOT NULL AUTO_INCREMENT COMMENT '客户订单行标识',
-    `order_line_id`        varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单行编号',
+    `order_code`           varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单编码',
     `customer_id`          bigint                                          DEFAULT NULL COMMENT '客户标识',
     `customer_code`        varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '客户编码',
     `customer_name`        varchar(50) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '客户名称',
@@ -102,7 +102,7 @@ CREATE TABLE `Sales_order`
     `update_time`          datetime                                        DEFAULT NULL COMMENT '更新时间',
     `remark`               varchar(500) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_sales_order_order_line_id` (`order_line_id`),
+    UNIQUE KEY `uk_sales_order_order_code` (`order_code`),
     KEY                    `idx_sales_order_customer` (`customer_id`),
     KEY                    `idx_sales_order_plan_delivery` (`plan_unit_id`,`delivery_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客户订单行';

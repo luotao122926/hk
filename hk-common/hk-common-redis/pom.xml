@@ -23,5 +23,25 @@
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
 
+        <!-- 原有 Redis JSON 序列化器所需依赖，版本由 Boot BOM 管理 -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- 验证核心编号工具与公共 Redis 模板的接入 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>hk-common-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 公共编号规则与 Redis 发号回归验证 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 </project>

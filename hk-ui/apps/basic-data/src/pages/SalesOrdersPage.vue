@@ -49,7 +49,7 @@ onMounted(fetchRows)
         <table>
           <thead>
           <tr>
-            <th data-column-code="orderLineId">订单行编号</th>
+            <th data-column-code="orderCode">订单编码</th>
             <th data-column-code="customerCode">客户编码</th>
             <th data-column-code="customerName">客户名称</th>
             <th data-column-code="orderQty">订单数量</th>
@@ -71,7 +71,7 @@ onMounted(fetchRows)
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.orderLineId ?? '-' }}</td>
+            <td>{{ row.orderCode ?? '-' }}</td>
             <td>{{ row.customerCode ?? '-' }}</td>
             <td>{{ row.customerName ?? '-' }}</td>
             <td>{{ row.orderQty ?? '-' }}</td>

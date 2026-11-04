@@ -82,7 +82,7 @@ class BasicDataOptionsHttpTest {
         warehouseRow.setWarehouseCode("WH-01");
         warehouseRow.setWarehouseName("仓库一");
         SalesOrderVO orderRow = new SalesOrderVO();
-        orderRow.setOrderLineId("SO-01-1");
+        orderRow.setOrderCode("SO-01-1");
         orderRow.setCustomerName("客户一");
         PoolCapacityBucketVO bucketRow = new PoolCapacityBucketVO();
         bucketRow.setId(501L);

@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.mapper.SalesOrderMapper">
     <resultMap id="SalesOrderResult" type="com.hk.basicdata.domain.SalesOrder" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
-        <result property="orderLineId" column="order_line_id"/>
+        <result property="orderCode" column="order_code"/>
         <result property="customerId" column="customer_id"/>
         <result property="customerCode" column="customer_code"/>
         <result property="customerName" column="customer_name"/>
@@ -19,7 +19,7 @@
 
     <sql id="salesOrderColumns">
         id,
-        order_line_id,
+        order_code,
         customer_id,
         customer_code,
         customer_name,
@@ -51,7 +51,7 @@
 
         #{item.id}
         ,
-        #{item.orderLineId},
+        #{item.orderCode},
         #{item.customerId},
         #{item.customerCode},
         #{item.customerName},
@@ -73,11 +73,11 @@
     </sql>
 
     <sql id="batchUpdateColumns">
-        order_line_id = case id
+        order_code = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.orderLineId}
+            when #{item.id} then #{item.orderCode}
         </foreach>
-        else order_line_id end,
+        else order_code end,
         customer_id = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.customerId}
@@ -177,8 +177,8 @@
                 <property name="alias" value=""/>
             </include>
 
-            <if test="orderLineId != null and orderLineId != ''">
-                and order_line_id = #{orderLineId}
+            <if test="orderCode != null and orderCode != ''">
+                and order_code = #{orderCode}
             </if>
             <if test="customerId != null">
                 and customer_id = #{customerId}

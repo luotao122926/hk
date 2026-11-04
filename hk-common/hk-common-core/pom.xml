@@ -17,6 +17,13 @@
 
     <dependencies>
 
+        <!-- 编号工具按需使用 Redis API，连接与模板仍由公共 Redis 组件提供 -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Spring Cloud OpenFeign 远程调用组件 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>

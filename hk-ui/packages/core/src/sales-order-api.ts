@@ -1,14 +1,14 @@
 import {queryRequest, request} from './request'
 import {getCommonApiOptions} from './common-option-api'
 
-/** 分页获取销售订单行选项，选项值为订单行编号。 */
+/** 分页获取销售订单行选项，选项值为订单编码。 */
 export function listSalesOrderLabelValueOptions(pageNum = 1) {
     return getCommonApiOptions<string>('/basic-data/salesOrder/labelValueOptions', pageNum)
 }
 
 export interface SalesOrderRow {
     id?: number
-    orderLineId?: string | null
+    orderCode?: string | null
     customerId?: number | null
     customerCode: string | null
     customerName?: string | null
@@ -31,7 +31,7 @@ export interface SalesOrderRow {
 
 export function createEmptySalesOrder(): SalesOrderRow {
     return {
-        orderLineId: "",
+        orderCode: "",
         customerId: null,
         customerCode: "",
         customerName: "",

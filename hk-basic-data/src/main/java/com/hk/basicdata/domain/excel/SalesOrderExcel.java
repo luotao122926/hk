@@ -22,10 +22,10 @@ import java.util.Date;
 public class SalesOrderExcel {
 
     /**
-     * 订单行编号。
+     * 订单编码。
      */
-    @Excel(name = "订单行编号", sort = 1)
-    private String orderLineId;
+    @Excel(name = "订单编码", sort = 1)
+    private String orderCode;
 
     /**
      * 客户编码。

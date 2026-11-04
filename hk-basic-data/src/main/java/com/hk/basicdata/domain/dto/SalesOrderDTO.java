@@ -22,10 +22,10 @@ import java.util.Date;
 public class SalesOrderDTO extends BaseQueryDTO {
 
     /**
-     * 订单行编号。
+     * 订单编码。
      */
-    @Size(max = 20, message = "订单行编号不能超过20个字符")
-    private String orderLineId;
+    @Size(max = 20, message = "订单编码不能超过20个字符")
+    private String orderCode;
 
     /**
      * 客户标识。

@@ -59,8 +59,8 @@ watch(() => props.open, open => {
                        :title="title" eyebrow="客户订单行"
                        @close="emit('close')" @submit="emit('submit', {...model})">
     <div class="system-dialog-grid">
-      <label class="system-dialog-field" data-column-code="orderLineId">
-        <span>订单行编号</span><input v-model.trim="model.orderLineId" maxlength="20" placeholder="留空自动生成"/>
+      <label class="system-dialog-field" data-column-code="orderCode">
+        <span>订单编码</span><input v-model.trim="model.orderCode" maxlength="20" placeholder="留空自动生成"/>
       </label>
       <label class="system-dialog-field" data-column-code="customerCode">
         <span>客户编码</span>

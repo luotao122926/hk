@@ -23,9 +23,9 @@ import java.util.Date;
 public class SalesOrder extends BaseEntity {
 
     /**
-     * 订单行编号。
+     * 订单编码。
      */
-    private String orderLineId;
+    private String orderCode;
 
     /**
      * 客户标识。

@@ -44,18 +44,18 @@ public class SalesOrderController extends BaseController {
     }
 
     /**
-     * 分页查询销售订单行选项，选项值为订单行编号。
+     * 分页查询销售订单行选项，选项值为订单编码。
      *
      * @param pageNum 页码
-     * @return 每页十条的客户名称与订单行编号选项
+     * @return 每页十条的客户名称与订单编码选项
      */
     @GetMapping("/labelValueOptions")
     public AjaxResult<LabelValuePage<String>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
         int currentPage = startOptionPage(pageNum);
         List<SalesOrderVO> rows = salesOrderService.selectSalesOrderList(new SalesOrderDTO());
         return success(getLabelValuePage(rows, currentPage,
-                row -> new LabelValue<>(row.getCustomerName() + "（" + row.getOrderLineId() + "）",
-                        row.getOrderLineId())));
+                row -> new LabelValue<>(row.getCustomerName() + "（" + row.getOrderCode() + "）",
+                        row.getOrderCode())));
     }
 
     /**

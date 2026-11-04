@@ -21810,23 +21810,23 @@ INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name,
 SELECT @page_id,
        '客户订单行',
        0,
-       'orderLineId',
-       '订单行编号',
+       'orderCode',
+       '订单编码',
        'STRING',
        NULL,
        1,
        '0',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code = 'orderLineId');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @page_id AND column_code IN ('orderCode', 'orderLineId'));
 UPDATE sys_column
-SET column_name = '订单行编号',
+SET column_name = '订单编码',
     data_type   = 'STRING',
     data_source = NULL,
     order_num   = 1,
     update_by   = 'admin',
     update_time = NOW()
 WHERE page_id = @page_id
-  AND column_code = 'orderLineId';
+  AND column_code = 'orderCode';
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
                         status, create_by, create_time)
 SELECT @page_id,
@@ -25662,3 +25662,13 @@ INSERT INTO sys_btn (page_id,page_name,btn_name,order_num,status,create_by,creat
 SELECT p.id,p.page_name,'重投',2,'0','system',NOW() FROM sys_page p
 WHERE p.component='hk-workflow/outbox/index'
   AND NOT EXISTS (SELECT 1 FROM sys_btn b WHERE b.page_id=p.id AND b.btn_name='重投');
+
+-- 2026-11-04：销售订单编号更名为订单编码，保留列标识及既有角色列权限关联。
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+SET c.column_code = 'orderCode',
+    c.column_name = '订单编码',
+    c.update_by = 'system',
+    c.update_time = NOW()
+WHERE p.component = 'hk-basic-data/sales-orders/index'
+  AND c.column_code = 'orderLineId';

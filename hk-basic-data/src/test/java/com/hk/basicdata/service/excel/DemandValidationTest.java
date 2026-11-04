@@ -129,7 +129,7 @@ class DemandValidationTest {
         ReflectionTestUtils.setField(excel, "customerMapper", customers);
         List<SalesOrder> rows = IntStream.range(0, 501).mapToObj(index -> {
             SalesOrder row = new SalesOrder();
-            row.setOrderLineId("SO" + index);
+            row.setOrderCode("SO" + index);
             row.setCustomerCode("C" + index);
             return row;
         }).toList();
@@ -152,11 +152,11 @@ class DemandValidationTest {
         customer.setStatus("1");
         SalesOrder original = new SalesOrder();
         original.setId(8L);
-        original.setOrderLineId("SO001");
+        original.setOrderCode("SO001");
         original.setCustomerId(1L);
         original.setCustomerCode("C001");
         SalesOrder row = new SalesOrder();
-        row.setOrderLineId("SO001");
+        row.setOrderCode("SO001");
         row.setCustomerCode("C001");
         when(service.list(any(Wrapper.class))).thenReturn(List.of(original));
         when(mapper.selectList(any(Wrapper.class))).thenReturn(List.of(customer));

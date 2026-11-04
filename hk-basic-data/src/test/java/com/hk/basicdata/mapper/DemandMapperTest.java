@@ -108,7 +108,7 @@ class DemandMapperTest {
         }
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession()) {
             try (var statement = session.getConnection().createStatement()) {
-                statement.execute("create table `Sales_order` (id bigint auto_increment primary key, order_line_id varchar(20) unique, customer_id bigint, customer_code varchar(20), customer_name varchar(50), plan_unit_id bigint, order_qty decimal(20,4), delivery_date date, priority int, accept_early_flag boolean, early_tolerance_days int, late_tolerance_days int, delay_cost_rate decimal(9,4), customer_order_no varchar(30), status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
+                statement.execute("create table `Sales_order` (id bigint auto_increment primary key, order_code varchar(20) unique, customer_id bigint, customer_code varchar(20), customer_name varchar(50), plan_unit_id bigint, order_qty decimal(20,4), delivery_date date, priority int, accept_early_flag boolean, early_tolerance_days int, late_tolerance_days int, delay_cost_rate decimal(9,4), customer_order_no varchar(30), status char(1), create_by varchar(64), create_time datetime, update_by varchar(64), update_time datetime, remark varchar(500))");
             }
             SalesOrderMapper mapper = session.getMapper(SalesOrderMapper.class);
             SalesOrder row = new SalesOrder();
@@ -116,14 +116,14 @@ class DemandMapperTest {
             row.setPlanUnitId(10L);
             row.setOrderQty(new BigDecimal("1.2345"));
             row.setDeliveryDate(new Date());
-            row.setOrderLineId("CODE-A");
+            row.setOrderCode("CODE-A");
             row.setStatus("0");
             row.setCreateBy("admin");
             row.setCreateTime(new Date());
             assertEquals(1, mapper.batchInsert(List.of(row)));
             assertNotNull(row.getId());
             SalesOrder other = new SalesOrder();
-            other.setOrderLineId("CODE-B");
+            other.setOrderCode("CODE-B");
             other.setStatus("0");
             assertEquals(1, mapper.batchInsert(List.of(other), 1));
             PageHelper.startPage(1, 1);
@@ -133,7 +133,7 @@ class DemandMapperTest {
             row.setRemark("已修改");
             assertEquals(1, mapper.batchUpdate(List.of(row), 1));
             SalesOrderDTO query = new SalesOrderDTO();
-            query.setOrderLineId("CODE-A");
+            query.setOrderCode("CODE-A");
             assertEquals("已修改", mapper.selectSalesOrderList(query).get(0).getRemark());
             assertThrows(RuntimeException.class, () -> mapper.batchInsert(List.of(row)));
             assertThrows(IllegalArgumentException.class, () -> mapper.batchInsert(List.of(row), 0));
