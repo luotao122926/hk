@@ -1,22 +1,27 @@
 package com.hk.common.core.model;
 
+import lombok.Getter;
+import lombok.Setter;
 
 import java.io.Serializable;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * 登录态中的单条数据权限授权分支。
+ * 登录态中的单条授权分支，部门范围与当前页面条件在分支内组合。
  *
  * @author hk
- * @date 2026-10-14 12:00:00
+ * @date 2026-11-04 17:50:00
  */
+@Getter
+@Setter
 public class DataScopePermissionBranch implements Serializable {
 
     /**
-     * 角色标识，每条主规则独立保留部门范围与各页面的字段条件。
+     * 来源角色标识，用于追踪规则归属。
      */
     private Long roleId;
 
@@ -26,108 +31,22 @@ public class DataScopePermissionBranch implements Serializable {
     private boolean allData;
 
     /**
-     * 是否只允许访问当前用户数据。
+     * 是否仅允许访问当前用户的数据。
      */
     private boolean selfData;
 
     /**
-     * 当前用户标识。
-     */
-    private Long userId;
-
-    /**
-     * 允许访问的部门标识集合。
+     * 登录时已经展开的有效部门标识集合。
      */
     private Set<Long> deptIds = new LinkedHashSet<>();
 
     /**
-     * 各页面的字段值过滤条件，查询时只使用当前页面的条件。
+     * 按页面索引的字段条件，页面标识不再重复存储在条件中。
      */
-    private List<DataPermissionConditionSnapshot> conditions = new ArrayList<>();
+    private Map<Long, List<DataPermissionConditionSnapshot>> pageConditions = new LinkedHashMap<>();
 
     /**
-     * 获取角色标识。
-     *
-     * @return 角色标识
-     */
-    public Long getRoleId() {
-        return roleId;
-    }
-
-    /**
-     * 设置角色标识。
-     *
-     * @param roleId 角色标识
-     */
-    public void setRoleId(Long roleId) {
-        this.roleId = roleId;
-    }
-
-    /**
-     * 判断是否为全部数据范围。
-     *
-     * @return 全部数据范围返回 true
-     */
-    public boolean isAllData() {
-        return allData;
-    }
-
-    /**
-     * 设置是否为全部数据范围。
-     *
-     * @param allData 是否为全部数据范围
-     */
-    public void setAllData(boolean allData) {
-        this.allData = allData;
-    }
-
-    /**
-     * 判断是否为本人数据范围。
-     *
-     * @return 本人数据范围返回 true
-     */
-    public boolean isSelfData() {
-        return selfData;
-    }
-
-    /**
-     * 设置是否为本人数据范围。
-     *
-     * @param selfData 是否为本人数据范围
-     */
-    public void setSelfData(boolean selfData) {
-        this.selfData = selfData;
-    }
-
-    /**
-     * 获取用户标识。
-     *
-     * @return 用户标识
-     */
-    public Long getUserId() {
-        return userId;
-    }
-
-    /**
-     * 设置用户标识。
-     *
-     * @param userId 用户标识
-     */
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    /**
-     * 获取部门标识集合。
-     *
-     * @return 部门标识集合
-     */
-    public Set<Long> getDeptIds() {
-        return deptIds;
-    }
-
-    /**
-     * 设置部门标识集合。
+     * 设置已展开的部门范围。
      *
      * @param deptIds 部门标识集合
      */
@@ -136,20 +55,21 @@ public class DataScopePermissionBranch implements Serializable {
     }
 
     /**
-     * 获取字段过滤条件集合。
+     * 设置按页面索引的字段条件。
      *
-     * @return 字段过滤条件集合
+     * @param pageConditions 页面标识与字段条件的映射
      */
-    public List<DataPermissionConditionSnapshot> getConditions() {
-        return conditions;
+    public void setPageConditions(Map<Long, List<DataPermissionConditionSnapshot>> pageConditions) {
+        this.pageConditions = pageConditions == null ? new LinkedHashMap<>() : pageConditions;
     }
 
     /**
-     * 设置字段过滤条件。
+     * 读取当前页面条件，不复制分支，也不修改登录快照。
      *
-     * @param conditions 字段过滤条件
+     * @param pageId 当前页面标识
+     * @return 当前页面条件，未指定或未配置时为空集合
      */
-    public void setConditions(List<DataPermissionConditionSnapshot> conditions) {
-        this.conditions = conditions == null ? new ArrayList<>() : conditions;
+    public List<DataPermissionConditionSnapshot> getConditions(Long pageId) {
+        return pageId == null ? List.of() : pageConditions.getOrDefault(pageId, List.of());
     }
 }

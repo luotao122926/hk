@@ -47,7 +47,7 @@ public class WarehouseServiceImpl extends BaseServiceImpl<WarehouseMapper, Wareh
      */
     @Override
     public List<WarehouseVO> selectWarehouseList(WarehouseDTO query) {
-        List<WarehouseVO> rows = queryWithDataPermission(WarehouseMapper.class, "selectWarehouseList",
+        List<WarehouseVO> rows = queryWithDataPermission("selectWarehouseList",
                 () -> warehouseMapper.selectWarehouseList(query));
         return invoke(rows, true);
     }

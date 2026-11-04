@@ -43,7 +43,7 @@ public class WipInventoryServiceImpl extends BaseServiceImpl<WipInventoryMapper,
      */
     @Override
     public List<WipInventoryVO> selectWipInventoryList(WipInventoryDTO query) {
-        return queryWithDataPermission(WipInventoryMapper.class, "selectWipInventoryList",
+        return queryWithDataPermission("selectWipInventoryList",
                 () -> getBaseMapper().selectWipInventoryList(query));
     }
 

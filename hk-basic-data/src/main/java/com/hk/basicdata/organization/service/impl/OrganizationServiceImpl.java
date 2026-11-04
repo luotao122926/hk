@@ -40,7 +40,7 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      */
     @Override
     public List<OrganizationVO> selectOrganizationList(OrganizationDTO query) {
-        List<OrganizationVO> rows = queryWithDataPermission(OrganizationMapper.class, "selectOrganizationList",
+        List<OrganizationVO> rows = queryWithDataPermission("selectOrganizationList",
                 () -> organizationMapper.selectOrganizationList(query));
         return invoke(rows, true);
     }
@@ -54,7 +54,7 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      */
     @Override
     public List<OrganizationVO> selectOrganizationTree(OrganizationDTO query) {
-        List<OrganizationVO> rows = queryWithDataPermission(OrganizationMapper.class, "selectOrganizationList",
+        List<OrganizationVO> rows = queryWithDataPermission("selectOrganizationList",
                 () -> organizationMapper.selectOrganizationList(query));
         Map<String, OrganizationVO> byCode = new LinkedHashMap<>();
         for (OrganizationVO row : rows) {
@@ -121,7 +121,7 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
         Map<String, OrganizationVO> relatedById = new HashMap<>();
         List<Organization> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                return queryWithDataPermission(OrganizationMapper.class, "selectList",
+                return queryWithDataPermission("selectList",
                         () -> organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch)));
             } else {
                 return organizationMapper.selectList(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch));

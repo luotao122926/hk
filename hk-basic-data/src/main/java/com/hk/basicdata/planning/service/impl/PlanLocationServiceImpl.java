@@ -45,7 +45,7 @@ public class PlanLocationServiceImpl extends BaseServiceImpl<PlanLocationMapper,
      */
     @Override
     public List<PlanLocationVO> selectPlanLocationList(PlanLocationDTO query) {
-        return queryWithDataPermission(PlanLocationMapper.class, "selectPlanLocationList",
+        return queryWithDataPermission("selectPlanLocationList",
                 () -> getBaseMapper().selectPlanLocationList(query));
     }
 

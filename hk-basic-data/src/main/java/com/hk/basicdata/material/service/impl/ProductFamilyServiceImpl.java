@@ -35,7 +35,7 @@ public class ProductFamilyServiceImpl extends BaseServiceImpl<ProductFamilyMappe
      */
     @Override
     public List<ProductFamilyVO> selectProductFamilyList(ProductFamilyDTO query) {
-        return queryWithDataPermission(ProductFamilyMapper.class, "selectProductFamilyList",
+        return queryWithDataPermission("selectProductFamilyList",
                 () -> productFamilyMapper.selectProductFamilyList(query));
     }
 

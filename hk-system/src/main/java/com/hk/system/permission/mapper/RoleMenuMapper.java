@@ -15,12 +15,14 @@ import java.util.List;
 public interface RoleMenuMapper extends BatchMapper<RoleMenu> {
 
     /**
-     * 批量查询指定角色的菜单授权关系。
+     * 批量查询指定角色在当前有效系统内的菜单授权关系。
      *
      * @param roleIds 角色标识集合
+     * @param systemIds 当前平台的有效系统标识集合，不可为空
      * @return 角色菜单授权关系集合
      */
-    List<RoleMenu> selectByRoleIds(@Param("roleIds") List<Long> roleIds);
+    List<RoleMenu> selectByRoleIds(@Param("roleIds") List<Long> roleIds,
+                                   @Param("systemIds") List<Long> systemIds);
 
     /**
      * 查询角色已授权的菜单标识。

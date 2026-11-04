@@ -16,6 +16,10 @@
         <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
             #{roleId}
         </foreach>
+        and system_id in
+        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
+            #{systemId}
+        </foreach>
     </select>
 
     <select id="selectMenuIdsByRoleId" resultType="java.lang.Long">

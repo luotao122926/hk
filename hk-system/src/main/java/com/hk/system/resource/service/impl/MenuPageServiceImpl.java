@@ -18,7 +18,7 @@ public class MenuPageServiceImpl extends BaseServiceImpl<MenuPageMapper, MenuPag
 
     @Override
     public List<MenuPage> selectMenuPageList(MenuPage query) {
-        return queryWithDataPermission(MenuPageMapper.class, "selectMenuPageList",
+        return queryWithDataPermission("selectMenuPageList",
                 () -> menuPageMapper.selectMenuPageList(query));
     }
 }

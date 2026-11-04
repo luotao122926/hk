@@ -72,7 +72,7 @@ public class ImportLogServiceImpl extends BaseServiceImpl<ImportLogMapper, Impor
      */
     @Override
     public List<ImportLogVO> selectList(ImportLogQuery query) {
-        return queryWithDataPermission(ImportLogMapper.class, "selectImportLogList",
+        return queryWithDataPermission("selectImportLogList",
                 () -> importLogMapper.selectImportLogList(query));
     }
 

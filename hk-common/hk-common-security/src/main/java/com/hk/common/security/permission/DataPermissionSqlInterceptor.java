@@ -49,7 +49,8 @@ public class DataPermissionSqlInterceptor implements Interceptor {
             return invocation.proceed();
         }
         BoundSql original = args.length == 6 ? (BoundSql) args[5] : statement.getBoundSql(args[1]);
-        BoundSql rewritten = DataPermissionSqlUtils.rewrite(statement, original, rewriter);
+        BoundSql rewritten = rewriter.rewrite(statement.getConfiguration(), original, statement.getResultMaps(),
+                scope.mainEntity, scope.mainAlias, scope.fieldMappings);
         scope.executed = true;
         if (rewritten == original) {
             return invocation.proceed();

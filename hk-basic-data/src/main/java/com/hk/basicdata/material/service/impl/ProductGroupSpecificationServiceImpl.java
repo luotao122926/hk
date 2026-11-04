@@ -49,7 +49,7 @@ public class ProductGroupSpecificationServiceImpl
     @Override
     public List<ProductGroupSpecificationVO> selectProductGroupSpecificationList(
             ProductGroupSpecificationDTO query) {
-        List<ProductGroupSpecificationVO> rows = queryWithDataPermission(ProductGroupSpecificationMapper.class, "selectProductGroupSpecificationList",
+        List<ProductGroupSpecificationVO> rows = queryWithDataPermission("selectProductGroupSpecificationList",
                 () -> productGroupSpecificationMapper.selectProductGroupSpecificationList(query));
         return invoke(rows, true);
     }

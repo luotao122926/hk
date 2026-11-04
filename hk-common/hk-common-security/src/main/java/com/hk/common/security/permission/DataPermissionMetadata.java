@@ -1,19 +1,28 @@
 package com.hk.common.security.permission;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.security.enums.DataPermissionOperator;
 import com.hk.common.security.enums.DataPermissionValueType;
+import org.apache.ibatis.session.Configuration;
+import org.springframework.core.ResolvableType;
+import org.springframework.util.ConcurrentReferenceHashMap;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.stream.Collectors;
 
 /**
  * 根据 MyBatis 表元数据校验数据权限字段，不维护页面路由或业务字段清单。
@@ -24,31 +33,48 @@ import java.util.Set;
 public final class DataPermissionMetadata {
 
     /**
+     * 按会话配置隔离的表映射缓存，仅保存成功解析的静态元数据。
+     */
+    private static final ConcurrentMap<Configuration, ConcurrentMap<String, TableInfo>> TABLE_CACHE =
+            new ConcurrentReferenceHashMap<>();
+
+    /**
+     * 按实体元数据实例隔离的只读属性映射，避免同名表或不同实体之间复用字段。
+     */
+    private static final ConcurrentMap<TableInfo, Map<String, String>> FIELD_CACHE = new ConcurrentReferenceHashMap<>();
+
+    /**
      * 支持过滤的字段类型。
      */
     public static final Set<String> FILTERABLE_DATA_TYPES = Set.of(
             DataType.STRING.name(), DataType.NUMBER.name(), DataType.ENUM.name(), DataType.API.name(),
             DataType.BOOLEAN.name(), DataType.DATE.name(), DataType.DATETIME.name());
+
     /**
      * 部门归属属性。
      */
     private static final String DEPARTMENT_PROPERTY = "deptId";
+
     /**
      * 用户主键属性。
      */
     private static final String USER_PROPERTY = "id";
+
     /**
      * 用户实体对应的表名，用于区别其他同样使用 id 的业务实体。
      */
     private static final String USER_TABLE = "sys_user";
+
     /**
      * 创建者属性。
      */
     private static final String OWNER_PROPERTY = "createBy";
+
     /**
      * 允许作为业务字段的属性名格式。
      */
     private static final String PROPERTY_PATTERN = "[A-Za-z_][A-Za-z0-9_]*";
+
     /**
      * 固定值数量上限。
      */
@@ -97,15 +123,34 @@ public final class DataPermissionMetadata {
     }
 
     /**
-     * 根据实际 SQL 表名取得当前服务已经注册的实体映射。
+     * 按当前会话配置缓存实体映射，同名表优先使用本会话注册的 Mapper 实体。
      *
+     * @param configuration 当前会话配置
      * @param tableName 数据库表名
      * @return 表元数据，未注册时返回空
+     * @throws ServiceException 同名表对应多个实体且无法唯一确定时抛出
      */
-    public static TableInfo forTable(String tableName) {
-        return TableInfoHelper.getTableInfos().stream()
-                .filter(table -> table.getTableName().equalsIgnoreCase(tableName))
-                .findFirst().orElse(null);
+    public static TableInfo forTable(Configuration configuration, String tableName) {
+        ConcurrentMap<String, TableInfo> tables = TABLE_CACHE.computeIfAbsent(configuration,
+                key -> new ConcurrentHashMap<>());
+        return tables.computeIfAbsent(tableName.toLowerCase(Locale.ROOT), key -> {
+            List<TableInfo> candidates = TableInfoHelper.getTableInfos().stream()
+                    .filter(table -> table.getTableName().equalsIgnoreCase(tableName)).toList();
+            if (candidates.isEmpty()) {
+                return null;
+            }
+            if (candidates.size() == 1) {
+                return candidates.get(0);
+            }
+            Set<Class<?>> entities = configuration.getMapperRegistry().getMappers().stream()
+                    .map(mapper -> ResolvableType.forClass(mapper).as(BaseMapper.class).getGeneric(0).resolve())
+                    .filter(Objects::nonNull).collect(Collectors.toSet());
+            List<TableInfo> local = candidates.stream().filter(table -> entities.contains(table.getEntityType())).toList();
+            if (local.size() != 1) {
+                throw new ServiceException("查询表存在多个实体映射，请显式指定主表实体：" + tableName);
+            }
+            return local.get(0);
+        });
     }
 
     /**
@@ -146,12 +191,14 @@ public final class DataPermissionMetadata {
      * @return 可信属性字段映射
      */
     public static Map<String, String> fields(TableInfo table) {
-        Map<String, String> fields = new LinkedHashMap<>();
-        if (table.havePK()) {
-            fields.put(table.getKeyProperty(), table.getKeyColumn());
-        }
-        table.getFieldList().forEach(field -> fields.put(field.getProperty(), field.getColumn()));
-        return fields;
+        return FIELD_CACHE.computeIfAbsent(table, metadata -> {
+            Map<String, String> fields = new LinkedHashMap<>();
+            if (metadata.havePK()) {
+                fields.put(metadata.getKeyProperty(), metadata.getKeyColumn());
+            }
+            metadata.getFieldList().forEach(field -> fields.put(field.getProperty(), field.getColumn()));
+            return Map.copyOf(fields);
+        });
     }
 
     /**

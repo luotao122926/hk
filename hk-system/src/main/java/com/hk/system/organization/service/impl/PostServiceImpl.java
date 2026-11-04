@@ -33,7 +33,7 @@ public class PostServiceImpl extends BaseServiceImpl<PostMapper, Post, PostVO> i
 
     @Override
     public List<Post> selectPostList(PostDTO post) {
-        return queryWithDataPermission(PostMapper.class, "selectPostList",
+        return queryWithDataPermission("selectPostList",
                 () -> postMapper.selectPostList(post));
     }
 

@@ -55,7 +55,7 @@ public class SupplyMethodServiceImpl extends BaseServiceImpl<SupplyMethodMapper,
      */
     @Override
     public List<SupplyMethodVO> selectSupplyMethodList(SupplyMethodDTO query) {
-        return queryWithDataPermission(SupplyMethodMapper.class, "selectSupplyMethodList",
+        return queryWithDataPermission("selectSupplyMethodList",
                 () -> getBaseMapper().selectSupplyMethodList(query));
     }
 

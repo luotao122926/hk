@@ -50,7 +50,7 @@ public class TransferPathServiceImpl extends BaseServiceImpl<TransferPathMapper,
      */
     @Override
     public List<TransferPathVO> selectTransferPathList(TransferPathDTO query) {
-        return queryWithDataPermission(TransferPathMapper.class, "selectTransferPathList",
+        return queryWithDataPermission("selectTransferPathList",
                 () -> getBaseMapper().selectTransferPathList(query));
     }
 

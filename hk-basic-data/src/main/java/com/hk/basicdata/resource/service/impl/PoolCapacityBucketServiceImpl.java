@@ -42,7 +42,7 @@ public class PoolCapacityBucketServiceImpl extends BaseServiceImpl<PoolCapacityB
      */
     @Override
     public List<PoolCapacityBucketVO> selectPoolCapacityBucketList(PoolCapacityBucketDTO query) {
-        return queryWithDataPermission(PoolCapacityBucketMapper.class, "selectPoolCapacityBucketList",
+        return queryWithDataPermission("selectPoolCapacityBucketList",
                 () -> getBaseMapper().selectPoolCapacityBucketList(query));
     }
 

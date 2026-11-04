@@ -51,6 +51,36 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T extends BaseEn
     }
 
     /**
+     * 自动取得当前业务的 Mapper 类型，仅对指定查询启用数据权限。
+     *
+     * @param queryMethod 当前业务 Mapper 的查询方法名
+     * @param query       只执行目标主查询的回调
+     * @param <R>         查询结果类型
+     * @return 原查询结果
+     */
+    protected <R> R queryWithDataPermission(String queryMethod, Supplier<R> query) {
+        return queryWithDataPermission(queryMethod, Map.of(), query);
+    }
+
+    /**
+     * 自动取得当前业务的 Mapper 类型，并使用后端字段映射执行受控查询。
+     *
+     * @param queryMethod   当前业务 Mapper 的查询方法名
+     * @param fieldMappings 业务属性与可信 SQL 表达式的映射
+     * @param query         只执行目标主查询的回调
+     * @param <R>           查询结果类型
+     * @return 原查询结果
+     */
+    protected <R> R queryWithDataPermission(String queryMethod, Map<String, String> fieldMappings, Supplier<R> query) {
+        try {
+            return queryWithDataPermission(getMapperClass(), queryMethod, fieldMappings, query);
+        } catch (RuntimeException | Error exception) {
+            PageHelper.clearPage();
+            throw exception;
+        }
+    }
+
+    /**
      * 使用查询投影及结果映射识别权限字段，仅过滤指定主查询。
      *
      * @param mapperType  主查询所属 Mapper 类型

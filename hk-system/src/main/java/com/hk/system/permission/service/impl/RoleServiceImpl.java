@@ -122,7 +122,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
 
     @Override
     public List<Role> selectRoleList(RoleDTO role) {
-        return queryWithDataPermission(RoleMapper.class, "selectRoleList",
+        return queryWithDataPermission("selectRoleList",
                 () -> roleMapper.selectRoleList(role));
     }
 

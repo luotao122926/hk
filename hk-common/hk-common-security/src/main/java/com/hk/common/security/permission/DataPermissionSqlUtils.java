@@ -5,13 +5,16 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import org.apache.ibatis.mapping.BoundSql;
-import org.apache.ibatis.mapping.MappedStatement;
 import org.apache.ibatis.mapping.SqlCommandType;
 import org.apache.ibatis.session.Configuration;
+import org.springframework.util.ConcurrentReferenceHashMap;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.function.Supplier;
 
 /**
@@ -26,27 +29,6 @@ public final class DataPermissionSqlUtils {
      * 禁止实例化 SQL 工具。
      */
     private DataPermissionSqlUtils() {
-    }
-
-    /**
-     * 精确使用当前查询的业务映射，没有显式映射时按查询投影及结果映射解析字段。
-     *
-     * @param statement 当前主查询
-     * @param source    原始查询
-     * @param rewriter  当前拦截器复用的改写器
-     * @return 当前查询对应的权限 SQL
-     */
-    static BoundSql rewrite(MappedStatement statement, BoundSql source, DataPermissionSqlRewriter rewriter) {
-        if (isFiltered(source)) {
-            return source;
-        }
-        DataPermissionContext.QueryScope scope = DataPermissionContext.currentQuery();
-        if (scope == null || scope.configuration != statement.getConfiguration()
-                || !scope.statementId.equals(statement.getId())) {
-            return source;
-        }
-        return rewriter.rewrite(statement.getConfiguration(), source, statement.getResultMaps(),
-                scope.mainEntity, scope.mainAlias, scope.fieldMappings);
     }
 
     /**
@@ -101,6 +83,11 @@ public final class DataPermissionSqlUtils {
     public static final class QueryExecutor implements BaseServiceImpl.PermissionQueryExecutor {
 
         /**
+         * 按会话配置保存已校验的主查询标识，不缓存用户、页面、SQL 或查询参数。
+         */
+        private final ConcurrentMap<Configuration, Set<String>> validatedStatements = new ConcurrentReferenceHashMap<>();
+
+        /**
          * 校验主查询、插件和身份后执行回调；成功、异常及嵌套调用均恢复原作用域。
          *
          * @param configuration 主查询所属会话配置
@@ -125,12 +112,18 @@ public final class DataPermissionSqlUtils {
                 }
                 DataPermissionMetadata.validateProperty(queryMethod);
                 String statementId = mapperType.getName() + "." + queryMethod;
-                if (!configuration.hasStatement(statementId)
-                        || configuration.getMappedStatement(statementId).getSqlCommandType() != SqlCommandType.SELECT) {
-                    throw new ServiceException("数据权限目标查询不存在或不是 SELECT：" + statementId);
-                }
-                if (configuration.getInterceptors().stream().noneMatch(DataPermissionSqlInterceptor.class::isInstance)) {
-                    throw new ServiceException("当前会话工厂未注册数据权限拦截器");
+                Set<String> statements = validatedStatements.computeIfAbsent(configuration, key -> {
+                    if (key.getInterceptors().stream().noneMatch(DataPermissionSqlInterceptor.class::isInstance)) {
+                        throw new ServiceException("当前会话工厂未注册数据权限拦截器");
+                    }
+                    return ConcurrentHashMap.newKeySet();
+                });
+                if (!statements.contains(statementId)) {
+                    if (!configuration.hasStatement(statementId)
+                            || configuration.getMappedStatement(statementId).getSqlCommandType() != SqlCommandType.SELECT) {
+                        throw new ServiceException("数据权限目标查询不存在或不是 SELECT：" + statementId);
+                    }
+                    statements.add(statementId);
                 }
                 if ((mainEntity == null) != (mainAlias == null)) {
                     throw new ServiceException("显式主表实体与别名必须同时指定");

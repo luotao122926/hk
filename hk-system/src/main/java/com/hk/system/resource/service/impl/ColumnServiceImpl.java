@@ -61,7 +61,7 @@ public class ColumnServiceImpl extends BaseServiceImpl<ColumnMapper, Column, Col
     private ObjectMapper objectMapper;
 
     public List<Column> selectColumnList(ColumnDTO query) {
-        return queryWithDataPermission(ColumnMapper.class, "selectColumnList",
+        return queryWithDataPermission("selectColumnList",
                 () -> columnMapper.selectColumnList(query));
     }
 

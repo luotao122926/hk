@@ -32,7 +32,7 @@ public class EquipmentServiceImpl extends BaseServiceImpl<EquipmentMapper, Equip
      */
     @Override
     public List<EquipmentVO> selectEquipmentList(EquipmentDTO query) {
-        return queryWithDataPermission(EquipmentMapper.class, "selectEquipmentList",
+        return queryWithDataPermission("selectEquipmentList",
                 () -> equipmentMapper.selectEquipmentList(query));
     }
 

@@ -13,6 +13,7 @@ import net.sf.jsqlparser.statement.select.PlainSelect;
 import net.sf.jsqlparser.statement.select.SelectItem;
 import org.apache.ibatis.mapping.ResultMap;
 import org.apache.ibatis.mapping.ResultMapping;
+import org.apache.ibatis.session.Configuration;
 
 import java.util.*;
 
@@ -23,6 +24,11 @@ import java.util.*;
  * @date 2026-10-15 14:00:00
  */
 final class DataPermissionQueryFields {
+
+    /**
+     * 当前查询所属的会话配置，用于隔离表元数据缓存。
+     */
+    private final Configuration configuration;
 
     /**
      * 当前查询中的物理表及别名。
@@ -52,9 +58,11 @@ final class DataPermissionQueryFields {
     /**
      * 只检查业务工具查询的聚合阶段，字段来源由业务显式映射。
      *
+     * @param configuration 当前会话配置
      * @param select 业务构造的查询
      */
-    DataPermissionQueryFields(PlainSelect select) {
+    DataPermissionQueryFields(Configuration configuration, PlainSelect select) {
+        this.configuration = configuration;
         aggregate = select.getGroupBy() != null || select.getHaving() != null;
         select.getSelectItems().forEach(item -> inspect(item.getExpression()));
     }
@@ -62,11 +70,12 @@ final class DataPermissionQueryFields {
     /**
      * 构建当前查询的字段解析器。
      *
+     * @param configuration 当前会话配置
      * @param select     当前查询
      * @param resultMaps 当前映射语句的结果映射
      */
-    DataPermissionQueryFields(PlainSelect select, List<ResultMap> resultMaps) {
-        this(select);
+    DataPermissionQueryFields(Configuration configuration, PlainSelect select, List<ResultMap> resultMaps) {
+        this(configuration, select);
         if (select.getFromItem() instanceof Table table) {
             tables.add(table);
         }
@@ -108,11 +117,12 @@ final class DataPermissionQueryFields {
     /**
      * 读取实际表的实体元数据。
      *
+     * @param configuration 当前会话配置
      * @param table 查询表
      * @return 已注册元数据
      */
-    static TableInfo metadata(Table table) {
-        return DataPermissionMetadata.forTable(table.getName().replace("`", "").replace("\"", ""));
+    static TableInfo metadata(Configuration configuration, Table table) {
+        return DataPermissionMetadata.forTable(configuration, table.getName().replace("`", "").replace("\"", ""));
     }
 
     /**
@@ -202,7 +212,7 @@ final class DataPermissionQueryFields {
         if (expressions.isEmpty()) {
             if (tables.size() == 1 && !aggregate && !window) {
                 Table table = tables.get(0);
-                TableInfo metadata = metadata(table);
+                TableInfo metadata = metadata(configuration, table);
                 if (metadata != null) {
                     return prefix(table) + "." + DataPermissionMetadata.requiredField(metadata, property);
                 }
@@ -273,7 +283,7 @@ final class DataPermissionQueryFields {
      * @param table 待展开的表
      */
     private void expand(Table table) {
-        TableInfo metadata = metadata(table);
+        TableInfo metadata = metadata(configuration, table);
         if (metadata == null) {
             throw new ServiceException("通配符表缺少实体映射，请显式列出查询字段：" + table.getName());
         }
@@ -301,7 +311,7 @@ final class DataPermissionQueryFields {
                         return;
                     }
                     List<Table> candidates = tables.stream().filter(table -> {
-                        TableInfo metadata = metadata(table);
+                        TableInfo metadata = metadata(configuration, table);
                         return metadata == null || DataPermissionMetadata.fields(metadata).values().stream()
                                 .anyMatch(name -> key(name).equals(key(column.getColumnName())));
                     }).toList();

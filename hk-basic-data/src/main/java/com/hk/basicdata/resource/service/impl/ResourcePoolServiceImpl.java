@@ -46,7 +46,7 @@ public class ResourcePoolServiceImpl extends BaseServiceImpl<ResourcePoolMapper,
      */
     @Override
     public List<ResourcePoolVO> selectResourcePoolList(ResourcePoolDTO query) {
-        return queryWithDataPermission(ResourcePoolMapper.class, "selectResourcePoolList",
+        return queryWithDataPermission("selectResourcePoolList",
                 () -> getBaseMapper().selectResourcePoolList(query));
     }
 

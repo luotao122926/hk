@@ -69,32 +69,6 @@ public class DataPermissionSqlRewriter {
     }
 
     /**
-     * 改写没有显式结果映射的业务查询。
-     *
-     * @param configuration 当前会话配置
-     * @param source        原始查询
-     * @return 当前调用独有的查询
-     */
-    public BoundSql rewrite(Configuration configuration, BoundSql source) {
-        return rewrite(configuration, source, List.of());
-    }
-
-    /**
-     * 根据当前语句的投影与结果映射改写联表查询。
-     *
-     * @param configuration 当前会话配置
-     * @param source        原始查询
-     * @param resultMaps    当前语句的结果映射
-     * @return 当前调用独有的查询
-     */
-    public BoundSql rewrite(Configuration configuration, BoundSql source, List<ResultMap> resultMaps) {
-        if (DataPermissionSqlUtils.isFiltered(source)) {
-            return source;
-        }
-        return rewrite(configuration, source, resultMaps, null, null, Map.of());
-    }
-
-    /**
      * 自动改写和业务工具共用参数绑定、授权分支及过滤位置判定。
      *
      * @param configuration    当前会话配置
@@ -107,10 +81,20 @@ public class DataPermissionSqlRewriter {
      */
     BoundSql rewrite(Configuration configuration, BoundSql source, List<ResultMap> resultMaps,
                      Class<?> mainEntity, String mainAlias, Map<String, String> fieldExpressions) {
+        if (DataPermissionSqlUtils.isFiltered(source)) {
+            return source;
+        }
         LoginUser user = currentUser();
-        if (user.getDataPermission().getBranches().isEmpty()
-                || user.getDataPermission().getBranches().stream()
-                .anyMatch(branch -> branch.isAllData() && branch.getConditions().isEmpty())) {
+        List<DataScopePermissionBranch> branches = user.getDataPermission().getBranches();
+        if (branches.isEmpty()
+                || branches.stream().anyMatch(branch -> branch.isAllData() && branch.getPageConditions().isEmpty())) {
+            return source;
+        }
+        Long pageId = DataPermissionContext.getPageId();
+        if (pageId == null && branches.stream().anyMatch(branch -> !branch.getPageConditions().isEmpty())) {
+            throw new ServiceException("请提供完整的页面权限上下文");
+        }
+        if (branches.stream().anyMatch(branch -> branch.isAllData() && branch.getConditions(pageId).isEmpty())) {
             return source;
         }
         try {
@@ -141,12 +125,12 @@ public class DataPermissionSqlRewriter {
                 if (!(select.getFromItem() instanceof Table table)) {
                     throw new ServiceException("无法确定数据权限主表，请使用业务 SQL 权限工具");
                 }
-                resource = DataPermissionQueryFields.metadata(table);
+                resource = DataPermissionQueryFields.metadata(configuration, table);
                 if (resource == null) {
                     throw new ServiceException("查询主表缺少已注册的实体映射，无法校验数据权限");
                 }
                 prefix = DataPermissionQueryFields.prefix(table);
-                fields = new DataPermissionQueryFields(select, resultMaps);
+                fields = new DataPermissionQueryFields(configuration, select, resultMaps);
                 resolver = property -> fieldExpressions.containsKey(property)
                         ? fieldExpressions.get(property) : fields.resolve(property);
             } else {
@@ -169,8 +153,8 @@ public class DataPermissionSqlRewriter {
                 boolean automaticFields = select.getFromItem() instanceof Table
                         && (select.getJoins() == null || select.getJoins().stream()
                         .allMatch(join -> join.getRightItem() instanceof Table));
-                fields = automaticFields ? new DataPermissionQueryFields(select, resultMaps)
-                        : new DataPermissionQueryFields(select);
+                fields = automaticFields ? new DataPermissionQueryFields(configuration, select, resultMaps)
+                        : new DataPermissionQueryFields(configuration, select);
                 resolver = property -> {
                     DataPermissionMetadata.validateProperty(property);
                     String expression = fieldExpressions.get(property);
@@ -186,10 +170,6 @@ public class DataPermissionSqlRewriter {
             if (fields.isWindow() || select.getQualify() != null) {
                 throw new ServiceException("窗口结果需由业务外层查询暴露结果字段，再使用 SQL 权限工具过滤");
             }
-            List<DataScopePermissionBranch> branches = resolveBranches(user);
-            if (branches.isEmpty()) {
-                throw new ServiceException("当前资源没有有效的数据权限");
-            }
             Map<String, Object> values = new LinkedHashMap<>();
             boolean aggregate = fields.isAggregate() || select.getHaving() != null;
             if (aggregate && branches.stream().anyMatch(branch -> !sameScope(branches.get(0), branch))) {
@@ -197,7 +177,7 @@ public class DataPermissionSqlRewriter {
             }
             if (aggregate && mainEntity == null) {
                 for (DataScopePermissionBranch branch : branches) {
-                    for (DataPermissionConditionSnapshot condition : branch.getConditions()) {
+                    for (DataPermissionConditionSnapshot condition : branch.getConditions(pageId)) {
                         fields.validateGroupedField(select, resolver.apply(condition.getFieldCode()));
                     }
                 }
@@ -212,8 +192,8 @@ public class DataPermissionSqlRewriter {
                 if (!aggregate) {
                     predicates.add(scope(configuration, mappings, values, prefix, resource, branch, user));
                 }
-                for (DataPermissionConditionSnapshot condition : branch.getConditions()) {
-                    predicates.add(condition(configuration, mappings, values, resolver, DataPermissionContext.getPageId(), condition, user));
+                for (DataPermissionConditionSnapshot condition : branch.getConditions(pageId)) {
+                    predicates.add(condition(configuration, mappings, values, resolver, condition, user));
                 }
                 alternatives.add("(" + (predicates.isEmpty() ? "1 = 1" : String.join(" and ", predicates)) + ")");
             }
@@ -300,49 +280,19 @@ public class DataPermissionSqlRewriter {
     }
 
     /**
-     * 每条主规则始终保留部门范围，仅筛选当前页面的字段条件，不按角色覆盖其他规则。
-     *
-     * @param user 登录用户
-     * @return 当前页面的授权分支集合
-     * @throws ServiceException 已配置页面规则但请求缺少页面上下文时抛出
-     */
-    public List<DataScopePermissionBranch> resolveBranches(LoginUser user) {
-        List<DataScopePermissionBranch> all = user.getDataPermission().getBranches();
-        Long pageId = DataPermissionContext.getPageId();
-        if (pageId == null && all.stream().anyMatch(branch -> !branch.getConditions().isEmpty())) {
-            throw new ServiceException("请提供完整的页面权限上下文");
-        }
-        return all.stream().map(branch -> {
-            DataScopePermissionBranch selected = new DataScopePermissionBranch();
-            selected.setRoleId(branch.getRoleId());
-            selected.setUserId(branch.getUserId());
-            selected.setAllData(branch.isAllData());
-            selected.setSelfData(branch.isSelfData());
-            selected.setDeptIds(branch.getDeptIds());
-            selected.setConditions(branch.getConditions().stream()
-                    .filter(condition -> Objects.equals(pageId, condition.getPageId())).toList());
-            return selected;
-        }).toList();
-    }
-
-    /**
      * 根据可信字段和运算符构建参数化条件。
      *
      * @param configuration 会话配置
      * @param mappings      参数映射
      * @param values        权限参数
      * @param resolver      当前查询的可信字段解析器
-     * @param pageId        当前授权分支的页面标识
      * @param condition     条件快照
      * @param user          登录用户
      * @return 参数化条件
      */
     private String condition(Configuration configuration, Map<String, ParameterMapping> mappings,
-                             Map<String, Object> values, Function<String, String> resolver, Long pageId,
+                             Map<String, Object> values, Function<String, String> resolver,
                              DataPermissionConditionSnapshot condition, LoginUser user) {
-        if (pageId == null || !pageId.equals(condition.getPageId())) {
-            throw new ServiceException("权限条件页面不匹配");
-        }
         DataPermissionMetadata.validateValues(condition.getDataType(), condition.getOperator(),
                 condition.getValueType(), condition.getValues());
         String field = "(" + resolver.apply(condition.getFieldCode()) + ")";
@@ -359,8 +309,6 @@ public class DataPermissionSqlRewriter {
                 throw new ServiceException("当前用户未配置部门");
             }
             inputs = List.of(String.valueOf(user.getSysUser().getDeptId()));
-        } else if (valueType != DataPermissionValueType.FIXED) {
-            throw new ServiceException("不支持的数据权限值类型");
         }
         if (inputs == null || inputs.isEmpty()) {
             throw new ServiceException("数据权限条件值不能为空");

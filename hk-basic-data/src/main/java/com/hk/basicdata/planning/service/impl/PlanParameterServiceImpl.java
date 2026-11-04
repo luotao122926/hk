@@ -47,7 +47,7 @@ public class PlanParameterServiceImpl extends BaseServiceImpl<PlanParameterMappe
      */
     @Override
     public List<PlanParameterVO> selectPlanParameterList(PlanParameterDTO query) {
-        return queryWithDataPermission(PlanParameterMapper.class, "selectPlanParameterList",
+        return queryWithDataPermission("selectPlanParameterList",
                 () -> getBaseMapper().selectPlanParameterList(query));
     }
 

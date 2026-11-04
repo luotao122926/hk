@@ -17,6 +17,14 @@
 
     <dependencies>
 
+        <!-- 仅在编译期生成权限快照模型的访问器，不向业务模块传递依赖 -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+
         <!-- 编号工具按需使用 Redis API，连接与模板仍由公共 Redis 组件提供 -->
         <dependency>
             <groupId>org.springframework.data</groupId>

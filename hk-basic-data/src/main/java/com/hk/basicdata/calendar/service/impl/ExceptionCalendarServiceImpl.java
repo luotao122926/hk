@@ -40,7 +40,7 @@ public class ExceptionCalendarServiceImpl extends BaseServiceImpl<ExceptionCalen
      */
     @Override
     public List<ExceptionCalendarVO> selectExceptionCalendarList(ExceptionCalendarDTO query) {
-        return queryWithDataPermission(ExceptionCalendarMapper.class, "selectExceptionCalendarList",
+        return queryWithDataPermission("selectExceptionCalendarList",
                 () -> getBaseMapper().selectExceptionCalendarList(query));
     }
 

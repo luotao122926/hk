@@ -1,7 +1,6 @@
 package com.hk.system.permission.convert;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mapstruct.BaseConvert;
 import com.hk.common.core.mapstruct.BaseMapperStruct;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.system.permission.domain.DataScopeColumn;
@@ -14,14 +13,37 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 
 /**
- * 页面列条件实体、数据传输对象与视图对象转换器。
+ * 页面字段条件保存与展示转换器，只保留实际使用的映射。
  *
  * @author hk
  * @date 2026-10-14 16:30:00
  */
 @Mapper(config = BaseMapperStruct.class)
-public interface DataScopeColumnConvert
-        extends BaseConvert<DataScopeColumn, DataScopeColumnDTO, DataScopeColumnVO> {
+public interface DataScopeColumnConvert {
+
+    /**
+     * 将字段条件请求转换为持久化实体。
+     *
+     * @param request 字段条件保存请求
+     * @return 字段条件实体
+     */
+    DataScopeColumn toEntity(DataScopeColumnDTO request);
+
+    /**
+     * 将字段条件转换为展示对象。
+     *
+     * @param entity 字段条件实体
+     * @return 字段条件展示对象
+     */
+    DataScopeColumnVO toVo(DataScopeColumn entity);
+
+    /**
+     * 批量转换字段条件，复用单条展示映射。
+     *
+     * @param entities 字段条件实体集合
+     * @return 字段条件展示集合
+     */
+    List<DataScopeColumnVO> toVoList(List<DataScopeColumn> entities);
 
     /**
      * 将条件值或展示标签序列化为数据库文本。

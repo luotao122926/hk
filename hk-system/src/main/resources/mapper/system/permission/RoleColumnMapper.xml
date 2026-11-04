@@ -15,6 +15,10 @@
         <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
             #{roleId}
         </foreach>
+        and system_id in
+        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
+            #{systemId}
+        </foreach>
     </select>
     <select id="selectColumnIdsByRoleId" resultType="java.lang.Long">
         select column_id

@@ -46,7 +46,7 @@ public class SalesOrderServiceImpl extends BaseServiceImpl<SalesOrderMapper, Sal
      */
     @Override
     public List<SalesOrderVO> selectSalesOrderList(SalesOrderDTO query) {
-        return queryWithDataPermission(SalesOrderMapper.class, "selectSalesOrderList",
+        return queryWithDataPermission("selectSalesOrderList",
                 () -> getBaseMapper().selectSalesOrderList(query));
     }
 

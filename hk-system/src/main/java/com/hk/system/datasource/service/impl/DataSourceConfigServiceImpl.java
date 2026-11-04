@@ -60,7 +60,7 @@ public class DataSourceConfigServiceImpl
                 config.getDataSourceKey());
         wrapper.eq(StringUtils.isNotBlank(config.getStatus()), DataSourceConfig::getStatus, config.getStatus());
         wrapper.orderByAsc(DataSourceConfig::getDataSourceKey);
-        return queryWithDataPermission(DataSourceConfigMapper.class, "selectList",
+        return queryWithDataPermission("selectList",
                 () -> baseMapper.selectList(wrapper));
     }
 

@@ -1,6 +1,7 @@
 package com.hk.system.user.controller;
 
 import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.text.Convert;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
@@ -61,9 +62,6 @@ public class UserController extends BaseController {
 
     @Resource
     private UserConvert userConvert;
-
-    @Resource
-    private DeptConvert deptConvert;
 
     @Resource
     private RoleConvert roleConvert;
@@ -195,7 +193,7 @@ public class UserController extends BaseController {
     }
 
     /**
-     * 获取用户信息
+     * 获取用户信息并复用完整登录权限快照；缺失或旧格式快照仅补载一次。
      *
      * @return 用户信息
      */
@@ -208,8 +206,13 @@ public class UserController extends BaseController {
             return AjaxResult.error("当前登录用户不存在，请重新登录");
         }
         loginUser.setSysUser(userConvert.toVo(databaseUser));
-        permissionService.loadPermissions(loginUser);
-        PermissionResource permissionResource = loginUser.getPermissionResource();
+        DataScopePermission dataPermission = loginUser.getDataPermission();
+        if (loginUser.getPermissionResource() == null || loginUser.getRoles() == null
+                || dataPermission == null
+                || !Objects.equals(dataPermission.getUserId(), databaseUser.getId())
+                || !Objects.equals(dataPermission.getFormatVersion(), DataScopePermission.CURRENT_FORMAT_VERSION)) {
+            permissionService.loadPermissions(loginUser);
+        }
         Set<String> roles = loginUser.getRoles();
         AjaxResult<?> ajax = AjaxResult.success();
         List<Tenant> tenants = tenantService.selectAccessibleTenants(databaseUser.getId());
@@ -221,7 +224,7 @@ public class UserController extends BaseController {
         ajax.put("roles", roles);
         ajax.put("tenantIds", tenantIds);
         ajax.put("defaultTenantId", tenantIds.isEmpty() ? null : tenantIds.get(0));
-        ajax.put("permissionResource", permissionResource);
+        ajax.put("permissionResource", loginUser.getPermissionResource());
         ajax.put("pwdChrtype", getSysAccountChrtype());
         ajax.put("isDefaultModifyPwd", initPasswordIsModify(user.getPwdUpdateDate()));
         ajax.put("isPasswordExpired", passwordIsExpiration(user.getPwdUpdateDate()));

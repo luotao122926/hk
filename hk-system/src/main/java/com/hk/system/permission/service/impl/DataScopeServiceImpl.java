@@ -56,22 +56,31 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
 
     @Resource
     private DataScopeColumnMapper columnScopeMapper;
+
     @Resource
     private RoleMapper roleMapper;
+
     @Resource
     private RolePageMapper rolePageMapper;
+
     @Resource
     private DeptMapper deptMapper;
+
     @Resource
     private PageMapper pageMapper;
+
     @Resource
     private ColumnMapper columnMapper;
+
     @Resource
     private DataScopeConvert scopeConvert;
+
     @Resource
     private DataScopeColumnConvert columnConvert;
+
     @Resource
     private PageConvert pageConvert;
+
     @Resource
     private ColumnConvert resourceColumnConvert;
 
@@ -104,7 +113,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         Map<Long, List<DataScopeColumn>> children = loadColumns(scopes);
         return scopes.stream().map(scope -> {
             DataScopeVO view = scopeConvert.toVo(scope);
-            view.setColumns(children.getOrDefault(scope.getId(), List.of()).stream().map(columnConvert::toVo).toList());
+            view.setColumns(columnConvert.toVoList(children.getOrDefault(scope.getId(), List.of())));
             return view;
         }).toList();
     }
@@ -249,10 +258,6 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 : baseMapper.selectList(Wrappers.<DataScope>lambdaQuery()
                 .in(DataScope::getRoleId, roleIds).eq(DataScope::getStatus, UserConstants.NORMAL));
         if (scopes.isEmpty()) {
-            DataScopePermissionBranch branch = new DataScopePermissionBranch();
-            branch.setUserId(userId);
-            branch.setAllData(true);
-            snapshot.getBranches().add(branch);
             return snapshot;
         }
         Map<Long, List<DataScopeColumn>> children = loadColumns(scopes);
@@ -261,6 +266,16 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                         || (DeptDataScope.CUSTOM.getCode().equals(scope.getDataScope())
                         && Boolean.TRUE.equals(scope.getIncludeChildren())));
         List<Dept> departments = includeChildren ? deptMapper.selectList(Wrappers.emptyWrapper()) : List.of();
+        Map<String, Set<Long>> descendantsByAncestor = new HashMap<>();
+        for (Dept dept : departments) {
+            String ancestors = dept.getAncestors();
+            if (ancestors == null) {
+                continue;
+            }
+            for (String ancestor : ancestors.split(",")) {
+                descendantsByAncestor.computeIfAbsent(ancestor.trim(), key -> new LinkedHashSet<>()).add(dept.getId());
+            }
+        }
         try {
             for (DataScope scope : scopes) {
                 DeptDataScope range = DeptDataScope.fromCode(scope.getDataScope());
@@ -270,7 +285,6 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 List<DataScopeColumn> scopeColumns = children.getOrDefault(scope.getId(), List.of());
                 DataScopePermissionBranch branch = new DataScopePermissionBranch();
                 branch.setRoleId(scope.getRoleId());
-                branch.setUserId(userId);
                 branch.setAllData(range == DeptDataScope.ALL);
                 branch.setSelfData(range == DeptDataScope.SELF);
                 Set<Long> roots = new LinkedHashSet<>();
@@ -289,11 +303,8 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 if (range == DeptDataScope.DEPT_AND_CHILD
                         || (range == DeptDataScope.CUSTOM
                         && Boolean.TRUE.equals(scope.getIncludeChildren()))) {
-                    for (Dept dept : departments) {
-                        if (dept.getAncestors() != null && Arrays.stream(dept.getAncestors().split(","))
-                                .anyMatch(ancestor -> roots.stream().anyMatch(id -> id.toString().equals(ancestor.trim())))) {
-                            branch.getDeptIds().add(dept.getId());
-                        }
+                    for (Long root : roots) {
+                        branch.getDeptIds().addAll(descendantsByAncestor.getOrDefault(root.toString(), Set.of()));
                     }
                 }
                 Set<String> deduplicated = new LinkedHashSet<>();
@@ -305,14 +316,13 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                             + column.getValueType() + "|" + column.getValueContent();
                     if (deduplicated.add(signature)) {
                         DataPermissionConditionSnapshot condition = new DataPermissionConditionSnapshot();
-                        condition.setPageId(column.getPageId());
-                        condition.setColumnId(column.getColumnId());
                         condition.setFieldCode(column.getFieldCode());
                         condition.setDataType(column.getDataType());
                         condition.setOperator(column.getOperator());
                         condition.setValueType(column.getValueType());
                         condition.setValues(columnConvert.jsonToStringList(column.getValueContent()));
-                        branch.getConditions().add(condition);
+                        branch.getPageConditions().computeIfAbsent(column.getPageId(), key -> new ArrayList<>())
+                                .add(condition);
                     }
                 }
                 snapshot.getBranches().add(branch);

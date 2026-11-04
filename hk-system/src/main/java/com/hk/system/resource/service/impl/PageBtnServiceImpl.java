@@ -18,7 +18,7 @@ public class PageBtnServiceImpl extends BaseServiceImpl<PageBtnMapper, PageBtn, 
 
     @Override
     public List<PageBtn> selectPageBtnList(PageBtn query) {
-        return queryWithDataPermission(PageBtnMapper.class, "selectPageBtnList",
+        return queryWithDataPermission("selectPageBtnList",
                 () -> pageBtnMapper.selectPageBtnList(query));
     }
 }

@@ -43,7 +43,7 @@ public class InTransitInventoryServiceImpl extends BaseServiceImpl<InTransitInve
      */
     @Override
     public List<InTransitInventoryVO> selectInTransitInventoryList(InTransitInventoryDTO query) {
-        return queryWithDataPermission(InTransitInventoryMapper.class, "selectInTransitInventoryList",
+        return queryWithDataPermission("selectInTransitInventoryList",
                 () -> getBaseMapper().selectInTransitInventoryList(query));
     }
 

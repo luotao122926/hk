@@ -45,7 +45,7 @@ public class ProductionLineServiceImpl extends BaseServiceImpl<ProductionLineMap
      */
     @Override
     public List<ProductionLineVO> selectProductionLineList(ProductionLineDTO query) {
-        List<ProductionLineVO> rows = queryWithDataPermission(ProductionLineMapper.class, "selectProductionLineList",
+        List<ProductionLineVO> rows = queryWithDataPermission("selectProductionLineList",
                 () -> productionLineMapper.selectProductionLineList(query));
         return invoke(rows, true);
     }
