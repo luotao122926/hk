@@ -11,6 +11,9 @@
         <result property="decimalScale" column="decimal_scale"/>
     </resultMap>
 
+    <resultMap id="CalculationRuleVOResult" type="com.hk.system.calculation.domain.vo.CalculationRuleVO"
+               extends="CalculationRuleResult"/>
+
     <sql id="calculationRuleColumns">
         id,
         rule_code,
@@ -27,7 +30,7 @@
     </sql>
 
     <select id="selectCalculationRuleList" parameterType="com.hk.system.calculation.domain.dto.CalculationRuleDTO"
-            resultMap="CalculationRuleResult">
+            resultMap="CalculationRuleVOResult">
         select
         <include refid="calculationRuleColumns"/>
         from sys_calculation_rule
@@ -55,7 +58,7 @@
         </where>
     </select>
 
-    <select id="selectByRuleCode" parameterType="java.lang.String" resultMap="CalculationRuleResult">
+    <select id="selectByRuleCode" parameterType="java.lang.String" resultMap="CalculationRuleVOResult">
         select
         <include refid="calculationRuleColumns"/>
         from sys_calculation_rule

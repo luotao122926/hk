@@ -7,8 +7,10 @@ import com.hk.common.calculation.model.CalculationRuleDefinition;
 import com.hk.common.calculation.service.CalculationExpressionExecutor;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.DataType;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.bean.BeanValidators;
 import com.hk.system.calculation.convert.CalculationRuleConvert;
 import com.hk.system.calculation.convert.CalculationRuleInputConvert;
 import com.hk.system.calculation.domain.CalculationRule;
@@ -18,6 +20,7 @@ import com.hk.system.calculation.domain.dto.CalculationRuleInputDTO;
 import com.hk.system.calculation.domain.dto.CalculationRuleTestDTO;
 import com.hk.system.calculation.domain.vo.CalculationResultVO;
 import com.hk.system.calculation.domain.vo.CalculationRuleVO;
+import com.hk.system.calculation.domain.vo.CalculationRuleInputVO;
 import com.hk.system.calculation.mapper.CalculationRuleMapper;
 import com.hk.system.calculation.service.ICalculationRuleInputService;
 import com.hk.system.calculation.service.ICalculationRuleService;
@@ -38,7 +41,7 @@ import java.util.stream.Collectors;
  * 计算规则服务实现。
  *
  * @author hk
- * @date 2026-08-19 15:20:00
+ * @date 2026-11-04 15:00:00
  */
 @Service
 @Slf4j
@@ -70,22 +73,30 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      * @return 计算规则列表
      */
     @Override
-    public List<CalculationRule> selectCalculationRuleList(CalculationRuleDTO rule) {
-        return queryWithDataPermission(CalculationRuleMapper.class, "selectCalculationRuleList",
+    public List<CalculationRuleVO> selectCalculationRuleList(CalculationRuleDTO rule) {
+        List<CalculationRuleVO> rows = queryWithDataPermission(CalculationRuleMapper.class, "selectCalculationRuleList",
                 () -> calculationRuleMapper.selectCalculationRuleList(rule));
+        return invoke(rows, false);
     }
 
     /**
      * 批量组装计算规则及其输入参数响应对象。
      *
-     * @param rules 计算规则实体集合
-     * @return 计算规则响应集合
+     * @param rows 计算规则响应集合
+     * @param dataPermission 是否对关联查询启用数据权限；规则输入为当前规则的内部定义，不单独过滤
+     * @return 保留原分页集合的计算规则响应集合
      */
     @Override
-    public List<CalculationRuleVO> assembleCalculationRuleVos(List<CalculationRule> rules) {
-        Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
-        return rules.stream().map(rule -> assembleRuleVo(rule,
-                inputGroups.getOrDefault(rule.getId(), List.of()))).toList();
+    protected List<CalculationRuleVO> invoke(List<CalculationRuleVO> rows, boolean dataPermission) {
+        if (rows == null || rows.isEmpty()) {
+            return rows;
+        }
+        Map<Long, List<CalculationRuleInputVO>> inputGroups = groupInputs(
+                rows.stream().map(CalculationRuleVO::getId).filter(Objects::nonNull).distinct().toList());
+        for (CalculationRuleVO row : rows) {
+            row.setInputDefinitions(inputGroups.getOrDefault(row.getId(), List.of()));
+        }
+        return rows;
     }
 
     /**
@@ -97,7 +108,12 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     @Override
     public CalculationRuleVO selectCalculationRuleById(Long ruleId) {
         CalculationRule rule = getById(ruleId);
-        return rule == null ? null : assembleRuleVo(rule, calculationRuleInputService.selectByRuleIds(List.of(ruleId)));
+        if (rule == null) {
+            return null;
+        }
+        CalculationRuleVO row = calculationRuleConvert.toVo(rule);
+        invoke(List.of(row), false);
+        return row;
     }
 
     /**
@@ -132,21 +148,21 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     /**
      * 新增计算规则及其输入参数。
      *
-     * @param request  计算规则请求
-     * @param username 操作人
+     * @param request 计算规则请求
      * @return 是否新增成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveCalculationRule(CalculationRuleDTO request, String username) {
-        CalculationRule rule = calculationRuleConvert.toEntity(request);
-        normalizeDecimalScale(rule);
-        rule.setCreateBy(username);
+    public boolean saveCalculationRule(CalculationRuleDTO request) {
+        CalculationRule rule = prepareRule(request, null);
+        rule.setId(null);
         if (!super.save(rule)) {
             return false;
         }
-        List<CalculationRuleInput> inputs = buildInputs(rule.getId(), request.getInputDefinitions(), username);
-        calculationRuleInputService.insertBatch(inputs);
+        List<CalculationRuleInput> inputs = buildInputs(rule, request.getInputDefinitions());
+        if (!inputs.isEmpty() && !calculationRuleInputService.saveBatch(inputs)) {
+            throw new ServiceException("保存计算规则输入参数失败");
+        }
         afterCommit(() -> synchronizeRuleCache(rule, inputs));
         return true;
     }
@@ -154,26 +170,28 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     /**
      * 修改计算规则并全量替换输入参数。
      *
-     * @param request  计算规则请求
-     * @param username 操作人
+     * @param request 计算规则请求
      * @return 是否修改成功
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateCalculationRule(CalculationRuleDTO request, String username) {
-        CalculationRule original = getById(request.getId());
-        CalculationRule rule = calculationRuleConvert.toEntity(request);
-        normalizeDecimalScale(rule);
-        rule.setUpdateBy(username);
+    public boolean updateCalculationRule(CalculationRuleDTO request) {
+        CalculationRule original = request.getId() == null ? null : getById(request.getId());
+        if (original == null) {
+            throw new ServiceException("待修改的数据不存在");
+        }
+        CalculationRule rule = prepareRule(request, original);
         if (!super.updateById(rule)) {
             return false;
         }
         calculationRuleInputService.deleteByRuleIds(List.of(rule.getId()));
-        List<CalculationRuleInput> inputs = buildInputs(rule.getId(), request.getInputDefinitions(), username);
-        calculationRuleInputService.insertBatch(inputs);
+        List<CalculationRuleInput> inputs = buildInputs(rule, request.getInputDefinitions());
+        if (!inputs.isEmpty() && !calculationRuleInputService.saveBatch(inputs)) {
+            throw new ServiceException("保存计算规则输入参数失败");
+        }
         CalculationRule current = getById(rule.getId());
         afterCommit(() -> {
-            if (original != null && !Objects.equals(original.getRuleCode(), current.getRuleCode())) {
+            if (!Objects.equals(original.getRuleCode(), current.getRuleCode())) {
                 ruleCache.evict(original.getRuleCode());
             }
             synchronizeRuleCache(current, inputs);
@@ -219,11 +237,14 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteCalculationRuleByIds(Long[] ruleIds) {
+        if (ruleIds == null || ruleIds.length == 0) {
+            return 0;
+        }
         List<Long> ids = Arrays.asList(ruleIds);
         List<CalculationRule> rules = listByIds(ids);
         calculationRuleInputService.deleteByRuleIds(ids);
         if (!removeBatchByIds(ids)) {
-            return 0;
+            throw new ServiceException("删除计算规则失败");
         }
         afterCommit(() -> rules.forEach(rule -> ruleCache.evict(rule.getRuleCode())));
         return ruleIds.length;
@@ -236,12 +257,14 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     public void reloadEnabledRules() {
         CalculationRuleDTO query = new CalculationRuleDTO();
         query.setStatus(CommonStatus.ENABLED.getCode());
-        List<CalculationRule> rules = calculationRuleMapper.selectCalculationRuleList(query);
-        Map<Long, List<CalculationRuleInput>> inputGroups = groupInputs(rules);
+        List<CalculationRuleVO> rows = calculationRuleMapper.selectCalculationRuleList(query);
+        Map<Long, List<CalculationRuleInputVO>> inputGroups = groupInputs(
+                rows.stream().map(CalculationRuleVO::getId).filter(Objects::nonNull).distinct().toList());
+        List<CalculationRule> rules = calculationRuleConvert.toEntityListFromVoList(rows);
         List<CalculationRuleDefinition> definitions = new ArrayList<>();
         for (CalculationRule rule : rules) {
             CalculationRuleDefinition definition = toDefinition(rule,
-                    inputGroups.getOrDefault(rule.getId(), List.of()));
+                    calculationRuleInputConvert.toEntityListFromVoList(inputGroups.getOrDefault(rule.getId(), List.of())));
             expressionExecutor.validate(definition);
             definitions.add(definition);
         }
@@ -250,50 +273,63 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
     }
 
     /**
-     * 组装单个计算规则响应对象。
+     * 新增、修改共用的模型转换、唯一性与规则定义校验。
      *
-     * @param rule   计算规则实体
-     * @param inputs 输入参数实体集合
-     * @return 计算规则响应对象
+     * @param request 计算规则请求
+     * @param original 修改前的实体，新增时为空
+     * @return 完成默认值处理和校验的持久化实体
+     * @throws ServiceException 规则编码重复时抛出
      */
-    private CalculationRuleVO assembleRuleVo(CalculationRule rule, List<CalculationRuleInput> inputs) {
-        CalculationRuleVO ruleVo = calculationRuleConvert.toVo(rule);
-        ruleVo.setInputDefinitions(calculationRuleInputConvert.toVoList(inputs));
-        return ruleVo;
+    private CalculationRule prepareRule(CalculationRuleDTO request, CalculationRule original) {
+        CalculationRule rule = calculationRuleConvert.toEntity(request);
+        if (!DataType.NUMBER.name().equalsIgnoreCase(rule.getResultType())) {
+            rule.setDecimalScale(null);
+        } else if (rule.getDecimalScale() == null) {
+            rule.setDecimalScale(2);
+        }
+        if (StringUtils.isEmpty(rule.getStatus())) {
+            rule.setStatus(original == null ? CommonStatus.ENABLED.getCode() : original.getStatus());
+        }
+        BeanValidators.validateWithException(validator, request);
+        if ((original == null || !Objects.equals(original.getRuleCode(), rule.getRuleCode()))
+                && !checkRuleCodeUnique(rule.getRuleCode())) {
+            throw new ServiceException("规则编码已存在");
+        }
+        validateRule(request);
+        return rule;
     }
 
     /**
      * 批量查询并按规则标识分组输入参数。
      *
-     * @param rules 计算规则实体集合
+     * @param ruleIds 计算规则标识集合
      * @return 规则标识与输入参数集合映射
      */
-    private Map<Long, List<CalculationRuleInput>> groupInputs(List<CalculationRule> rules) {
-        List<Long> ruleIds = rules.stream().map(CalculationRule::getId).filter(Objects::nonNull).toList();
+    private Map<Long, List<CalculationRuleInputVO>> groupInputs(List<Long> ruleIds) {
         if (ruleIds.isEmpty()) {
             return Collections.emptyMap();
         }
         return calculationRuleInputService.selectByRuleIds(ruleIds).stream()
-                .collect(Collectors.groupingBy(CalculationRuleInput::getRuleId, LinkedHashMap::new,
+                .collect(Collectors.groupingBy(CalculationRuleInputVO::getRuleId, LinkedHashMap::new,
                         Collectors.toList()));
     }
 
     /**
      * 构建待批量保存的输入参数实体。
      *
-     * @param ruleId      规则标识
+     * @param rule        所属计算规则
      * @param definitions 输入参数请求集合
-     * @param username    操作人
      * @return 输入参数实体集合
      */
-    private List<CalculationRuleInput> buildInputs(Long ruleId, List<CalculationRuleInputDTO> definitions,
-                                                   String username) {
+    private List<CalculationRuleInput> buildInputs(CalculationRule rule, List<CalculationRuleInputDTO> definitions) {
         List<CalculationRuleInputDTO> source = definitions == null ? List.of() : definitions;
         List<CalculationRuleInput> inputs = new ArrayList<>(source.size());
         for (int index = 0; index < source.size(); index++) {
             CalculationRuleInput input = calculationRuleInputConvert.toEntity(source.get(index));
             input.setId(null);
-            input.setRuleId(ruleId);
+            input.setRuleId(rule.getId());
+            input.setRuleCode(rule.getRuleCode());
+            input.setRuleName(rule.getRuleName());
             if (!DataType.NUMBER.name().equalsIgnoreCase(input.getInputType())) {
                 input.setDecimalScale(null);
             } else if (input.getDecimalScale() == null) {
@@ -301,7 +337,6 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
             }
             input.setOrderNum(index + 1);
             input.setStatus(StringUtils.isEmpty(input.getStatus()) ? CommonStatus.ENABLED.getCode() : input.getStatus());
-            input.setCreateBy(username);
             inputs.add(input);
         }
         return inputs;
@@ -391,19 +426,6 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
         resultVo.setResult(result.getResult());
         resultVo.setElapsedMillis(result.getElapsedMillis());
         return resultVo;
-    }
-
-    /**
-     * 根据结果类型标准化数字结果小数位数。
-     *
-     * @param rule 计算规则
-     */
-    private void normalizeDecimalScale(CalculationRule rule) {
-        if (!DataType.NUMBER.name().equalsIgnoreCase(rule.getResultType())) {
-            rule.setDecimalScale(null);
-        } else if (rule.getDecimalScale() == null) {
-            rule.setDecimalScale(2);
-        }
     }
 
     /**

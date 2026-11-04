@@ -38,11 +38,6 @@ public class CalculationRuleVO extends BaseVO {
     private String expression;
 
     /**
-     * 输入参数定义集合。
-     */
-    private List<CalculationRuleInputVO> inputDefinitions = new ArrayList<>();
-
-    /**
      * 计算结果类型。
      */
     private String resultType;
@@ -56,4 +51,9 @@ public class CalculationRuleVO extends BaseVO {
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
+
+    /**
+     * 输入参数定义集合。
+     */
+    private List<CalculationRuleInputVO> inputDefinitions = new ArrayList<>();
 }

@@ -5,9 +5,6 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.calculation.convert.CalculationRuleConvert;
-import com.hk.system.calculation.domain.CalculationRule;
 import com.hk.system.calculation.domain.dto.CalculationRuleDTO;
 import com.hk.system.calculation.domain.dto.CalculationRuleExecuteDTO;
 import com.hk.system.calculation.domain.dto.CalculationRuleTestDTO;
@@ -19,7 +16,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 计算规则管理接口。
@@ -34,9 +30,6 @@ public class CalculationRuleController extends BaseController {
     @Resource
     private ICalculationRuleService calculationRuleService;
 
-    @Resource
-    private CalculationRuleConvert calculationRuleConvert;
-
     /**
      * 分页查询计算规则。
      *
@@ -46,9 +39,8 @@ public class CalculationRuleController extends BaseController {
     @PostMapping("/list")
     public TableDataInfo list(@RequestBody CalculationRuleDTO query) {
         startPage();
-        List<CalculationRule> list = calculationRuleService.selectCalculationRuleList(query);
-        List<CalculationRuleVO> voList = calculationRuleService.assembleCalculationRuleVos(list);
-        return getDataTable(list, voList);
+        List<CalculationRuleVO> list = calculationRuleService.selectCalculationRuleList(query);
+        return getDataTable(list);
     }
 
     /**
@@ -71,12 +63,7 @@ public class CalculationRuleController extends BaseController {
     @Log(title = "计算规则", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody CalculationRuleDTO request) {
-        CalculationRule rule = calculationRuleConvert.toEntity(request);
-        if (!calculationRuleService.checkRuleCodeUnique(rule.getRuleCode())) {
-            return error("新增规则'" + rule.getRuleName() + "'失败，规则编码已存在");
-        }
-        calculationRuleService.validateRule(request);
-        return toAjax(calculationRuleService.saveCalculationRule(request, SecurityUtils.getUsername()));
+        return toAjax(calculationRuleService.saveCalculationRule(request));
     }
 
     /**
@@ -88,18 +75,7 @@ public class CalculationRuleController extends BaseController {
     @Log(title = "计算规则", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody CalculationRuleDTO request) {
-        CalculationRule rule = calculationRuleConvert.toEntity(request);
-        CalculationRule original = rule.getId() == null ? null
-                : calculationRuleService.getById(rule.getId());
-        if (original == null) {
-            return error("待修改的数据不存在");
-        }
-        if (!Objects.equals(original.getRuleCode(), rule.getRuleCode())
-                && !calculationRuleService.checkRuleCodeUnique(rule.getRuleCode())) {
-            return error("修改规则'" + rule.getRuleName() + "'失败，规则编码已存在");
-        }
-        calculationRuleService.validateRule(request);
-        return toAjax(calculationRuleService.updateCalculationRule(request, SecurityUtils.getUsername()));
+        return toAjax(calculationRuleService.updateCalculationRule(request));
     }
 
     /**

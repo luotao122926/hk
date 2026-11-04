@@ -22,7 +22,6 @@ public class CalculationRuleInputServiceImpl
         extends BaseServiceImpl<CalculationRuleInputMapper, CalculationRuleInput, CalculationRuleInputVO>
         implements ICalculationRuleInputService {
 
-
     @Resource
     private CalculationRuleInputMapper calculationRuleInputMapper;
 
@@ -33,20 +32,9 @@ public class CalculationRuleInputServiceImpl
      * @return 输入参数集合
      */
     @Override
-    public List<CalculationRuleInput> selectByRuleIds(Collection<Long> ruleIds) {
+    public List<CalculationRuleInputVO> selectByRuleIds(Collection<Long> ruleIds) {
         return ruleIds == null || ruleIds.isEmpty()
                 ? List.of() : calculationRuleInputMapper.selectByRuleIds(ruleIds);
-    }
-
-    /**
-     * 批量新增输入参数。
-     *
-     * @param inputs 输入参数集合
-     * @return 新增数据量
-     */
-    @Override
-    public int insertBatch(Collection<CalculationRuleInput> inputs) {
-        return calculationRuleInputMapper.batchInsert(inputs);
     }
 
     /**
@@ -59,6 +47,5 @@ public class CalculationRuleInputServiceImpl
     public int deleteByRuleIds(Collection<Long> ruleIds) {
         return ruleIds == null || ruleIds.isEmpty() ? 0 : calculationRuleInputMapper.deleteByRuleIds(ruleIds);
     }
-
 
 }

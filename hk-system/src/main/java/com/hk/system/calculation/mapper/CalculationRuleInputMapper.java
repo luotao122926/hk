@@ -2,6 +2,7 @@ package com.hk.system.calculation.mapper;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.calculation.domain.CalculationRuleInput;
+import com.hk.system.calculation.domain.vo.CalculationRuleInputVO;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Collection;
@@ -21,7 +22,7 @@ public interface CalculationRuleInputMapper extends BatchMapper<CalculationRuleI
      * @param ruleIds 规则标识集合
      * @return 输入参数集合
      */
-    List<CalculationRuleInput> selectByRuleIds(@Param("ruleIds") Collection<Long> ruleIds);
+    List<CalculationRuleInputVO> selectByRuleIds(@Param("ruleIds") Collection<Long> ruleIds);
 
     /**
      * 根据规则标识集合批量删除输入参数。

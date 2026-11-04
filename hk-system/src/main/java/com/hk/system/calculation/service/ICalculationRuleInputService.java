@@ -2,6 +2,7 @@ package com.hk.system.calculation.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.system.calculation.domain.CalculationRuleInput;
+import com.hk.system.calculation.domain.vo.CalculationRuleInputVO;
 
 import java.util.Collection;
 import java.util.List;
@@ -20,15 +21,7 @@ public interface ICalculationRuleInputService extends IService<CalculationRuleIn
      * @param ruleIds 规则标识集合
      * @return 输入参数集合
      */
-    List<CalculationRuleInput> selectByRuleIds(Collection<Long> ruleIds);
-
-    /**
-     * 批量新增输入参数。
-     *
-     * @param inputs 输入参数集合
-     * @return 新增数据量
-     */
-    int insertBatch(Collection<CalculationRuleInput> inputs);
+    List<CalculationRuleInputVO> selectByRuleIds(Collection<Long> ruleIds);
 
     /**
      * 根据规则标识集合批量删除输入参数。

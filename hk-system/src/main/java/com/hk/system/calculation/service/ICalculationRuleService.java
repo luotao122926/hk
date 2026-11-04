@@ -24,15 +24,7 @@ public interface ICalculationRuleService extends IService<CalculationRule> {
      * @param rule 查询条件
      * @return 计算规则列表
      */
-    List<CalculationRule> selectCalculationRuleList(CalculationRuleDTO rule);
-
-    /**
-     * 批量组装计算规则及其输入参数响应对象。
-     *
-     * @param rules 计算规则实体集合
-     * @return 计算规则响应集合
-     */
-    List<CalculationRuleVO> assembleCalculationRuleVos(List<CalculationRule> rules);
+    List<CalculationRuleVO> selectCalculationRuleList(CalculationRuleDTO rule);
 
     /**
      * 根据规则标识查询计算规则及其输入参数。
@@ -60,20 +52,18 @@ public interface ICalculationRuleService extends IService<CalculationRule> {
     /**
      * 新增计算规则及其输入参数。
      *
-     * @param rule     计算规则请求
-     * @param username 操作人
+     * @param rule 计算规则请求
      * @return 是否新增成功
      */
-    boolean saveCalculationRule(CalculationRuleDTO rule, String username);
+    boolean saveCalculationRule(CalculationRuleDTO rule);
 
     /**
      * 修改计算规则并全量替换输入参数。
      *
-     * @param rule     计算规则请求
-     * @param username 操作人
+     * @param rule 计算规则请求
      * @return 是否修改成功
      */
-    boolean updateCalculationRule(CalculationRuleDTO rule, String username);
+    boolean updateCalculationRule(CalculationRuleDTO rule);
 
     /**
      * 使用未保存的规则执行在线测试。

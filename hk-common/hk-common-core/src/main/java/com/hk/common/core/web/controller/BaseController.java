@@ -166,7 +166,7 @@ public class BaseController {
     /**
      * 响应请求分页数据
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"rawtypes"})
     protected TableDataInfo getDataTable(List<?> list) {
         TableDataInfo rspData = new TableDataInfo();
         rspData.setCode(HttpStatus.SUCCESS);
@@ -183,6 +183,7 @@ public class BaseController {
      * @param voList     转换后的 VO 列表
      * @return 分页响应数据
      */
+    @SuppressWarnings({"rawtypes"})
     protected TableDataInfo getDataTable(List<?> sourceList, List<?> voList) {
         TableDataInfo rspData = new TableDataInfo();
         rspData.setCode(HttpStatus.SUCCESS);

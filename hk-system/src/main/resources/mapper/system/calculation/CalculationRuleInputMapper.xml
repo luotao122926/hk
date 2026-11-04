@@ -150,7 +150,7 @@
         </include>
     </sql>
 
-    <select id="selectByRuleIds" resultMap="CalculationRuleInputResult">
+    <select id="selectByRuleIds" resultMap="CalculationRuleInputVOResult">
         select
         <include refid="calculationRuleInputColumns"/>
         from sys_calculation_rule_input

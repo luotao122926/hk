@@ -3,6 +3,7 @@ package com.hk.system.calculation.mapper;
 import com.hk.system.calculation.domain.dto.CalculationRuleDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.calculation.domain.CalculationRule;
+import com.hk.system.calculation.domain.vo.CalculationRuleVO;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ public interface CalculationRuleMapper extends BatchMapper<CalculationRule> {
      * @param rule 查询条件
      * @return 计算规则列表
      */
-    List<CalculationRule> selectCalculationRuleList(CalculationRuleDTO rule);
+    List<CalculationRuleVO> selectCalculationRuleList(CalculationRuleDTO rule);
 
     /**
      * 根据规则编码查询计算规则。
@@ -28,5 +29,5 @@ public interface CalculationRuleMapper extends BatchMapper<CalculationRule> {
      * @param ruleCode 规则编码
      * @return 计算规则，不存在时返回空
      */
-    CalculationRule selectByRuleCode(String ruleCode);
+    CalculationRuleVO selectByRuleCode(String ruleCode);
 }
