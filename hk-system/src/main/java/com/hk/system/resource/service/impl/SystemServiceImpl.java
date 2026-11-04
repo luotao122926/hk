@@ -105,7 +105,10 @@ public class SystemServiceImpl extends BaseServiceImpl<SystemMapper, System, Sys
      */
     @Override
     public SystemResourceTree selectSystemResourceTree(Long systemId) {
-        List<Menu> menus = menuMapper.selectMenuList(new com.hk.system.resource.domain.dto.MenuDTO());
+        List<Menu> menus = menuMapper.selectMenuList(new com.hk.system.resource.domain.dto.MenuDTO()).stream()
+                .sorted(Comparator.comparing(Menu::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(Menu::getId))
+                .toList();
         List<Long> checkedMenuIds = systemId == null || systemId <= 0
                 ? List.of()
                 : systemMenuMapper.selectMenuListBySystemId(systemId);

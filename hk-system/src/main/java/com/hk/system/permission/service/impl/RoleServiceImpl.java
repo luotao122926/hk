@@ -185,7 +185,10 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
 
     @Override
     public RoleResourceTree selectRoleResourceTree(Long roleId) {
-        List<System> systems = systemMapper.selectSystemAll();
+        List<System> systems = systemMapper.selectSystemAll().stream()
+                .sorted(Comparator.comparing(System::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(System::getId))
+                .toList();
         List<Menu> menus = menuMapper.selectMenuList(new com.hk.system.resource.domain.dto.MenuDTO());
         List<Page> pages = pageMapper.selectPageAll();
         List<Btn> buttons = btnMapper.selectBtnAll();
@@ -205,32 +208,38 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role, RoleVO> i
                 Collectors.mapping(SystemMenu::getMenuId, Collectors.toList())));
         Map<Long, List<Btn>> buttonsByPage = buttons.stream()
                 .filter(item -> item.getPageId() != null && CommonStatus.ENABLED.getCode().equals(item.getStatus()))
+                .sorted(Comparator.comparing(Btn::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(Btn::getId))
                 .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new, Collectors.toList()));
         Map<Long, List<Column>> columnsByPage = columns.stream()
                 .filter(item -> item.getPageId() != null)
+                .sorted(Comparator.comparing(Column::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                        .thenComparing(Column::getId))
                 .collect(Collectors.groupingBy(Column::getPageId, LinkedHashMap::new, Collectors.toList()));
 
         List<SystemResourceTreeNode> roots = new ArrayList<>();
         for (System system : systems) {
             SystemResourceTreeNode systemNode = new SystemResourceTreeNode("system:" + system.getId(),
                     system.getSystemName(), "SYSTEM", false);
+            List<Menu> scopedMenus = menuIdsBySystem.getOrDefault(system.getId(), List.of()).stream()
+                    .distinct().map(menuById::get).filter(Objects::nonNull)
+                    .sorted(Comparator.comparing(Menu::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                            .thenComparing(Menu::getId))
+                    .toList();
             Map<Long, SystemResourceTreeNode> menuNodes = new LinkedHashMap<>();
-            for (Long menuId : menuIdsBySystem.getOrDefault(system.getId(), List.of())) {
-                Menu menu = menuById.get(menuId);
-                if (menu != null) {
-                    menuNodes.put(menuId, new SystemResourceTreeNode(
-                            scopeKey(system.getId(), menuId), menu.getMenuName(), "MENU", false));
-                }
+            for (Menu menu : scopedMenus) {
+                menuNodes.put(menu.getId(), new SystemResourceTreeNode(
+                        scopeKey(system.getId(), menu.getId()), menu.getMenuName(), "MENU", false));
             }
-            for (Long menuId : menuIdsBySystem.getOrDefault(system.getId(), List.of())) {
-                Menu menu = menuById.get(menuId);
+            for (Menu menu : scopedMenus) {
+                Long menuId = menu.getId();
                 SystemResourceTreeNode menuNode = menuNodes.get(menuId);
-                if (menu == null || menuNode == null) {
-                    continue;
-                }
                 List<Page> scopedPages = menuPagesByMenu.getOrDefault(menuId, List.of()).stream()
                         .map(item -> pageById.get(item.getPageId()))
-                        .filter(Objects::nonNull).toList();
+                        .filter(Objects::nonNull)
+                        .sorted(Comparator.comparing(Page::getOrderNum, Comparator.nullsLast(Integer::compareTo))
+                                .thenComparing(Page::getId))
+                        .toList();
                 Map<Long, SystemResourceTreeNode> pageNodes = new LinkedHashMap<>();
                 for (Page page : scopedPages) {
                     SystemResourceTreeNode pageNode = new SystemResourceTreeNode(scopeKey(system.getId(), menuId, page.getId()), page.getPageName(), "PAGE", false);

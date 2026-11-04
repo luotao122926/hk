@@ -7,33 +7,17 @@ import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
-import com.hk.system.resource.domain.Btn;
-import com.hk.system.resource.domain.Column;
-import com.hk.system.resource.domain.Menu;
-import com.hk.system.resource.domain.MenuPage;
-import com.hk.system.resource.domain.Page;
+import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.permission.domain.Role;
 import com.hk.system.permission.domain.RoleSystem;
-import com.hk.system.resource.domain.SystemMenu;
-import com.hk.system.resource.domain.System;
-import com.hk.system.resource.mapper.BtnMapper;
-import com.hk.system.resource.mapper.ColumnMapper;
-import com.hk.system.resource.mapper.MenuMapper;
-import com.hk.system.resource.mapper.MenuPageMapper;
-import com.hk.system.resource.mapper.PageMapper;
-import com.hk.system.permission.mapper.RoleBtnMapper;
-import com.hk.system.permission.mapper.RoleColumnMapper;
-import com.hk.system.permission.mapper.RoleMapper;
-import com.hk.system.permission.mapper.RoleMenuMapper;
-import com.hk.system.permission.mapper.RolePageMapper;
-import com.hk.system.permission.mapper.RoleSystemMapper;
-import com.hk.system.resource.mapper.SystemMapper;
-import com.hk.system.resource.mapper.SystemMenuMapper;
+import com.hk.system.permission.mapper.*;
 import com.hk.system.permission.service.IDataScopeService;
 import com.hk.system.permission.service.IPermissionService;
+import com.hk.system.resource.domain.*;
+import com.hk.system.resource.domain.System;
+import com.hk.system.resource.mapper.*;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -222,13 +206,15 @@ public class PermissionServiceImpl implements IPermissionService {
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         Map<Long, List<Btn>> definedButtons = pageIds.isEmpty() ? Map.of()
                 : btnMapper.selectList(new LambdaQueryWrapper<Btn>()
-                        .in(Btn::getPageId, pageIds).eq(Btn::getStatus, UserConstants.NORMAL)).stream()
+                        .in(Btn::getPageId, pageIds).eq(Btn::getStatus, UserConstants.NORMAL)
+                        .orderByAsc(Btn::getOrderNum, Btn::getId)).stream()
                 .sorted(Comparator.comparing(Btn::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparing(Btn::getId))
                 .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new, Collectors.toList()));
         Map<Long, List<Column>> definedColumns = pageIds.isEmpty() ? Map.of()
                 : columnMapper.selectList(new LambdaQueryWrapper<Column>()
-                        .in(Column::getPageId, pageIds).eq(Column::getStatus, UserConstants.NORMAL)).stream()
+                        .in(Column::getPageId, pageIds).eq(Column::getStatus, UserConstants.NORMAL)
+                        .orderByAsc(Column::getOrderNum, Column::getId)).stream()
                 .sorted(Comparator.comparing(Column::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparing(Column::getId))
                 .collect(Collectors.groupingBy(Column::getPageId, LinkedHashMap::new, Collectors.toList()));

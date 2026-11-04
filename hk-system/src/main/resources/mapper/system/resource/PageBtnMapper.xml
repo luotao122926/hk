@@ -52,10 +52,12 @@
         where btn_id = #{btnId} limit 1
     </select>
     <select id="selectBtnIds" resultType="java.lang.Long">
-        select btn_id
-        from sys_page_btn
-        where system_id = #{systemId}
-          and page_id = #{pageId}
+        select pb.btn_id
+        from sys_page_btn pb
+        left join sys_btn b on b.id = pb.btn_id
+        where pb.system_id = #{systemId}
+          and pb.page_id = #{pageId}
+        order by b.order_num is null, b.order_num, b.id
     </select>
     <insert id="executeBatchInsert">
         insert ignore into sys_page_btn (<include refid="batchInsertColumns"/>) values

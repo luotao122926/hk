@@ -222,7 +222,7 @@
     <select id="selectPageAll" resultMap="SysPageResult">
         select
         <include refid="pageColumns"/>
-        from sys_page order by parent_id,order_num,id
+        from sys_page order by parent_id, order_num is null, order_num, id
     </select>
     <select id="selectPageOptions" resultMap="SysPageResult">
         select
@@ -244,7 +244,7 @@
                 </if>)
             </if>
         </where>
-        order by parent_id, order_num, id
+        order by parent_id, order_num is null, order_num, id
     </select>
     <insert id="executeBatchInsert">
         insert into sys_page (<include refid="batchInsertColumns"/>) values

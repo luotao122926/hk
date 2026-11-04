@@ -9,25 +9,31 @@
     </resultMap>
 
     <select id="selectBySystemIds" resultMap="SysSystemMenuResult">
-        select system_id, menu_id
-        from sys_system_menu
-        where system_id in
+        select sm.system_id, sm.menu_id
+        from sys_system_menu sm
+        left join sys_system s on s.id = sm.system_id
+        left join sys_menu m on m.id = sm.menu_id
+        where sm.system_id in
         <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
             #{systemId}
         </foreach>
-        order by system_id, menu_id
+        order by s.order_num is null, s.order_num, s.id, m.order_num is null, m.order_num, m.id
     </select>
 
     <select id="selectSystemMenuAll" resultMap="SysSystemMenuResult">
-        select system_id, menu_id
-        from sys_system_menu
-        order by system_id, menu_id
+        select sm.system_id, sm.menu_id
+        from sys_system_menu sm
+        left join sys_system s on s.id = sm.system_id
+        left join sys_menu m on m.id = sm.menu_id
+        order by s.order_num is null, s.order_num, s.id, m.order_num is null, m.order_num, m.id
     </select>
 
     <select id="selectMenuListBySystemId" resultType="java.lang.Long">
-        select menu_id
-        from sys_system_menu
-        where system_id = #{systemId}
+        select sm.menu_id
+        from sys_system_menu sm
+        left join sys_menu m on m.id = sm.menu_id
+        where sm.system_id = #{systemId}
+        order by m.order_num is null, m.order_num, m.id
     </select>
 
     <select id="countSystemMenuByMenuId" resultType="java.lang.Integer">
@@ -54,6 +60,7 @@
         <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
             #{menuId}
         </foreach>
+        order by m.order_num is null, m.order_num, m.id
     </select>
 
     <delete id="deleteSystemMenuBySystemId">

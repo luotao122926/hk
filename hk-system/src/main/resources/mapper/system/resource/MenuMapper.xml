@@ -258,7 +258,7 @@
                        join sys_system_menu sm on sm.menu_id = mp.menu_id
               where p.status = '0'
                 and sm.system_id = #{systemId}) routes
-        order by routes.parent_id, routes.order_num, routes.node_id
+        order by routes.parent_id, routes.order_num is null, routes.order_num, routes.node_id
     </select>
 
     <select id="selectMenuListBySystemId" resultMap="SysMenuResult">
@@ -269,6 +269,7 @@
         from sys_system_menu sm
         where sm.menu_id = sys_menu.id
         and sm.system_id = #{systemId})
+        order by order_num is null, order_num, id
     </select>
 
     <select id="selectRouteTreeByUserId" parameterType="java.lang.Long" resultMap="RouteNodeResult">
@@ -324,7 +325,7 @@
                             from sys_menu_page mp
                             where mp.menu_id = rp.menu_id
                               and mp.page_id = p.id)) routes
-        order by routes.parent_id, routes.order_num, routes.node_id
+        order by routes.parent_id, routes.order_num is null, routes.order_num, routes.node_id
     </select>
 
     <select id="selectMenuListByRoleId" resultType="java.lang.Long">

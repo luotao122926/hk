@@ -127,7 +127,7 @@
     <select id="selectBtnAll" resultMap="SysBtnResult">
         select
         <include refid="btnColumns"/>
-        from sys_btn order by order_num,id
+        from sys_btn order by order_num is null, order_num, id
     </select>
 
     <insert id="executeBatchInsert">

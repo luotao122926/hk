@@ -195,7 +195,7 @@
     <select id="selectColumnAll" resultMap="SysColumnResult">
         select
         <include refid="columnColumns"/>
-        from sys_column order by order_num,id
+        from sys_column order by order_num is null, order_num, id
     </select>
 
     <insert id="executeBatchInsert">
