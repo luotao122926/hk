@@ -71,6 +71,12 @@ export function useSalesOrders() {
             if (String(payload.orderCode || '').length > 20) {
                 throw new Error('订单编码长度不能超过20个字符')
             }
+            if (!String(payload.orderLineNo || '').trim()) {
+                throw new Error('订单行号不能为空')
+            }
+            if (String(payload.orderLineNo).length > 20) {
+                throw new Error('订单行号长度不能超过20个字符')
+            }
             if (payload.customerCode === null || payload.customerCode === undefined || !String(payload.customerCode).trim()) {
                 throw new Error('客户编码不能为空')
             }

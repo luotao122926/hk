@@ -246,7 +246,7 @@ public class CommonServiceImpl implements CommonService {
     }
 
     /**
-     * 根据输入对象类型推导实体、VO 和 Service 类型。
+     * 根据输入对象类型推导实体、VO 和 Service 类型，兼容 API 包下按业务领域分组的模型。
      *
      * @param objectClass 输入对象类型
      * @return 对象元数据
@@ -270,14 +270,14 @@ public class CommonServiceImpl implements CommonService {
         String dtoClassName = entityPackage + ".dto." + simpleName + "DTO";
         String voClassName = entityPackage + ".vo." + simpleName + "VO";
         String modulePackage;
-        int apiDomainIndex = packageName.indexOf(".api.domain");
-        if (apiDomainIndex >= 0) {
-            modulePackage = packageName.substring(0, apiDomainIndex);
+        int domainIndex = packageName.indexOf(".domain");
+        String domainOwner = packageName.substring(0, domainIndex);
+        if (domainOwner.endsWith(".api") || domainOwner.contains(".api.")) {
+            modulePackage = domainOwner.replaceFirst("\\.api(?=\\.|$)", "");
             entityPackage = modulePackage + ".domain";
             dtoClassName = entityPackage + ".dto." + simpleName + "DTO";
-            voClassName = modulePackage + ".api.domain.vo." + simpleName + "VO";
+            voClassName = domainOwner + ".domain.vo." + simpleName + "VO";
         } else {
-            int domainIndex = entityPackage.indexOf(".domain");
             if (domainIndex < 0) {
                 throw new IllegalArgumentException("对象类型必须位于业务 domain 包中");
             }

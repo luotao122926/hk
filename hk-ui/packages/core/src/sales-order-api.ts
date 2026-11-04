@@ -9,6 +9,7 @@ export function listSalesOrderLabelValueOptions(pageNum = 1) {
 export interface SalesOrderRow {
     id?: number
     orderCode?: string | null
+    orderLineNo: string
     customerId?: number | null
     customerCode: string | null
     customerName?: string | null
@@ -32,6 +33,7 @@ export interface SalesOrderRow {
 export function createEmptySalesOrder(): SalesOrderRow {
     return {
         orderCode: "",
+        orderLineNo: "",
         customerId: null,
         customerCode: "",
         customerName: "",

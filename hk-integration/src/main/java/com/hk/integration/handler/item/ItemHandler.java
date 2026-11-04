@@ -1,8 +1,8 @@
 package com.hk.integration.handler.item;
 
 import com.hk.basicdata.api.RemoteBasicDataCommonService;
-import com.hk.basicdata.api.domain.dto.ItemDTO;
-import com.hk.basicdata.api.domain.vo.ItemVO;
+import com.hk.basicdata.api.material.domain.dto.ItemDTO;
+import com.hk.basicdata.api.material.domain.vo.ItemVO;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.integration.core.AbstractIntegrationDataHandler;
 import com.hk.integration.enums.IntegrationOperationType;

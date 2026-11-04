@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.resource.mapper.ToolMapper">
+    <resultMap id="ToolResult" type="com.hk.basicdata.resource.domain.Tool" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="toolCode" column="tool_code"/>
+        <result property="toolName" column="tool_name"/>
+        <result property="arrivalTime" column="arrival_time"/>
+    </resultMap>
+    <resultMap id="ToolVOResult" type="com.hk.basicdata.resource.domain.vo.ToolVO" extends="ToolResult"/>
+
+    <sql id="toolColumns">
+        id,
+        tool_code,
+        tool_name,
+        arrival_time,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <sql id="ToolVOColumns">
+        <include refid="toolColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        id,
+        tool_code,
+        tool_name,
+        arrival_time,
+        status,
+        create_by,
+        create_time,
+        remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.toolCode},
+            #{item.toolName},
+            #{item.arrivalTime},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        tool_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.toolCode}
+        </foreach>
+        end,
+        tool_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.toolName}
+        </foreach>
+        end,
+        arrival_time = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.arrivalTime}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectToolList" parameterType="com.hk.basicdata.resource.domain.dto.ToolDTO" resultMap="ToolVOResult">
+        select
+        <include refid="toolColumns"/>
+        from tool
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="toolCode != null and toolCode != ''">
+                and tool_code like concat('%', #{toolCode}, '%')
+            </if>
+            <if test="toolName != null and toolName != ''">
+                and tool_name like concat('%', #{toolName}, '%')
+            </if>
+            <if test="arrivalTime != null">
+                and arrival_time = #{arrivalTime}
+            </if>
+            <if test="arrivalTimeStart != null">
+                and arrival_time &gt;= #{arrivalTimeStart}
+            </if>
+            <if test="arrivalTimeEnd != null">
+                and arrival_time &lt;= #{arrivalTimeEnd}
+            </if>
+
+        </where>
+    </select>
+
+    <select id="selectByToolCode" parameterType="java.lang.String" resultMap="ToolVOResult">
+        select
+        <include refid="toolColumns"/>
+        from tool
+        where tool_code = #{toolCode}
+        limit 1
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into tool (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update tool set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

@@ -16,7 +16,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @EnableCustomConfig
 @EnableFeignClients(basePackages = "com.hk", defaultConfiguration = FeignAutoConfiguration.class)
 @SpringBootApplication
-@MapperScan(basePackages = "com.hk.basicdata.mapper")
+@MapperScan(basePackages = "com.hk.basicdata.*.mapper")
 public class HkBasicDataApplication {
 
     /**

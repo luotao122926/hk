@@ -62,6 +62,9 @@ watch(() => props.open, open => {
       <label class="system-dialog-field" data-column-code="orderCode">
         <span>订单编码</span><input v-model.trim="model.orderCode" maxlength="20" placeholder="留空自动生成"/>
       </label>
+      <label class="system-dialog-field" data-column-code="orderLineNo">
+        <span>订单行号</span><input v-model.trim="model.orderLineNo" maxlength="20" required/>
+      </label>
       <label class="system-dialog-field" data-column-code="customerCode">
         <span>客户编码</span>
         <SystemPagedSelectField v-model="model.customerCode" :has-more="hasMore" :loading-more="loadingOptions"

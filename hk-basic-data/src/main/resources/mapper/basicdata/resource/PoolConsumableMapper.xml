@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.resource.mapper.PoolConsumableMapper">
+    <resultMap id="PoolConsumableResult" type="com.hk.basicdata.resource.domain.PoolConsumable" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="poolId" column="pool_id"/>
+        <result property="poolCode" column="pool_code"/>
+        <result property="poolName" column="pool_name"/>
+        <result property="outputItemId" column="output_item_id"/>
+        <result property="outputItemCode" column="output_item_code"/>
+        <result property="outputItemName" column="output_item_name"/>
+        <result property="consumableItemId" column="consumable_item_id"/>
+        <result property="consumableItemCode" column="consumable_item_code"/>
+        <result property="consumableItemName" column="consumable_item_name"/>
+        <result property="consumptionBaseType" column="consumption_base_type"/>
+        <result property="consumptionRate" column="consumption_rate"/>
+        <result property="effectiveFrom" column="effective_from"/>
+        <result property="effectiveTo" column="effective_to"/>
+    </resultMap>
+    <resultMap id="PoolConsumableVOResult" type="com.hk.basicdata.resource.domain.vo.PoolConsumableVO" extends="PoolConsumableResult"/>
+    <sql id="poolConsumableColumns">
+        id,
+        pool_id,
+        pool_code,
+        pool_name,
+        output_item_id,
+        output_item_code,
+        output_item_name,
+        consumable_item_id,
+        consumable_item_code,
+        consumable_item_name,
+        consumption_base_type,
+        consumption_rate,
+        effective_from,
+        effective_to,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <select id="selectPoolConsumableList" resultMap="PoolConsumableVOResult">
+        select <include refid="poolConsumableColumns"/>
+        from pool_consumable
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="poolId != null">
+                and pool_id = #{poolId}
+            </if>
+            <if test="poolCode != null and poolCode != ''">
+                and pool_code = #{poolCode}
+            </if>
+            <if test="poolName != null and poolName != ''">
+                and pool_name = #{poolName}
+            </if>
+            <if test="outputItemId != null">
+                and output_item_id = #{outputItemId}
+            </if>
+            <if test="outputItemCode != null and outputItemCode != ''">
+                and output_item_code = #{outputItemCode}
+            </if>
+            <if test="outputItemName != null and outputItemName != ''">
+                and output_item_name = #{outputItemName}
+            </if>
+            <if test="consumableItemId != null">
+                and consumable_item_id = #{consumableItemId}
+            </if>
+            <if test="consumableItemCode != null and consumableItemCode != ''">
+                and consumable_item_code = #{consumableItemCode}
+            </if>
+            <if test="consumableItemName != null and consumableItemName != ''">
+                and consumable_item_name = #{consumableItemName}
+            </if>
+            <if test="consumptionBaseType != null and consumptionBaseType != ''">
+                and consumption_base_type = #{consumptionBaseType}
+            </if>
+            <if test="consumptionRate != null">
+                and consumption_rate = #{consumptionRate}
+            </if>
+            <if test="effectiveFrom != null">
+                and effective_from = #{effectiveFrom}
+            </if>
+            <if test="effectiveTo != null">
+                and effective_to = #{effectiveTo}
+            </if>
+
+            <if test="effectiveFromStart != null">
+                and effective_from &gt;= #{effectiveFromStart}
+            </if>
+            <if test="effectiveFromEnd != null">
+                and effective_from &lt;= #{effectiveFromEnd}
+            </if>
+            <if test="effectiveToStart != null">
+                and effective_to &gt;= #{effectiveToStart}
+            </if>
+            <if test="effectiveToEnd != null">
+                and effective_to &lt;= #{effectiveToEnd}
+            </if>
+
+        </where>
+    </select>
+    <insert id="executeBatchInsert">
+        insert into pool_consumable (<include refid="poolConsumableColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.poolId}, #{item.poolCode}, #{item.poolName}, #{item.outputItemId}, #{item.outputItemCode}, #{item.outputItemName}, #{item.consumableItemId}, #{item.consumableItemCode}, #{item.consumableItemName}, #{item.consumptionBaseType}, #{item.consumptionRate}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update pool_consumable
+        <set>
+            pool_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.poolId}
+            </foreach>
+            else pool_id end,
+            pool_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.poolCode}
+            </foreach>
+            else pool_code end,
+            pool_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.poolName}
+            </foreach>
+            else pool_name end,
+            output_item_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.outputItemId}
+            </foreach>
+            else output_item_id end,
+            output_item_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.outputItemCode}
+            </foreach>
+            else output_item_code end,
+            output_item_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.outputItemName}
+            </foreach>
+            else output_item_name end,
+            consumable_item_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.consumableItemId}
+            </foreach>
+            else consumable_item_id end,
+            consumable_item_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.consumableItemCode}
+            </foreach>
+            else consumable_item_code end,
+            consumable_item_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.consumableItemName}
+            </foreach>
+            else consumable_item_name end,
+            consumption_base_type = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.consumptionBaseType}
+            </foreach>
+            else consumption_base_type end,
+            consumption_rate = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.consumptionRate}
+            </foreach>
+            else consumption_rate end,
+            effective_from = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.effectiveFrom}
+            </foreach>
+            else effective_from end,
+            effective_to = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.effectiveTo}
+            </foreach>
+            else effective_to end,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="status"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="status"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_by"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateBy"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_time"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateTime"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="remark"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="remark"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+        </set>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
+</mapper>

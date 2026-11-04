@@ -25672,3 +25672,36 @@ SET c.column_code = 'orderCode',
     c.update_time = NOW()
 WHERE p.component = 'hk-basic-data/sales-orders/index'
   AND c.column_code = 'orderLineId';
+
+-- 2026-11-04：销售订单增加订单行号，按订单编码与订单行号区分业务记录。
+INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source,
+                        order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, 0, 'orderLineNo', '订单行号', 'STRING', NULL, 2, '0', 'system', NOW()
+FROM sys_page p
+WHERE p.component = 'hk-basic-data/sales-orders/index'
+  AND NOT EXISTS (SELECT 1 FROM sys_column c WHERE c.page_id = p.id AND c.column_code = 'orderLineNo');
+
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+SET c.order_num = FIELD(c.column_code, 'orderCode', 'orderLineNo', 'customerCode', 'customerName',
+                       'planUnitId', 'orderQty', 'deliveryDate', 'priority', 'acceptEarlyFlag',
+                       'earlyToleranceDays', 'lateToleranceDays', 'delayCostRate', 'customerOrderNo',
+                       'status', 'createBy', 'createTime', 'updateBy', 'updateTime', 'remark')
+WHERE p.component = 'hk-basic-data/sales-orders/index'
+  AND c.column_code IN ('orderCode', 'orderLineNo', 'customerCode', 'customerName', 'planUnitId',
+                        'orderQty', 'deliveryDate', 'priority', 'acceptEarlyFlag', 'earlyToleranceDays',
+                        'lateToleranceDays', 'delayCostRate', 'customerOrderNo', 'status', 'createBy',
+                        'createTime', 'updateBy', 'updateTime', 'remark');
+
+-- 已有订单编码展示权限的角色同步获得订单行号展示权限，保留原系统、菜单、页面范围。
+INSERT INTO sys_role_column (role_id, system_id, menu_id, page_id, column_id)
+SELECT r.role_id, r.system_id, r.menu_id, r.page_id, n.id
+FROM sys_role_column r
+JOIN sys_column c ON c.id = r.column_id AND c.column_code = 'orderCode'
+JOIN sys_page p ON p.id = c.page_id AND p.component = 'hk-basic-data/sales-orders/index'
+JOIN sys_column n ON n.page_id = p.id AND n.column_code = 'orderLineNo'
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_role_column existing
+    WHERE existing.role_id = r.role_id AND existing.system_id = r.system_id
+      AND existing.menu_id = r.menu_id AND existing.page_id = r.page_id AND existing.column_id = n.id
+);

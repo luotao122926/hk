@@ -1,0 +1,131 @@
+package com.hk.basicdata.material.service.impl;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hk.basicdata.material.convert.ItemConvert;
+import com.hk.basicdata.material.domain.Item;
+import com.hk.basicdata.material.domain.ItemSpecification;
+import com.hk.basicdata.material.domain.dto.ItemSpecificationDTO;
+import com.hk.basicdata.material.domain.vo.ItemSpecificationVO;
+import com.hk.basicdata.material.domain.vo.ItemVO;
+import com.hk.basicdata.material.mapper.ItemMapper;
+import com.hk.basicdata.material.mapper.ItemSpecificationMapper;
+import com.hk.basicdata.material.service.IItemSpecificationService;
+import com.hk.common.core.exception.ServiceException;
+import com.hk.common.datasource.utils.BatchQueryUtils;
+import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.core.utils.StringUtils;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+
+/**
+ * 物料规格服务实现。
+ *
+ * @author hk
+ * @date 2026-08-19 10:00:00
+ */
+@Service
+public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificationMapper, ItemSpecification, ItemSpecificationVO>
+        implements IItemSpecificationService {
+
+    @Resource
+    private ItemSpecificationMapper itemSpecificationMapper;
+
+    @Resource
+    private ItemMapper itemMapper;
+
+    @Resource
+    private ItemConvert itemConvert;
+
+    /**
+     * 根据条件及当前页面数据权限查询物料规格列表。
+     *
+     * @param query 查询条件
+     * @return 物料规格列表
+     */
+    @Override
+    public List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query) {
+        List<ItemSpecificationVO> rows = queryWithDataPermission(ItemSpecificationMapper.class, "selectItemSpecificationList",
+                () -> itemSpecificationMapper.selectItemSpecificationList(query));
+        return invoke(rows, true);
+    }
+
+    /**
+     * 批量组装物料，根据参数决定关联查询是否执行当前页面的数据权限过滤。
+     * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
+     *
+     * @param rows           已经过主查询权限过滤的列表数据
+     * @param dataPermission 是否对关联查询启用数据权限过滤
+     * @return 完成关联组装的原集合
+     */
+    @Override
+    protected List<ItemSpecificationVO> invoke(List<ItemSpecificationVO> rows, boolean dataPermission) {
+        if (rows == null || rows.isEmpty()) {
+            return rows;
+        }
+        Set<Long> ids = new LinkedHashSet<>();
+        for (ItemSpecificationVO row : rows) {
+            if (row.getItemId() != null && row.getItemId() > 0L) {
+                ids.add(row.getItemId());
+            }
+        }
+        List<Long> relatedIds = new ArrayList<>(ids);
+        Map<Long, ItemVO> relatedById = new HashMap<>();
+        List<Item> related = BatchQueryUtils.query(relatedIds, batch -> {
+            if (dataPermission) {
+                return queryWithDataPermission(ItemMapper.class, "selectList",
+                        () -> itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getId, batch)));
+            } else {
+                return itemMapper.selectList(Wrappers.<Item>lambdaQuery().in(Item::getId, batch));
+            }
+        });
+        for (Item record : related) {
+            relatedById.put(record.getId(), itemConvert.toVo(record));
+        }
+        for (ItemSpecificationVO row : rows) {
+            row.setItem(relatedById.get(row.getItemId()));
+        }
+        return rows;
+    }
+
+    /**
+     * 仅根据物料标识、规格校验唯一性，不排除当前记录。
+     *
+     * @param itemId        物料标识
+     * @param specification 规格
+     * @return 未存在相同唯一字段组合时返回 true
+     */
+    @Override
+    public boolean checkSpecificationUnique(Long itemId, String specification) {
+        return itemSpecificationMapper.selectByItemAndSpecification(itemId, specification) == null;
+    }
+
+    /**
+     * 校验并补全物料信息。
+     *
+     * @param itemSpecification 物料规格
+     */
+    @Override
+    public void normalizeItem(ItemSpecification itemSpecification) {
+        Item item = itemMapper.selectById(itemSpecification.getItemId());
+        if (StringUtils.isNull(item)) {
+            throw new ServiceException("所选物料不存在");
+        }
+        itemSpecification.setItemCode(item.getItemCode());
+        itemSpecification.setItemName(item.getItemName());
+    }
+
+    /**
+     * 批量删除物料规格。
+     *
+     * @param ids 物料规格标识数组
+     * @return 删除的数据量
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteItemSpecificationByIds(Long[] ids) {
+        return removeBatchByIds(Arrays.asList(ids)) ? ids.length : 0;
+    }
+}
