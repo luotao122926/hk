@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 独立 Linux JAR 服务脚本，可与 hk-algorithm.jar 一起部署。
+# 独立 Linux JAR 服务脚本，可与 algorithm.jar 一起部署。
 set -euo pipefail
 SERVICE_NAME=algorithm
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,9 +21,9 @@ if [[ -f "$SCRIPT_DIR/service.env" ]]; then
   set +a
 fi
 # 优先使用同目录 JAR，也兼容整体部署收集的产物。
-JAR="$SCRIPT_DIR/hk-algorithm.jar"
-if [[ ! -f "$JAR" && -f "$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-algorithm.jar" ]]; then
-  JAR="$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-algorithm.jar"
+JAR="$SCRIPT_DIR/algorithm.jar"
+if [[ ! -f "$JAR" && -f "$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/algorithm.jar" ]]; then
+  JAR="$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/algorithm.jar"
 fi
 JAR_DIR="$(dirname "$JAR")"
 LOG_DIR="$JAR_DIR/log"

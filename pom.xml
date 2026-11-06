@@ -177,94 +177,94 @@
             <!-- 核心模块 -->
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-core</artifactId>
+                <artifactId>common-core</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
             <!-- 接口模块 -->
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-swagger</artifactId>
+                <artifactId>common-swagger</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
             <!-- 安全模块 -->
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-security</artifactId>
+                <artifactId>common-security</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
             <!-- 多数据源 -->
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-datasource</artifactId>
+                <artifactId>common-datasource</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
             <!-- 日志记录 -->
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-log</artifactId>
+                <artifactId>common-log</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
             <!-- 缓存服务 -->
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-redis</artifactId>
+                <artifactId>common-redis</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-calculation</artifactId>
+                <artifactId>common-calculation</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
             <!-- 系统接口 -->
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-api-common</artifactId>
+                <artifactId>api-common</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-api-system</artifactId>
+                <artifactId>api-system</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-api-integration</artifactId>
+                <artifactId>api-integration</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-api-algorithm</artifactId>
+                <artifactId>api-algorithm</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-api-basic-data</artifactId>
+                <artifactId>api-basic-data</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-api-workflow</artifactId>
+                <artifactId>api-workflow</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-workflow-core</artifactId>
+                <artifactId>workflow-core</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-workflow-client-starter</artifactId>
+                <artifactId>workflow-client-starter</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-workflow-service</artifactId>
+                <artifactId>workflow-service</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
@@ -281,32 +281,32 @@
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-message-core</artifactId>
+                <artifactId>common-message-core</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-message-spring</artifactId>
+                <artifactId>common-message-spring</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-message-remote</artifactId>
+                <artifactId>common-message-remote</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-message-channel</artifactId>
+                <artifactId>common-message-channel</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-common-file</artifactId>
+                <artifactId>common-file</artifactId>
                 <version>${hk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
-                <artifactId>hk-integration</artifactId>
+                <artifactId>integration</artifactId>
                 <version>${hk.version}</version>
             </dependency>
 
@@ -320,17 +320,17 @@
     </dependencyManagement>
 
     <modules>
-        <module>hk-auth</module>
-        <module>hk-gateway</module>
-        <module>hk-api</module>
-        <module>hk-common</module>
-        <module>hk-integration</module>
-        <module>hk-system</module>
-        <module>hk-job</module>
-        <module>hk-basic-data</module>
-        <module>hk-mps</module>
-        <module>hk-algorithm</module>
-        <module>hk-workflow</module>
+        <module>auth</module>
+        <module>gateway</module>
+        <module>api</module>
+        <module>common</module>
+        <module>integration</module>
+        <module>system</module>
+        <module>job</module>
+        <module>basic-data</module>
+        <module>mps</module>
+        <module>algorithm</module>
+        <module>workflow</module>
     </modules>
     <packaging>pom</packaging>
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 独立 Linux JAR 服务脚本，可与 hk-job.jar 一起部署。
+# 独立 Linux JAR 服务脚本，可与 job.jar 一起部署。
 set -euo pipefail
 SERVICE_NAME=job
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,9 +21,9 @@ if [[ -f "$SCRIPT_DIR/service.env" ]]; then
   set +a
 fi
 # 优先使用同目录 JAR，也兼容整体部署收集的产物。
-JAR="$SCRIPT_DIR/hk-job.jar"
-if [[ ! -f "$JAR" && -f "$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-job.jar" ]]; then
-  JAR="$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/hk-job.jar"
+JAR="$SCRIPT_DIR/job.jar"
+if [[ ! -f "$JAR" && -f "$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/job.jar" ]]; then
+  JAR="$DEPLOY_DIR/artifacts/backend/$SERVICE_NAME/job.jar"
 fi
 JAR_DIR="$(dirname "$JAR")"
 LOG_DIR="$JAR_DIR/log"
@@ -97,7 +97,7 @@ prepare_launch() {
     STARTUP_TIMESTAMP="$(date '+%Y-%m-%d_%H-%M-%S')"
     LOG="$LOG_DIR/console-$STARTUP_TIMESTAMP.log"
     BACKUP="$BACKUP_DIR/$(basename "$JAR" .jar)-$STARTUP_TIMESTAMP.jar"
-    if [[ ! -e "$LOG" && ! -e "$BACKUP" && ! -e "$LOG_DIR/hk-job-$STARTUP_TIMESTAMP.log" ]]; then
+    if [[ ! -e "$LOG" && ! -e "$BACKUP" && ! -e "$LOG_DIR/job-$STARTUP_TIMESTAMP.log" ]]; then
       break
     fi
     sleep 1
@@ -106,7 +106,7 @@ prepare_launch() {
   cp -- "$JAR" "$BACKUP"
   # 停止旧进程前确认控制台日志和应用日志都可以创建。
   : > "$LOG"
-  : > "$LOG_DIR/hk-job-$STARTUP_TIMESTAMP.log"
+  : > "$LOG_DIR/job-$STARTUP_TIMESTAMP.log"
   echo "$SERVICE_NAME JAR 备份：$BACKUP"
 }
 stop() {

@@ -16869,7 +16869,7 @@ SELECT 110,
        '定时任务',
        1,
        'job/tasks',
-       'hk-job/jobs/index',
+       'job/jobs/index',
        '',
        'jobs',
        1,
@@ -16961,7 +16961,7 @@ SELECT 2000,
        '页面管理',
        20,
        'pages',
-       'hk-system/page/index',
+       'system/page/index',
        NULL,
        'SystemPages',
        1,
@@ -16984,7 +16984,7 @@ SELECT 2001,
        '按钮管理',
        21,
        'buttons',
-       'hk-system/btn/index',
+       'system/btn/index',
        NULL,
        'SystemButtons',
        1,
@@ -17007,7 +17007,7 @@ SELECT 2002,
        '列管理',
        22,
        'columns',
-       'hk-system/column/index',
+       'system/column/index',
        NULL,
        'SystemColumns',
        1,
@@ -17076,7 +17076,7 @@ SELECT 2005,
        '租户管理',
        6,
        'tenants',
-       'hk-system/tenants/index',
+       'system/tenants/index',
        '',
        'tenants',
        1,
@@ -17099,7 +17099,7 @@ SELECT 2006,
        '数据源配置',
        8,
        'data-source-configs',
-       'hk-system/data-source-configs/index',
+       'system/data-source-configs/index',
        '',
        'data-source-configs',
        1,
@@ -17122,7 +17122,7 @@ SELECT 2007,
        '计算规则',
        9,
        'calculation-rules',
-       'hk-system/calculation-rules/index',
+       'system/calculation-rules/index',
        '',
        'calculation-rules',
        1,
@@ -17145,7 +17145,7 @@ SELECT 2039,
        '算法运算监控',
        3,
        'ibp/algorithm-monitoring',
-       'hk-mps/ibp/algorithm-monitoring/index',
+       'mps/ibp/algorithm-monitoring/index',
        '',
        'ibp-algorithm-monitoring',
        1,
@@ -17168,7 +17168,7 @@ SELECT 2040,
        '产能信息',
        2,
        'ibp/capacity-information',
-       'hk-mps/ibp/capacity-information/index',
+       'mps/ibp/capacity-information/index',
        '',
        'ibp-capacity-information',
        1,
@@ -17191,7 +17191,7 @@ SELECT 2041,
        '产能计划报表',
        5,
        'ibp/capacity-plan-report',
-       'hk-mps/ibp/capacity-plan-report/index',
+       'mps/ibp/capacity-plan-report/index',
        '',
        'ibp-capacity-plan-report',
        1,
@@ -17214,7 +17214,7 @@ SELECT 2042,
        '约束与目标配置',
        2,
        'ibp/constraint-target',
-       'hk-mps/ibp/constraint-target/index',
+       'mps/ibp/constraint-target/index',
        '',
        'ibp-constraint-target',
        1,
@@ -17237,7 +17237,7 @@ SELECT 2043,
        '成本信息',
        3,
        'ibp/cost-information',
-       'hk-mps/ibp/cost-information/index',
+       'mps/ibp/cost-information/index',
        '',
        'ibp-cost-information',
        1,
@@ -17260,7 +17260,7 @@ SELECT 2044,
        '成本信息报表',
        10,
        'ibp/cost-information-report',
-       'hk-mps/ibp/cost-information-report/index',
+       'mps/ibp/cost-information-report/index',
        '',
        'ibp-cost-information-report',
        1,
@@ -17283,7 +17283,7 @@ SELECT 2045,
        '币种转换',
        2,
        'ibp/currency-conversion',
-       'hk-mps/ibp/currency-conversion/index',
+       'mps/ibp/currency-conversion/index',
        '',
        'ibp-currency-conversion',
        1,
@@ -17306,7 +17306,7 @@ SELECT 2046,
        '客户管理',
        11,
        'customers',
-       'hk-basic-data/customers/index',
+       'basic-data/customers/index',
        '',
        'customers',
        1,
@@ -17329,7 +17329,7 @@ SELECT 2047,
        '交付延期预警',
        5,
        'ibp/delivery-delay-warning',
-       'hk-mps/ibp/delivery-delay-warning/index',
+       'mps/ibp/delivery-delay-warning/index',
        '',
        'ibp-delivery-delay-warning',
        1,
@@ -17352,7 +17352,7 @@ SELECT 2048,
        '需求优先级管理',
        4,
        'ibp/demand-priority',
-       'hk-mps/ibp/demand-priority/index',
+       'mps/ibp/demand-priority/index',
        '',
        'ibp-demand-priority',
        1,
@@ -17375,7 +17375,7 @@ SELECT 2049,
        '需求数据版本管理',
        5,
        'ibp/demand-version',
-       'hk-mps/ibp/demand-version/index',
+       'mps/ibp/demand-version/index',
        '',
        'ibp-demand-version',
        1,
@@ -17398,7 +17398,7 @@ SELECT 2050,
        '设备日历',
        3,
        'ibp/equipment-calendar',
-       'hk-mps/ibp/equipment-calendar/index',
+       'mps/ibp/equipment-calendar/index',
        '',
        'ibp-equipment-calendar',
        1,
@@ -17421,7 +17421,7 @@ SELECT 2051,
        '设备需求计划报表',
        7,
        'ibp/equipment-demand-report',
-       'hk-mps/ibp/equipment-demand-report/index',
+       'mps/ibp/equipment-demand-report/index',
        '',
        'ibp-equipment-demand-report',
        1,
@@ -17444,7 +17444,7 @@ SELECT 2052,
        '设备管理',
        9,
        'equipments',
-       'hk-basic-data/equipments/index',
+       'basic-data/equipments/index',
        '',
        'equipments',
        1,
@@ -17467,7 +17467,7 @@ SELECT 2053,
        '设备短缺预警',
        3,
        'ibp/equipment-shortage-warning',
-       'hk-mps/ibp/equipment-shortage-warning/index',
+       'mps/ibp/equipment-shortage-warning/index',
        '',
        'ibp-equipment-shortage-warning',
        1,
@@ -17490,7 +17490,7 @@ SELECT 2054,
        '设备-工具关系',
        3,
        'ibp/equipment-tool-relation',
-       'hk-mps/ibp/equipment-tool-relation/index',
+       'mps/ibp/equipment-tool-relation/index',
        '',
        'ibp-equipment-tool-relation',
        1,
@@ -17513,7 +17513,7 @@ SELECT 2055,
        '预测需求',
        1,
        'ibp/forecast-demand',
-       'hk-mps/ibp/forecast-demand/index',
+       'mps/ibp/forecast-demand/index',
        '',
        'ibp-forecast-demand',
        1,
@@ -17536,7 +17536,7 @@ SELECT 2056,
        '甘特图',
        1,
        'ibp/gantt-chart',
-       'hk-mps/ibp/gantt-chart/index',
+       'mps/ibp/gantt-chart/index',
        '',
        'ibp-gantt-chart',
        1,
@@ -17559,7 +17559,7 @@ SELECT 2057,
        '库存计划报表',
        9,
        'ibp/inventory-plan-report',
-       'hk-mps/ibp/inventory-plan-report/index',
+       'mps/ibp/inventory-plan-report/index',
        '',
        'ibp-inventory-plan-report',
        1,
@@ -17582,7 +17582,7 @@ SELECT 2058,
        '库存呆滞预警',
        6,
        'ibp/inventory-stagnation-warning',
-       'hk-mps/ibp/inventory-stagnation-warning/index',
+       'mps/ibp/inventory-stagnation-warning/index',
        '',
        'ibp-inventory-stagnation-warning',
        1,
@@ -17605,7 +17605,7 @@ SELECT 2059,
        '物料主数据',
        5,
        'items',
-       'hk-basic-data/items/index',
+       'basic-data/items/index',
        '',
        'items',
        1,
@@ -17628,7 +17628,7 @@ SELECT 2060,
        '物料需求计划报表',
        6,
        'ibp/material-demand-report',
-       'hk-mps/ibp/material-demand-report/index',
+       'mps/ibp/material-demand-report/index',
        '',
        'ibp-material-demand-report',
        1,
@@ -17651,7 +17651,7 @@ SELECT 2061,
        '物料-设备关系',
        1,
        'ibp/material-equipment-relation',
-       'hk-mps/ibp/material-equipment-relation/index',
+       'mps/ibp/material-equipment-relation/index',
        '',
        'ibp-material-equipment-relation',
        1,
@@ -17674,7 +17674,7 @@ SELECT 2062,
        '物料库存信息',
        1,
        'ibp/material-inventory',
-       'hk-mps/ibp/material-inventory/index',
+       'mps/ibp/material-inventory/index',
        '',
        'ibp-material-inventory',
        1,
@@ -17697,7 +17697,7 @@ SELECT 2063,
        '物料和工艺关系',
        7,
        'ibp/material-process-relation',
-       'hk-mps/ibp/material-process-relation/index',
+       'mps/ibp/material-process-relation/index',
        '',
        'ibp-material-process-relation',
        1,
@@ -17720,7 +17720,7 @@ SELECT 2064,
        '物料短缺预警',
        2,
        'ibp/material-shortage-warning',
-       'hk-mps/ibp/material-shortage-warning/index',
+       'mps/ibp/material-shortage-warning/index',
        '',
        'ibp-material-shortage-warning',
        1,
@@ -17743,7 +17743,7 @@ SELECT 2065,
        '物料-工具关系',
        2,
        'ibp/material-tool-relation',
-       'hk-mps/ibp/material-tool-relation/index',
+       'mps/ibp/material-tool-relation/index',
        '',
        'ibp-material-tool-relation',
        1,
@@ -17766,7 +17766,7 @@ SELECT 2066,
        '物料仓库关系',
        3,
        'ibp/material-warehouse-relation',
-       'hk-mps/ibp/material-warehouse-relation/index',
+       'mps/ibp/material-warehouse-relation/index',
        '',
        'ibp-material-warehouse-relation',
        1,
@@ -17789,7 +17789,7 @@ SELECT 2067,
        '主生产计划报表',
        2,
        'ibp/mps-report',
-       'hk-mps/ibp/mps-report/index',
+       'mps/ibp/mps-report/index',
        '',
        'ibp-mps-report',
        1,
@@ -17812,7 +17812,7 @@ SELECT 2068,
        '净需求数据',
        3,
        'ibp/net-demand-data',
-       'hk-mps/ibp/net-demand-data/index',
+       'mps/ibp/net-demand-data/index',
        '',
        'ibp-net-demand-data',
        1,
@@ -17835,7 +17835,7 @@ SELECT 2069,
        '订单交期报表',
        3,
        'ibp/order-delivery-report',
-       'hk-mps/ibp/order-delivery-report/index',
+       'mps/ibp/order-delivery-report/index',
        '',
        'ibp-order-delivery-report',
        1,
@@ -17858,7 +17858,7 @@ SELECT 2070,
        '订单信息',
        2,
        'ibp/order-information',
-       'hk-basic-data/ibp/order-information/index',
+       'basic-data/ibp/order-information/index',
        '',
        'ibp-order-information',
        1,
@@ -17881,7 +17881,7 @@ SELECT 2071,
        '计划周期管理',
        1,
        'ibp/planning-cycle',
-       'hk-mps/ibp/planning-cycle/index',
+       'mps/ibp/planning-cycle/index',
        '',
        'ibp-planning-cycle',
        1,
@@ -17904,7 +17904,7 @@ SELECT 2072,
        '计划数据版本管理',
        1,
        'ibp/planning-data-version',
-       'hk-mps/ibp/planning-data-version/index',
+       'mps/ibp/planning-data-version/index',
        '',
        'ibp-planning-data-version',
        1,
@@ -17927,7 +17927,7 @@ SELECT 2073,
        '工序信息',
        3,
        'ibp/process-information',
-       'hk-mps/ibp/process-information/index',
+       'mps/ibp/process-information/index',
        '',
        'ibp-process-information',
        1,
@@ -17950,7 +17950,7 @@ SELECT 2074,
        '工艺路径',
        2,
        'ibp/process-route',
-       'hk-mps/ibp/process-route/index',
+       'mps/ibp/process-route/index',
        '',
        'ibp-process-route',
        1,
@@ -17973,7 +17973,7 @@ SELECT 2075,
        '产品组管理',
        4,
        'product-groups',
-       'hk-basic-data/product-groups/index',
+       'basic-data/product-groups/index',
        '',
        'product-groups',
        1,
@@ -17996,7 +17996,7 @@ SELECT 2076,
        '产线管理',
        1,
        'production-lines',
-       'hk-basic-data/production-lines/index',
+       'basic-data/production-lines/index',
        '',
        'production-lines',
        1,
@@ -18019,7 +18019,7 @@ SELECT 2077,
        '组织管理',
        2,
        'organizations',
-       'hk-basic-data/organizations/index',
+       'basic-data/organizations/index',
        '',
        'organizations',
        1,
@@ -18042,7 +18042,7 @@ SELECT 2078,
        '销售单价',
        1,
        'ibp/sales-unit-price',
-       'hk-mps/ibp/sales-unit-price/index',
+       'mps/ibp/sales-unit-price/index',
        '',
        'ibp-sales-unit-price',
        1,
@@ -18065,7 +18065,7 @@ SELECT 2079,
        '标准BOM数据',
        5,
        'ibp/standard-bom-data',
-       'hk-basic-data/standard-bom-data/index',
+       'basic-data/standard-bom-data/index',
        '',
        'ibp-standard-bom-data',
        1,
@@ -18088,7 +18088,7 @@ SELECT 2080,
        '物料替代料',
        6,
        'item-substitutes',
-       'hk-basic-data/item-substitutes/index',
+       'basic-data/item-substitutes/index',
        '',
        'item-substitutes',
        1,
@@ -18111,7 +18111,7 @@ SELECT 2081,
        '供应数据版本管理',
        5,
        'ibp/supply-version',
-       'hk-mps/ibp/supply-version/index',
+       'mps/ibp/supply-version/index',
        '',
        'ibp-supply-version',
        1,
@@ -18134,7 +18134,7 @@ SELECT 2082,
        '班组排班',
        4,
        'ibp/team-scheduling',
-       'hk-mps/ibp/team-scheduling/index',
+       'mps/ibp/team-scheduling/index',
        '',
        'ibp-team-scheduling',
        1,
@@ -18157,7 +18157,7 @@ SELECT 2083,
        '工/装/模具需求计划报表',
        8,
        'ibp/tool-demand-report',
-       'hk-mps/ibp/tool-demand-report/index',
+       'mps/ibp/tool-demand-report/index',
        '',
        'ibp-tool-demand-report',
        1,
@@ -18180,7 +18180,7 @@ SELECT 2084,
        '工/装/模具短缺预警',
        4,
        'ibp/tool-shortage-warning',
-       'hk-mps/ibp/tool-shortage-warning/index',
+       'mps/ibp/tool-shortage-warning/index',
        '',
        'ibp-tool-shortage-warning',
        1,
@@ -18203,7 +18203,7 @@ SELECT 2085,
        '工具管理',
        10,
        'tools',
-       'hk-basic-data/tools/index',
+       'basic-data/tools/index',
        '',
        'tools',
        1,
@@ -18226,7 +18226,7 @@ SELECT 2086,
        '转/发运计划报表',
        4,
        'ibp/transfer-shipping-report',
-       'hk-mps/ibp/transfer-shipping-report/index',
+       'mps/ibp/transfer-shipping-report/index',
        '',
        'ibp-transfer-shipping-report',
        1,
@@ -18249,7 +18249,7 @@ SELECT 2087,
        '版本差异对比',
        2,
        'ibp/version-difference',
-       'hk-mps/ibp/version-difference/index',
+       'mps/ibp/version-difference/index',
        '',
        'ibp-version-difference',
        1,
@@ -18272,7 +18272,7 @@ SELECT 2088,
        '仓库管理',
        3,
        'warehouses',
-       'hk-basic-data/warehouses/index',
+       'basic-data/warehouses/index',
        '',
        'warehouses',
        1,
@@ -18295,7 +18295,7 @@ SELECT 2089,
        '预警数据管理',
        1,
        'ibp/warning-data',
-       'hk-mps/ibp/warning-data/index',
+       'mps/ibp/warning-data/index',
        '',
        'ibp-warning-data',
        1,
@@ -18318,7 +18318,7 @@ SELECT 2102,
        '系统模块管理',
        23,
        'systems',
-       'hk-system/systems/index',
+       'system/systems/index',
        '',
        'systems',
        1,
@@ -18341,7 +18341,7 @@ SELECT 2103,
        '物料规格',
        7,
        'item-specifications',
-       'hk-basic-data/item-specifications/index',
+       'basic-data/item-specifications/index',
        '',
        'item-specifications',
        1,
@@ -18364,7 +18364,7 @@ SELECT 2104,
        '产品组规格',
        8,
        'product-group-specifications',
-       'hk-basic-data/product-group-specifications/index',
+       'basic-data/product-group-specifications/index',
        '',
        'product-group-specifications',
        1,
@@ -18387,7 +18387,7 @@ SELECT 2106,
        '消息日志',
        3,
        'messages',
-       'hk-system/messages/index',
+       'system/messages/index',
        '',
        'messages',
        1,
@@ -18410,7 +18410,7 @@ SELECT 2107,
        '上传文件日志',
        4,
        'file-operation-logs',
-       'hk-system/file-operation-logs/index',
+       'system/file-operation-logs/index',
        '',
        'file-operation-logs',
        1,
@@ -18433,7 +18433,7 @@ SELECT 2108,
        '执行器管理',
        2,
        'job/executors',
-       'hk-job/executors/index',
+       'job/executors/index',
        '',
        'executors',
        1,
@@ -18456,7 +18456,7 @@ SELECT 2109,
        '运行日志',
        3,
        'job/logs',
-       'hk-job/logs/index',
+       'job/logs/index',
        '',
        'logs',
        1,
@@ -18479,7 +18479,7 @@ SELECT 2111,
        '我的申请',
        5,
        'workflow/applications',
-       'hk-workflow/applications/index',
+       'workflow/applications/index',
        '',
        'workflow-applications',
        1,
@@ -18502,7 +18502,7 @@ SELECT 2112,
        '流程定义',
        1,
        'workflow/business-types',
-       'hk-workflow/business-types/index',
+       'workflow/business-types/index',
        '',
        'workflow-business-types',
        1,
@@ -18525,7 +18525,7 @@ SELECT 2114,
        '事件投递',
        8,
        'workflow/outbox',
-       'hk-workflow/outbox/index',
+       'workflow/outbox/index',
        '',
        'workflow-outbox',
        1,
@@ -18548,7 +18548,7 @@ SELECT 2115,
        '流程设计',
        3,
        'workflow/processes',
-       'hk-workflow/processes/index',
+       'workflow/processes/index',
        '',
        'workflow-processes',
        1,
@@ -18571,7 +18571,7 @@ SELECT 2116,
        '发起流程',
        4,
        'workflow/start',
-       'hk-workflow/start/index',
+       'workflow/start/index',
        '',
        'workflow-start',
        1,
@@ -18594,7 +18594,7 @@ SELECT 2117,
        '任务中心',
        6,
        'workflow/tasks',
-       'hk-workflow/tasks/index',
+       'workflow/tasks/index',
        '',
        'workflow-tasks',
        1,
@@ -18792,15 +18792,15 @@ SELECT 0,
        '库存余额',
        1,
        'inventory-balances',
-       'hk-basic-data/inventory-balances/index',
+       'basic-data/inventory-balances/index',
        'InventoryBalances',
        '0',
        '0',
        'database',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/inventory-balances/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/inventory-balances/index');
 SET
-@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/inventory-balances/index' ORDER BY id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/inventory-balances/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '库存余额',
@@ -19152,36 +19152,36 @@ USE
 UPDATE sys_page
 SET page_name  = '在途库存',
     path       = 'in-transit-inventories',
-    component  = 'hk-basic-data/in-transit-inventories/index',
+    component  = 'basic-data/in-transit-inventories/index',
     route_name = 'InTransitInventories'
-WHERE component = 'hk-basic-data/scheduled-receipts/index';
+WHERE component = 'basic-data/scheduled-receipts/index';
 UPDATE sys_btn b JOIN sys_page p
 ON b.page_id = p.id SET b.page_name = '在途库存'
-WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+WHERE p.component = 'basic-data/in-transit-inventories/index';
 UPDATE sys_column co JOIN sys_page p
 ON co.page_id = p.id SET co.page_name = '在途库存', co.data_source = CASE WHEN co.data_source = 'ReceiptDocType' THEN 'InTransitInventoryDocType' ELSE co.data_source END
-WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+WHERE p.component = 'basic-data/in-transit-inventories/index';
 UPDATE sys_user_favorite_page f JOIN sys_page p
 ON f.page_id = p.id SET f.page_name = '在途库存'
-WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+WHERE p.component = 'basic-data/in-transit-inventories/index';
 UPDATE sys_data_scope_column d JOIN sys_page p
 ON d.page_id = p.id SET d.page_name = '在途库存'
-WHERE p.component = 'hk-basic-data/in-transit-inventories/index';
+WHERE p.component = 'basic-data/in-transit-inventories/index';
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
        '在途库存',
        1,
        'in-transit-inventories',
-       'hk-basic-data/in-transit-inventories/index',
+       'basic-data/in-transit-inventories/index',
        'InTransitInventories',
        '0',
        '0',
        'database',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/in-transit-inventories/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/in-transit-inventories/index');
 SET
-@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/in-transit-inventories/index' ORDER BY id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/in-transit-inventories/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '在途库存',
@@ -19468,15 +19468,15 @@ SELECT 0,
        '在制库存',
        1,
        'wip-inventories',
-       'hk-basic-data/wip-inventories/index',
+       'basic-data/wip-inventories/index',
        'WipInventories',
        '0',
        '0',
        'database',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/wip-inventories/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/wip-inventories/index');
 SET
-@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/wip-inventories/index' ORDER BY id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/wip-inventories/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '在制库存',
@@ -20599,7 +20599,7 @@ END
     c.data_source_params = NULL,
     c.update_by = 'system',
     c.update_time = NOW()
-WHERE (p.component = 'hk-system/file-operation-logs/index' OR p.path = 'file-operation-logs')
+WHERE (p.component = 'system/file-operation-logs/index' OR p.path = 'file-operation-logs')
   AND c.column_code IN ('operationType', 'status')
   AND (NOT (c.data_type <=> 'ENUM')
        OR NOT (c.data_source <=> CASE c.column_code
@@ -20620,11 +20620,11 @@ WHERE column_code = 'itemCategory'
 -- 2026-10-27 产品组字段、页面资源调整；保留原页面、按钮和列ID及授权关系。
 SET
 @product_family_page_id = (SELECT id FROM sys_page
-    WHERE component IN ('hk-basic-data/product-groups/index','hk-basic-data/product-families/index')
+    WHERE component IN ('basic-data/product-groups/index','basic-data/product-families/index')
     ORDER BY page_id LIMIT 1);
 UPDATE sys_page
 SET path='product-families',
-    component='hk-basic-data/product-families/index',
+    component='basic-data/product-families/index',
     route_name='product-families',
     update_by='admin',
     update_time=NOW()
@@ -20688,12 +20688,12 @@ FROM sys_page p
                      SELECT '导出全部', 8
                      UNION ALL
                      SELECT '导出模板', 9) b
-WHERE p.component = 'hk-basic-data/product-families/index'
+WHERE p.component = 'basic-data/product-families/index'
   AND NOT EXISTS (SELECT 1 FROM sys_btn t WHERE t.page_id = p.id AND t.btn_name = b.btn_name);
 
 -- 2026-10-27 替代料字段和页面资源调整，保留已有页面和列授权。
 SET
-@sub_page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/item-substitutes/index' LIMIT 1);
+@sub_page_id=(SELECT id FROM sys_page WHERE component='basic-data/item-substitutes/index' LIMIT 1);
 UPDATE sys_column
 SET column_code='primaryItemCode',
     column_name='主物料代码',
@@ -20817,7 +20817,7 @@ WHERE @sub_page_id IS NOT NULL
 
 -- 2026-10-27 生产组织字段调整，保留页面、按钮及列授权关系。
 SET
-@org_page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/organizations/index' LIMIT 1);
+@org_page_id=(SELECT id FROM sys_page WHERE component='basic-data/organizations/index' LIMIT 1);
 UPDATE sys_page
 SET page_name='生产组织',
     update_by='system',
@@ -20884,15 +20884,15 @@ SELECT 0,
        '物料仓库关系',
        40,
        'item-warehouses',
-       'hk-basic-data/item-warehouses/index',
+       'basic-data/item-warehouses/index',
        'ItemWarehouses',
        '0',
        '0',
        'warehouse',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/item-warehouses/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/item-warehouses/index');
 SET
-@iw_page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/item-warehouses/index' ORDER BY id LIMIT 1);
+@iw_page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/item-warehouses/index' ORDER BY id LIMIT 1);
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @iw_page_id,
@@ -21133,15 +21133,15 @@ SELECT 0,
        '计划地点',
        41,
        'plan-locations',
-       'hk-basic-data/plan-locations/index',
+       'basic-data/plan-locations/index',
        'PlanLocations',
        '0',
        '0',
        'location',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/plan-locations/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/plan-locations/index');
 SET
-@pl_page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/plan-locations/index' ORDER BY id LIMIT 1);
+@pl_page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/plan-locations/index' ORDER BY id LIMIT 1);
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @pl_page_id,
@@ -21368,14 +21368,14 @@ USE
 START TRANSACTION;
 
 SET
-@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/customers/index', 'hk-basic-data/ibp/customer-information/index', 'hk-basic-data/customers/index') ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component IN ('basic-data/customers/index', 'basic-data/ibp/customer-information/index', 'basic-data/customers/index') ORDER BY page_id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
        '客户信息',
        45,
        'customers',
-       'hk-basic-data/customers/index',
+       'basic-data/customers/index',
        'Customers',
        '0',
        '0',
@@ -21386,7 +21386,7 @@ SET
 @page_id = COALESCE(@page_id, LAST_INSERT_ID());
 UPDATE sys_page
 SET page_name   = '客户信息',
-    component   = 'hk-basic-data/customers/index',
+    component   = 'basic-data/customers/index',
     update_by   = 'admin',
     update_time = NOW()
 WHERE id = @page_id;
@@ -21713,14 +21713,14 @@ WHERE page_id = @page_id
   AND column_code = 'remark';
 
 SET
-@page_id = (SELECT id FROM sys_page WHERE component IN ('hk-basic-data/ibp/order-information/index', 'hk-basic-data/sales-orders/index') ORDER BY page_id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component IN ('basic-data/ibp/order-information/index', 'basic-data/sales-orders/index') ORDER BY page_id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
        '客户订单行',
        45,
        'sales-orders',
-       'hk-basic-data/sales-orders/index',
+       'basic-data/sales-orders/index',
        'SalesOrders',
        '0',
        '0',
@@ -21731,7 +21731,7 @@ SET
 @page_id = COALESCE(@page_id, LAST_INSERT_ID());
 UPDATE sys_page
 SET page_name   = '客户订单行',
-    component   = 'hk-basic-data/sales-orders/index',
+    component   = 'basic-data/sales-orders/index',
     update_by   = 'admin',
     update_time = NOW()
 WHERE id = @page_id;
@@ -22203,14 +22203,14 @@ WHERE page_id = @page_id
   AND column_code = 'remark';
 
 SET
-@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/demands/index' ORDER BY id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/demands/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
                       create_time)
 SELECT 0,
        '其他需求',
        45,
        'demands',
-       'hk-basic-data/demands/index',
+       'basic-data/demands/index',
        'Demands',
        '0',
        '0',
@@ -22221,7 +22221,7 @@ SET
 @page_id = COALESCE(@page_id, LAST_INSERT_ID());
 UPDATE sys_page
 SET page_name   = '其他需求',
-    component   = 'hk-basic-data/demands/index',
+    component   = 'basic-data/demands/index',
     update_by   = 'admin',
     update_time = NOW()
 WHERE id = @page_id;
@@ -22607,7 +22607,7 @@ WHERE page_id = @page_id
 UPDATE sys_data_scope_column d JOIN sys_column c
 ON c.id = d.column_id
     SET d.field_code = c.column_code, d.column_label = c.column_name, d.page_name = c.page_name, d.data_type = c.data_type, d.data_source = c.data_source
-WHERE c.page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/customers/index' LIMIT 1)
+WHERE c.page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/customers/index' LIMIT 1)
   AND d.field_code = 'customerLevel';
 COMMIT;
 
@@ -22623,15 +22623,15 @@ SELECT 0,
        '计划单元',
        42,
        'plan-units',
-       'hk-basic-data/plan-units/index',
+       'basic-data/plan-units/index',
        'PlanUnits',
        '0',
        '0',
        'list',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/plan-units/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/plan-units/index');
 SET
-@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/plan-units/index' ORDER BY id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/plan-units/index' ORDER BY id LIMIT 1);
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
@@ -22954,15 +22954,15 @@ SELECT 0,
        '计划参数',
        43,
        'plan-parameters',
-       'hk-basic-data/plan-parameters/index',
+       'basic-data/plan-parameters/index',
        'PlanParameters',
        '0',
        '0',
        'list',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/plan-parameters/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/plan-parameters/index');
 SET
-@page_id = (SELECT id FROM sys_page WHERE component = 'hk-basic-data/plan-parameters/index' ORDER BY id LIMIT 1);
+@page_id = (SELECT id FROM sys_page WHERE component = 'basic-data/plan-parameters/index' ORDER BY id LIMIT 1);
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
@@ -23439,13 +23439,13 @@ USE
 `hk`;
 UPDATE sys_page
 SET page_name='在途库存'
-WHERE component = 'hk-basic-data/in-transit-inventories/index';
+WHERE component = 'basic-data/in-transit-inventories/index';
 UPDATE sys_btn b JOIN sys_page p
 ON p.id=b.page_id SET b.page_name='在途库存'
-WHERE p.component='hk-basic-data/in-transit-inventories/index';
+WHERE p.component='basic-data/in-transit-inventories/index';
 UPDATE sys_column co JOIN sys_page p
 ON p.id=co.page_id SET co.page_name='在途库存'
-WHERE p.component='hk-basic-data/in-transit-inventories/index';
+WHERE p.component='basic-data/in-transit-inventories/index';
 
 -- 2026-10-28 资源池及资源页面，不默认授权角色
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by,
@@ -23454,15 +23454,15 @@ SELECT 0,
        '资源池',
        1,
        'resource-pools',
-       'hk-basic-data/resource-pools/index',
+       'basic-data/resource-pools/index',
        'ResourcePools',
        '0',
        '0',
        'database',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/resource-pools/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='basic-data/resource-pools/index');
 SET
-@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/resource-pools/index' ORDER BY id LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='basic-data/resource-pools/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '资源池',
@@ -23697,15 +23697,15 @@ SELECT 0,
        '资源',
        1,
        'resources',
-       'hk-basic-data/resources/index',
+       'basic-data/resources/index',
        'Resources',
        '0',
        '0',
        'database',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/resources/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='basic-data/resources/index');
 SET
-@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/resources/index' ORDER BY id LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='basic-data/resources/index' ORDER BY id LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '资源',
@@ -24019,7 +24019,7 @@ ON legacy_page.id=legacy_column.page_id
     SET legacy_column.column_code='enabledFlag'
 WHERE legacy_column.column_code='customSpecEnabled'
   AND enabled_column.id IS NULL
-  AND (legacy_page.component='hk-basic-data/product-families/index'
+  AND (legacy_page.component='basic-data/product-families/index'
    OR legacy_page.path='product-families');
 -- 保留旧列拥有的显示权限，合并到同页状态列，不向其他角色增加权限。
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num,
@@ -24072,12 +24072,12 @@ WHERE column_code = 'enabledFlag';
 UPDATE sys_column c JOIN sys_page p
 ON p.id = c.page_id
     SET c.data_type = 'ENUM', c.data_source = 'InTransitInventoryReceiptStatus', c.update_by = 'admin', c.update_time = NOW()
-WHERE p.component = 'hk-basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
+WHERE p.component = 'basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
 UPDATE sys_data_scope_column d JOIN sys_column c
 ON c.id = d.column_id
     JOIN sys_page p ON p.id = c.page_id
     SET d.data_type = c.data_type, d.data_source = c.data_source
-WHERE p.component = 'hk-basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
+WHERE p.component = 'basic-data/in-transit-inventories/index' AND c.column_code = 'receiptStatus';
 DELETE
 FROM sys_dict_data
 WHERE dict_type = 'receipt_status';
@@ -24089,25 +24089,25 @@ WHERE dict_type = 'receipt_status';
 DELETE
 r FROM sys_role_column r JOIN sys_column c ON c.id=r.column_id
 JOIN sys_page p ON p.id=c.page_id
-WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
+WHERE p.component='basic-data/plan-units/index' AND c.column_code='planUnitId';
 DELETE
 d FROM sys_data_scope_column d JOIN sys_column c ON c.id=d.column_id
 JOIN sys_page p ON p.id=c.page_id
-WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
+WHERE p.component='basic-data/plan-units/index' AND c.column_code='planUnitId';
 DELETE
 c FROM sys_column c JOIN sys_page p ON p.id=c.page_id
-WHERE p.component='hk-basic-data/plan-units/index' AND c.column_code='planUnitId';
+WHERE p.component='basic-data/plan-units/index' AND c.column_code='planUnitId';
 UPDATE sys_column c JOIN sys_page p
 ON p.id= c.page_id
     SET c.column_name='计划单元', c.data_type='API', c.data_source='/basic-data/planUnit/labelValueOptions', c.update_by='admin', c.update_time=NOW()
 WHERE c.column_code='planUnitId'
   AND p.component IN (
-    'hk-basic-data/plan-parameters/index'
-    , 'hk-basic-data/inventory-balances/index'
-    , 'hk-basic-data/in-transit-inventories/index'
-    , 'hk-basic-data/wip-inventories/index'
-    , 'hk-basic-data/sales-orders/index'
-    , 'hk-basic-data/demands/index');
+    'basic-data/plan-parameters/index'
+    , 'basic-data/inventory-balances/index'
+    , 'basic-data/in-transit-inventories/index'
+    , 'basic-data/wip-inventories/index'
+    , 'basic-data/sales-orders/index'
+    , 'basic-data/demands/index');
 UPDATE sys_data_scope_column d JOIN sys_column c
 ON c.id=d.column_id
     SET d.column_label= c.column_name, d.data_type= c.data_type, d.data_source= c.data_source
@@ -24120,15 +24120,15 @@ SELECT 0,
        '消耗矩阵',
        1,
        'pool-item-matrices',
-       'hk-basic-data/pool-item-matrices/index',
+       'basic-data/pool-item-matrices/index',
        'PoolItemMatrices',
        '0',
        '0',
        'database',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/pool-item-matrices/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='basic-data/pool-item-matrices/index');
 SET
-@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/pool-item-matrices/index' LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='basic-data/pool-item-matrices/index' LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '消耗矩阵',
@@ -24398,15 +24398,15 @@ SELECT 0,
        '池产能桶',
        1,
        'pool-capacity-buckets',
-       'hk-basic-data/pool-capacity-buckets/index',
+       'basic-data/pool-capacity-buckets/index',
        'PoolCapacityBuckets',
        '0',
        '0',
        'database',
        'admin',
-       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='hk-basic-data/pool-capacity-buckets/index');
+       NOW() WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='basic-data/pool-capacity-buckets/index');
 SET
-@page_id=(SELECT id FROM sys_page WHERE component='hk-basic-data/pool-capacity-buckets/index' LIMIT 1);
+@page_id=(SELECT id FROM sys_page WHERE component='basic-data/pool-capacity-buckets/index' LIMIT 1);
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT @page_id,
        '池产能桶',
@@ -24679,18 +24679,18 @@ WHERE id = 1153 AND column_code = 'configId';
 -- 2026-10-30：客户等级改为普通文本，库存类型改为业务枚举，并同步数据权限字段快照。
 UPDATE sys_column c JOIN sys_page p ON p.id = c.page_id
 SET c.data_type = 'STRING', c.data_source = NULL, c.update_by = 'admin', c.update_time = NOW()
-WHERE p.component = 'hk-basic-data/customers/index' AND c.column_code = 'customerGrade';
+WHERE p.component = 'basic-data/customers/index' AND c.column_code = 'customerGrade';
 
 UPDATE sys_column c JOIN sys_page p ON p.id = c.page_id
 SET c.data_type = 'ENUM', c.data_source = 'InventoryType', c.update_by = 'admin', c.update_time = NOW()
-WHERE p.component = 'hk-basic-data/inventory-balances/index' AND c.column_code = 'inventoryType';
+WHERE p.component = 'basic-data/inventory-balances/index' AND c.column_code = 'inventoryType';
 
 UPDATE sys_data_scope_column d
 JOIN sys_column c ON c.id = d.column_id
 JOIN sys_page p ON p.id = c.page_id
 SET d.data_type = c.data_type, d.data_source = c.data_source
-WHERE (p.component = 'hk-basic-data/customers/index' AND c.column_code = 'customerGrade')
-   OR (p.component = 'hk-basic-data/inventory-balances/index' AND c.column_code = 'inventoryType');
+WHERE (p.component = 'basic-data/customers/index' AND c.column_code = 'customerGrade')
+   OR (p.component = 'basic-data/inventory-balances/index' AND c.column_code = 'inventoryType');
 
 -- 2026-10-30：补齐定时任务基础列权限，并将文件日志操作人统一为创建人。
 -- 在 hk 数据库执行，可重复执行；保留既有角色授权，不新增默认授权。
@@ -24706,7 +24706,7 @@ CROSS JOIN (
     UNION ALL
     SELECT 'remark', '备注', 'STRING', 16
 ) fields
-WHERE p.component = 'hk-job/jobs/index'
+WHERE p.component = 'job/jobs/index'
   AND NOT EXISTS (
     SELECT 1 FROM sys_column c
     WHERE c.page_id = p.id AND c.column_code = fields.column_code
@@ -24719,7 +24719,7 @@ LEFT JOIN sys_column current_column
     ON current_column.page_id = c.page_id AND current_column.column_code = 'createBy'
 SET c.column_code = 'createBy', c.column_name = '创建人',
     c.update_by = 'system', c.update_time = NOW()
-WHERE p.component = 'hk-system/file-operation-logs/index'
+WHERE p.component = 'system/file-operation-logs/index'
   AND c.column_code = 'operName'
   AND current_column.id IS NULL;
 
@@ -24727,7 +24727,7 @@ INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name,
                         order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'createBy', '创建人', 'STRING', 12, '0', 'system', NOW()
 FROM sys_page p
-WHERE p.component = 'hk-system/file-operation-logs/index'
+WHERE p.component = 'system/file-operation-logs/index'
   AND NOT EXISTS (
     SELECT 1 FROM sys_column c
     WHERE c.page_id = p.id AND c.column_code = 'createBy'
@@ -24739,14 +24739,14 @@ JOIN sys_column c ON c.id = d.column_id
 JOIN sys_page p ON p.id = c.page_id
 SET d.field_code = 'createBy', d.column_label = '创建人',
     d.update_by = 'system', d.update_time = NOW()
-WHERE p.component = 'hk-system/file-operation-logs/index'
+WHERE p.component = 'system/file-operation-logs/index'
   AND c.column_code = 'createBy' AND d.field_code = 'operName';
 
 -- 已同时存在新旧列时停用旧列，避免动态查询继续使用已删除的属性。
 UPDATE sys_column c
 JOIN sys_page p ON p.id = c.page_id
 SET c.status = '1', c.update_by = 'system', c.update_time = NOW()
-WHERE p.component = 'hk-system/file-operation-logs/index'
+WHERE p.component = 'system/file-operation-logs/index'
   AND c.column_code = 'operName' AND c.status <> '1';
 
 COMMIT;
@@ -24775,11 +24775,11 @@ EXECUTE calendar_lookup;
 DEALLOCATE PREPARE calendar_lookup;
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
-SELECT 0, '班次规则', 21, 'shift-rules', 'hk-basic-data/shift-rules/index', 'ShiftRules', '0', '0', 'calendar', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/shift-rules/index');
+SELECT 0, '班次规则', 21, 'shift-rules', 'basic-data/shift-rules/index', 'ShiftRules', '0', '0', 'calendar', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/shift-rules/index');
 SET @calendar_page_id = NULL;
 SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_page_pk,
-    '` INTO @calendar_page_id FROM sys_page WHERE component = ''hk-basic-data/shift-rules/index'' LIMIT 1');
+    '` INTO @calendar_page_id FROM sys_page WHERE component = ''basic-data/shift-rules/index'' LIMIT 1');
 PREPARE calendar_lookup FROM @calendar_lookup_sql;
 EXECUTE calendar_lookup;
 DEALLOCATE PREPARE calendar_lookup;
@@ -24858,11 +24858,11 @@ SELECT @calendar_page_id, '班次规则', 0, 'remark', '备注', 'STRING', NULL,
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'remark');
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
-SELECT 0, '假日规则', 22, 'holiday-rules', 'hk-basic-data/holiday-rules/index', 'HolidayRules', '0', '0', 'calendar', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/holiday-rules/index');
+SELECT 0, '假日规则', 22, 'holiday-rules', 'basic-data/holiday-rules/index', 'HolidayRules', '0', '0', 'calendar', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/holiday-rules/index');
 SET @calendar_page_id = NULL;
 SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_page_pk,
-    '` INTO @calendar_page_id FROM sys_page WHERE component = ''hk-basic-data/holiday-rules/index'' LIMIT 1');
+    '` INTO @calendar_page_id FROM sys_page WHERE component = ''basic-data/holiday-rules/index'' LIMIT 1');
 PREPARE calendar_lookup FROM @calendar_lookup_sql;
 EXECUTE calendar_lookup;
 DEALLOCATE PREPARE calendar_lookup;
@@ -24937,11 +24937,11 @@ SELECT @calendar_page_id, '假日规则', 0, 'remark', '备注', 'STRING', NULL,
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'remark');
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
-SELECT 0, '异常日历', 23, 'exception-calendars', 'hk-basic-data/exception-calendars/index', 'ExceptionCalendars', '0', '0', 'calendar', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/exception-calendars/index');
+SELECT 0, '异常日历', 23, 'exception-calendars', 'basic-data/exception-calendars/index', 'ExceptionCalendars', '0', '0', 'calendar', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/exception-calendars/index');
 SET @calendar_page_id = NULL;
 SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_page_pk,
-    '` INTO @calendar_page_id FROM sys_page WHERE component = ''hk-basic-data/exception-calendars/index'' LIMIT 1');
+    '` INTO @calendar_page_id FROM sys_page WHERE component = ''basic-data/exception-calendars/index'' LIMIT 1');
 PREPARE calendar_lookup FROM @calendar_lookup_sql;
 EXECUTE calendar_lookup;
 DEALLOCATE PREPARE calendar_lookup;
@@ -25049,11 +25049,11 @@ AND @supply_menu_id IS NOT NULL
 AND NOT EXISTS (SELECT 1 FROM sys_system_menu target WHERE target.system_id = sm.system_id AND target.menu_id = @supply_menu_id);
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
-SELECT 0, '物料供应方法', 28, 'supply-methods', 'hk-basic-data/supply-methods/index', 'SupplyMethods', '0', '0', 'git-branch', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/supply-methods/index');
+SELECT 0, '物料供应方法', 28, 'supply-methods', 'basic-data/supply-methods/index', 'SupplyMethods', '0', '0', 'git-branch', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/supply-methods/index');
 SET @supply_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_page' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
-SET @supply_lookup_sql = CONCAT('SELECT `', @supply_pk, '` INTO @supply_page_id FROM sys_page WHERE component = ''hk-basic-data/supply-methods/index'' LIMIT 1');
+SET @supply_lookup_sql = CONCAT('SELECT `', @supply_pk, '` INTO @supply_page_id FROM sys_page WHERE component = ''basic-data/supply-methods/index'' LIMIT 1');
 SET @supply_page_id = NULL;
 PREPARE supply_lookup FROM @supply_lookup_sql;
 EXECUTE supply_lookup;
@@ -25210,11 +25210,11 @@ AND @transfer_menu_id IS NOT NULL
 AND NOT EXISTS (SELECT 1 FROM sys_system_menu target WHERE target.system_id = sm.system_id AND target.menu_id = @transfer_menu_id);
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
-SELECT 0, '转运路径', 29, 'transfer-paths', 'hk-basic-data/transfer-paths/index', 'TransferPaths', '0', '0', 'truck', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/transfer-paths/index');
+SELECT 0, '转运路径', 29, 'transfer-paths', 'basic-data/transfer-paths/index', 'TransferPaths', '0', '0', 'truck', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/transfer-paths/index');
 SET @transfer_pk = (SELECT COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_page' AND CONSTRAINT_NAME = 'PRIMARY' LIMIT 1);
-SET @transfer_lookup_sql = CONCAT('SELECT `', @transfer_pk, '` INTO @transfer_page_id FROM sys_page WHERE component = ''hk-basic-data/transfer-paths/index'' LIMIT 1');
+SET @transfer_lookup_sql = CONCAT('SELECT `', @transfer_pk, '` INTO @transfer_page_id FROM sys_page WHERE component = ''basic-data/transfer-paths/index'' LIMIT 1');
 SET @transfer_page_id = NULL;
 PREPARE transfer_lookup FROM @transfer_lookup_sql;
 EXECUTE transfer_lookup;
@@ -25325,7 +25325,7 @@ COMMIT;
 
 -- 2026-10-30：历史 demand 服务资源更名为 mps，随后继续迁移基础业务至 basic-data。
 UPDATE sys_page
-SET component = CONCAT('hk-mps/', SUBSTRING(component, CHAR_LENGTH('hk-demand/') + 1))
+SET component = CONCAT('mps/', SUBSTRING(component, CHAR_LENGTH('hk-demand/') + 1))
 WHERE component LIKE 'hk-demand/%';
 
 UPDATE sys_column
@@ -25346,16 +25346,16 @@ USE `hk`;
 START TRANSACTION;
 
 UPDATE sys_page
-SET component = 'hk-basic-data/customers/index'
-WHERE component IN ('hk-mps/customers/index', 'hk-demand/customers/index', 'hk-mps/ibp/customer-information/index', 'hk-demand/ibp/customer-information/index', 'hk-basic-data/ibp/customer-information/index');
+SET component = 'basic-data/customers/index'
+WHERE component IN ('mps/customers/index', 'hk-demand/customers/index', 'mps/ibp/customer-information/index', 'hk-demand/ibp/customer-information/index', 'basic-data/ibp/customer-information/index');
 
 UPDATE sys_page
-SET component = 'hk-basic-data/sales-orders/index'
-WHERE component IN ('hk-mps/sales-orders/index', 'hk-demand/sales-orders/index', 'hk-mps/ibp/order-information/index', 'hk-demand/ibp/order-information/index', 'hk-basic-data/ibp/order-information/index');
+SET component = 'basic-data/sales-orders/index'
+WHERE component IN ('mps/sales-orders/index', 'hk-demand/sales-orders/index', 'mps/ibp/order-information/index', 'hk-demand/ibp/order-information/index', 'basic-data/ibp/order-information/index');
 
 UPDATE sys_page
-SET component = 'hk-basic-data/demands/index'
-WHERE component IN ('hk-mps/demands/index', 'hk-demand/demands/index');
+SET component = 'basic-data/demands/index'
+WHERE component IN ('mps/demands/index', 'hk-demand/demands/index');
 
 UPDATE sys_column
 SET data_source = CONCAT('/basic-data/', SUBSTRING(data_source, CHAR_LENGTH('/mps/') + 1))
@@ -25398,128 +25398,128 @@ WHERE child.path = 'pool-consumables' AND parent.path = 'ibp-basic-data'
 AND NOT EXISTS (SELECT 1 FROM sys_system_menu target WHERE target.system_id = sm.system_id AND target.menu_id = child.id);
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
-SELECT 0, '资源池耗材消耗', 30, 'pool-consumables', 'hk-basic-data/pool-consumables/index', 'PoolConsumables', '0', '0', 'box', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'hk-basic-data/pool-consumables/index');
+SELECT 0, '资源池耗材消耗', 30, 'pool-consumables', 'basic-data/pool-consumables/index', 'PoolConsumables', '0', '0', 'box', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/pool-consumables/index');
 
 INSERT INTO sys_menu_page (menu_id, page_id)
-SELECT m.id, p.id FROM sys_menu m JOIN sys_page p ON p.component = 'hk-basic-data/pool-consumables/index'
+SELECT m.id, p.id FROM sys_menu m JOIN sys_page p ON p.component = 'basic-data/pool-consumables/index'
 WHERE m.path = 'pool-consumables'
 AND NOT EXISTS (SELECT 1 FROM sys_menu_page target WHERE target.menu_id = m.id AND target.page_id = p.id);
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, '查询', 1, '0', 'system', NOW() FROM sys_page p
-WHERE p.component = 'hk-basic-data/pool-consumables/index'
+WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '查询');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, '新增', 2, '0', 'system', NOW() FROM sys_page p
-WHERE p.component = 'hk-basic-data/pool-consumables/index'
+WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '新增');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, '编辑', 3, '0', 'system', NOW() FROM sys_page p
-WHERE p.component = 'hk-basic-data/pool-consumables/index'
+WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '编辑');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, '删除', 4, '0', 'system', NOW() FROM sys_page p
-WHERE p.component = 'hk-basic-data/pool-consumables/index'
+WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '删除');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, '导入', 5, '0', 'system', NOW() FROM sys_page p
-WHERE p.component = 'hk-basic-data/pool-consumables/index'
+WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '导入');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, '导出', 6, '0', 'system', NOW() FROM sys_page p
-WHERE p.component = 'hk-basic-data/pool-consumables/index'
+WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = p.id AND btn_name = '导出');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'poolCode', '资源池编码', 'API', '/basic-data/resourcePool/labelValueOptions', 1, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'poolCode');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'poolName', '资源池名称', 'STRING', NULL, 2, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'poolName');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'outputItemCode', '产出物料编码', 'API', '/basic-data/item/codeOptions', 3, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'outputItemCode');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'outputItemName', '产出物料名称', 'STRING', NULL, 4, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'outputItemName');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'consumableItemCode', '耗材备件编码', 'API', '/basic-data/item/codeOptions', 5, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumableItemCode');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'consumableItemName', '耗材备件名称', 'STRING', NULL, 6, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumableItemName');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'consumptionBaseType', '消耗基数类型', 'ENUM', 'ConsumptionBaseType', 7, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumptionBaseType');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'consumptionRate', '消耗系数', 'NUMBER', NULL, 8, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'consumptionRate');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'effectiveFrom', '生效日期起', 'DATE', NULL, 9, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'effectiveFrom');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'effectiveTo', '生效日期止', 'DATE', NULL, 10, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'effectiveTo');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 11, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'status');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'createBy', '创建人', 'STRING', NULL, 12, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'createBy');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'createTime', '创建时间', 'DATETIME', NULL, 13, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'createTime');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'updateBy', '更新人', 'STRING', NULL, 14, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'updateBy');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'updateTime', '更新时间', 'DATETIME', NULL, 15, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'updateTime');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'remark', '备注', 'STRING', NULL, 16, '0', 'system', NOW()
-FROM sys_page p WHERE p.component = 'hk-basic-data/pool-consumables/index'
+FROM sys_page p WHERE p.component = 'basic-data/pool-consumables/index'
 AND NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = p.id AND column_code = 'remark');
 
 -- 2026-11-02：新增导入日志页面，绑定系统日志菜单，登记查询、重置、详情及日志字段，不默认授予角色。
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time, remark)
-SELECT 0, '导入日志', 5, 'import-logs', 'hk-system/import-logs/index', 'import-logs', '0', '0', 'upload', 'system', NOW(), '数据导入记录与错误明细'
-WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE path = 'import-logs' OR component = 'hk-system/import-logs/index');
+SELECT 0, '导入日志', 5, 'import-logs', 'system/import-logs/index', 'import-logs', '0', '0', 'upload', 'system', NOW(), '数据导入记录与错误明细'
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE path = 'import-logs' OR component = 'system/import-logs/index');
 
 INSERT INTO sys_menu_page (menu_id, page_id)
 SELECT m.id, p.id FROM sys_menu m JOIN sys_page p ON p.path = 'import-logs'
@@ -25576,14 +25576,14 @@ AND NOT EXISTS (SELECT 1 FROM sys_column c WHERE c.page_id = p.id AND c.column_c
 UPDATE sys_column c
 INNER JOIN sys_page p ON p.id = c.page_id
 SET c.status = '1', c.update_by = 'system', c.update_time = NOW()
-WHERE (p.component IN ('system/user/index', 'hk-system/user/index') OR p.path IN ('user', 'users'))
+WHERE (p.component = 'system/user/index' OR p.path IN ('user', 'users'))
   AND c.column_code IN ('id', 'userId')
   AND c.status <> '1';
 
 UPDATE sys_btn b
 INNER JOIN sys_page p ON p.id = b.page_id
 SET b.status = '1', b.update_by = 'system', b.update_time = NOW()
-WHERE (p.component IN ('system/dept/index', 'hk-system/dept/index') OR p.path IN ('dept', 'depts'))
+WHERE (p.component = 'system/dept/index' OR p.path IN ('dept', 'depts'))
   AND b.btn_name = '保存排序'
   AND b.status <> '1';
 
@@ -25604,14 +25604,14 @@ CROSS JOIN (
     UNION ALL SELECT 'remark', '备注', 'STRING', 5
 ) fields
 WHERE (p.component IN (
-           'hk-basic-data/organizations/index', 'hk-basic-data/equipments/index',
-           'hk-basic-data/items/index', 'hk-basic-data/item-specifications/index',
-           'hk-basic-data/item-substitutes/index', 'hk-basic-data/product-families/index',
-           'hk-basic-data/product-groups/index', 'hk-basic-data/product-group-specifications/index',
-           'hk-basic-data/production-lines/index', 'hk-basic-data/standard-bom-data/index',
-           'hk-basic-data/tools/index', 'hk-basic-data/warehouses/index',
-           'hk-workflow/business-types/index', 'hk-workflow/processes/index', 'hk-workflow/outbox/index',
-           'hk-job/jobs/index', 'hk-system/jobs/index')
+           'basic-data/organizations/index', 'basic-data/equipments/index',
+           'basic-data/items/index', 'basic-data/item-specifications/index',
+           'basic-data/item-substitutes/index', 'basic-data/product-families/index',
+           'basic-data/product-groups/index', 'basic-data/product-group-specifications/index',
+           'basic-data/production-lines/index', 'basic-data/standard-bom-data/index',
+           'basic-data/tools/index', 'basic-data/warehouses/index',
+           'workflow/business-types/index', 'workflow/processes/index', 'workflow/outbox/index',
+           'job/jobs/index', 'system/jobs/index')
        OR p.path IN (
            'organizations', 'equipments', 'items', 'item-specifications', 'item-substitutes',
            'product-families', 'product-group-specifications', 'production-lines',
@@ -25635,17 +25635,17 @@ SET c.data_type = 'API',
         ELSE c.order_num
     END,
     c.data_source = CASE
-        WHEN p.component = 'hk-basic-data/warehouses/index'
+        WHEN p.component = 'basic-data/warehouses/index'
             THEN '/basic-data/organization/codeLabelValueOptions'
         ELSE '/basic-data/item/codeOptions'
     END,
     c.data_source_params = NULL,
     c.update_by = 'system',
     c.update_time = NOW()
-WHERE (p.component = 'hk-basic-data/warehouses/index' AND c.column_code = 'orgCode')
-   OR (p.component = 'hk-basic-data/standard-bom-data/index'
+WHERE (p.component = 'basic-data/warehouses/index' AND c.column_code = 'orgCode')
+   OR (p.component = 'basic-data/standard-bom-data/index'
        AND c.column_code IN ('materialCode', 'parentMaterialCode'))
-   OR (p.component = 'hk-basic-data/item-substitutes/index'
+   OR (p.component = 'basic-data/item-substitutes/index'
        AND c.column_code IN ('primaryItemCode', 'substituteItemCode'));
 
 -- 2026-11-03：事件投递标准查询及枚举数据源修正
@@ -25656,11 +25656,11 @@ SET c.data_type=CASE WHEN c.column_code IN ('eventType','status') THEN 'ENUM' EL
     c.order_num=CASE c.column_code WHEN 'eventType' THEN 1 WHEN 'status' THEN 2 WHEN 'targetService' THEN 3 ELSE c.order_num END,
     c.status=CASE WHEN c.column_code IN ('lastError','eventVersion') THEN '1' ELSE c.status END,
     c.update_by='system',c.update_time=NOW()
-WHERE p.component='hk-workflow/outbox/index'
+WHERE p.component='workflow/outbox/index'
   AND c.column_code IN ('eventType','status','targetService','lastError','eventVersion');
 INSERT INTO sys_btn (page_id,page_name,btn_name,order_num,status,create_by,create_time)
 SELECT p.id,p.page_name,'重投',2,'0','system',NOW() FROM sys_page p
-WHERE p.component='hk-workflow/outbox/index'
+WHERE p.component='workflow/outbox/index'
   AND NOT EXISTS (SELECT 1 FROM sys_btn b WHERE b.page_id=p.id AND b.btn_name='重投');
 
 -- 2026-11-04：销售订单编号更名为订单编码，保留列标识及既有角色列权限关联。
@@ -25670,7 +25670,7 @@ SET c.column_code = 'orderCode',
     c.column_name = '订单编码',
     c.update_by = 'system',
     c.update_time = NOW()
-WHERE p.component = 'hk-basic-data/sales-orders/index'
+WHERE p.component = 'basic-data/sales-orders/index'
   AND c.column_code = 'orderLineId';
 
 -- 2026-11-04：销售订单增加订单行号，按订单编码与订单行号区分业务记录。
@@ -25678,7 +25678,7 @@ INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name,
                         order_num, status, create_by, create_time)
 SELECT p.id, p.page_name, 0, 'orderLineNo', '订单行号', 'STRING', NULL, 2, '0', 'system', NOW()
 FROM sys_page p
-WHERE p.component = 'hk-basic-data/sales-orders/index'
+WHERE p.component = 'basic-data/sales-orders/index'
   AND NOT EXISTS (SELECT 1 FROM sys_column c WHERE c.page_id = p.id AND c.column_code = 'orderLineNo');
 
 UPDATE sys_column c
@@ -25687,7 +25687,7 @@ SET c.order_num = FIELD(c.column_code, 'orderCode', 'orderLineNo', 'customerCode
                        'planUnitId', 'orderQty', 'deliveryDate', 'priority', 'acceptEarlyFlag',
                        'earlyToleranceDays', 'lateToleranceDays', 'delayCostRate', 'customerOrderNo',
                        'status', 'createBy', 'createTime', 'updateBy', 'updateTime', 'remark')
-WHERE p.component = 'hk-basic-data/sales-orders/index'
+WHERE p.component = 'basic-data/sales-orders/index'
   AND c.column_code IN ('orderCode', 'orderLineNo', 'customerCode', 'customerName', 'planUnitId',
                         'orderQty', 'deliveryDate', 'priority', 'acceptEarlyFlag', 'earlyToleranceDays',
                         'lateToleranceDays', 'delayCostRate', 'customerOrderNo', 'status', 'createBy',
@@ -25698,7 +25698,7 @@ INSERT INTO sys_role_column (role_id, system_id, menu_id, page_id, column_id)
 SELECT r.role_id, r.system_id, r.menu_id, r.page_id, n.id
 FROM sys_role_column r
 JOIN sys_column c ON c.id = r.column_id AND c.column_code = 'orderCode'
-JOIN sys_page p ON p.id = c.page_id AND p.component = 'hk-basic-data/sales-orders/index'
+JOIN sys_page p ON p.id = c.page_id AND p.component = 'basic-data/sales-orders/index'
 JOIN sys_column n ON n.page_id = p.id AND n.column_code = 'orderLineNo'
 WHERE NOT EXISTS (
     SELECT 1 FROM sys_role_column existing

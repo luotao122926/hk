@@ -1,7 +1,7 @@
 # 模块边界与远程契约
 
 - 数据库实体、Service、Mapper、Convert 必须归属拥有持久化职责的业务模块；公共模块不得反向依赖业务模块。
-- `hk-api-*` 或 Feign 契约模块只承载远程接口、DTO、VO 和必要的独立响应模型，不放置持久化实体或 Convert。
+- `api-*` 或 Feign 契约模块只承载远程接口、DTO、VO 和必要的独立响应模型，不放置持久化实体或 Convert。
 - Feign 对象入参使用 DTO，对象返回使用 VO 或专用响应模型；基础类型和集合可直接返回。Feign 接口内部不得执行 Entity、DTO、VO
   转换。
 - Feign 对象查询使用 POST＋`@RequestBody`，与服务端 JSON 契约保持一致，不使用 GET＋`@SpringQueryMap` 传输对象；标量、路径参数查询可使用 GET。

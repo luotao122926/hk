@@ -8,15 +8,15 @@
 
 | 服务     | Maven 模块                        | Spring 服务名  | 部署端口 |
 |--------|---------------------------------|-------------|------|
-| 系统     | hk-system                       | system      | 8201 |
-| 认证     | hk-auth                         | auth        | 8200 |
-| 基础数据   | hk-basic-data                   | basic-data  | 8204 |
-| 需求     | hk-mps                       | mps      | 8208 |
-| 算法     | hk-algorithm                    | algorithm   | 8206 |
-| 第三方对接  | hk-integration                  | integration | 8209 |
-| 任务调度中心 | hk-job/hk-job-admin             | job         | 8205 |
-| 工作流    | hk-workflow/hk-workflow-service | workflow    | 8207 |
-| 网关     | hk-gateway                      | gateway     | 9999 |
+| 系统     | system                       | system      | 8201 |
+| 认证     | auth                         | auth        | 8200 |
+| 基础数据   | basic-data                   | basic-data  | 8204 |
+| 需求     | mps                       | mps      | 8208 |
+| 算法     | algorithm                    | algorithm   | 8206 |
+| 第三方对接  | integration                  | integration | 8209 |
+| 任务调度中心 | job/job-admin             | job         | 8205 |
+| 工作流    | workflow/workflow-service | workflow    | 8207 |
+| 网关     | gateway                      | gateway     | 9999 |
 
 原配置 mps/job 同为 8205，integration/workflow 同为 8207，本方案仅通过启动参数覆盖冲突端口。检查 Nacos 中是否还有显式
 URL、外部调用方端口配置需要同步；按服务名负载均衡的调用不需要改服务名。PORT 可以在宿主机的服务环境文件中覆盖；Docker 修改对应
@@ -50,7 +50,7 @@ Docker：Linux Docker Engine、Compose v2+；本方案使用 host 网络，不�
 cp deploy/.env.example deploy/.env
 # 编辑 .env，确认 Nacos 地址、namespace、group 和 profile。
 # 认证开启时设置 SPRING_CLOUD_NACOS_USERNAME / SPRING_CLOUD_NACOS_PASSWORD。
-cd hk-ui
+cd ui
 npm ci
 cd ..
 ```
@@ -117,7 +117,7 @@ Nacos 注册与业务接口。
 ./run.sh 即可启动或重启，执行 ./run.sh logs 查看日志。不需要 modules.sh 或其他模块脚本。批量入口 ./run.sh gateway 仍然调用
 gateway 自身的独立脚本。
 
-每次实际启动以及每次重启，都会在实际 JAR 同级的 backend/ 中备份当前待运行的 JAR，例如 backend/hk-gateway-2026-10-12 15:30:
+每次实际启动以及每次重启，都会在实际 JAR 同级的 backend/ 中备份当前待运行的 JAR，例如 backend/gateway-2026-10-12 15:30:
 01.jar。备份成功后才允许重启停止旧进程；备份失败则终止操作。同一秒重复运行时等待下一秒，避免覆盖同名日志和备份。start
 遇到已运行服务时保持运行，不重复备份。时间戳含空格和冒号，按 Linux 文件系统使用，操作路径时需加引号。备份的是本次待运行
 JAR，若需要保留被替换的旧版本，应在上传覆盖旧 JAR 前保留旧产物。
@@ -125,7 +125,7 @@ JAR，若需要保留被替换的旧版本，应在上传覆盖旧 JAR 前保留
 应用内置 logback 配置已同步增加启动时间戳，需重新打包对应服务后生效；旧 JAR 仍可获得时间戳控制台日志和正确的 log
 路径，但旧内置配置的 info/error 文件名不会自动改变。日志与 JAR 备份的保留及清理周期由运维制定，脚本不自动删除。
 job 的日志与备份统一使用 `yyyy-MM-dd_HH-mm-ss`，例如 `log/console-2026-11-03_16-00-00.log`、
-`log/hk-job-2026-11-03_16-00-00.log` 和 `backend/hk-job-2026-11-03_16-00-00.jar`；
+`log/job-2026-11-03_16-00-00.log` 和 `backend/job-2026-11-03_16-00-00.jar`；
 job 启动脚本会在停止旧进程之前检查控制台日志、应用日志是否可以创建。详细规则见[任务调度服务](../doc/服务业务/任务调度服务.md)。
 运行脚本不会自动启动 Nginx，也不会设置开机自启；长期运行可将模块脚本纳入现有 systemd 运维体系。
 

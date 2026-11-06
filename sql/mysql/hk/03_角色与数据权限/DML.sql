@@ -23,6 +23,6 @@ SET d.field_code = 'orderCode',
     d.column_label = '订单编码',
     d.update_by = 'system',
     d.update_time = NOW()
-WHERE p.component = 'hk-basic-data/sales-orders/index'
+WHERE p.component = 'basic-data/sales-orders/index'
   AND c.column_code = 'orderCode'
   AND d.field_code IN ('orderLineId', 'order_line_id');
