@@ -1,7 +1,6 @@
 package com.hk.system.permission.service.impl;
 
 import com.baomidou.dynamic.datasource.annotation.DS;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.CommonStatus;
@@ -11,15 +10,12 @@ import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.permission.domain.Role;
-import com.hk.system.permission.domain.RoleBtn;
-import com.hk.system.permission.domain.RoleColumn;
-import com.hk.system.permission.domain.RoleSystem;
-import com.hk.system.permission.mapper.*;
+import com.hk.system.permission.mapper.RoleMapper;
+import com.hk.system.permission.domain.dto.PermissionResourceQueryDTO;
+import com.hk.system.permission.domain.dto.PermissionResourceQueryDTO.ResourceContext;
+import com.hk.system.permission.domain.vo.PermissionResourceContextVO;
 import com.hk.system.permission.service.IDataScopeService;
 import com.hk.system.permission.service.IPermissionService;
-import com.hk.system.resource.domain.*;
-import com.hk.system.resource.domain.System;
-import com.hk.system.resource.mapper.*;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,7 +29,7 @@ import java.util.stream.Collectors;
  * 统一加载角色标识、页面资源及数据权限，复用当前用户和角色查询，始终使用主库。
  *
  * @author hk
- * @date 2026-10-15 17:45:00
+ * @date 2026-11-06 10:30:54
  */
 @Service
 @DS("")
@@ -44,53 +40,19 @@ public class PermissionServiceImpl implements IPermissionService {
      * 系统管理平台类型。
      */
     private static final String SYSTEM_MANAGEMENT_TYPE = "0";
+
     /**
      * 业务平台类型。
      */
     private static final String BUSINESS_PLATFORM_TYPE = "1";
+
     /**
-     * 资源统一按序号升序、空序号置后、主键稳定排序；仅拼接固定 SQL。
+     * 单次查询最多传递的父级上下文数量，限制派生表规模及绑定参数数量。
      */
-    private static final String RESOURCE_ORDER_SQL = "order by order_num is null, order_num, id";
-
-    @Resource
-    private SystemMapper systemMapper;
-
-    @Resource
-    private SystemMenuMapper systemMenuMapper;
-
-    @Resource
-    private MenuMapper menuMapper;
-
-    @Resource
-    private MenuPageMapper menuPageMapper;
-
-    @Resource
-    private PageMapper pageMapper;
-
-    @Resource
-    private BtnMapper btnMapper;
-
-    @Resource
-    private ColumnMapper columnMapper;
+    private static final int RESOURCE_CONTEXT_BATCH_SIZE = 200;
 
     @Resource
     private RoleMapper roleMapper;
-
-    @Resource
-    private RoleSystemMapper roleSystemMapper;
-
-    @Resource
-    private RoleMenuMapper roleMenuMapper;
-
-    @Resource
-    private RolePageMapper rolePageMapper;
-
-    @Resource
-    private RoleBtnMapper roleBtnMapper;
-
-    @Resource
-    private RoleColumnMapper roleColumnMapper;
 
     @Resource
     private IDataScopeService dataScopeService;
@@ -111,7 +73,6 @@ public class PermissionServiceImpl implements IPermissionService {
         boolean allAccess = UserConstants.isAdmin(user.getId());
         List<Role> roles = allAccess ? List.of() : roleMapper.selectRolePermissionByUserId(user.getId()).stream()
                 .filter(role -> CommonStatus.ENABLED.getCode().equals(role.getStatus()))
-                .filter(role -> UserConstants.NORMAL.equals(role.getDelFlag()))
                 .toList();
         List<Long> roleIds = roles.stream().map(Role::getId).distinct().toList();
         Set<String> roleKeys = new LinkedHashSet<>();
@@ -127,185 +88,104 @@ public class PermissionServiceImpl implements IPermissionService {
         long roleEndNanos = java.lang.System.nanoTime();
         loginUser.setDataPermission(dataScopeService.getDataScope(user, roleIds));
         long scopeEndNanos = java.lang.System.nanoTime();
-        Set<Long> grantedSystemIds = allAccess || roleIds.isEmpty() ? Set.of()
-                : roleSystemMapper.selectByRoleIds(roleIds).stream()
-                .map(RoleSystem::getSystemId).collect(Collectors.toSet());
-        String systemType = UserConstants.SYSTEM_PLATFORM_USER.equals(user.getUserType())
-                ? SYSTEM_MANAGEMENT_TYPE : BUSINESS_PLATFORM_TYPE;
-        List<System> systems = !allAccess && grantedSystemIds.isEmpty() ? List.of()
-                : systemMapper.selectList(new LambdaQueryWrapper<System>()
-                .in(!allAccess, System::getId, grantedSystemIds)
-                .eq(System::getStatus, CommonStatus.ENABLED.getCode())
-                .eq(System::getSystemType, systemType).last(RESOURCE_ORDER_SQL));
+        PermissionResourceQueryDTO query = new PermissionResourceQueryDTO();
+        query.setRoleIds(roleIds);
+        query.setAllAccess(allAccess);
+        query.setSystemType(UserConstants.SYSTEM_PLATFORM_USER.equals(user.getUserType())
+                ? SYSTEM_MANAGEMENT_TYPE : BUSINESS_PLATFORM_TYPE);
         PermissionResource result = new PermissionResource();
         loginUser.setPermissionResource(result);
+        List<PermissionResource.SystemResource> systems = !allAccess && roleIds.isEmpty() ? List.of()
+                : roleMapper.selectPermissionSystems(query);
+        result.getSystems().addAll(systems);
         if (systems.isEmpty()) {
             logPermissionLoad(user.getId(), startNanos, roleEndNanos, scopeEndNanos, java.lang.System.nanoTime());
             return;
         }
-        List<Long> systemIds = systems.stream().map(System::getId).toList();
-        Set<MenuKey> menuKeys = allAccess ? Set.of()
-                : roleMenuMapper.selectByRoleIds(roleIds, systemIds).stream()
-                .map(value -> new MenuKey(value.getSystemId(), value.getMenuId())).collect(Collectors.toSet());
-        List<SystemMenu> systemMenus = !allAccess && menuKeys.isEmpty() ? List.of()
-                : systemMenuMapper.selectBySystemIds(systemIds).stream()
-                .filter(item -> allAccess || menuKeys.contains(new MenuKey(item.getSystemId(), item.getMenuId())))
-                .toList();
-        Set<Long> menuIds = systemMenus.stream().map(SystemMenu::getMenuId).collect(Collectors.toSet());
-        Map<Long, Menu> menus = menuIds.isEmpty() ? Map.of() : menuMapper.selectByIds(menuIds).stream()
-                .filter(item -> CommonStatus.ENABLED.getCode().equals(item.getStatus()))
-                .collect(Collectors.toMap(Menu::getId, Function.identity()));
-        systemMenus = systemMenus.stream().filter(item -> menus.containsKey(item.getMenuId())).toList();
+        query.setSystemIds(systems.stream().map(PermissionResource.SystemResource::getSystemId).toList());
+        List<PermissionResourceContextVO> menuRows = roleMapper.selectPermissionMenus(query);
+        List<ResourceContext> menuContexts = menuRows.stream()
+                .map(row -> new ResourceContext(row.getSystemId(), row.getMenuId(), null)).toList();
+        List<PermissionResourceContextVO> pageRows = loadScopedResources(query, menuContexts,
+                roleMapper::selectPermissionPages);
+        List<ResourceContext> pageContexts = pageRows.stream()
+                .map(row -> new ResourceContext(row.getSystemId(), row.getMenuId(), row.getPageId())).toList();
+        List<PermissionResourceContextVO> buttonRows = loadScopedResources(query, pageContexts,
+                roleMapper::selectPermissionButtons);
+        List<PermissionResourceContextVO> columnRows = loadScopedResources(query, pageContexts,
+                roleMapper::selectPermissionColumns);
+        long queryEndNanos = java.lang.System.nanoTime();
 
-        Set<PageKey> pageKeys = new LinkedHashSet<>();
-        if (!systemMenus.isEmpty()) {
-            Set<PageKey> grantedPages = allAccess ? Set.of()
-                    : rolePageMapper.selectByRoleIds(roleIds, systemIds).stream()
-                    .map(value -> new PageKey(value.getSystemId(), value.getMenuId(), value.getPageId()))
-                    .collect(Collectors.toSet());
-            if (allAccess || !grantedPages.isEmpty()) {
-                List<Long> scopedMenuIds = systemMenus.stream().map(SystemMenu::getMenuId).distinct().toList();
-                Map<Long, List<MenuPage>> byMenu = menuPageMapper.selectByMenuIds(scopedMenuIds).stream()
-                        .collect(Collectors.groupingBy(MenuPage::getMenuId));
-                for (SystemMenu systemMenu : systemMenus) {
-                    for (MenuPage relation : byMenu.getOrDefault(systemMenu.getMenuId(), List.of())) {
-                        PageKey key = new PageKey(systemMenu.getSystemId(), systemMenu.getMenuId(), relation.getPageId());
-                        if (allAccess || grantedPages.contains(key)) {
-                            pageKeys.add(key);
-                        }
-                    }
-                }
+        Map<Long, PermissionResource.SystemResource> systemsById = systems.stream().collect(Collectors.toMap(
+                PermissionResource.SystemResource::getSystemId, Function.identity()));
+        Map<MenuKey, PermissionResource.MenuResource> menus = new LinkedHashMap<>();
+        for (PermissionResourceContextVO row : menuRows) {
+            if (systemsById.containsKey(row.getSystemId())) {
+                menus.put(new MenuKey(row.getSystemId(), row.getMenuId()), row.getMenu());
             }
         }
-        Set<Long> referencedPageIds = pageKeys.stream().map(PageKey::pageId).collect(Collectors.toSet());
-        Map<Long, Page> pages = referencedPageIds.isEmpty() ? Map.of() : pageMapper.selectByIds(referencedPageIds).stream()
-                .filter(item -> CommonStatus.ENABLED.getCode().equals(item.getStatus()))
-                .collect(Collectors.toMap(Page::getId, Function.identity()));
-        pageKeys.removeIf(key -> !pages.containsKey(key.pageId()));
-
-        Set<Long> pageIds = pageKeys.stream().map(PageKey::pageId)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
-        Map<PageKey, Set<Long>> grantedButtons = allAccess || pageIds.isEmpty() ? Map.of()
-                : roleBtnMapper.selectByRoleIds(roleIds, systemIds).stream()
-                .filter(value -> pageKeys.contains(new PageKey(value.getSystemId(), value.getMenuId(), value.getPageId())))
-                .collect(Collectors.groupingBy(
-                        value -> new PageKey(value.getSystemId(), value.getMenuId(), value.getPageId()),
-                        Collectors.mapping(RoleBtn::getBtnId, Collectors.toSet())));
-        Map<PageKey, Set<Long>> grantedColumns = allAccess || pageIds.isEmpty() ? Map.of()
-                : roleColumnMapper.selectByRoleIds(roleIds, systemIds).stream()
-                .filter(value -> pageKeys.contains(new PageKey(value.getSystemId(), value.getMenuId(), value.getPageId())))
-                .collect(Collectors.groupingBy(
-                        value -> new PageKey(value.getSystemId(), value.getMenuId(), value.getPageId()),
-                        Collectors.mapping(RoleColumn::getColumnId, Collectors.toSet())));
-        Map<Long, List<Btn>> definedButtons = pageIds.isEmpty() ? Map.of()
-                : btnMapper.selectList(new LambdaQueryWrapper<Btn>()
-                        .in(Btn::getPageId, pageIds).eq(Btn::getStatus, UserConstants.NORMAL)
-                        .last(RESOURCE_ORDER_SQL)).stream()
-                .collect(Collectors.groupingBy(Btn::getPageId, LinkedHashMap::new, Collectors.toList()));
-        Map<Long, List<Column>> definedColumns = pageIds.isEmpty() ? Map.of()
-                : columnMapper.selectList(new LambdaQueryWrapper<Column>()
-                        .in(Column::getPageId, pageIds).eq(Column::getStatus, UserConstants.NORMAL)
-                        .last(RESOURCE_ORDER_SQL)).stream()
-                .collect(Collectors.groupingBy(Column::getPageId, LinkedHashMap::new, Collectors.toList()));
-        long queryEndNanos = java.lang.System.nanoTime();
-        Map<Long, List<Menu>> menusBySystem = systemMenus.stream().collect(Collectors.groupingBy(
-                SystemMenu::getSystemId, LinkedHashMap::new,
-                Collectors.mapping(item -> menus.get(item.getMenuId()),
-                        Collectors.collectingAndThen(Collectors.toList(), list -> list.stream()
-                                .distinct().toList()))));
-        Map<MenuKey, List<Page>> pagesByMenu = pageKeys.stream().collect(Collectors.groupingBy(
-                key -> new MenuKey(key.systemId(), key.menuId()), LinkedHashMap::new,
-                Collectors.mapping(key -> pages.get(key.pageId()), Collectors.toList())));
-        for (System systemEntity : systems) {
-            PermissionResource.SystemResource system = new PermissionResource.SystemResource();
-            system.setSystemId(systemEntity.getId());
-            system.setCode(systemEntity.getSystemCode());
-            system.setName(systemEntity.getSystemName());
-            system.setSystemType(systemEntity.getSystemType());
-            system.setIcon(systemEntity.getIcon());
-            system.setPath(systemEntity.getPath());
-            system.setOrderNum(systemEntity.getOrderNum());
-            List<Menu> menuEntities = menusBySystem.getOrDefault(systemEntity.getId(), List.of());
-            Map<Long, PermissionResource.MenuResource> menuResources = menuEntities.stream().collect(Collectors.toMap(
-                    Menu::getId, menuEntity -> {
-                        PermissionResource.MenuResource resource = new PermissionResource.MenuResource();
-                        resource.setMenuId(menuEntity.getId());
-                        resource.setName(menuEntity.getMenuName());
-                        resource.setParentId(menuEntity.getParentId());
-                        resource.setOrderNum(menuEntity.getOrderNum());
-                        resource.setPath(menuEntity.getPath());
-                        resource.setIcon(menuEntity.getIcon());
-                        return resource;
-                    }, (left, right) -> left, LinkedHashMap::new));
-            List<PermissionResource.MenuResource> menuRoots = new ArrayList<>();
-            for (Menu menuEntity : menuEntities) {
-                PermissionResource.MenuResource menuResource = menuResources.get(menuEntity.getId());
-                List<Page> pageEntities = pagesByMenu.getOrDefault(
-                        new MenuKey(systemEntity.getId(), menuEntity.getId()), List.of());
-                Map<Long, PermissionResource.PageResource> pageResources = pageEntities.stream().collect(Collectors.toMap(
-                        Page::getId, pageEntity -> {
-                            PermissionResource.PageResource resource = new PermissionResource.PageResource();
-                            resource.setPageId(pageEntity.getId());
-                            resource.setName(pageEntity.getPageName());
-                            resource.setParentId(pageEntity.getParentId());
-                            resource.setOrderNum(pageEntity.getOrderNum());
-                            resource.setPath(pageEntity.getPath());
-                            resource.setComponent(pageEntity.getComponent());
-                            resource.setRouteName(pageEntity.getRouteName());
-                            resource.setIcon(pageEntity.getIcon());
-                            return resource;
-                        }, (left, right) -> left, LinkedHashMap::new));
-                List<PermissionResource.PageResource> pageRoots = new ArrayList<>();
-                for (Page pageEntity : pageEntities) {
-                    PermissionResource.PageResource pageResource = pageResources.get(pageEntity.getId());
-                    PageKey key = new PageKey(systemEntity.getId(), menuEntity.getId(), pageEntity.getId());
-                    pageResource.setColumnPermissionConfigured(!definedColumns.getOrDefault(pageEntity.getId(), List.of()).isEmpty());
-                    Set<Long> buttonIds = grantedButtons.getOrDefault(key, Set.of());
-                    for (Btn buttonEntity : definedButtons.getOrDefault(pageEntity.getId(), List.of())) {
-                        if (!allAccess && !buttonIds.contains(buttonEntity.getId())) {
-                            continue;
-                        }
-                        PermissionResource.BtnResource resource = new PermissionResource.BtnResource();
-                        resource.setBtnId(buttonEntity.getId());
-                        resource.setName(buttonEntity.getBtnName());
-                        resource.setOrderNum(buttonEntity.getOrderNum());
-                        pageResource.getBtns().add(resource);
-                    }
-                    Set<Long> columnIds = grantedColumns.getOrDefault(key, Set.of());
-                    for (Column columnEntity : definedColumns.getOrDefault(pageEntity.getId(), List.of())) {
-                        if (!allAccess && !columnIds.contains(columnEntity.getId())) {
-                            continue;
-                        }
-                        PermissionResource.ColumnResource resource = new PermissionResource.ColumnResource();
-                        resource.setColumnId(columnEntity.getId());
-                        resource.setParentId(columnEntity.getParentId());
-                        resource.setCode(columnEntity.getColumnCode());
-                        resource.setName(columnEntity.getColumnName());
-                        resource.setDataType(columnEntity.getDataType());
-                        resource.setDataSource(columnEntity.getDataSource());
-                        resource.setDataSourceParams(columnEntity.getDataSourceParams());
-                        resource.setOrderNum(columnEntity.getOrderNum());
-                        pageResource.getColumns().add(resource);
-                    }
-                    PermissionResource.PageResource parentPage = pageResources.get(pageEntity.getParentId());
-                    if (parentPage == null) {
-                        pageRoots.add(pageResource);
-                    } else {
-                        parentPage.getChildren().add(pageResource);
-                    }
-                }
-                menuResource.getPages().addAll(pageRoots);
-                PermissionResource.MenuResource parentMenu = menuResources.get(menuEntity.getParentId());
-                if (parentMenu == null) {
-                    menuRoots.add(menuResource);
-                } else {
-                    parentMenu.getChildren().add(menuResource);
-                }
+        Map<PageKey, PermissionResource.PageResource> pages = new LinkedHashMap<>();
+        for (PermissionResourceContextVO row : pageRows) {
+            if (menus.containsKey(new MenuKey(row.getSystemId(), row.getMenuId()))) {
+                pages.put(new PageKey(row.getSystemId(), row.getMenuId(), row.getPageId()), row.getPage());
             }
-            system.getMenus().addAll(menuRoots);
-            result.getSystems().add(system);
+        }
+        for (PermissionResourceContextVO row : buttonRows) {
+            PermissionResource.PageResource page = pages.get(
+                    new PageKey(row.getSystemId(), row.getMenuId(), row.getPageId()));
+            if (page != null) {
+                page.getBtns().add(row.getBtn());
+            }
+        }
+        for (PermissionResourceContextVO row : columnRows) {
+            PermissionResource.PageResource page = pages.get(
+                    new PageKey(row.getSystemId(), row.getMenuId(), row.getPageId()));
+            if (page != null) {
+                page.getColumns().add(row.getColumn());
+            }
+        }
+        for (Map.Entry<PageKey, PermissionResource.PageResource> entry : pages.entrySet()) {
+            PageKey key = entry.getKey();
+            PermissionResource.PageResource page = entry.getValue();
+            PermissionResource.PageResource parent = pages.get(new PageKey(
+                    key.systemId(), key.menuId(), page.getParentId()));
+            if (parent == null) {
+                menus.get(new MenuKey(key.systemId(), key.menuId())).getPages().add(page);
+            } else {
+                parent.getChildren().add(page);
+            }
+        }
+        for (Map.Entry<MenuKey, PermissionResource.MenuResource> entry : menus.entrySet()) {
+            MenuKey key = entry.getKey();
+            PermissionResource.MenuResource menu = entry.getValue();
+            PermissionResource.MenuResource parent = menus.get(new MenuKey(key.systemId(), menu.getParentId()));
+            if (parent == null) {
+                systemsById.get(key.systemId()).getMenus().add(menu);
+            } else {
+                parent.getChildren().add(menu);
+            }
         }
         logPermissionLoad(user.getId(), startNanos, roleEndNanos, scopeEndNanos, queryEndNanos);
+    }
+
+    /**
+     * 分批传递已授权的父级上下文，空范围直接结束，避免下级 SQL 重复计算上级授权。
+     * 每个父级上下文只属于一个批次，保留对应页面及明细在该上下文内的查询顺序。
+     *
+     * @param query 当前用户及角色条件
+     * @param contexts 上一阶段已确认的父级上下文
+     * @param loader 当前层的批量资源查询
+     * @return 当前层各批次合并后的资源
+     */
+    private List<PermissionResourceContextVO> loadScopedResources(PermissionResourceQueryDTO query,
+            List<ResourceContext> contexts,
+            Function<PermissionResourceQueryDTO, List<PermissionResourceContextVO>> loader) {
+        List<PermissionResourceContextVO> rows = new ArrayList<>();
+        for (int start = 0; start < contexts.size(); start += RESOURCE_CONTEXT_BATCH_SIZE) {
+            query.setContexts(contexts.subList(start, Math.min(start + RESOURCE_CONTEXT_BATCH_SIZE, contexts.size())));
+            rows.addAll(loader.apply(query));
+        }
+        return rows;
     }
 
     /**

@@ -15,6 +15,161 @@
 
     <resultMap id="RoleVOResult" type="com.hk.system.api.permission.domain.vo.RoleVO" extends="SysRoleResult"/>
 
+    <resultMap id="PermissionSystemResult" type="com.hk.system.api.model.PermissionResource$SystemResource">
+        <id property="systemId" column="system_id"/>
+        <result property="code" column="system_code"/>
+        <result property="name" column="system_name"/>
+        <result property="systemType" column="system_type"/>
+        <result property="icon" column="icon"/>
+        <result property="path" column="path"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+    <resultMap id="PermissionContextResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" autoMapping="false">
+        <result property="systemId" column="system_id"/>
+        <result property="menuId" column="menu_id"/>
+    </resultMap>
+    <resultMap id="PermissionMenuResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="menu.menuId" column="menu_id"/>
+        <result property="menu.name" column="menu_name"/>
+        <result property="menu.parentId" column="parent_id"/>
+        <result property="menu.orderNum" column="order_num"/>
+        <result property="menu.path" column="path"/>
+        <result property="menu.icon" column="icon"/>
+    </resultMap>
+    <resultMap id="PermissionPageResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="pageId" column="page_id"/>
+        <result property="page.pageId" column="page_id"/>
+        <result property="page.name" column="page_name"/>
+        <result property="page.parentId" column="parent_id"/>
+        <result property="page.orderNum" column="order_num"/>
+        <result property="page.path" column="path"/>
+        <result property="page.component" column="component"/>
+        <result property="page.routeName" column="route_name"/>
+        <result property="page.icon" column="icon"/>
+        <result property="page.columnPermissionConfigured" column="column_permission_configured"/>
+    </resultMap>
+    <resultMap id="PermissionButtonResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="pageId" column="page_id"/>
+        <result property="btn.btnId" column="btn_id"/>
+        <result property="btn.name" column="btn_name"/>
+        <result property="btn.orderNum" column="order_num"/>
+    </resultMap>
+    <resultMap id="PermissionColumnResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="pageId" column="page_id"/>
+        <result property="column.columnId" column="column_id"/>
+        <result property="column.parentId" column="parent_id"/>
+        <result property="column.code" column="column_code"/>
+        <result property="column.name" column="column_name"/>
+        <result property="column.dataType" column="data_type"/>
+        <result property="column.dataSource" column="data_source"/>
+        <result property="column.dataSourceParams" column="data_source_params"/>
+        <result property="column.orderNum" column="order_num"/>
+    </resultMap>
+
+    <!-- 空角色条件必须拒绝授权，避免生成空 IN 或退化为不受限查询。 -->
+    <sql id="permissionRoleCondition">
+        <choose>
+            <when test="query.roleIds != null and !query.roleIds.isEmpty()">
+                rg.role_id in
+                <foreach collection="query.roleIds" item="roleId" open="(" separator="," close=")">
+                    #{roleId}
+                </foreach>
+            </when>
+            <otherwise>1 = 0</otherwise>
+        </choose>
+    </sql>
+    <sql id="permissionSystemConditions">
+        s.status = '0' and s.system_type = #{query.systemType}
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_system rg
+                where rg.system_id = s.id and <include refid="permissionRoleCondition"/>)
+        </if>
+    </sql>
+    <!-- 上一阶段已校验的上下文由服务端分批传入，下级查询仅校验本级挂载与授权。 -->
+    <sql id="permissionContexts">
+        <choose>
+            <when test="query.contexts != null and !query.contexts.isEmpty()">
+                <foreach collection="query.contexts" item="context" separator=" union all ">
+                    select cast(#{context.systemId} as decimal(19,0)) as system_id,
+                           cast(#{context.menuId} as decimal(19,0)) as menu_id,
+                           cast(#{context.pageId,jdbcType=BIGINT} as decimal(19,0)) as page_id
+                </foreach>
+            </when>
+            <otherwise>select null as system_id, null as menu_id, null as page_id where 1 = 0</otherwise>
+        </choose>
+    </sql>
+
+    <select id="selectPermissionSystems" resultMap="PermissionSystemResult">
+        select s.id as system_id, s.system_code, s.system_name, s.system_type, s.icon, s.path, s.order_num
+        from sys_system s
+        where <include refid="permissionSystemConditions"/>
+        order by s.order_num is null, s.order_num, s.id
+    </select>
+    <select id="selectPermissionMenus" resultMap="PermissionMenuResult">
+        select sm.system_id, m.id as menu_id, m.menu_name, m.parent_id, m.order_num, m.path, m.icon
+        from sys_system_menu sm
+        join sys_menu m on m.id = sm.menu_id
+        where m.status = '0'
+        <choose>
+            <when test="query.systemIds != null and !query.systemIds.isEmpty()">
+                and sm.system_id in
+                <foreach collection="query.systemIds" item="systemId" open="(" separator="," close=")">
+                    #{systemId}
+                </foreach>
+            </when>
+            <otherwise>and 1 = 0</otherwise>
+        </choose>
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_menu rg
+                where rg.system_id = sm.system_id and rg.menu_id = m.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by sm.system_id, m.order_num is null, m.order_num, m.id
+    </select>
+    <select id="selectPermissionPages" resultMap="PermissionPageResult">
+        select ctx.system_id, ctx.menu_id, p.id as page_id, p.page_name, p.parent_id,
+               p.order_num, p.path, p.component, p.route_name, p.icon,
+               exists (select 1 from sys_column configured
+                       where configured.page_id = p.id and configured.status = '0') as column_permission_configured
+        from (<include refid="permissionContexts"/>) ctx
+        join sys_menu_page mp on mp.menu_id = ctx.menu_id
+        join sys_page p on p.id = mp.page_id
+        where p.status = '0'
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_page rg
+                where rg.system_id = ctx.system_id and rg.menu_id = ctx.menu_id and rg.page_id = p.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by ctx.system_id, ctx.menu_id, p.order_num is null, p.order_num, p.id
+    </select>
+    <select id="selectPermissionButtons" resultMap="PermissionButtonResult">
+        select ctx.system_id, ctx.menu_id, ctx.page_id, b.id as btn_id, b.btn_name, b.order_num
+        from (<include refid="permissionContexts"/>) ctx
+        join sys_btn b on b.page_id = ctx.page_id
+        where b.status = '0'
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_btn rg
+                where rg.system_id = ctx.system_id and rg.menu_id = ctx.menu_id
+                and rg.page_id = ctx.page_id and rg.btn_id = b.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by ctx.system_id, ctx.menu_id, ctx.page_id, b.order_num is null, b.order_num, b.id
+    </select>
+    <select id="selectPermissionColumns" resultMap="PermissionColumnResult">
+        select ctx.system_id, ctx.menu_id, ctx.page_id, c.id as column_id, c.parent_id,
+               c.column_code, c.column_name, c.data_type, c.data_source, c.data_source_params, c.order_num
+        from (<include refid="permissionContexts"/>) ctx
+        join sys_column c on c.page_id = ctx.page_id
+        where c.status = '0'
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_column rg
+                where rg.system_id = ctx.system_id and rg.menu_id = ctx.menu_id
+                and rg.page_id = ctx.page_id and rg.column_id = c.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by ctx.system_id, ctx.menu_id, ctx.page_id, c.order_num is null, c.order_num, c.id
+    </select>
+
     <sql id="roleColumns">
         r.id,
         r.role_name,

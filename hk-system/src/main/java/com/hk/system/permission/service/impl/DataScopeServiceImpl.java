@@ -50,7 +50,6 @@ import java.util.stream.Collectors;
  * @date 2026-10-15 17:45:00
  */
 @Service
-@DS("")
 public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataScope, DataScopeVO>
         implements IDataScopeService {
 
@@ -254,12 +253,14 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
         DataScopePermission snapshot = new DataScopePermission();
         snapshot.setFormatVersion(DataScopePermission.CURRENT_FORMAT_VERSION);
         snapshot.setUserId(userId);
+        // 获取用户部门权限
         List<DataScope> scopes = UserConstants.isAdmin(userId) || roleIds.isEmpty() ? List.of()
                 : baseMapper.selectList(Wrappers.<DataScope>lambdaQuery()
                 .in(DataScope::getRoleId, roleIds).eq(DataScope::getStatus, UserConstants.NORMAL));
         if (scopes.isEmpty()) {
             return snapshot;
         }
+        // 加载数据字段值筛选权限条件
         Map<Long, List<DataScopeColumn>> children = loadColumns(scopes);
         boolean includeChildren = scopes.stream().anyMatch(scope ->
                 DeptDataScope.DEPT_AND_CHILD.getCode().equals(scope.getDataScope())
@@ -267,6 +268,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                         && Boolean.TRUE.equals(scope.getIncludeChildren())));
         List<Dept> departments = includeChildren ? deptMapper.selectList(Wrappers.emptyWrapper()) : List.of();
         Map<String, Set<Long>> descendantsByAncestor = new HashMap<>();
+        // 组装部门层级关系
         for (Dept dept : departments) {
             String ancestors = dept.getAncestors();
             if (ancestors == null) {
@@ -277,6 +279,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
             }
         }
         try {
+            // 组装数据列权限分支
             for (DataScope scope : scopes) {
                 DeptDataScope range = DeptDataScope.fromCode(scope.getDataScope());
                 if (range == null) {
@@ -285,8 +288,10 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                 List<DataScopeColumn> scopeColumns = children.getOrDefault(scope.getId(), List.of());
                 DataScopePermissionBranch branch = new DataScopePermissionBranch();
                 branch.setRoleId(scope.getRoleId());
+                // 全部数据权限于当前人的权限额外处理
                 branch.setAllData(range == DeptDataScope.ALL);
                 branch.setSelfData(range == DeptDataScope.SELF);
+                // 组装所有有权限部门集合
                 Set<Long> roots = new LinkedHashSet<>();
                 if (range == DeptDataScope.CUSTOM) {
                     roots.addAll(scopeConvert.jsonToLongList(scope.getDeptIds()));
@@ -308,6 +313,7 @@ public class DataScopeServiceImpl extends BaseServiceImpl<DataScopeMapper, DataS
                     }
                 }
                 Set<String> deduplicated = new LinkedHashSet<>();
+                // 组装数据权限条件
                 for (DataScopeColumn column : scopeColumns) {
                     if (!CommonStatus.ENABLED.getCode().equals(column.getStatus())) {
                         throw new ServiceException("数据权限条件已停用，请重新配置规则");
