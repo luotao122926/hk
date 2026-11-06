@@ -4,6 +4,7 @@ import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.user.domain.dto.UserDTO;
+import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.api.organization.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.api.model.LoginUser;
@@ -16,6 +17,7 @@ import java.util.List;
  * 用户服务
  *
  * @author hk
+ * @date 2026-11-06 10:46:19
  */
 @FeignClient(contextId = "remoteUserService", value = ServiceNameConstants.SYSTEM_SERVICE)
 public interface RemoteUserService {
@@ -33,11 +35,22 @@ public interface RemoteUserService {
             @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
 
     /**
-     * 通过用户名查询用户信息
+     * 查询认证所需的基础账号信息，不加载角色、资源、数据权限及租户。
+     *
+     * @param username 用户名
+     * @param source 内部请求来源
+     * @return 用于账号状态和密码校验的基础信息
+     */
+    @GetMapping("/user/login-account/{username}")
+    AjaxResult<UserVO> getLoginAccount(@PathVariable String username,
+            @RequestHeader(SecurityConstants.FROM_SOURCE) String source);
+
+    /**
+     * 密码校验成功后，查询用户及完整权限和租户上下文。
      *
      * @param username 用户名
      * @param source   请求来源
-     * @return 结果
+     * @return 登录用户、角色、资源、数据权限及租户上下文
      */
     @GetMapping("/user/info/{username}")
     AjaxResult<LoginUser> getUserInfo(@PathVariable String username, @RequestHeader(SecurityConstants.FROM_SOURCE) String source);

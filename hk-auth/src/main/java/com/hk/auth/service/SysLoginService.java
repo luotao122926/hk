@@ -5,6 +5,7 @@ import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.UserConstants;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.ip.IpUtils;
@@ -21,12 +22,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
+import java.util.Objects;
 
 /**
  * 登录校验服务。
  *
  * @author hk
- * @date 2026-08-14 16:39:55
+ * @date 2026-11-06 10:46:19
  */
 @Slf4j
 @Component
@@ -45,11 +47,12 @@ public class SysLoginService {
     private RedisService redisService;
 
     /**
-     * 校验登录凭证并加载登录用户信息。
+     * 先查询基础账号并校验凭证，成功后再加载完整权限及租户上下文。
      *
      * @param username 用户名
      * @param password 登录密码
      * @return 登录用户信息
+     * @throws ServiceException 账号或密码无效、上下文加载失败或账号在认证期间变更时抛出
      */
     public LoginUser login(String username, String password) {
         long loginStartNanos = System.nanoTime();
@@ -70,14 +73,19 @@ public class SysLoginService {
         }
 
         long userInfoStartNanos = System.nanoTime();
-        AjaxResult<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
+        AjaxResult<UserVO> userResult = remoteUserService.getLoginAccount(username, SecurityConstants.INNER);
         long userInfoMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - userInfoStartNanos);
-        if (AjaxResult.FAIL == userResult.getCode()) {
+        if (userResult == null || AjaxResult.SUCCESS != userResult.getCode()) {
+            if (userResult == null) {
+                throw new ServiceException("认证账号查询失败，请重试");
+            }
             throw new ServiceException(userResult.getMsg());
         }
 
-        LoginUser userInfo = userResult.getData();
-        UserVO user = userInfo.getSysUser();
+        UserVO user = userResult.getData();
+        if (user == null || user.getId() == null || StringUtils.isEmpty(user.getPassword())) {
+            throw new ServiceException("认证账号信息不完整，请重试");
+        }
         if (UserStatus.DELETED.getCode().equals(user.getDelFlag())) {
             recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
@@ -90,13 +98,34 @@ public class SysLoginService {
         long passwordStartNanos = System.nanoTime();
         passwordService.validate(user, password, loginIp);
         long passwordMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - passwordStartNanos);
+        long contextStartNanos = System.nanoTime();
+        AjaxResult<LoginUser> contextResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
+        if (contextResult == null || AjaxResult.SUCCESS != contextResult.getCode()) {
+            throw new ServiceException(contextResult == null ? "登录上下文加载失败，请重试" : contextResult.getMsg());
+        }
+        LoginUser userInfo = contextResult.getData();
+        UserVO currentUser = userInfo == null ? null : userInfo.getSysUser();
+        if (currentUser == null || !Objects.equals(user.getId(), currentUser.getId())
+                || !Objects.equals(user.getPassword(), currentUser.getPassword())
+                || UserStatus.DELETED.getCode().equals(currentUser.getDelFlag())
+                || CommonStatus.DISABLED.getCode().equals(currentUser.getStatus())) {
+            throw new ServiceException("登录账号信息已变更，请重新登录");
+        }
+        DataScopePermission dataPermission = userInfo.getDataPermission();
+        if (userInfo.getRoles() == null || userInfo.getPermissionResource() == null
+                || dataPermission == null || !Objects.equals(user.getId(), dataPermission.getUserId())
+                || !Objects.equals(DataScopePermission.CURRENT_FORMAT_VERSION, dataPermission.getFormatVersion())
+                || userInfo.getTenantDataSourceKeys() == null) {
+            throw new ServiceException("登录权限或租户上下文不完整，请重试");
+        }
+        long contextMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - contextStartNanos);
         long asyncSubmitStartNanos = System.nanoTime();
         recordLogService.recordLoginInfo(username, Constants.LOGIN_SUCCESS, "登录成功", loginIp);
         recordLogService.recordUserLogin(user.getId(), loginIp, DateUtils.getNowDate());
         long asyncSubmitMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - asyncSubmitStartNanos);
         long totalMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - loginStartNanos);
-        log.info("登录认证分段耗时，username={}，userInfoMs={}，passwordMs={}，asyncSubmitMs={}，totalMs={}",
-                username, userInfoMillis, passwordMillis, asyncSubmitMillis, totalMillis);
+        log.info("登录认证分段耗时，username={}，accountMs={}，passwordMs={}，contextMs={}，asyncSubmitMs={}，totalMs={}",
+                username, userInfoMillis, passwordMillis, contextMillis, asyncSubmitMillis, totalMillis);
         return userInfo;
     }
 
@@ -108,7 +137,10 @@ public class SysLoginService {
     }
 
     /**
-     * 解锁
+     * 使用基础账号校验解锁密码，不重新加载权限和租户上下文。
+     *
+     * @param password 解锁密码
+     * @throws ServiceException 账号查询失败或密码不匹配时抛出
      */
     public void unlock(String password) {
         String username = SecurityUtils.getUsername();
@@ -116,13 +148,13 @@ public class SysLoginService {
             throw new ServiceException("密码不能为空");
         }
 
-        AjaxResult<LoginUser> userResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
-        if (AjaxResult.FAIL == userResult.getCode()) {
-            throw new ServiceException(userResult.getMsg());
+        AjaxResult<UserVO> userResult = remoteUserService.getLoginAccount(username, SecurityConstants.INNER);
+        if (userResult == null || AjaxResult.SUCCESS != userResult.getCode()) {
+            throw new ServiceException(userResult == null ? "认证账号查询失败，请重试" : userResult.getMsg());
         }
 
-        UserVO user = userResult.getData().getSysUser();
-        if (!SecurityUtils.matchesPassword(password, user.getPassword())) {
+        UserVO user = userResult.getData();
+        if (user == null || !SecurityUtils.matchesPassword(password, user.getPassword())) {
             throw new ServiceException("密码错误，请重新输入");
         }
     }

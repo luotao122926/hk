@@ -1,5 +1,7 @@
 package com.hk.system.user.controller;
 
+import com.hk.common.core.constant.SecurityConstants;
+import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.text.Convert;
@@ -18,6 +20,7 @@ import com.hk.system.api.permission.domain.dto.RoleDTO;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import com.hk.system.api.organization.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.user.domain.vo.UserVO;
+import com.hk.system.api.user.enums.UserStatus;
 import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
@@ -50,7 +53,7 @@ import java.util.stream.Collectors;
  * 用户信息
  *
  * @author hk
- * @date 2026-08-14 16:39:55
+ * @date 2026-11-06 10:46:19
  */
 @Slf4j
 @RestController
@@ -131,13 +134,41 @@ public class UserController extends BaseController {
     }
 
     /**
-     * 加载登录用户及其完整权限上下文。
+     * 仅供内部认证流程查询基础账号，不触发权限及租户加载。
      *
      * @param username 用户名
+     * @param source 内部请求来源
+     * @return 账号校验所需的基础用户信息
+     */
+    @GetMapping("/login-account/{username}")
+    public AjaxResult<UserVO> loginAccount(@PathVariable String username,
+            @RequestHeader(value = SecurityConstants.FROM_SOURCE, required = false) String source) {
+        if (!SecurityConstants.INNER.equals(source)) {
+            return AjaxResult.fail("仅允许内部服务查询认证账号");
+        }
+        long startNanos = System.nanoTime();
+        User user = userService.selectUserByUserName(username);
+        log.info("认证账号加载耗时，username={}，accountMs={}，found={}", username,
+                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos), user != null);
+        if (user == null) {
+            return AjaxResult.fail("用户名或密码错误");
+        }
+        return AjaxResult.ok(userConvert.toVo(user));
+    }
+
+    /**
+     * 密码校验成功后，由内部认证流程加载登录用户及其完整权限上下文。
+     *
+     * @param username 用户名
+     * @param source 内部请求来源
      * @return 登录用户及其角色、资源、租户和数据权限
      */
     @GetMapping("/info/{username}")
-    public AjaxResult<LoginUser> info(@PathVariable String username) {
+    public AjaxResult<LoginUser> info(@PathVariable String username,
+            @RequestHeader(value = SecurityConstants.FROM_SOURCE, required = false) String source) {
+        if (!SecurityConstants.INNER.equals(source)) {
+            return AjaxResult.fail("仅允许内部服务加载登录上下文");
+        }
         long totalStartNanos = System.nanoTime();
         User sysUser = userService.selectUserByUserName(username);
         long userQueryMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - totalStartNanos);
@@ -145,6 +176,10 @@ public class UserController extends BaseController {
             log.info("登录用户信息加载耗时，username={}，userQueryMs={}，result=notFound",
                     username, userQueryMillis);
             return AjaxResult.fail("用户名或密码错误");
+        }
+        if (UserStatus.DELETED.getCode().equals(sysUser.getDelFlag())
+                || CommonStatus.DISABLED.getCode().equals(sysUser.getStatus())) {
+            return AjaxResult.fail("账号已停用或删除，请重新登录");
         }
         LoginUser sysUserVo = new LoginUser();
         sysUserVo.setSysUser(userConvert.toVo(sysUser));
