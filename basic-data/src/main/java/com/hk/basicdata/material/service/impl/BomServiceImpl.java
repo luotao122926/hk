@@ -45,9 +45,9 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
      */
     @Override
     public List<BomVO> selectBomList(BomDTO query) {
-        List<BomVO> rows = queryWithDataPermission("selectBomList",
+        List<BomVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectBomList",
                 () -> bomMapper.selectBomList(query));
-        return invoke(rows, true);
+        return invoke(rows, query == null || !query.isSkipDataPermission());
     }
 
     /**

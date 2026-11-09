@@ -1,8 +1,8 @@
-package com.hk.basicdata.api.material.domain.vo;
+package com.hk.basicdata.api.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.basicdata.api.material.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.material.enums.MaterialCategory;
+import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;

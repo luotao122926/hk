@@ -68,7 +68,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
      */
     @Override
     public List<DictType> selectDictTypeList(DictTypeDTO dictType) {
-        return queryWithDataPermission("selectDictTypeList",
+        return queryWithDataPermission(dictType != null && dictType.isSkipDataPermission(), "selectDictTypeList",
                 () -> dictTypeMapper.selectDictTypeList(dictType));
     }
 

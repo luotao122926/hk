@@ -12,6 +12,7 @@ import { defineAsyncComponent } from 'vue';
 import { isRetiredPage, normalizePageIdentifier } from './pageNavigationResources';
 // 工作流页面在系统/业务平台嵌入时也需要加载其公共视觉令牌和布局样式。
 import '../workflow/src/assets/workflow-ui.css';
+const OrderExecutionsPage = defineAsyncComponent(() => import('../mps/src/pages/OrderExecutionsPage.vue'))
 const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'));
 const SalesOrdersPage = defineAsyncComponent(() => import('../basic-data/src/pages/SalesOrdersPage.vue'));
 const DemandsPage = defineAsyncComponent(() => import('../basic-data/src/pages/DemandsPage.vue'));
@@ -90,6 +91,8 @@ const pageComponents = {
     'basic-data/resource-pools/index': ResourcePoolsPage,
     'resources': ResourcesPage,
     'basic-data/resources/index': ResourcesPage,
+    'order-executions': OrderExecutionsPage,
+    'mps/order-executions/index': OrderExecutionsPage,
     'sales-orders': SalesOrdersPage,
     'basic-data/sales-orders/index': SalesOrdersPage,
     'basic-data/ibp/order-information/index': SalesOrdersPage,

@@ -1,9 +1,9 @@
-package com.hk.basicdata.api.material.domain.dto;
+package com.hk.basicdata.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hk.basicdata.api.material.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.material.enums.MaterialCategory;
+import com.hk.basicdata.api.enums.ItemMakeOrBuy;
+import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.annotation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;

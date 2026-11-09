@@ -53,7 +53,7 @@ public class ItemWarehouseServiceImpl extends BaseServiceImpl<ItemWarehouseMappe
      */
     @Override
     public List<ItemWarehouseVO> selectItemWarehouseList(ItemWarehouseDTO query) {
-        return queryWithDataPermission("selectItemWarehouseList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectItemWarehouseList",
                 () -> getBaseMapper().selectItemWarehouseList(query));
     }
 

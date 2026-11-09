@@ -49,9 +49,9 @@ public class ProductGroupSpecificationServiceImpl
     @Override
     public List<ProductGroupSpecificationVO> selectProductGroupSpecificationList(
             ProductGroupSpecificationDTO query) {
-        List<ProductGroupSpecificationVO> rows = queryWithDataPermission("selectProductGroupSpecificationList",
+        List<ProductGroupSpecificationVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectProductGroupSpecificationList",
                 () -> productGroupSpecificationMapper.selectProductGroupSpecificationList(query));
-        return invoke(rows, true);
+        return invoke(rows, query == null || !query.isSkipDataPermission());
     }
 
     /**

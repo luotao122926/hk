@@ -14,12 +14,13 @@ import com.hk.basicdata.customer.mapper.CustomerMapper;
 import com.hk.basicdata.demand.mapper.SalesOrderMapper;
 import com.hk.basicdata.demand.service.ISalesOrderService;
 import jakarta.annotation.Resource;
-import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.List;
+import com.hk.basicdata.api.domain.dto.SalesOrderQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.SalesOrderApiVO;
 import java.util.UUID;
 
 /**
@@ -46,7 +47,7 @@ public class SalesOrderServiceImpl extends BaseServiceImpl<SalesOrderMapper, Sal
      */
     @Override
     public List<SalesOrderVO> selectSalesOrderList(SalesOrderDTO query) {
-        return queryWithDataPermission("selectSalesOrderList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectSalesOrderList",
                 () -> getBaseMapper().selectSalesOrderList(query));
     }
 

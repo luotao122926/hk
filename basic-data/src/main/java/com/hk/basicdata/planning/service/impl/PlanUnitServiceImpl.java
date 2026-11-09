@@ -72,7 +72,7 @@ public class PlanUnitServiceImpl extends BaseServiceImpl<PlanUnitMapper, PlanUni
      */
     @Override
     public List<PlanUnitVO> selectPlanUnitList(PlanUnitDTO query) {
-        return queryWithDataPermission("selectPlanUnitList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectPlanUnitList",
                 () -> getBaseMapper().selectPlanUnitList(query));
     }
 

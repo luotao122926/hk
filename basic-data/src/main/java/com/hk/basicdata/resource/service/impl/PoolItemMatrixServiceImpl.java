@@ -47,7 +47,7 @@ public class PoolItemMatrixServiceImpl extends BaseServiceImpl<PoolItemMatrixMap
      */
     @Override
     public List<PoolItemMatrixVO> selectPoolItemMatrixList(PoolItemMatrixDTO query) {
-        return queryWithDataPermission("selectPoolItemMatrixList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectPoolItemMatrixList",
                 () -> getBaseMapper().selectPoolItemMatrixList(query));
     }
 

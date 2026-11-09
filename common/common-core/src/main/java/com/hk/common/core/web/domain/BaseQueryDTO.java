@@ -1,9 +1,13 @@
 package com.hk.common.core.web.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 数据库实体公共查询条件，审计时间仅使用起止范围过滤。
@@ -11,12 +15,26 @@ import java.util.Date;
  * @author hk
  * @date 2026-11-02 11:00:00
  */
+@Getter
+@Setter
 public class BaseQueryDTO extends BaseDTO {
 
     /**
      * 主键。
      */
     private Long id;
+
+    /**
+     * 主键列表。
+     */
+    private List<Long> ids;
+
+    /**
+     * 是否跳过当前服务查询的数据权限，默认否，仅供后端可信业务流程设置。
+     * 不接收外部 JSON 参数；请求参数绑定入口也应禁止绑定此字段。
+     */
+    @JsonIgnore
+    private boolean skipDataPermission = false;
 
     /**
      * 创建人。
@@ -55,131 +73,5 @@ public class BaseQueryDTO extends BaseDTO {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTimeEnd;
-
-    /**
-     * 获取主键。
-     *
-     * @return 主键
-     */
-    public Long getId() {
-        return id;
-    }
-
-    /**
-     * 设置主键。
-     *
-     * @param id 主键
-     */
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    /**
-     * 获取创建人。
-     *
-     * @return 创建人
-     */
-    public String getCreateBy() {
-        return createBy;
-    }
-
-    /**
-     * 设置创建人。
-     *
-     * @param createBy 创建人
-     */
-    public void setCreateBy(String createBy) {
-        this.createBy = createBy;
-    }
-
-    /**
-     * 获取创建时间起点。
-     *
-     * @return 创建时间起点
-     */
-    public Date getCreateTimeStart() {
-        return createTimeStart;
-    }
-
-    /**
-     * 设置创建时间起点。
-     *
-     * @param createTimeStart 创建时间起点
-     */
-    public void setCreateTimeStart(Date createTimeStart) {
-        this.createTimeStart = createTimeStart;
-    }
-
-    /**
-     * 获取创建时间终点。
-     *
-     * @return 创建时间终点
-     */
-    public Date getCreateTimeEnd() {
-        return createTimeEnd;
-    }
-
-    /**
-     * 设置创建时间终点。
-     *
-     * @param createTimeEnd 创建时间终点
-     */
-    public void setCreateTimeEnd(Date createTimeEnd) {
-        this.createTimeEnd = createTimeEnd;
-    }
-
-    /**
-     * 获取更新人。
-     *
-     * @return 更新人
-     */
-    public String getUpdateBy() {
-        return updateBy;
-    }
-
-    /**
-     * 设置更新人。
-     *
-     * @param updateBy 更新人
-     */
-    public void setUpdateBy(String updateBy) {
-        this.updateBy = updateBy;
-    }
-
-    /**
-     * 获取更新时间起点。
-     *
-     * @return 更新时间起点
-     */
-    public Date getUpdateTimeStart() {
-        return updateTimeStart;
-    }
-
-    /**
-     * 设置更新时间起点。
-     *
-     * @param updateTimeStart 更新时间起点
-     */
-    public void setUpdateTimeStart(Date updateTimeStart) {
-        this.updateTimeStart = updateTimeStart;
-    }
-
-    /**
-     * 获取更新时间终点。
-     *
-     * @return 更新时间终点
-     */
-    public Date getUpdateTimeEnd() {
-        return updateTimeEnd;
-    }
-
-    /**
-     * 设置更新时间终点。
-     *
-     * @param updateTimeEnd 更新时间终点
-     */
-    public void setUpdateTimeEnd(Date updateTimeEnd) {
-        this.updateTimeEnd = updateTimeEnd;
-    }
 
 }

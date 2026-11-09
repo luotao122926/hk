@@ -32,7 +32,7 @@ public class ToolServiceImpl extends BaseServiceImpl<ToolMapper, Tool, ToolVO> i
      */
     @Override
     public List<ToolVO> selectToolList(ToolDTO query) {
-        return queryWithDataPermission("selectToolList", () -> toolMapper.selectToolList(query));
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectToolList", () -> toolMapper.selectToolList(query));
     }
 
     /**

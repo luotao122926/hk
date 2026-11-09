@@ -47,7 +47,7 @@ public class DeptServiceImpl extends BaseServiceImpl<DeptMapper, Dept, DeptVO> i
      */
     @Override
     public List<Dept> selectDeptList(DeptDTO dept) {
-        return queryWithDataPermission("selectDeptList",
+        return queryWithDataPermission(dept != null && dept.isSkipDataPermission(), "selectDeptList",
                 () -> deptMapper.selectDeptList(dept));
     }
 

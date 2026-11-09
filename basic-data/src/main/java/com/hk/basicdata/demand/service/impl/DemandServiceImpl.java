@@ -41,7 +41,7 @@ public class DemandServiceImpl extends BaseServiceImpl<DemandMapper, Demand, Dem
      */
     @Override
     public List<DemandVO> selectDemandList(DemandDTO query) {
-        return queryWithDataPermission("selectDemandList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectDemandList",
                 () -> getBaseMapper().selectDemandList(query));
     }
 

@@ -40,7 +40,7 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      */
     @Override
     public List<CustomerVO> selectCustomerList(CustomerDTO query) {
-        return queryWithDataPermission("selectCustomerList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectCustomerList",
                 () -> getBaseMapper().selectCustomerList(query));
     }
 

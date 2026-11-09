@@ -47,9 +47,9 @@ public class ItemSubstituteServiceImpl extends BaseServiceImpl<ItemSubstituteMap
      */
     @Override
     public List<ItemSubstituteVO> selectItemSubstituteList(ItemSubstituteDTO query) {
-        List<ItemSubstituteVO> rows = queryWithDataPermission("selectItemSubstituteList",
+        List<ItemSubstituteVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectItemSubstituteList",
                 () -> itemSubstituteMapper.selectItemSubstituteList(query));
-        return invoke(rows, true);
+        return invoke(rows, query == null || !query.isSkipDataPermission());
     }
 
     /**

@@ -249,6 +249,12 @@
             </dependency>
             <dependency>
                 <groupId>com.hk</groupId>
+                <artifactId>api-mps</artifactId>
+                <version>${hk.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.hk</groupId>
                 <artifactId>api-workflow</artifactId>
                 <version>${hk.version}</version>
             </dependency>

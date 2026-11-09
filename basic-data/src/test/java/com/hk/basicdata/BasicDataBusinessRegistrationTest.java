@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.hk.common.core.common.service.CommonServiceImpl;
-import com.hk.basicdata.api.material.domain.dto.ItemDTO;
+import com.hk.basicdata.api.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.Item;
 import com.hk.basicdata.material.service.IItemService;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
@@ -93,7 +93,7 @@ class BasicDataBusinessRegistrationTest {
         assertNotNull(dtoClass);
         assertNotNull(voClass);
         assertEquals("com.hk.basicdata.material.domain.dto.ItemDTO", dtoClass.getName());
-        assertEquals("com.hk.basicdata.api.material.domain.vo.ItemVO", voClass.getName());
+        assertEquals("com.hk.basicdata.api.domain.vo.ItemVO", voClass.getName());
         assertEquals(IItemService.class, ReflectionTestUtils.getField(metadata, "serviceClass"));
     }
 }

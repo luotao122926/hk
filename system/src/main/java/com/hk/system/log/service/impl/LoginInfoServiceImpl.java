@@ -36,7 +36,7 @@ public class LoginInfoServiceImpl extends BaseServiceImpl<LoginInfoMapper, Login
      */
     @Override
     public List<LoginInfoVO> selectLoginInfoList(LoginInfoDTO query) {
-        return queryWithDataPermission("selectLoginInfoList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectLoginInfoList",
                 () -> loginInfoMapper.selectLoginInfoList(query));
     }
 

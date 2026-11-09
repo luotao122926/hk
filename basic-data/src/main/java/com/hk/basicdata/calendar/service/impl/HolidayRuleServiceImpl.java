@@ -46,7 +46,7 @@ public class HolidayRuleServiceImpl extends BaseServiceImpl<HolidayRuleMapper, H
      */
     @Override
     public List<HolidayRuleVO> selectHolidayRuleList(HolidayRuleDTO query) {
-        return queryWithDataPermission("selectHolidayRuleList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectHolidayRuleList",
                 () -> getBaseMapper().selectHolidayRuleList(query));
     }
 

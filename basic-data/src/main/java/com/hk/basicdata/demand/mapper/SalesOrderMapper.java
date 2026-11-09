@@ -6,6 +6,8 @@ import com.hk.basicdata.demand.domain.dto.SalesOrderDTO;
 import com.hk.basicdata.demand.domain.vo.SalesOrderVO;
 
 import java.util.List;
+import com.hk.basicdata.api.domain.dto.SalesOrderQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.SalesOrderApiVO;
 
 /**
  * 客户订单行持久化接口。

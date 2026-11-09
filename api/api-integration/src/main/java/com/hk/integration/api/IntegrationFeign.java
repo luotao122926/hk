@@ -11,5 +11,5 @@ import org.springframework.cloud.openfeign.FeignClient;
  * @date 2026-08-18 10:00:00
  */
 @FeignClient(contextId = "remoteIntegrationCommonService", value = ServiceNameConstants.INTEGRATION_SERVICE)
-public interface RemoteIntegrationCommonService extends CommonServiceApi {
+public interface IntegrationFeign extends CommonServiceApi {
 }

@@ -23,6 +23,26 @@ public interface ExportStrategy<T> extends ExcelStrategy {
     Class<T> getEntityClass();
 
     /**
+     * 获取导出查询参数类型，业务可使用独立查询 DTO 承载日期范围。
+     *
+     * @return 查询类型，默认沿用 Excel 模型以兼容既有策略
+     */
+    default Class<?> getQueryClass() {
+        return getEntityClass();
+    }
+
+    /**
+     * 按独立查询对象读取导出模型，默认适配既有 Excel 查询契约。
+     *
+     * @param query 已按查询类型绑定的参数
+     * @return 待导出的 Excel 模型集合
+     * @throws ClassCastException 查询类型与策略声明不一致时抛出
+     */
+    default List<T> selectExportDataByQuery(Object query) {
+        return selectExportData(getEntityClass().cast(query));
+    }
+
+    /**
      * 查询并返回待导出的Excel模型。
      *
      * @param query Excel模型查询条件

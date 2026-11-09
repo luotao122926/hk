@@ -73,7 +73,7 @@ public class ConfigServiceImpl extends BaseServiceImpl<ConfigMapper, Config, Con
      */
     @Override
     public List<Config> selectConfigList(ConfigDTO config) {
-        return queryWithDataPermission("selectConfigList",
+        return queryWithDataPermission(config != null && config.isSkipDataPermission(), "selectConfigList",
                 () -> configMapper.selectConfigList(config));
     }
 

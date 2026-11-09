@@ -176,7 +176,7 @@
         </include>
     </sql>
 
-    <select id="selectSalesOrderList" resultMap="SalesOrderVOResult">
+    <select id="selectSalesOrderList" resultMap="SalesOrderVOResult" parameterType="com.hk.basicdata.demand.domain.dto.SalesOrderDTO">
         select
         <include refid="salesOrderColumns"/>
         from `Sales_order`
@@ -184,12 +184,23 @@
             <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
                 <property name="alias" value=""/>
             </include>
-
             <if test="orderCode != null and orderCode != ''">
                 and order_code = #{orderCode}
             </if>
+            <if test="orderCodeList != null and orderCodeList.size() > 0">
+                and order_code in
+                <foreach collection="orderCodeList" item="orderCode" open="(" close=")" separator=",">
+                    #{orderCode}
+                </foreach>
+            </if>
             <if test="orderLineNo != null and orderLineNo != ''">
                 and order_line_no = #{orderLineNo}
+            </if>
+            <if test="orderLineNoList != null and orderLineNoList.size() > 0">
+                and order_line_no in
+                <foreach collection="orderLineNoList" item="orderLineNo" open="(" close=")" separator=",">
+                    #{orderLineNo}
+                </foreach>
             </if>
             <if test="customerId != null">
                 and customer_id = #{customerId}
@@ -252,4 +263,21 @@
         <foreach collection="list" item="item">, #{item.id}</foreach>
         )
     </update>
+    <select id="selectExecutionReferences" resultType="com.hk.basicdata.api.domain.vo.SalesOrderApiVO">
+        SELECT s.id, s.order_code, s.order_line_no, s.plan_unit_id AS requested_plan_unit_id,
+               p.id AS plan_unit_id, p.item_code, p.item_name, p.plan_location_code, p.plan_location_name
+        FROM Sales_order s
+        LEFT JOIN plan_unit p ON p.id = s.plan_unit_id AND CAST(p.id AS CHAR) = CAST(s.plan_unit_id AS CHAR)
+        <where>
+            <choose>
+                <when test="ids != null and ids.size() > 0">
+                    s.id IN <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+                </when>
+                <when test="orderCodes != null and orderCodes.size() > 0">
+                    s.order_code IN <foreach collection="orderCodes" item="code" open="(" close=")" separator=",">#{code}</foreach>
+                </when>
+                <otherwise>1 = 0</otherwise>
+            </choose>
+        </where>
+    </select>
 </mapper>

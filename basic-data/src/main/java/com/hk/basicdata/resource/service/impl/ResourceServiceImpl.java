@@ -47,7 +47,7 @@ public class ResourceServiceImpl extends BaseServiceImpl<ResourceMapper, Resourc
      */
     @Override
     public List<ResourceVO> selectResourceList(ResourceDTO query) {
-        return queryWithDataPermission("selectResourceList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectResourceList",
                 () -> getBaseMapper().selectResourceList(query));
     }
 

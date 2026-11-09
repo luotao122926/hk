@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import com.hk.basicdata.api.domain.dto.SalesOrderQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.SalesOrderApiVO;
 
 /**
  * 客户订单行管理接口。
@@ -41,6 +43,18 @@ public class SalesOrderController extends BaseController {
         startPage();
         List<SalesOrderVO> rows = salesOrderService.selectSalesOrderList(query);
         return getDataTable(rows, rows);
+    }
+
+    /**
+     * 分页查询客户订单行。
+     *
+     * @param query 查询条件
+     * @return 分页结果
+     */
+    @PostMapping("/selectSalesOrderList")
+    public AjaxResult<List<SalesOrderVO>> selectSalesOrderList(@RequestBody SalesOrderDTO query) {
+        List<SalesOrderVO> rows = salesOrderService.selectSalesOrderList(query);
+        return success(rows);
     }
 
     /**
@@ -108,4 +122,17 @@ public class SalesOrderController extends BaseController {
         return toAjax(salesOrderService.removeBatchByIds(Arrays.asList(ids)));
     }
 
+    /**
+     * 按页提供订单行选择项，标签展示订单编码及行号。
+     *
+     * @param pageNum 页码
+     * @return 订单行选择项，值为字符串技术主键
+     */
+    @GetMapping("/lineOptions")
+    public AjaxResult<LabelValuePage<String>> lineOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<SalesOrderVO> rows = salesOrderService.selectSalesOrderList(new SalesOrderDTO());
+        return success(getLabelValuePage(rows, currentPage,
+                row -> new LabelValue<>(row.getOrderCode() + " / " + row.getOrderLineNo(), row.getId().toString())));
+    }
 }

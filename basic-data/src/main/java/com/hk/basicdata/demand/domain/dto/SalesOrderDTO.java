@@ -10,6 +10,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 客户订单行请求及查询对象。
@@ -28,11 +29,21 @@ public class SalesOrderDTO extends BaseQueryDTO {
     private String orderCode;
 
     /**
+     * 订单编码列表。
+     */
+    private List<String> orderCodeList;
+
+    /**
      * 订单行号，同一订单编码内唯一。
      */
     @NotBlank(message = "订单行号不能为空")
     @Size(max = 20, message = "订单行号不能超过20个字符")
     private String orderLineNo;
+
+    /**
+     * 订单行号列表。
+     */
+    private List<String> orderLineNoList;
 
     /**
      * 客户标识。

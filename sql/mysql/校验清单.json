@@ -1,6 +1,6 @@
 {
   "organized_at": "2026-10-30",
-  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收",
+  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围",
   "ddl_hash_format": "移除 SQL 注释并保留语句内格式、使用 LF，以分号和换行结尾的 CREATE TABLE 语句的 SHA-256",
   "scope": [
     "hk",
@@ -29,7 +29,7 @@
       ]
     },
     "hk-basic": {
-      "tables": 33,
+      "tables": 34,
       "categories": [
         "01_基础主数据",
         "02_需求管理",
@@ -66,7 +66,7 @@
     },
     {
       "path": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
-      "sha256": "2dbf3c5a69e3ae526b3a7391822b8f6a767ec51298da79a3aef7e329c1bb6beb"
+      "sha256": "85c55e6502f6c39f8348c9f9b2289e7bad1269d162bbae0829cacaff64e7cecd"
     },
     {
       "path": "sql/mysql/hk-basic/02_需求管理/DML.sql",
@@ -102,7 +102,7 @@
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DML.sql",
-      "sha256": "bb90eef51de71970f09bf2097e0e86c9fd5ac66d30dce7ee7342cb7f6ad53a3b"
+      "sha256": "9aba6c6c7d1ebe6081d394f14f0d78f856bfc5f4922a6d5b9b637191efe40a36"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
@@ -407,6 +407,19 @@
       "ddl_sha256": "c2ee3ac32f13dc31706eccfa0f699a2936b5f5312d1acb07a4426a7c354d8e89",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "order_execution",
+      "category": "02_需求管理",
+      "comment": "订单行执行当前态；20261109收编，待评审",
+      "columns": 20,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "9a3e35f8b3359c5d282d0ec6e8f169f09b78f0a97f528504d6d51a4067ecb693",
+      "ddl_file": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/02_需求管理/DML.sql"
     },
     {
       "database": "hk-basic",

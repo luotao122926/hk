@@ -25705,3 +25705,123 @@ WHERE NOT EXISTS (
     WHERE existing.role_id = r.role_id AND existing.system_id = r.system_id
       AND existing.menu_id = r.menu_id AND existing.page_id = r.page_id AND existing.column_id = n.id
 );
+
+
+-- 2026-11-09：订单行执行关联字段更名，保留原列资源ID及既有角色列授权。
+UPDATE sys_column c
+JOIN sys_page p ON p.id = c.page_id
+SET c.column_code = 'orderLineId', c.update_by = 'system', c.update_time = NOW()
+WHERE p.component = 'mps/order-executions/index'
+  AND c.column_code = 'customerOrderLineId';
+
+-- 2026-11-09：订单行执行页面、按钮、列及MPS菜单关系；不自动授予角色。
+USE `hk`;
+START TRANSACTION;
+INSERT INTO sys_page (parent_id,page_name,order_num,path,component,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,remark)
+SELECT 0,'订单行执行',30,'order-executions','mps/order-executions/index','OrderExecutions',1,0,'0','0','mps:orderExecution:list','list','system',NOW(),'订单行执行当前态管理'
+WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component='mps/order-executions/index' OR path='order-executions');
+SET @order_execution_page_id = (SELECT MIN(id) FROM sys_page WHERE component='mps/order-executions/index' OR path='order-executions');
+UPDATE sys_page SET page_name='订单行执行',path='order-executions',component='mps/order-executions/index',route_name='OrderExecutions',update_by='system',update_time=NOW()
+WHERE id=@order_execution_page_id;
+INSERT INTO sys_btn (page_id,page_name,btn_name,order_num,status,create_by,create_time)
+SELECT @order_execution_page_id,'订单行执行',b.btn_name,b.order_num,'0','system',NOW()
+FROM (
+SELECT '查询' AS btn_name,1 AS order_num
+UNION ALL
+SELECT '重置' AS btn_name,2 AS order_num
+UNION ALL
+SELECT '新增' AS btn_name,3 AS order_num
+UNION ALL
+SELECT '编辑' AS btn_name,4 AS order_num
+UNION ALL
+SELECT '删除' AS btn_name,5 AS order_num
+UNION ALL
+SELECT '导入' AS btn_name,6 AS order_num
+UNION ALL
+SELECT '导出当前' AS btn_name,7 AS order_num
+UNION ALL
+SELECT '导出全部' AS btn_name,8 AS order_num
+UNION ALL
+SELECT '导出模板' AS btn_name,9 AS order_num
+) b WHERE @order_execution_page_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM sys_btn x WHERE x.page_id=@order_execution_page_id AND x.btn_name=b.btn_name);
+INSERT INTO sys_column (page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
+SELECT @order_execution_page_id,'订单行执行',0,c.column_code,c.column_name,c.data_type,c.data_source,c.order_num,'0','system',NOW()
+FROM (
+SELECT 'orderLineId' AS column_code,'客户订单行' AS column_name,'API' AS data_type,'/basic-data/salesOrder/lineOptions' AS data_source,1 AS order_num
+UNION ALL
+SELECT 'orderCode' AS column_code,'订单编码' AS column_name,'STRING' AS data_type,NULL AS data_source,2 AS order_num
+UNION ALL
+SELECT 'orderLineNo' AS column_code,'订单行号' AS column_name,'STRING' AS data_type,NULL AS data_source,3 AS order_num
+UNION ALL
+SELECT 'status' AS column_code,'执行状态' AS column_name,'ENUM' AS data_type,'OrderExecutionStatus' AS data_source,4 AS order_num
+UNION ALL
+SELECT 'expectedFinishDate' AS column_code,'预计完工日期' AS column_name,'DATE' AS data_type,NULL AS data_source,5 AS order_num
+UNION ALL
+SELECT 'actualCompletedQty' AS column_code,'实际完成数量' AS column_name,'NUMBER' AS data_type,NULL AS data_source,6 AS order_num
+UNION ALL
+SELECT 'actualStartDate' AS column_code,'实际开工日期' AS column_name,'DATE' AS data_type,NULL AS data_source,8 AS order_num
+UNION ALL
+SELECT 'actualFinishDate' AS column_code,'实际完工日期' AS column_name,'DATE' AS data_type,NULL AS data_source,9 AS order_num
+UNION ALL
+SELECT 'dataSource' AS column_code,'数据来源' AS column_name,'ENUM' AS data_type,'OrderExecutionDataSource' AS data_source,11 AS order_num
+UNION ALL
+SELECT 'itemCode' AS column_code,'物料编码' AS column_name,'STRING' AS data_type,NULL AS data_source,12 AS order_num
+UNION ALL
+SELECT 'itemName' AS column_code,'物料名称' AS column_name,'STRING' AS data_type,NULL AS data_source,13 AS order_num
+UNION ALL
+SELECT 'planLocationCode' AS column_code,'计划地点编码' AS column_name,'STRING' AS data_type,NULL AS data_source,14 AS order_num
+UNION ALL
+SELECT 'planLocationName' AS column_code,'计划地点名称' AS column_name,'STRING' AS data_type,NULL AS data_source,15 AS order_num
+UNION ALL
+SELECT 'createBy' AS column_code,'创建人' AS column_name,'STRING' AS data_type,NULL AS data_source,16 AS order_num
+UNION ALL
+SELECT 'createTime' AS column_code,'创建时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,17 AS order_num
+UNION ALL
+SELECT 'updateBy' AS column_code,'更新人' AS column_name,'STRING' AS data_type,NULL AS data_source,18 AS order_num
+UNION ALL
+SELECT 'updateTime' AS column_code,'更新时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,19 AS order_num
+UNION ALL
+SELECT 'remark' AS column_code,'备注' AS column_name,'STRING' AS data_type,NULL AS data_source,20 AS order_num
+) c WHERE @order_execution_page_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM sys_column x WHERE x.page_id=@order_execution_page_id AND x.column_code=c.column_code);
+INSERT INTO sys_system_menu (system_id,menu_id)
+SELECT s.id,m.id FROM sys_system s CROSS JOIN sys_menu m
+WHERE s.system_code='MPS' AND m.path='ibp-demand-data'
+AND NOT EXISTS (SELECT 1 FROM sys_system_menu sm WHERE sm.system_id=s.id AND sm.menu_id=m.id);
+INSERT INTO sys_menu_page (menu_id,page_id)
+SELECT m.id,@order_execution_page_id FROM sys_menu m
+WHERE m.path='ibp-demand-data' AND @order_execution_page_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM sys_menu_page mp WHERE mp.menu_id=m.id AND mp.page_id=@order_execution_page_id);
+COMMIT;
+
+-- 2026-11-09：订单行执行沿用默认更新时间，将原状态日期列授权合并至更新时间。
+START TRANSACTION;
+INSERT INTO sys_role_column (role_id, system_id, menu_id, page_id, column_id)
+SELECT r.role_id, r.system_id, r.menu_id, r.page_id, n.id
+FROM sys_role_column r
+JOIN sys_column c ON c.id = r.column_id AND c.column_code = 'statusUpdateTime'
+JOIN sys_page p ON p.id = c.page_id AND p.component = 'mps/order-executions/index'
+JOIN sys_column n ON n.page_id = p.id AND n.column_code = 'updateTime'
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_role_column existing
+    WHERE existing.role_id = r.role_id AND existing.system_id = r.system_id
+      AND existing.menu_id = r.menu_id AND existing.page_id = r.page_id AND existing.column_id = n.id
+);
+DELETE r FROM sys_role_column r
+JOIN sys_column c ON c.id = r.column_id
+JOIN sys_page p ON p.id = c.page_id
+WHERE p.component = 'mps/order-executions/index' AND c.column_code = 'statusUpdateTime';
+DELETE c FROM sys_column c JOIN sys_page p ON p.id = c.page_id
+WHERE p.component = 'mps/order-executions/index' AND c.column_code = 'statusUpdateTime';
+COMMIT;
+
+-- 2026-11-09：删除订单行执行当前工序字段及对应列授权。
+START TRANSACTION;
+DELETE r FROM sys_role_column r
+JOIN sys_column c ON c.id = r.column_id
+JOIN sys_page p ON p.id = c.page_id
+WHERE p.component = 'mps/order-executions/index' AND c.column_code = 'currentStage';
+DELETE c FROM sys_column c JOIN sys_page p ON p.id = c.page_id
+WHERE p.component = 'mps/order-executions/index' AND c.column_code = 'currentStage';
+COMMIT;

@@ -128,7 +128,7 @@ public class MessageServiceImpl extends BaseServiceImpl<MessageTemplateMapper, M
             commonQuery.setChannel(query.getChannel());
             commonQuery.setStatus(query.getStatus());
         }
-        return queryWithDataPermission(MessageOutboxMapper.class, "selectList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), MessageOutboxMapper.class, "selectList",
                 () -> outboxService.list(commonQuery));
     }
 

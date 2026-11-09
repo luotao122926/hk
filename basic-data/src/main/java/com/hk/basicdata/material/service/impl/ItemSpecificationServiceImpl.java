@@ -47,9 +47,9 @@ public class ItemSpecificationServiceImpl extends BaseServiceImpl<ItemSpecificat
      */
     @Override
     public List<ItemSpecificationVO> selectItemSpecificationList(ItemSpecificationDTO query) {
-        List<ItemSpecificationVO> rows = queryWithDataPermission("selectItemSpecificationList",
+        List<ItemSpecificationVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectItemSpecificationList",
                 () -> itemSpecificationMapper.selectItemSpecificationList(query));
-        return invoke(rows, true);
+        return invoke(rows, query == null || !query.isSkipDataPermission());
     }
 
     /**

@@ -48,7 +48,7 @@ public class InventoryBalanceServiceImpl extends BaseServiceImpl<InventoryBalanc
      */
     @Override
     public List<InventoryBalanceVO> selectInventoryBalanceList(InventoryBalanceDTO query) {
-        return queryWithDataPermission("selectInventoryBalanceList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectInventoryBalanceList",
                 () -> getBaseMapper().selectInventoryBalanceList(query));
     }
 

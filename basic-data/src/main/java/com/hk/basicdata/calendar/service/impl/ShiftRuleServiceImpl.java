@@ -43,7 +43,7 @@ public class ShiftRuleServiceImpl extends BaseServiceImpl<ShiftRuleMapper, Shift
      */
     @Override
     public List<ShiftRuleVO> selectShiftRuleList(ShiftRuleDTO query) {
-        return queryWithDataPermission("selectShiftRuleList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectShiftRuleList",
                 () -> getBaseMapper().selectShiftRuleList(query));
     }
 

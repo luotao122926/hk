@@ -17,6 +17,7 @@ import com.hk.common.core.model.DataScopePermissionBranch;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.common.core.web.domain.BaseQueryDTO;
 import com.hk.system.api.model.LoginUser;
 import jakarta.validation.Validator;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -57,6 +58,31 @@ import static org.junit.jupiter.api.Assertions.*;
  * @date 2026-10-14 14:30:00
  */
 class DataPermissionSqlInterceptorTest {
+
+    /**
+     * 后端开关只影响当前调用，默认查询仍过滤，跳过时保留分页且异常会清理分页状态。
+     */
+    @Test
+    void skipsOnlyExplicitServerSideQueries() {
+        var query = new BaseQueryDTO();
+        assertFalse(query.isSkipDataPermission());
+        assertEquals(List.of(1L, 3L, 4L), permissionService.queryWithDataPermission(
+                query.isSkipDataPermission(), "all", () -> session.<Long>selectList("all")));
+        query.setSkipDataPermission(true);
+        assertEquals(List.of(1L, 2L, 3L, 4L), permissionService.queryWithDataPermission(
+                query.isSkipDataPermission(), "all", () -> session.<Long>selectList("all")));
+        PageHelper.startPage(1, 2);
+        List<Long> page = permissionService.queryWithDataPermission(true, "all", () -> session.selectList("all"));
+        assertEquals(List.of(1L, 2L), page);
+        assertEquals(4, new PageInfo<>(page).getTotal());
+        assertEquals(List.of(1L, 3L, 4L), permissionService.queryWithDataPermission(
+                false, "all", () -> session.<Long>selectList("all")));
+        PageHelper.startPage(1, 2);
+        assertThrows(IllegalStateException.class, () -> permissionService.queryWithDataPermission(true, "all", () -> {
+            throw new IllegalStateException("业务查询失败");
+        }));
+        assertNull(PageHelper.getLocalPage());
+    }
 
     /**
      * 隔离的内存数据库会话。
@@ -1272,6 +1298,20 @@ class DataPermissionSqlInterceptorTest {
      * @date 2026-10-15 16:00:00
      */
     private class PermissionService extends BaseServiceImpl<QueryMapper, ItemRow, Void> {
+
+        /**
+         * 暴露后端权限开关入口以验证真实查询链。
+         *
+         * @param skipDataPermission 是否跳过当前查询权限
+         * @param method 查询方法名
+         * @param query 查询回调
+         * @param <R> 查询结果类型
+         * @return 查询结果
+         */
+        @Override
+        public <R> R queryWithDataPermission(boolean skipDataPermission, String method, Supplier<R> query) {
+            return super.queryWithDataPermission(skipDataPermission, method, query);
+        }
 
         /**
          * 暴露自动解析当前 Mapper 的基础查询入口。

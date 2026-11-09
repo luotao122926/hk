@@ -1,4 +1,4 @@
-package com.hk.basicdata.api.material.enums;
+package com.hk.basicdata.api.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.fasterxml.jackson.annotation.JsonCreator;

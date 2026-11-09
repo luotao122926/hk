@@ -74,7 +74,7 @@ public class CalculationRuleServiceImpl extends BaseServiceImpl<CalculationRuleM
      */
     @Override
     public List<CalculationRuleVO> selectCalculationRuleList(CalculationRuleDTO rule) {
-        List<CalculationRuleVO> rows = queryWithDataPermission("selectCalculationRuleList",
+        List<CalculationRuleVO> rows = queryWithDataPermission(rule != null && rule.isSkipDataPermission(), "selectCalculationRuleList",
                 () -> calculationRuleMapper.selectCalculationRuleList(rule));
         return invoke(rows, false);
     }

@@ -63,6 +63,59 @@ public abstract class BaseServiceImpl<M extends BatchMapper<T>, T extends BaseEn
     }
 
     /**
+     * 按后端查询开关决定是否执行当前主查询的数据权限过滤。
+     *
+     * @param skipDataPermission 是否跳过权限，默认业务调用应传否
+     * @param queryMethod 当前业务 Mapper 查询方法名
+     * @param query 目标主查询回调
+     * @param <R> 查询结果类型
+     * @return 原查询结果
+     */
+    protected <R> R queryWithDataPermission(boolean skipDataPermission, String queryMethod, Supplier<R> query) {
+        return queryWithDataPermission(skipDataPermission, getMapperClass(), queryMethod, null, null, Map.of(), query);
+    }
+
+    /**
+     * 按后端开关执行指定 Mapper 的主查询。
+     *
+     * @param skipDataPermission 是否跳过权限过滤
+     * @param mapperType 主查询所属 Mapper 类型
+     * @param queryMethod 主查询方法名
+     * @param query 目标主查询回调
+     * @param <R> 查询结果类型
+     * @return 原查询结果
+     */
+    protected <R> R queryWithDataPermission(boolean skipDataPermission, Class<?> mapperType,
+                                            String queryMethod, Supplier<R> query) {
+        return queryWithDataPermission(skipDataPermission, mapperType, queryMethod, null, null, Map.of(), query);
+    }
+
+    /**
+     * 按后端开关执行复杂主查询，跳过权限时仍保留原始业务条件和分页。
+     *
+     * @param skipDataPermission 是否跳过权限过滤
+     * @param mapperType 主查询所属 Mapper 类型
+     * @param queryMethod 主查询方法名
+     * @param mainEntity 显式主表实体，自动识别时为空
+     * @param mainAlias 显式查询层别名，自动识别时为空
+     * @param fieldMappings 后端可信字段映射
+     * @param query 目标主查询回调
+     * @param <R> 查询结果类型
+     * @return 原查询结果
+     */
+    protected <R> R queryWithDataPermission(boolean skipDataPermission, Class<?> mapperType, String queryMethod,
+                                            Class<?> mainEntity, String mainAlias,
+                                            Map<String, String> fieldMappings, Supplier<R> query) {
+        try {
+            return skipDataPermission ? query.get()
+                    : queryWithDataPermission(mapperType, queryMethod, mainEntity, mainAlias, fieldMappings, query);
+        } catch (RuntimeException | Error exception) {
+            PageHelper.clearPage();
+            throw exception;
+        }
+    }
+
+    /**
      * 自动取得当前业务的 Mapper 类型，并使用后端字段映射执行受控查询。
      *
      * @param queryMethod   当前业务 Mapper 的查询方法名

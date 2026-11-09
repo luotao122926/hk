@@ -105,7 +105,7 @@ public class MenuServiceImpl extends BaseServiceImpl<MenuMapper, Menu, MenuVO> i
      */
     @Override
     public List<Menu> selectMenuList(MenuDTO query) {
-        return queryWithDataPermission("selectMenuList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectMenuList",
                 () -> menuMapper.selectMenuList(query));
     }
 

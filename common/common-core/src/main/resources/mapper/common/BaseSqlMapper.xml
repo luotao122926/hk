@@ -28,6 +28,12 @@
             <if test="_baseQuery.id != null">
                 and ${alias}id = #{_baseQuery.id}
             </if>
+            <if test="_baseQuery.ids != null and _baseQuery.ids.size() > 0">
+                and ${alias}id in
+                <foreach collection="_baseQuery.ids" item="baseQueryId" open="(" separator="," close=")">
+                    #{baseQueryId}
+                </foreach>
+            </if>
             <if test="_baseQuery.status != null and _baseQuery.status != ''">
                 and ${alias}status = #{_baseQuery.status}
             </if>

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  * @date 2026-08-18 10:00:00
  */
 @FeignClient(contextId = "algorithmCommonService", value = ServiceNameConstants.ALGORITHM_SERVICE)
-public interface AlgorithmCommonService extends CommonServiceApi {
+public interface AlgorithmFeign extends CommonServiceApi {
 
     /**
      * 通过内部接口提交算法业务输入。

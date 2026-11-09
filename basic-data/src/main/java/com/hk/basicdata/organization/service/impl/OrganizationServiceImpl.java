@@ -40,9 +40,9 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      */
     @Override
     public List<OrganizationVO> selectOrganizationList(OrganizationDTO query) {
-        List<OrganizationVO> rows = queryWithDataPermission("selectOrganizationList",
+        List<OrganizationVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectOrganizationList",
                 () -> organizationMapper.selectOrganizationList(query));
-        return invoke(rows, true);
+        return invoke(rows, query == null || !query.isSkipDataPermission());
     }
 
     /**
@@ -54,7 +54,7 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      */
     @Override
     public List<OrganizationVO> selectOrganizationTree(OrganizationDTO query) {
-        List<OrganizationVO> rows = queryWithDataPermission("selectOrganizationList",
+        List<OrganizationVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectOrganizationList",
                 () -> organizationMapper.selectOrganizationList(query));
         Map<String, OrganizationVO> byCode = new LinkedHashMap<>();
         for (OrganizationVO row : rows) {

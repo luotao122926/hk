@@ -60,7 +60,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
 
     @Override
     public List<Page> selectPageList(PageDTO query) {
-        return queryWithDataPermission("selectPageList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectPageList",
                 () -> pageMapper.selectPageList(query));
     }
 

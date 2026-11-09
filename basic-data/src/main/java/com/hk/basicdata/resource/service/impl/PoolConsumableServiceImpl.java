@@ -52,7 +52,7 @@ public class PoolConsumableServiceImpl extends BaseServiceImpl<PoolConsumableMap
      */
     @Override
     public List<PoolConsumableVO> selectPoolConsumableList(PoolConsumableDTO query) {
-        return queryWithDataPermission("selectPoolConsumableList",
+        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectPoolConsumableList",
                 () -> getBaseMapper().selectPoolConsumableList(query));
     }
 

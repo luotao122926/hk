@@ -48,10 +48,10 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
      */
     @Override
     public List<ItemVO> selectItemList(ItemDTO query) {
-        List<ItemVO> rows = queryWithDataPermission(ItemMapper.class, "selectItemList",
+        List<ItemVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), ItemMapper.class, "selectItemList",
                 Item.class, "i", Map.of("productFamilyName", "pg.product_family_name"),
                 () -> itemMapper.selectItemList(query));
-        return invoke(rows, true);
+        return invoke(rows, query == null || !query.isSkipDataPermission());
     }
 
     /**

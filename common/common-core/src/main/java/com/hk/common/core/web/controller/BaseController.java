@@ -44,6 +44,7 @@ public class BaseController {
      */
     @InitBinder
     public void initBinder(WebDataBinder binder) {
+        binder.setDisallowedFields("skipDataPermission", "*.skipDataPermission");
         binder.registerCustomEditor(Date.class, new PropertyEditorSupport() {
             /**
              * 使用多格式解析保留请求时间，避免日期专用重载截断时分秒。

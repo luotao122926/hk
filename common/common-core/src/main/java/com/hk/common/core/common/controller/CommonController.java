@@ -11,6 +11,8 @@ import com.hk.common.core.excel.importer.strategy.ImportStrategy;
 import com.hk.common.core.model.LabelValue;
 import com.hk.common.core.utils.PageUtils;
 import com.hk.common.core.utils.StringUtils;
+import com.hk.common.core.utils.DateUtils;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.web.domain.AjaxResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,6 +28,8 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Date;
+import java.beans.PropertyEditorSupport;
 
 /**
  * 公共接口，统一承载跨业务模块复用的基础能力。
@@ -139,9 +143,29 @@ public class CommonController {
                        HttpServletRequest request,
                        HttpServletResponse response) throws IOException {
         ExportStrategy<?> strategy = excelStrategyRegistry.requireExportStrategy(businessType);
-        Object query = BeanUtils.instantiateClass(strategy.getEntityClass());
+        Object query = BeanUtils.instantiateClass(strategy.getQueryClass());
         ServletRequestDataBinder binder = new ServletRequestDataBinder(query, "query");
+        binder.setDisallowedFields("skipDataPermission", "*.skipDataPermission");
+        binder.registerCustomEditor(Date.class, new PropertyEditorSupport() {
+
+            /**
+             * 解析公共导出中的单值日期及 DTO 日期范围参数。
+             *
+             * @param text 日期或日期时间文本
+             */
+            @Override
+            public void setAsText(String text) {
+                Date value = DateUtils.parseDate((Object) text);
+                if (text != null && !text.isBlank() && value == null) {
+                    throw new IllegalArgumentException("日期格式不正确");
+                }
+                setValue(value);
+            }
+        });
         binder.bind(request);
+        if (binder.getBindingResult().hasErrors()) {
+            throw new ServiceException("导出查询条件格式不正确");
+        }
         export(response, strategy, query, "CURRENT".equalsIgnoreCase(exportScope));
     }
 
@@ -150,7 +174,7 @@ public class CommonController {
      *
      * @param response    HTTP 响应
      * @param strategy    Excel 导出策略
-     * @param query       Excel模型查询对象
+     * @param query       策略声明的查询对象
      * @param currentPage 是否仅导出当前页
      * @param <T>         Excel模型类型
      */
@@ -160,8 +184,7 @@ public class CommonController {
             if (currentPage) {
                 PageUtils.startPage();
             }
-            T typedQuery = strategy.getEntityClass().cast(query);
-            List<T> data = strategy.selectExportData(typedQuery);
+            List<T> data = strategy.selectExportDataByQuery(query);
             strategy.export(response, data);
         } finally {
             PageUtils.clearPage();
