@@ -3,7 +3,7 @@ package com.hk.workflow.remote;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.system.api.RemoteUserService;
+import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.organization.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.workflow.domain.assignee.OrganizationDirectoryPort;
@@ -19,15 +19,15 @@ import java.util.List;
 @Component
 public class SystemOrganizationDirectoryAdapter implements OrganizationDirectoryPort {
 
-    private final RemoteUserService remoteUserService;
+    private final UserFeign userFeign;
 
     /**
      * 创建系统组织目录适配器。
      *
-     * @param remoteUserService 系统用户远程服务
+     * @param userFeign 系统用户 Feign 契约
      */
-    public SystemOrganizationDirectoryAdapter(RemoteUserService remoteUserService) {
-        this.remoteUserService = remoteUserService;
+    public SystemOrganizationDirectoryAdapter(UserFeign userFeign) {
+        this.userFeign = userFeign;
     }
 
     /**
@@ -41,7 +41,7 @@ public class SystemOrganizationDirectoryAdapter implements OrganizationDirectory
         WorkflowOrganizationQuery request = new WorkflowOrganizationQuery(query.queryType(), query.userIds(),
                 query.roleIds(), query.postIds(), query.departmentId(), query.userId(), query.levels(),
                 query.includeDirectManager());
-        AjaxResult<List<WorkflowOrganizationUserVO>> response = remoteUserService.resolveWorkflowOrganization(
+        AjaxResult<List<WorkflowOrganizationUserVO>> response = userFeign.resolveWorkflowOrganization(
                 request, SecurityConstants.INNER);
         if (!AjaxResult.isSuccess(response) || response.getData() == null) {
             throw new ServiceException(response == null ? "系统组织目录不可用" : response.getMsg());

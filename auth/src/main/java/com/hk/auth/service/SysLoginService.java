@@ -12,7 +12,7 @@ import com.hk.common.core.utils.ip.IpUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.redis.service.RedisService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.RemoteUserService;
+import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.api.user.enums.UserStatus;
@@ -35,7 +35,7 @@ import java.util.Objects;
 public class SysLoginService {
 
     @Resource
-    private RemoteUserService remoteUserService;
+    private UserFeign userFeign;
 
     @Resource
     private SysPasswordService passwordService;
@@ -73,7 +73,7 @@ public class SysLoginService {
         }
 
         long userInfoStartNanos = System.nanoTime();
-        AjaxResult<UserVO> userResult = remoteUserService.getLoginAccount(username, SecurityConstants.INNER);
+        AjaxResult<UserVO> userResult = userFeign.getLoginAccount(username, SecurityConstants.INNER);
         long userInfoMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - userInfoStartNanos);
         if (userResult == null || AjaxResult.SUCCESS != userResult.getCode()) {
             if (userResult == null) {
@@ -99,7 +99,7 @@ public class SysLoginService {
         passwordService.validate(user, password, loginIp);
         long passwordMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - passwordStartNanos);
         long contextStartNanos = System.nanoTime();
-        AjaxResult<LoginUser> contextResult = remoteUserService.getUserInfo(username, SecurityConstants.INNER);
+        AjaxResult<LoginUser> contextResult = userFeign.getUserInfo(username, SecurityConstants.INNER);
         if (contextResult == null || AjaxResult.SUCCESS != contextResult.getCode()) {
             throw new ServiceException(contextResult == null ? "登录上下文加载失败，请重试" : contextResult.getMsg());
         }
@@ -148,7 +148,7 @@ public class SysLoginService {
             throw new ServiceException("密码不能为空");
         }
 
-        AjaxResult<UserVO> userResult = remoteUserService.getLoginAccount(username, SecurityConstants.INNER);
+        AjaxResult<UserVO> userResult = userFeign.getLoginAccount(username, SecurityConstants.INNER);
         if (userResult == null || AjaxResult.SUCCESS != userResult.getCode()) {
             throw new ServiceException(userResult == null ? "认证账号查询失败，请重试" : userResult.getMsg());
         }
@@ -180,7 +180,7 @@ public class SysLoginService {
         sysUser.setNickName(username);
         sysUser.setPwdUpdateDate(DateUtils.getNowDate());
         sysUser.setPassword(SecurityUtils.encryptPassword(password));
-        AjaxResult<Boolean> registerResult = remoteUserService.registerUserInfo(sysUser, SecurityConstants.INNER);
+        AjaxResult<Boolean> registerResult = userFeign.registerUserInfo(sysUser, SecurityConstants.INNER);
         if (AjaxResult.FAIL == registerResult.getCode()) {
             throw new ServiceException(registerResult.getMsg());
         }

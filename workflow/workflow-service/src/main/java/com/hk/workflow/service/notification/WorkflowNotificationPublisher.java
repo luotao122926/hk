@@ -6,8 +6,8 @@ import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
 import com.hk.common.message.core.model.MessageTarget;
-import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.RemoteUserService;
+import com.hk.system.api.message.feign.MessageFeign;
+import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.notice.domain.dto.SystemNoticePublishDTO;
 import com.hk.system.api.organization.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
@@ -33,22 +33,22 @@ public class WorkflowNotificationPublisher {
     private static final Logger LOGGER = LoggerFactory.getLogger(WorkflowNotificationPublisher.class);
 
     private final MessagePublisher messagePublisher;
-    private final RemoteMessageService messageService;
-    private final RemoteUserService remoteUserService;
+    private final MessageFeign messageFeign;
+    private final UserFeign userFeign;
 
     /**
      * 创建工作流通知发布服务。
      *
      * @param messagePublisher  公共消息发布器
-     * @param messageService    系统消息内部远程服务
-     * @param remoteUserService 系统用户内部远程服务
+     * @param messageFeign     系统消息 Feign 契约
+     * @param userFeign        系统用户 Feign 契约
      */
     public WorkflowNotificationPublisher(MessagePublisher messagePublisher,
-                                         RemoteMessageService messageService,
-                                         RemoteUserService remoteUserService) {
+                                         MessageFeign messageFeign,
+                                         UserFeign userFeign) {
         this.messagePublisher = messagePublisher;
-        this.messageService = messageService;
-        this.remoteUserService = remoteUserService;
+        this.messageFeign = messageFeign;
+        this.userFeign = userFeign;
     }
 
     /**
@@ -69,7 +69,7 @@ public class WorkflowNotificationPublisher {
                     message.receiverIds(),
                     WorkflowNotificationConstants.DETAIL_URL_PREFIX + message.applicationId());
             try {
-                AjaxResult<Boolean> response = messageService.publish(request);
+                AjaxResult<Boolean> response = messageFeign.publish(request);
                 if (!AjaxResult.isSuccess(response) || !Boolean.TRUE.equals(response.getData())) {
                     throw new IllegalStateException(response == null ? "系统通知服务不可用" : response.getMsg());
                 }
@@ -86,7 +86,7 @@ public class WorkflowNotificationPublisher {
             try {
                 WorkflowOrganizationQuery organizationQuery = new WorkflowOrganizationQuery(
                         WorkflowOrganizationQueryType.USERS.name(), message.receiverIds(), List.of(), List.of(), null, null, null, null);
-                AjaxResult<List<WorkflowOrganizationUserVO>> response = remoteUserService.resolveWorkflowOrganization(
+                AjaxResult<List<WorkflowOrganizationUserVO>> response = userFeign.resolveWorkflowOrganization(
                         organizationQuery, SecurityConstants.INNER);
                 if (!AjaxResult.isSuccess(response) || response.getData() == null) {
                     throw new IllegalStateException(response == null ? "系统组织目录不可用" : response.getMsg());

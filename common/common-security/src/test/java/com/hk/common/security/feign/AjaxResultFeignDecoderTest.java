@@ -2,7 +2,7 @@ package com.hk.common.security.feign;
 
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.api.RemoteUserService;
+import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.user.domain.vo.UserVO;
 import feign.Request;
 import feign.Response;
@@ -34,7 +34,7 @@ class AjaxResultFeignDecoderTest {
     void decodesBasicAccountUsingRemoteUserContract() throws Exception {
         AjaxResultFeignDecoder decoder = new AjaxResultFeignDecoder(JsonMapper.builder().build(),
                 (response, type) -> null);
-        Type returnType = RemoteUserService.class.getMethod("getLoginAccount", String.class, String.class)
+        Type returnType = UserFeign.class.getMethod("getLoginAccount", String.class, String.class)
                 .getGenericReturnType();
         Response response = Response.builder().status(200).reason("OK")
                 .headers(Map.of("Content-Type", List.of("application/json")))

@@ -1,23 +1,23 @@
-package com.hk.system.api;
+package com.hk.system.api.log.feign;
 
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.system.api.log.domain.dto.LoginInfoDTO;
 import com.hk.system.api.log.domain.dto.OperLogDTO;
-import com.hk.system.api.factory.RemoteLogFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 /**
- * 日志服务
+ * 日志远程调用契约。
  *
  * @author hk
+ * @date 2026-11-10 15:00:00
  */
-@FeignClient(contextId = "remoteLogService", value = ServiceNameConstants.SYSTEM_SERVICE, fallbackFactory = RemoteLogFallbackFactory.class)
-public interface RemoteLogService {
+@FeignClient(contextId = "logFeign", value = ServiceNameConstants.SYSTEM_SERVICE, fallbackFactory = LogFeignFallbackFactory.class)
+public interface LogFeign {
     /**
      * 保存系统日志
      *

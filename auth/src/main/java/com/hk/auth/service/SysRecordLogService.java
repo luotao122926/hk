@@ -4,8 +4,8 @@ import com.hk.common.core.constant.Constants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.system.api.RemoteLogService;
-import com.hk.system.api.RemoteUserService;
+import com.hk.system.api.log.feign.LogFeign;
+import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.log.domain.dto.LoginInfoDTO;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import jakarta.annotation.Resource;
@@ -26,10 +26,10 @@ import java.util.Date;
 public class SysRecordLogService {
 
     @Resource
-    private RemoteLogService remoteLogService;
+    private LogFeign logFeign;
 
     @Resource
-    private RemoteUserService remoteUserService;
+    private UserFeign userFeign;
 
     /**
      * 记录登录信息
@@ -51,7 +51,7 @@ public class SysRecordLogService {
             loginInfo.setStatus(Constants.LOGIN_FAIL_STATUS);
         }
         try {
-            AjaxResult<Boolean> result = remoteLogService.saveLoginInfo(loginInfo, SecurityConstants.INNER);
+            AjaxResult<Boolean> result = logFeign.saveLoginInfo(loginInfo, SecurityConstants.INNER);
             if (result == null || AjaxResult.FAIL == result.getCode()) {
                 log.error("异步保存登录日志失败，username={}，status={}，message={}",
                         username, status, result == null ? "远程调用未返回结果" : result.getMsg());
@@ -75,7 +75,7 @@ public class SysRecordLogService {
         sysUser.setLoginIp(loginIp);
         sysUser.setLoginDate(loginDate);
         try {
-            AjaxResult<Boolean> result = remoteUserService.recordUserLogin(sysUser, SecurityConstants.INNER);
+            AjaxResult<Boolean> result = userFeign.recordUserLogin(sysUser, SecurityConstants.INNER);
             if (result == null || AjaxResult.FAIL == result.getCode()) {
                 log.error("异步更新用户最后登录信息失败，userId={}，message={}",
                         userId, result == null ? "远程调用未返回结果" : result.getMsg());

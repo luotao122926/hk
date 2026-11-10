@@ -1,4 +1,4 @@
-package com.hk.system.api;
+package com.hk.system.api.common.feign;
 
 import com.hk.api.common.CommonServiceApi;
 import com.hk.common.core.constant.ServiceNameConstants;
@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.util.List;
 
 /**
- * 系统通用对象查询远程服务。
+ * 系统通用对象查询 Feign 契约。
  *
  * @author hk
  * @date 2026-08-18 10:00:00
  */
-@FeignClient(contextId = "remoteCommonService", value = ServiceNameConstants.SYSTEM_SERVICE)
-public interface RemoteCommonService extends CommonServiceApi {
+@FeignClient(contextId = "commonFeign", value = ServiceNameConstants.SYSTEM_SERVICE)
+public interface CommonFeign extends CommonServiceApi {
 
     /**
      * 查询指定字典类型的启用下拉选项。

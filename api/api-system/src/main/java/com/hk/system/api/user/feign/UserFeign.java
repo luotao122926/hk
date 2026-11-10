@@ -1,4 +1,4 @@
-package com.hk.system.api;
+package com.hk.system.api.user.feign;
 
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.constant.ServiceNameConstants;
@@ -14,13 +14,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 用户服务
+ * 用户远程调用契约。
  *
  * @author hk
  * @date 2026-11-06 10:46:19
  */
-@FeignClient(contextId = "remoteUserService", value = ServiceNameConstants.SYSTEM_SERVICE)
-public interface RemoteUserService {
+@FeignClient(contextId = "userFeign", value = ServiceNameConstants.SYSTEM_SERVICE)
+public interface UserFeign {
 
     /**
      * 按工作流核心规则查询有效审批人。

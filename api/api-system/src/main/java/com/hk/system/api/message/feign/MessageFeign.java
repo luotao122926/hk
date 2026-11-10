@@ -1,4 +1,4 @@
-package com.hk.system.api;
+package com.hk.system.api.message.feign;
 
 import com.hk.common.core.constant.ServiceNameConstants;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * 消息数据远程服务。
+ * 消息数据远程调用契约。
  *
  * @author hk
  * @date 2026-07-29 16:20:00
  */
-@FeignClient(contextId = "remoteMessageService", value = ServiceNameConstants.SYSTEM_SERVICE)
-public interface RemoteMessageService {
+@FeignClient(contextId = "messageFeign", value = ServiceNameConstants.SYSTEM_SERVICE)
+public interface MessageFeign {
     /**
      * 查询启用的消息模板。
      *

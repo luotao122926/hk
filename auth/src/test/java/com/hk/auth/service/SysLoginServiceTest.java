@@ -9,7 +9,7 @@ import com.hk.common.core.model.DataScopePermission;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.security.service.TokenService;
 import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.RemoteUserService;
+import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.api.model.PermissionResource;
 import com.hk.system.api.user.domain.vo.UserVO;
@@ -41,7 +41,7 @@ class SysLoginServiceTest {
     /**
      * 系统用户远程接口。
      */
-    private RemoteUserService users;
+    private UserFeign users;
 
     /**
      * 登录密码校验组件。
@@ -88,13 +88,13 @@ class SysLoginServiceTest {
      */
     @BeforeEach
     void setUp() {
-        users = mock(RemoteUserService.class);
+        users = mock(UserFeign.class);
         passwords = mock(SysPasswordService.class);
         logs = mock(SysRecordLogService.class);
         tokens = mock(TokenService.class);
         captchas = mock(CaptchaService.class);
         service = new SysLoginService();
-        ReflectionTestUtils.setField(service, "remoteUserService", users);
+        ReflectionTestUtils.setField(service, "userFeign", users);
         ReflectionTestUtils.setField(service, "passwordService", passwords);
         ReflectionTestUtils.setField(service, "recordLogService", logs);
         controller = new TokenController();

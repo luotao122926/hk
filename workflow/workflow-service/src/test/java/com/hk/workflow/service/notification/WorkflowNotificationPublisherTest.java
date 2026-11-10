@@ -3,8 +3,8 @@ package com.hk.workflow.service.notification;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
-import com.hk.system.api.RemoteMessageService;
-import com.hk.system.api.RemoteUserService;
+import com.hk.system.api.message.feign.MessageFeign;
+import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.notice.domain.dto.SystemNoticePublishDTO;
 import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.workflow.domain.notification.WorkflowNotificationMessage;
@@ -33,24 +33,24 @@ class WorkflowNotificationPublisherTest {
     @Test
     void shouldPublishImmediatelyWithoutAdditionalTransaction() {
         MessagePublisher messagePublisher = mock(MessagePublisher.class);
-        RemoteMessageService messageService = mock(RemoteMessageService.class);
-        RemoteUserService remoteUserService = mock(RemoteUserService.class);
-        when(messageService.publish(any())).thenReturn(AjaxResult.ok(true));
+        MessageFeign messageFeign = mock(MessageFeign.class);
+        UserFeign userFeign = mock(UserFeign.class);
+        when(messageFeign.publish(any())).thenReturn(AjaxResult.ok(true));
         WorkflowNotificationPublisher publisher = new WorkflowNotificationPublisher(
-                messagePublisher, messageService, remoteUserService);
+                messagePublisher, messageFeign, userFeign);
         WorkflowNotificationMessage message = message();
 
         publisher.publish(message);
 
         ArgumentCaptor<SystemNoticePublishDTO> requestCaptor = ArgumentCaptor.forClass(SystemNoticePublishDTO.class);
-        verify(messageService).publish(requestCaptor.capture());
+        verify(messageFeign).publish(requestCaptor.capture());
         SystemNoticePublishDTO request = requestCaptor.getValue();
         assertEquals("WORKFLOW", request.sourceType());
         assertEquals("20:CC:CC:process:node", request.sourceId());
         assertEquals(List.of("100"), request.receiverIds());
         assertEquals("/hk/workflow/applications/20", request.targetUrl());
         verify(messagePublisher, never()).publish(any());
-        verify(remoteUserService, never()).resolveWorkflowOrganization(any(), any());
+        verify(userFeign, never()).resolveWorkflowOrganization(any(), any());
     }
 
     /**
@@ -59,21 +59,21 @@ class WorkflowNotificationPublisherTest {
     @Test
     void shouldIgnoreMessagePublishingFailure() {
         MessagePublisher messagePublisher = mock(MessagePublisher.class);
-        RemoteMessageService messageService = mock(RemoteMessageService.class);
-        RemoteUserService remoteUserService = mock(RemoteUserService.class);
-        when(messageService.publish(any())).thenReturn(AjaxResult.ok(true));
-        when(remoteUserService.resolveWorkflowOrganization(any(), any())).thenReturn(AjaxResult.ok(List.of(user())));
+        MessageFeign messageFeign = mock(MessageFeign.class);
+        UserFeign userFeign = mock(UserFeign.class);
+        when(messageFeign.publish(any())).thenReturn(AjaxResult.ok(true));
+        when(userFeign.resolveWorkflowOrganization(any(), any())).thenReturn(AjaxResult.ok(List.of(user())));
         doThrow(new IllegalStateException("message unavailable"))
                 .when(messagePublisher).publish(any(MessageCommand.class));
         WorkflowNotificationPublisher publisher = new WorkflowNotificationPublisher(
-                messagePublisher, messageService, remoteUserService);
+                messagePublisher, messageFeign, userFeign);
 
         assertDoesNotThrow(() -> publisher.publish(message(Set.of("MAIL"))));
 
         ArgumentCaptor<MessageCommand> commandCaptor = ArgumentCaptor.forClass(MessageCommand.class);
         verify(messagePublisher).publish(commandCaptor.capture());
         assertEquals(List.of("workflow@example.com"), commandCaptor.getValue().getReceivers());
-        verify(messageService).publish(any(SystemNoticePublishDTO.class));
+        verify(messageFeign).publish(any(SystemNoticePublishDTO.class));
     }
 
     /**
@@ -82,17 +82,17 @@ class WorkflowNotificationPublisherTest {
     @Test
     void shouldPublishExternalMessageWhenSystemNoticeFails() {
         MessagePublisher messagePublisher = mock(MessagePublisher.class);
-        RemoteMessageService messageService = mock(RemoteMessageService.class);
-        RemoteUserService remoteUserService = mock(RemoteUserService.class);
+        MessageFeign messageFeign = mock(MessageFeign.class);
+        UserFeign userFeign = mock(UserFeign.class);
         doThrow(new IllegalStateException("system unavailable"))
-                .when(messageService).publish(any(SystemNoticePublishDTO.class));
-        when(remoteUserService.resolveWorkflowOrganization(any(), any())).thenReturn(AjaxResult.ok(List.of(user())));
+                .when(messageFeign).publish(any(SystemNoticePublishDTO.class));
+        when(userFeign.resolveWorkflowOrganization(any(), any())).thenReturn(AjaxResult.ok(List.of(user())));
         WorkflowNotificationPublisher publisher = new WorkflowNotificationPublisher(
-                messagePublisher, messageService, remoteUserService);
+                messagePublisher, messageFeign, userFeign);
 
         assertDoesNotThrow(() -> publisher.publish(message(Set.of("IN_APP", "SMS"))));
 
-        verify(messageService).publish(any(SystemNoticePublishDTO.class));
+        verify(messageFeign).publish(any(SystemNoticePublishDTO.class));
         ArgumentCaptor<MessageCommand> commandCaptor = ArgumentCaptor.forClass(MessageCommand.class);
         verify(messagePublisher).publish(commandCaptor.capture());
         assertEquals(List.of("13800000000"), commandCaptor.getValue().getReceivers());

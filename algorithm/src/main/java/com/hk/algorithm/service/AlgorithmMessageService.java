@@ -12,7 +12,7 @@ import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
 import com.hk.common.message.core.model.MessageTarget;
-import com.hk.system.api.RemoteMessageService;
+import com.hk.system.api.message.feign.MessageFeign;
 import com.hk.system.api.message.domain.dto.MessageOutboxDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,7 +34,7 @@ public class AlgorithmMessageService {
 
     private final MessagePublisher messagePublisher;
     private final IAlgorithmExecutionConfigService executionConfigService;
-    private final RemoteMessageService remoteMessageService;
+    private final MessageFeign messageFeign;
     private final ObjectMapper objectMapper;
 
     /**
@@ -42,16 +42,16 @@ public class AlgorithmMessageService {
      *
      * @param messagePublisher       消息发布器
      * @param executionConfigService 执行配置服务
-     * @param remoteMessageService   系统消息服务
+     * @param messageFeign           系统消息 Feign 契约
      * @param objectMapper           JSON 数据转换器
      */
     public AlgorithmMessageService(MessagePublisher messagePublisher,
                                    IAlgorithmExecutionConfigService executionConfigService,
-                                   RemoteMessageService remoteMessageService,
+                                   MessageFeign messageFeign,
                                    ObjectMapper objectMapper) {
         this.messagePublisher = messagePublisher;
         this.executionConfigService = executionConfigService;
-        this.remoteMessageService = remoteMessageService;
+        this.messageFeign = messageFeign;
         this.objectMapper = objectMapper;
     }
 
@@ -116,7 +116,7 @@ public class AlgorithmMessageService {
             outbox.setTitle(payload.getTitle());
             outbox.setContent(payload.getMessage());
             outbox.setReceiversJson("[]");
-            AjaxResult<Boolean> result = remoteMessageService.saveOutbox(outbox);
+            AjaxResult<Boolean> result = messageFeign.saveOutbox(outbox);
             if (result == null || AjaxResult.isError(result) || !Boolean.TRUE.equals(result.getData())) {
                 throw new IllegalStateException(result == null ? "System服务未返回结果" : result.getMsg());
             }
