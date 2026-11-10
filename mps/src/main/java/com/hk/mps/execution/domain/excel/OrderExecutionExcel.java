@@ -30,7 +30,7 @@ public class OrderExecutionExcel {
     /**
      * 订单行号。
      */
-    @Excel(name = "订单行号", sort = 2, type = Excel.Type.EXPORT)
+    @Excel(name = "订单行号", sort = 2)
     private String orderLineNo;
 
     /**
@@ -125,21 +125,5 @@ public class OrderExecutionExcel {
      */
     @Excel(name = "更新时间", dateFormat = "yyyy-MM-dd HH:mm:ss", type = Excel.Type.EXPORT)
     private Date updateTime;
-
-    /**
-     * 来源客户订单行标识，导入时必须提供，以文本格式录入技术主键。
-     */
-    @Excel(name = "订单行ID", sort = 0, converter = TextExcelConverter.class)
-    private Long orderLineId;
-
-    /**
-     * 计划单元查询标识。
-     */
-    private Long planUnitId;
-
-    /**
-     * 执行记录查询标识。
-     */
-    private Long id;
 
 }

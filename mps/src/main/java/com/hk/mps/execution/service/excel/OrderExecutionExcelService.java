@@ -116,25 +116,29 @@ public class OrderExecutionExcelService extends AbstractExcelService<OrderExecut
      */
     @Override
     protected void prepareValidation(ImportValidationContext<OrderExecution> context) {
-        Set<Long> orderLineIds = new LinkedHashSet<>();
+        Set<String> orderLineCodeList = new LinkedHashSet<>();
         for (OrderExecution row : context.dataList()) {
-            if (row != null && row.getOrderLineId() != null) {
-                orderLineIds.add(row.getOrderLineId());
+            if (row != null && row.getOrderLineNo() != null) {
+                orderLineCodeList.add(row.getOrderLineNo());
             }
         }
         Map<String, SalesOrderApiVO> sources = context.getCache(ImportValidationContext.SOURCES, SalesOrderApiVO.class);
-        List<SalesOrderApiVO> references = BatchQueryUtils.query(orderLineIds, batch -> {
+        List<SalesOrderApiVO> references = BatchQueryUtils.query(orderLineCodeList, batch -> {
             SalesOrderQueryApiDTO query = new SalesOrderQueryApiDTO();
-            query.setIds(batch);
+            query.setOrderCodeList(batch);
             var response = basicDataService.selectSalesOrderList(query);
             if (response == null || response.getCode() != 200 || response.getData() == null) {
                 throw new ServiceException("加载订单行关联失败，未执行导入");
             }
             return response.getData();
         });
-        references.forEach(row -> sources.put(String.valueOf(row.getId()), row));
+        List<Long> orderLineIdList = new ArrayList<>();
+        for (SalesOrderApiVO source : references) {
+            orderLineIdList.add(source.getId());
+            sources.put(String.valueOf(source.getId()), source);
+        }
         Map<String, OrderExecution> existing = context.getCache(ImportValidationContext.EXISTING, OrderExecution.class);
-        BatchQueryUtils.query(references.stream().map(SalesOrderApiVO::getId).toList(), batch -> {
+        BatchQueryUtils.query(orderLineIdList, batch -> {
             OrderExecutionDTO query = new OrderExecutionDTO();
             query.setOrderLineIds(batch);
             return executionService.selectOrderExecutionList(query);

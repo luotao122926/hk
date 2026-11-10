@@ -33,7 +33,7 @@ public interface IOrderExecutionService extends IService<OrderExecution> {
      * @return 是否成功
      * @throws ServiceException 关联无效、记录越权或字段校验失败时抛出
      */
-    boolean saveOrderExecution(OrderExecutionDTO dto, boolean update);
+    boolean saveOrUpdateOrderExecution(OrderExecutionDTO dto, boolean update);
 
     /**
      * 批量新增执行当前态，批量解析来源并在同一事务中写入。
@@ -42,7 +42,7 @@ public interface IOrderExecutionService extends IService<OrderExecution> {
      * @return 新增记录数
      * @throws ServiceException 集合为空、订单行重复、关联无效或字段校验失败时抛出
      */
-    int insertOrderExecutionBatch(List<OrderExecutionCreateApiDTO> rows);
+    StringBuilder insertOrUpdateOrderExecutionBatch(List<OrderExecutionCreateApiDTO> rows);
 
     /**
      * 删除权限范围内的执行记录。

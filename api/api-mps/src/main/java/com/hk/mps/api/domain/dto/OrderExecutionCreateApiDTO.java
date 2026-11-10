@@ -28,8 +28,7 @@ public class OrderExecutionCreateApiDTO extends BaseDTO {
      * 来源客户订单行的技术主键。
      */
     @NotNull(message = "客户订单行不能为空")
-    @Positive(message = "客户订单行标识必须为正数")
-    private Long orderLineId;
+    private String orderLineCode;
 
     /**
      * 累计实际完成数量，留空时默认零，最多二十位非负整数。

@@ -63,7 +63,7 @@ public class OrderExecutionController extends BaseController {
     @PostMapping("/add")
     @Log(title = "订单行执行", businessType = BusinessType.INSERT)
     public AjaxResult<Integer> add(@Validated @RequestBody OrderExecutionDTO dto) {
-        return toAjax(service.saveOrderExecution(dto, false));
+        return toAjax(service.saveOrUpdateOrderExecution(dto, false));
     }
 
     /**
@@ -74,8 +74,8 @@ public class OrderExecutionController extends BaseController {
      */
     @PostMapping("/addBatch")
     @Log(title = "订单行执行", businessType = BusinessType.INSERT)
-    public AjaxResult<Integer> addBatch(@RequestBody List<OrderExecutionCreateApiDTO> rows) {
-        return success(service.insertOrderExecutionBatch(rows));
+    public AjaxResult<String> addBatch(@RequestBody List<OrderExecutionCreateApiDTO> rows) {
+        return service.insertOrUpdateOrderExecutionBatch(rows).isEmpty() ? success("操作成功") : error("操作失败");
     }
 
     /**
@@ -87,7 +87,7 @@ public class OrderExecutionController extends BaseController {
     @PutMapping("/edit")
     @Log(title = "订单行执行", businessType = BusinessType.UPDATE)
     public AjaxResult<Integer> edit(@Validated @RequestBody OrderExecutionDTO dto) {
-        return toAjax(service.saveOrderExecution(dto, true));
+        return toAjax(service.saveOrUpdateOrderExecution(dto, true));
     }
 
     /**

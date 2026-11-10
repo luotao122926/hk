@@ -6,6 +6,7 @@ import com.hk.basicdata.api.domain.dto.SalesOrderQueryApiDTO;
 import com.hk.basicdata.api.domain.vo.SalesOrderApiVO;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.core.utils.CollectionUtils;
 import com.hk.common.security.utils.SecurityUtils;
 import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.mps.api.domain.dto.OrderExecutionCreateApiDTO;
@@ -21,13 +22,8 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 订单行执行服务，维护业务关联、唯一当前态和执行事实。
@@ -65,7 +61,7 @@ public class OrderExecutionServiceImpl extends BaseServiceImpl<OrderExecutionMap
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean saveOrderExecution(OrderExecutionDTO dto, boolean update) {
+    public boolean saveOrUpdateOrderExecution(OrderExecutionDTO dto, boolean update) {
         OrderExecution original = update ? requireAccessible(dto.getId()) : null;
         OrderExecution entity = convert.toEntity(dto);
         if (!update) {
@@ -103,53 +99,70 @@ public class OrderExecutionServiceImpl extends BaseServiceImpl<OrderExecutionMap
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int insertOrderExecutionBatch(List<OrderExecutionCreateApiDTO> rows) {
+    public StringBuilder insertOrUpdateOrderExecutionBatch(List<OrderExecutionCreateApiDTO> rows) {
+        StringBuilder error = new StringBuilder();
         if (rows == null || rows.isEmpty()) {
-            throw new ServiceException("批量新增数据不能为空");
+            error.append("批量新增数据不能为空");
+            return error;
         }
-        var orderLineIds = new HashSet<Long>();
+        var orderLineCodeList = new HashSet<String>();
         List<OrderExecution> entities = new ArrayList<>(rows.size());
         for (int index = 0; index < rows.size(); index++) {
             OrderExecutionCreateApiDTO row = rows.get(index);
             if (row == null) {
-                throw new ServiceException("第" + (index + 1) + "条执行数据不能为空");
+                error.append("第").append(index + 1).append("条执行数据不能为空；\n");
+                continue;
             }
             var violations = validator.validate(row);
             if (!violations.isEmpty()) {
-                throw new ServiceException("第" + (index + 1) + "条：" + violations.iterator().next().getMessage());
+                error.append("第").append(index + 1).append("条：").append(violations.iterator().next().getMessage()).append("；\n");
             }
-            if (!orderLineIds.add(row.getOrderLineId())) {
-                throw new ServiceException("第" + (index + 1) + "条：批内重复引用同一订单行");
+            if (!orderLineCodeList.add(row.getOrderLineCode())) {
+                error.append("第").append(index + 1).append("条：批内重复引用同一订单行；\n");
+            }
+            if (row.getActualStartDate() != null && row.getActualFinishDate() != null
+                    && row.getActualFinishDate().before(row.getActualStartDate())) {
+                error.append("第").append(index + 1).append("条：实际完工日期不能早于实际开工日期；\n");
             }
             entities.add(convert.fromCreateDTO(row));
         }
-        List<SalesOrderApiVO> sources = BatchQueryUtils.query(orderLineIds, batch -> {
+        if (!error.isEmpty()) {
+            return error;
+        }
+        List<SalesOrderApiVO> sources = BatchQueryUtils.query(orderLineCodeList, batch -> {
             SalesOrderQueryApiDTO query = new SalesOrderQueryApiDTO();
-            query.setIds(batch);
+            query.setOrderCodeList(batch);
             var response = basicDataService.selectSalesOrderList(query);
             if (response == null || response.getCode() != 200 || response.getData() == null) {
                 throw new ServiceException("获取订单行关联失败，请稍后重试");
             }
             return response.getData();
         });
-        Map<Long, SalesOrderApiVO> sourceById = new LinkedHashMap<>();
+        Map<Long, SalesOrderApiVO> sourceMap = new LinkedHashMap<>();
         for (SalesOrderApiVO source : sources) {
-            sourceById.put(source.getId(), source);
+            sourceMap.put(source.getId(), source);
         }
-        var existing = BatchQueryUtils.query(orderLineIds, batch -> baseMapper.selectList(
-                Wrappers.<OrderExecution>lambdaQuery().select(OrderExecution::getOrderLineId)
-                        .in(OrderExecution::getOrderLineId, batch)));
-        if (!existing.isEmpty()) {
-            throw new ServiceException("订单行已有执行记录，请编辑现有记录");
-        }
+        var existingMap = BatchQueryUtils.query(orderLineCodeList, batch -> baseMapper.selectList(
+                Wrappers.<OrderExecution>lambdaQuery().in(OrderExecution::getOrderLineNo, batch)))
+                .stream().collect(Collectors.toMap(OrderExecution::getOrderLineNo, entity -> entity));
+        List<OrderExecution> insertList = new ArrayList<>();
+        List<OrderExecution> updateList = new ArrayList<>();
         for (OrderExecution entity : entities) {
-            prepareExecution(entity, null, sourceById.get(entity.getOrderLineId()));
+            if (existingMap.containsKey(entity.getOrderLineNo())) {
+                updateList.add(entity);
+                prepareExecution(entity, existingMap.get(entity.getOrderLineNo()), sourceMap.get(entity.getOrderLineId()));
+            } else {
+                insertList.add(entity);
+                prepareExecution(entity, null, sourceMap.get(entity.getOrderLineId()));
+            }
         }
-        int inserted = baseMapper.batchInsert(entities);
-        if (inserted != entities.size()) {
-            throw new ServiceException("批量新增数量不一致，已取消本次操作");
+        if (CollectionUtils.isNotEmpty(insertList)) {
+            baseMapper.batchInsert(insertList);
         }
-        return inserted;
+        if (CollectionUtils.isNotEmpty(updateList)) {
+            baseMapper.batchUpdate(updateList);
+        }
+        return error;
     }
 
     /**

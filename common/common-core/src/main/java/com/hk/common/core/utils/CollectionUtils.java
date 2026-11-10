@@ -1,6 +1,7 @@
 package com.hk.common.core.utils;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -16,6 +17,26 @@ public final class CollectionUtils {
      * 禁止实例化工具类。
      */
     private CollectionUtils() {
+    }
+
+    /**
+     * 判断集合是否为空，未提供集合时也视为空。
+     *
+     * @param collection 待判断集合
+     * @return 集合为 null 或不包含元素时返回真
+     */
+    public static boolean isEmpty(Collection<?> collection) {
+        return collection == null || collection.isEmpty();
+    }
+
+    /**
+     * 判断集合是否包含元素。
+     *
+     * @param collection 待判断集合
+     * @return 集合非 null 且包含元素时返回真
+     */
+    public static boolean isNotEmpty(Collection<?> collection) {
+        return !isEmpty(collection);
     }
 
     /**
