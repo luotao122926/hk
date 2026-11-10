@@ -1,5 +1,7 @@
 package com.hk.integration.core;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.integration.auth.IntegrationAuthService;
 import com.hk.integration.domain.IntegrationApiDefinition;
 import com.hk.integration.domain.IntegrationAuthDefinition;
@@ -221,7 +223,7 @@ public class IntegrationExecutor {
             String callerIp,
             LocalDateTime startTime) {
         IntegrationLogRecord record = new IntegrationLogRecord();
-        record.setTraceId(UUID.randomUUID().toString());
+        record.setTraceId(TraceContext.resolve(TraceContext.current()));
         record.setChannelCode(channelCode);
         record.setApiCode(apiCode);
         record.setDirection(IntegrationDirection.INBOUND);
@@ -707,7 +709,7 @@ public class IntegrationExecutor {
             IntegrationOutboundContext context,
             LocalDateTime startTime) {
         IntegrationLogRecord record = new IntegrationLogRecord();
-        record.setTraceId(UUID.randomUUID().toString());
+        record.setTraceId(TraceContext.resolve(TraceContext.current()));
         record.setChannelCode(definition.getChannelCode());
         record.setApiCode(definition.getApiCode());
         record.setDirection(IntegrationDirection.OUTBOUND);
@@ -1047,7 +1049,7 @@ public class IntegrationExecutor {
             IntegrationOutboundRequest request,
             LocalDateTime startTime) {
         IntegrationLogRecord record = new IntegrationLogRecord();
-        record.setTraceId(UUID.randomUUID().toString());
+        record.setTraceId(TraceContext.resolve(TraceContext.current()));
         record.setChannelCode(definition.getChannelCode());
         record.setApiCode(definition.getApiCode());
         record.setDirection(IntegrationDirection.OUTBOUND);

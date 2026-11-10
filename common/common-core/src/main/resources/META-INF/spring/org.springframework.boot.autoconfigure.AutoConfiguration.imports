@@ -4,3 +4,4 @@ com.hk.common.core.config.BaseSqlAutoConfiguration
 com.hk.common.core.config.CommonCoreComponentConfiguration
 com.hk.common.core.excel.importer.config.ImportAutoConfiguration
 com.hk.common.core.threadpool.CommonThreadPoolAutoConfiguration
+com.hk.common.core.trace.TraceAutoConfiguration

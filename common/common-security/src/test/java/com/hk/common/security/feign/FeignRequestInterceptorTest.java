@@ -3,6 +3,7 @@ package com.hk.common.security.feign;
 import com.hk.common.core.constant.RequestHeaderConstants;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.trace.TraceContext;
 import feign.RequestTemplate;
 import feign.Target;
 import org.junit.jupiter.api.AfterEach;
@@ -26,6 +27,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * @date 2026-07-30 16:10:00
  */
 class FeignRequestInterceptorTest {
+
+    /**
+     * 没有请求对象时仍能透传链路编号，并覆盖模板中的旧值。
+     */
+    @Test
+    void forwardsTraceWithoutServletRequest() {
+        String traceId = TraceContext.generate();
+        RequestTemplate template = new RequestTemplate();
+        template.header(RequestHeaderConstants.TRACE_ID_HEADER, "old");
+        try (TraceContext.Scope ignored = TraceContext.open(traceId)) {
+            new FeignRequestInterceptor().apply(template);
+        }
+        assertEquals(List.of(traceId), List.copyOf(template.headers().get(RequestHeaderConstants.TRACE_ID_HEADER)));
+    }
 
     /**
      * 验证无 Servlet 上下文的异步 Feign 请求仍会携带内部来源标识。

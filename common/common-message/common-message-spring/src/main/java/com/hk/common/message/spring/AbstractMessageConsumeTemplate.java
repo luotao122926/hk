@@ -1,5 +1,7 @@
 package com.hk.common.message.spring;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.message.core.enums.MessageConsumeClaim;
 import com.hk.common.message.core.enums.MessageConsumeMode;
 import com.hk.common.message.core.enums.MessageConsumeResult;
@@ -56,61 +58,63 @@ public abstract class AbstractMessageConsumeTemplate implements MessageInboundDi
     @Override
     public final MessageConsumeResult dispatch(MessageEnvelope envelope) {
         validate(envelope);
-        if (resolveConsumeMode(envelope) == MessageConsumeMode.BROADCAST) {
-            return dispatchBroadcast(envelope);
-        }
-        if (!envelope.isConsumeRequired()) {
-            markNotRequired(envelope);
-            return MessageConsumeResult.NOT_REQUIRED;
-        }
-        MessageConsumeClaim claim = consumeGateway == null
-                ? MessageConsumeClaim.ACQUIRED : consumeGateway.claim(envelope);
-        if (claim == MessageConsumeClaim.NOT_REQUIRED) {
-            markNotRequired(envelope);
-            return MessageConsumeResult.NOT_REQUIRED;
-        }
-        if (claim == MessageConsumeClaim.DUPLICATE) {
-            return MessageConsumeResult.DUPLICATE;
-        }
-        List<MessageConsumerRegistration> registrations = consumerRegistry.getMatched(envelope);
-        if (registrations.isEmpty()) {
-            markFailure(envelope, "未找到匹配的消息消费者");
-            return MessageConsumeResult.FAILED;
-        }
-        int executedCount = 0;
-        String failureMessage = null;
-        for (MessageConsumerRegistration registration : registrations) {
-            if (registration.idempotent() && consumeGateway != null
-                    && consumeGateway.consumed(envelope.getMessageId(), registration.consumerCode())) {
-                continue;
+        try (TraceContext.Scope ignored = TraceContext.open(TraceContext.resolve(envelope.getTraceId()))) {
+            if (resolveConsumeMode(envelope) == MessageConsumeMode.BROADCAST) {
+                return dispatchBroadcast(envelope);
             }
-            executedCount++;
-            try {
-                executeConsumer(registration, MessageConsumeContext.builder()
-                        .deliveryId(envelope.getDeliveryId())
-                        .envelope(envelope)
-                        .consumerCode(registration.consumerCode())
-                        .build());
-                record(envelope, registration.consumerCode(), true, null);
-            } catch (Exception exception) {
-                failureMessage = trimErrorMessage(exception.getMessage());
-                record(envelope, registration.consumerCode(), false, failureMessage);
+            if (!envelope.isConsumeRequired()) {
+                markNotRequired(envelope);
+                return MessageConsumeResult.NOT_REQUIRED;
             }
-        }
-        if (failureMessage != null) {
-            markFailure(envelope, failureMessage);
-            return MessageConsumeResult.FAILED;
-        }
-        if (executedCount == 0) {
+            MessageConsumeClaim claim = consumeGateway == null
+                    ? MessageConsumeClaim.ACQUIRED : consumeGateway.claim(envelope);
+            if (claim == MessageConsumeClaim.NOT_REQUIRED) {
+                markNotRequired(envelope);
+                return MessageConsumeResult.NOT_REQUIRED;
+            }
+            if (claim == MessageConsumeClaim.DUPLICATE) {
+                return MessageConsumeResult.DUPLICATE;
+            }
+            List<MessageConsumerRegistration> registrations = consumerRegistry.getMatched(envelope);
+            if (registrations.isEmpty()) {
+                markFailure(envelope, "未找到匹配的消息消费者");
+                return MessageConsumeResult.FAILED;
+            }
+            int executedCount = 0;
+            String failureMessage = null;
+            for (MessageConsumerRegistration registration : registrations) {
+                if (registration.idempotent() && consumeGateway != null
+                        && consumeGateway.consumed(envelope.getMessageId(), registration.consumerCode())) {
+                    continue;
+                }
+                executedCount++;
+                try {
+                    executeConsumer(registration, MessageConsumeContext.builder()
+                            .deliveryId(envelope.getDeliveryId())
+                            .envelope(envelope)
+                            .consumerCode(registration.consumerCode())
+                            .build());
+                    record(envelope, registration.consumerCode(), true, null);
+                } catch (Exception exception) {
+                    failureMessage = trimErrorMessage(exception.getMessage());
+                    record(envelope, registration.consumerCode(), false, failureMessage);
+                }
+            }
+            if (failureMessage != null) {
+                markFailure(envelope, failureMessage);
+                return MessageConsumeResult.FAILED;
+            }
+            if (executedCount == 0) {
+                if (consumeGateway != null) {
+                    consumeGateway.markDuplicate(envelope.getDeliveryId());
+                }
+                return MessageConsumeResult.DUPLICATE;
+            }
             if (consumeGateway != null) {
-                consumeGateway.markDuplicate(envelope.getDeliveryId());
+                consumeGateway.markSuccess(envelope.getDeliveryId());
             }
-            return MessageConsumeResult.DUPLICATE;
+            return MessageConsumeResult.SUCCESS;
         }
-        if (consumeGateway != null) {
-            consumeGateway.markSuccess(envelope.getDeliveryId());
-        }
-        return MessageConsumeResult.SUCCESS;
     }
 
     /**

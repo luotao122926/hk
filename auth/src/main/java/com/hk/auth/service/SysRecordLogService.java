@@ -39,7 +39,7 @@ public class SysRecordLogService {
      * @param message  消息内容
      * @param loginIp  登录地址
      */
-    @Async
+    @Async("ioExecutor")
     public void recordLoginInfo(String username, String status, String message, String loginIp) {
         LoginInfoDTO loginInfo = new LoginInfoDTO();
         loginInfo.setUserName(username);
@@ -68,7 +68,7 @@ public class SysRecordLogService {
      * @param loginIp   登录地址
      * @param loginDate 登录时间
      */
-    @Async
+    @Async("ioExecutor")
     public void recordUserLogin(Long userId, String loginIp, Date loginDate) {
         UserDTO sysUser = new UserDTO();
         sysUser.setId(userId);

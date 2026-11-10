@@ -1,5 +1,7 @@
 package com.hk.common.core.threadpool;
 
+import com.hk.common.core.trace.TraceContext;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -50,6 +52,7 @@ public class CommonThreadPoolAutoConfiguration {
             @Value("${hk.algorithm.launcher-threads:4}") int launcherThreads,
             @Value("${hk.algorithm.max-concurrent:2}") int maxConcurrent) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setTaskDecorator(TraceContext::wrap);
         executor.setCorePoolSize(launcherThreads);
         executor.setMaxPoolSize(launcherThreads);
         executor.setQueueCapacity(Math.max(1, maxConcurrent * 2));

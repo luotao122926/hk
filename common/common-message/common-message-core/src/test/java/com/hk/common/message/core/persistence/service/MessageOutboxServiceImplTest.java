@@ -35,6 +35,7 @@ class MessageOutboxServiceImplTest {
         MessageEnvelope envelope = MessageEnvelope.builder()
                 .deliveryId("delivery-1")
                 .messageId("message-1")
+                .traceId("trace-1")
                 .businessType("WORKFLOW_NOTIFICATION")
                 .channel(MessageChannelType.MAIL)
                 .sendType("smtp")
@@ -46,5 +47,6 @@ class MessageOutboxServiceImplTest {
         ArgumentCaptor<MessageOutbox> captor = ArgumentCaptor.forClass(MessageOutbox.class);
         verify(mapper).insert(captor.capture());
         assertEquals("[\"100\",\"200\"]", captor.getValue().getReceiversJson());
+        assertEquals("trace-1", captor.getValue().getTraceId());
     }
 }

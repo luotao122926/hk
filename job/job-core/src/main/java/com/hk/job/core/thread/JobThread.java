@@ -1,5 +1,7 @@
 package com.hk.job.core.thread;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.context.JobContext;
 import com.hk.job.core.context.JobHelper;
@@ -102,122 +104,125 @@ public class JobThread extends Thread {
             running = false;
             idleTimes++;
 
-            TriggerRequest triggerParam = null;
-            try {
-                // to check toStop signal, we need cycle, so we cannot use queue.take(), instead of poll(timeout)
-                triggerParam = triggerQueue.poll(3L, TimeUnit.SECONDS);
-                if (triggerParam != null) {
-                    running = true;
-                    idleTimes = 0;
-                    triggerLogIdSet.remove(triggerParam.getLogId());
+            try (TraceContext.Scope ignored = TraceContext.open(TraceContext.generate())) {
+                TriggerRequest triggerParam = null;
+                try {
+                    // to check toStop signal, we need cycle, so we cannot use queue.take(), instead of poll(timeout)
+                    triggerParam = triggerQueue.poll(3L, TimeUnit.SECONDS);
+                    if (triggerParam != null) {
+                        running = true;
+                        idleTimes = 0;
+                        triggerLogIdSet.remove(triggerParam.getLogId());
 
-                    // log filename, like "logPath/yyyy-MM-dd/9999.log"
-                    String logFileName = JobFileAppender.makeLogFileName(new Date(triggerParam.getLogDateTime()), triggerParam.getLogId());
-                    JobContext jobContext = new JobContext(
-                            triggerParam.getJobId(),
-                            triggerParam.getExecutorParams(),
-                            triggerParam.getLogId(),
-                            triggerParam.getLogDateTime(),
-                            logFileName,
-                            triggerParam.getBroadcastIndex(),
-                            triggerParam.getBroadcastTotal());
-
-                    // init job context
-                    JobContext.setJobContext(jobContext);
-
-                    // execute
-                    JobHelper.log("<br>----------- job job execute start -----------<br>----------- Param:" + jobContext.getJobParam());
-
-                    if (triggerParam.getExecutorTimeout() > 0) {
-                        // limit timeout
-                        Thread futureThread = null;
-                        try {
-                            FutureTask<Boolean> futureTask = new FutureTask<>(new Callable<>() {
-                                @Override
-                                public Boolean call() throws Exception {
-
-                                    // init job context
-                                    JobContext.setJobContext(jobContext);
-
-                                    handler.execute();
-                                    return true;
-                                }
-                            });
-                            futureThread = new Thread(futureTask);
-                            futureThread.setName("job, JobThread-future-" + jobId + "-" + System.currentTimeMillis());
-                            futureThread.start();
-
-                            Boolean tempResult = futureTask.get(triggerParam.getExecutorTimeout(), TimeUnit.SECONDS);
-                        } catch (TimeoutException e) {
-
-                            JobHelper.log("<br>----------- job job execute timeout");
-                            JobHelper.log(e);
-
-                            // handle result
-                            JobHelper.handleTimeout("job execute timeout ");
-                        } finally {
-                            futureThread.interrupt();
-                        }
-                    } else {
-                        // just execute
-                        handler.execute();
-                    }
-
-                    // valid execute handle data
-                    if (JobContext.getJobContext().getHandleCode() <= 0) {
-                        JobHelper.handleFail("job handle result lost.");
-                    } else {
-                        String tempHandleMsg = JobContext.getJobContext().getHandleMsg();
-                        tempHandleMsg = (tempHandleMsg != null && tempHandleMsg.length() > 50000)
-                                ? tempHandleMsg.substring(0, 50000).concat("...")
-                                : tempHandleMsg;
-                        JobContext.getJobContext().setHandleMsg(tempHandleMsg);
-                    }
-                    JobHelper.log("<br>----------- job job execute end(finish) -----------<br>----------- Result: handleCode="
-                            + JobContext.getJobContext().getHandleCode()
-                            + ", handleMsg = "
-                            + JobContext.getJobContext().getHandleMsg()
-                    );
-
-                } else {
-                    if (idleTimes > 30) {
-                        if (triggerQueue.isEmpty()) {    // avoid concurrent trigger causes jobId-lost
-                            JobExecutor.getInstance().removeJobThread(jobId, "excutor idle times over limit.");
-                        }
-                    }
-                }
-            } catch (Throwable e) {
-                if (toStop) {
-                    JobHelper.log("<br>----------- JobThread toStop, stopReason:" + stopReason);
-                }
-
-                // handle result
-                StringWriter stringWriter = new StringWriter();
-                e.printStackTrace(new PrintWriter(stringWriter));
-                String errorMsg = stringWriter.toString();
-
-                JobHelper.handleFail(errorMsg);
-
-                JobHelper.log("<br>----------- JobThread Exception:" + errorMsg + "<br>----------- job job execute end(error) -----------");
-            } finally {
-                if (triggerParam != null) {
-                    // callback handler info
-                    if (!toStop) {
-                        // common
-                        JobExecutor.getInstance().getTriggerCallbackThreadHelper().pushCallBack(new CallbackData(
+                        // log filename, like "logPath/yyyy-MM-dd/9999.log"
+                        String logFileName = JobFileAppender.makeLogFileName(new Date(triggerParam.getLogDateTime()), triggerParam.getLogId());
+                        JobContext jobContext = new JobContext(
+                                triggerParam.getJobId(),
+                                triggerParam.getExecutorParams(),
                                 triggerParam.getLogId(),
                                 triggerParam.getLogDateTime(),
-                                JobContext.getJobContext().getHandleCode(),
-                                JobContext.getJobContext().getHandleMsg())
+                                logFileName,
+                                triggerParam.getBroadcastIndex(),
+                                triggerParam.getBroadcastTotal());
+
+                        // init job context
+                        JobContext.setJobContext(jobContext);
+
+                        // execute
+                        JobHelper.log("<br>----------- job job execute start -----------<br>----------- Param:" + jobContext.getJobParam());
+
+                        if (triggerParam.getExecutorTimeout() > 0) {
+                            // limit timeout
+                            Thread futureThread = null;
+                            try {
+                                FutureTask<Boolean> futureTask = new FutureTask<>(new Callable<>() {
+                                    @Override
+                                    public Boolean call() throws Exception {
+
+                                        // init job context
+                                        JobContext.setJobContext(jobContext);
+
+                                        handler.execute();
+                                        return true;
+                                    }
+                                });
+                                futureThread = new Thread(TraceContext.wrap(futureTask));
+                                futureThread.setName("job, JobThread-future-" + jobId + "-" + System.currentTimeMillis());
+                                futureThread.start();
+
+                                Boolean tempResult = futureTask.get(triggerParam.getExecutorTimeout(), TimeUnit.SECONDS);
+                            } catch (TimeoutException e) {
+
+                                JobHelper.log("<br>----------- job job execute timeout");
+                                JobHelper.log(e);
+
+                                // handle result
+                                JobHelper.handleTimeout("job execute timeout ");
+                            } finally {
+                                assert futureThread != null;
+                                futureThread.interrupt();
+                            }
+                        } else {
+                            // just execute
+                            handler.execute();
+                        }
+
+                        // valid execute handle data
+                        if (JobContext.getJobContext().getHandleCode() <= 0) {
+                            JobHelper.handleFail("job handle result lost.");
+                        } else {
+                            String tempHandleMsg = JobContext.getJobContext().getHandleMsg();
+                            tempHandleMsg = (tempHandleMsg != null && tempHandleMsg.length() > 50000)
+                                    ? tempHandleMsg.substring(0, 50000).concat("...")
+                                    : tempHandleMsg;
+                            JobContext.getJobContext().setHandleMsg(tempHandleMsg);
+                        }
+                        JobHelper.log("<br>----------- job job execute end(finish) -----------<br>----------- Result: handleCode="
+                                + JobContext.getJobContext().getHandleCode()
+                                + ", handleMsg = "
+                                + JobContext.getJobContext().getHandleMsg()
                         );
+
                     } else {
-                        // is killed
-                        JobExecutor.getInstance().getTriggerCallbackThreadHelper().pushCallBack(new CallbackData(
-                                triggerParam.getLogId(),
-                                triggerParam.getLogDateTime(),
-                                JobContext.HANDLE_CODE_FAIL,
-                                stopReason + " [job running, killed]")
-                        );
+                        if (idleTimes > 30) {
+                            if (triggerQueue.isEmpty()) {    // avoid concurrent trigger causes jobId-lost
+                                JobExecutor.getInstance().removeJobThread(jobId, "excutor idle times over limit.");
+                            }
+                        }
+                    }
+                } catch (Throwable e) {
+                    if (toStop) {
+                        JobHelper.log("<br>----------- JobThread toStop, stopReason:" + stopReason);
+                    }
+
+                    // handle result
+                    StringWriter stringWriter = new StringWriter();
+                    e.printStackTrace(new PrintWriter(stringWriter));
+                    String errorMsg = stringWriter.toString();
+
+                    JobHelper.handleFail(errorMsg);
+
+                    JobHelper.log("<br>----------- JobThread Exception:" + errorMsg + "<br>----------- job job execute end(error) -----------");
+                } finally {
+                    if (triggerParam != null) {
+                        // callback handler info
+                        if (!toStop) {
+                            // common
+                            JobExecutor.getInstance().getTriggerCallbackThreadHelper().pushCallBack(new CallbackData(
+                                    triggerParam.getLogId(),
+                                    triggerParam.getLogDateTime(),
+                                    JobContext.getJobContext().getHandleCode(),
+                                    JobContext.getJobContext().getHandleMsg())
+                            );
+                        } else {
+                            // is killed
+                            JobExecutor.getInstance().getTriggerCallbackThreadHelper().pushCallBack(new CallbackData(
+                                    triggerParam.getLogId(),
+                                    triggerParam.getLogDateTime(),
+                                    JobContext.HANDLE_CODE_FAIL,
+                                    stopReason + " [job running, killed]")
+                            );
+                        }
                     }
                 }
             }

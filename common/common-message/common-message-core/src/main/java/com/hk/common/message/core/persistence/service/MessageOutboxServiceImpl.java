@@ -43,6 +43,7 @@ public class MessageOutboxServiceImpl extends BaseServiceImpl<MessageOutboxMappe
         MessageOutbox row = new MessageOutbox();
         row.setDeliveryId(envelope.getDeliveryId());
         row.setMessageId(envelope.getMessageId());
+        row.setTraceId(envelope.getTraceId());
         row.setBusinessType(envelope.getBusinessType());
         row.setTopic(envelope.getTopic());
         row.setMessageGroup(envelope.getGroup());

@@ -1,5 +1,7 @@
 package com.hk.system.message.service.impl;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.message.core.enums.MessageChannelType;
@@ -236,7 +238,7 @@ public class MessageServiceImpl extends BaseServiceImpl<MessageTemplateMapper, M
                     .sendType(outbox.getSendType())
                     .consumeMode(resolveConsumeMode(outbox.getConsumeMode()))
                     .consumeRequired(Boolean.TRUE.equals(outbox.getConsumeRequired()))
-                    .traceId(null)
+                    .traceId(TraceContext.resolve(outbox.getTraceId()))
                     .build();
             messagePublisher.resend(envelope);
             return true;

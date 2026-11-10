@@ -1,5 +1,8 @@
 package com.hk.common.file.executor;
 
+import com.hk.common.core.trace.TraceContext;
+import org.jspecify.annotations.NonNull;
+
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -25,7 +28,17 @@ public final class FileThreadPool {
     private static final ThreadPoolExecutor EXECUTOR = new ThreadPoolExecutor(
             MAX_THREADS, MAX_THREADS, 60L, TimeUnit.SECONDS,
             new LinkedBlockingQueue<>(500), new FileThreadFactory(),
-            new ThreadPoolExecutor.CallerRunsPolicy());
+            new ThreadPoolExecutor.CallerRunsPolicy()) {
+        /**
+         * 为批量文件任务传递提交线程的链路编号。
+         *
+         * @param command 文件操作任务
+         */
+        @Override
+        public void execute(@NonNull Runnable command) {
+            super.execute(TraceContext.wrap(command));
+        }
+    };
 
     private FileThreadPool() {
     }

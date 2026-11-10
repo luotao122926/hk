@@ -1,5 +1,7 @@
 package com.hk.workflow.service.submission;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -162,7 +164,7 @@ public class WorkflowSubmissionTransaction {
         application.setStarterSelectionsJson(JSON.toJSONString(request.starterSelections()));
         application.setRequestId(request.requestId());
         application.setExtensionService(callbackToBusinessService ? definition.getExtensionService() : null);
-        application.setTraceId(request.traceId());
+        application.setTraceId(TraceContext.resolve(TraceContext.current()));
         application.setVersion(WorkflowPersistenceConstants.INITIAL_OPTIMISTIC_VERSION);
         application.setCreateBy(request.applicantName());
         application.setCreateTime(now);

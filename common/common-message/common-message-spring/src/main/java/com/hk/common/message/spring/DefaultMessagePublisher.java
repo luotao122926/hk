@@ -1,5 +1,7 @@
 package com.hk.common.message.spring;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.message.core.channel.MessageChannel;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.gateway.MessagePublisher;
@@ -80,23 +82,25 @@ public class DefaultMessagePublisher implements MessagePublisher {
     @Override
     public final void publish(MessageCommand command) {
         validateCommand(command);
-        String payloadJson = writeJson(command.getPayload());
-        RuntimeException firstFailure = null;
-        for (MessageTarget target : command.getTargets()) {
-            MessageEnvelope envelope = createEnvelope(command, target, payloadJson);
-            try {
-                if (outboxGateway != null) {
-                    outboxGateway.save(envelope);
-                }
-                dispatch(target.channel(), envelope);
-            } catch (RuntimeException exception) {
-                if (firstFailure == null) {
-                    firstFailure = exception;
+        try (TraceContext.Scope ignored = TraceContext.open(TraceContext.resolve(TraceContext.current()))) {
+            String payloadJson = writeJson(command.getPayload());
+            RuntimeException firstFailure = null;
+            for (MessageTarget target : command.getTargets()) {
+                MessageEnvelope envelope = createEnvelope(command, target, payloadJson);
+                try {
+                    if (outboxGateway != null) {
+                        outboxGateway.save(envelope);
+                    }
+                    dispatch(target.channel(), envelope);
+                } catch (RuntimeException exception) {
+                    if (firstFailure == null) {
+                        firstFailure = exception;
+                    }
                 }
             }
-        }
-        if (firstFailure != null) {
-            throw firstFailure;
+            if (firstFailure != null) {
+                throw firstFailure;
+            }
         }
     }
 
@@ -110,7 +114,9 @@ public class DefaultMessagePublisher implements MessagePublisher {
         if (envelope == null || envelope.getChannel() == null) {
             throw new IllegalArgumentException("重发消息及其通道类型不能为空");
         }
-        dispatch(envelope.getChannel(), envelope);
+        try (TraceContext.Scope ignored = TraceContext.open(TraceContext.resolve(envelope.getTraceId()))) {
+            dispatch(envelope.getChannel(), envelope);
+        }
     }
 
     /**
@@ -199,7 +205,8 @@ public class DefaultMessagePublisher implements MessagePublisher {
                                            MessageTarget target,
                                            String payloadJson) {
         MessageTemplate template = findTemplate(command, target.channel());
-        MessageContext context = MessageContext.builder().traceId(null).build();
+        String traceId = TraceContext.current();
+        MessageContext context = MessageContext.builder().traceId(traceId).build();
         MessageTemplate rendered = templateRenderer.render(template, command.getPayload(), context);
         return MessageEnvelope.builder()
                 .deliveryId(UUID.randomUUID().toString())
@@ -215,7 +222,7 @@ public class DefaultMessagePublisher implements MessagePublisher {
                 .channel(target.channel())
                 .sendType(target.sendType())
                 .consumeRequired(target.consumeRequired())
-                .traceId(null)
+                .traceId(traceId)
                 .build();
     }
 

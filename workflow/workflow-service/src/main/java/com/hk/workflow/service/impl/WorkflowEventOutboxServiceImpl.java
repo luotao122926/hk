@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hk.common.core.exception.ServiceException;
+import com.hk.common.core.trace.TraceContext;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.workflow.config.WorkflowOutboxProperties;
 import com.hk.workflow.constant.WorkflowPersistenceConstants;
@@ -22,6 +23,7 @@ import com.hk.workflow.domain.port.WorkflowCallbackInvoker;
 import com.hk.workflow.domain.vo.WorkflowEventOutboxVO;
 import com.hk.workflow.mapper.WorkflowEventOutboxMapper;
 import com.hk.workflow.service.IWorkflowEventOutboxService;
+import com.hk.workflow.service.IWorkflowApplicationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -51,6 +53,7 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
     private final WorkflowEventOutboxConvert outboxConvert;
     private final WorkflowCallbackInvoker callbackInvoker;
     private final WorkflowOutboxProperties properties;
+    private final IWorkflowApplicationService applicationService;
 
     /**
      * 创建工作流事件发件箱业务服务。
@@ -58,13 +61,16 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
      * @param outboxConvert   发件箱模型转换器
      * @param callbackInvoker 业务回调调用端口
      * @param properties      发件箱投递配置
+     * @param applicationService 工作流申请服务
      */
     public WorkflowEventOutboxServiceImpl(WorkflowEventOutboxConvert outboxConvert,
                                           WorkflowCallbackInvoker callbackInvoker,
-                                          WorkflowOutboxProperties properties) {
+                                          WorkflowOutboxProperties properties,
+                                          IWorkflowApplicationService applicationService) {
         this.outboxConvert = outboxConvert;
         this.callbackInvoker = callbackInvoker;
         this.properties = properties;
+        this.applicationService = applicationService;
     }
 
     /**
@@ -96,7 +102,8 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
                 eventId, eventType, WorkflowPersistenceConstants.EVENT_PROTOCOL_VERSION, Instant.now(), sequence,
                 String.valueOf(application.getId()),
                 application.getBusinessType(), application.getBusinessId(), application.getProcessInstanceId(),
-                taskId, operatorId, action, payload == null ? Map.of() : Map.copyOf(payload));
+                taskId, operatorId, action, application.getTraceId(),
+                payload == null ? Map.of() : Map.copyOf(payload));
         WorkflowEventOutbox outbox = new WorkflowEventOutbox();
         outbox.setId(IdWorker.getId());
         outbox.setApplicationId(application.getId());
@@ -149,13 +156,17 @@ public class WorkflowEventOutboxServiceImpl extends BaseServiceImpl<WorkflowEven
                 return;
             }
             WorkflowEvent event = JSON.parseObject(record.getPayloadJson(), WorkflowEvent.class);
-            WorkflowCallbackResult result = callbackInvoker.handleCallback(record.getTargetService(), event);
-            if (result != null && result.type() == WorkflowCallbackResultType.SUCCESS) {
-                markCompleted(record);
-            } else {
-                boolean retryable = result == null
-                        || result.type() == WorkflowCallbackResultType.RETRYABLE_FAILURE;
-                fail(record, result == null ? "业务回调未返回结果" : result.message(), retryable);
+            WorkflowApplication application = applicationService.getById(record.getApplicationId());
+            String traceId = application == null ? null : application.getTraceId();
+            try (TraceContext.Scope ignored = TraceContext.open(TraceContext.resolve(traceId))) {
+                WorkflowCallbackResult result = callbackInvoker.handleCallback(record.getTargetService(), event);
+                if (result != null && result.type() == WorkflowCallbackResultType.SUCCESS) {
+                    markCompleted(record);
+                } else {
+                    boolean retryable = result == null
+                            || result.type() == WorkflowCallbackResultType.RETRYABLE_FAILURE;
+                    fail(record, result == null ? "业务回调未返回结果" : result.message(), retryable);
+                }
             }
         } catch (RuntimeException exception) {
             try {

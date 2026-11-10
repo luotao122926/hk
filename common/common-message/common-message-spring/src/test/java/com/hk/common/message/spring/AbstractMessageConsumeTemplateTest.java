@@ -1,5 +1,7 @@
 package com.hk.common.message.spring;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.message.core.annotation.MessageListener;
 import com.hk.common.message.core.consumer.MessageConsumer;
 import com.hk.common.message.core.enums.MessageChannelType;
@@ -35,7 +37,9 @@ class AbstractMessageConsumeTemplateTest {
         IMessageConsumeService consumeGateway = mock(IMessageConsumeService.class);
         DefaultMessageConsumeTemplate consumeTemplate = new DefaultMessageConsumeTemplate(
                 consumerRegistry, consumeGateway);
+        String traceId = TraceContext.generate();
         MessageEnvelope envelope = MessageEnvelope.builder()
+                .traceId(traceId)
                 .deliveryId("delivery-1")
                 .messageId("message-1")
                 .businessType("DATASOURCE_CHANGED")
@@ -45,10 +49,16 @@ class AbstractMessageConsumeTemplateTest {
                 .consumeRequired(true)
                 .build();
 
-        MessageConsumeResult result = consumeTemplate.dispatch(envelope);
+        String outer = TraceContext.generate();
+        MessageConsumeResult result;
+        try (TraceContext.Scope ignored = TraceContext.open(outer)) {
+            result = consumeTemplate.dispatch(envelope);
+            assertEquals(outer, TraceContext.current());
+        }
 
         assertEquals(MessageConsumeResult.SUCCESS, result);
         assertEquals(1, consumer.getConsumedCount());
+        assertEquals(traceId, consumer.traceId);
         verifyNoInteractions(consumeGateway);
     }
 
@@ -71,12 +81,18 @@ class AbstractMessageConsumeTemplateTest {
         private final AtomicInteger consumedCount = new AtomicInteger();
 
         /**
+         * 消费时观察到的链路编号。
+         */
+        private String traceId;
+
+        /**
          * 记录一次广播消息消费。
          *
          * @param context 消息消费上下文
          */
         @Override
         public void consume(MessageConsumeContext context) {
+            traceId = TraceContext.current();
             consumedCount.incrementAndGet();
         }
 

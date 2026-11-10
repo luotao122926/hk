@@ -1,5 +1,8 @@
 package com.hk.common.core.threadpool;
 
+import com.hk.common.core.trace.TraceContext;
+import org.jspecify.annotations.NonNull;
+
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
@@ -115,7 +118,17 @@ public final class CommonThreadPools {
                         throw new RejectedExecutionException("公共线程池已关闭");
                     }
                     task.run();
-                });
+                }) {
+            /**
+             * 在提交时捕获编号，同时覆盖提交任务和直接执行任务两种入口。
+             *
+             * @param command 待执行任务
+             */
+            @Override
+            public void execute(@NonNull Runnable command) {
+                super.execute(TraceContext.wrap(command));
+            }
+        };
         executor.allowCoreThreadTimeOut(true);
         return executor;
     }

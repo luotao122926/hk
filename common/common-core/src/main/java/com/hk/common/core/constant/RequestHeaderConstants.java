@@ -9,6 +9,11 @@ package com.hk.common.core.constant;
 public final class RequestHeaderConstants {
 
     /**
+     * 跨服务链路编号请求头和响应头。
+     */
+    public static final String TRACE_ID_HEADER = "X-Trace-Id";
+
+    /**
      * 业务系统编码请求头。
      */
     public static final String SYSTEM_HEADER = "system";

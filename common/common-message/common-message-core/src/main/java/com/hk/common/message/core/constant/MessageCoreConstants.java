@@ -1,5 +1,7 @@
 package com.hk.common.message.core.constant;
 
+import com.hk.common.core.trace.TraceContext;
+
 /**
  * 消息核心模块常量定义。
  *
@@ -26,7 +28,7 @@ public final class MessageCoreConstants {
     /**
      * 链路追踪标识变量名称。
      */
-    public static final String TRACE_ID = "traceId";
+    public static final String TRACE_ID = TraceContext.TRACE_ID;
 
     /**
      * 默认事务提交后发送标识。

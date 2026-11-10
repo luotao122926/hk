@@ -1,5 +1,7 @@
 package com.hk.common.message.spring;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.message.core.annotation.MessageSend;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;
@@ -19,7 +21,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import static com.hk.common.message.core.constant.MessageCoreConstants.TRACE_ID;
 
 /**
  * 消息发送注解切面。
@@ -143,7 +144,7 @@ public class MessageSendAspect {
      */
     private MessageContext createContext() {
         return MessageContext.builder()
-                .traceId(org.slf4j.MDC.get(TRACE_ID))
+                .traceId(TraceContext.current())
                 .build();
     }
 

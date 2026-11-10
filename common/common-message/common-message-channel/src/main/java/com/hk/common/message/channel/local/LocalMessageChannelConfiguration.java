@@ -1,5 +1,7 @@
 package com.hk.common.message.channel.local;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.message.core.channel.MessageChannel;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.persistence.IMessageOutboxService;
@@ -28,6 +30,7 @@ public class LocalMessageChannelConfiguration {
     @Bean("localMessageExecutor")
     public ThreadPoolTaskExecutor localMessageExecutor(LocalMessageProperties properties) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setTaskDecorator(TraceContext::wrap);
         int corePoolSize = Math.max(1, properties.getCorePoolSize());
         executor.setCorePoolSize(corePoolSize);
         executor.setMaxPoolSize(Math.max(corePoolSize, properties.getMaxPoolSize()));

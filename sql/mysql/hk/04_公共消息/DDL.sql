@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS `sys_message_outbox`
 (
     128
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '消息唯一标识',
+    `trace_id` varchar(64) DEFAULT NULL COMMENT '链路追踪标识',
     `business_type` varchar
 (
     100

@@ -1,6 +1,7 @@
 package com.hk.common.security.feign;
 
 import com.hk.common.core.constant.RequestHeaderConstants;
+import com.hk.common.core.trace.TraceContext;
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.context.SecurityContextHolder;
 import com.hk.common.core.utils.ServletUtils;
@@ -33,6 +34,8 @@ public class FeignRequestInterceptor implements RequestInterceptor {
      */
     @Override
     public void apply(RequestTemplate requestTemplate) {
+        requestTemplate.removeHeader(RequestHeaderConstants.TRACE_ID_HEADER);
+        requestTemplate.header(RequestHeaderConstants.TRACE_ID_HEADER, TraceContext.resolve(TraceContext.current()));
         requestTemplate.removeHeader(SecurityConstants.FROM_SOURCE);
         requestTemplate.header(SecurityConstants.FROM_SOURCE, SecurityConstants.INNER);
         boolean workflowTarget = isWorkflowTarget(requestTemplate);

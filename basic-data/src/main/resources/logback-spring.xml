@@ -3,7 +3,8 @@
     <timestamp key="default.log.timestamp" datePattern="yyyy-MM-dd_HH-mm-ss" timeReference="contextBirth"/>
     <property name="log.timestamp" value="${LOG_TIMESTAMP:-${default.log.timestamp}}"/>
     <springProperty scope="context" name="log.path" source="logging.file.path" defaultValue="logs/basic-data"/>
-    <property name="log.pattern" value="%d{HH:mm:ss.SSS} [%thread] %-5level %logger{20} - [%method,%line] - %msg%n"/>
+    <springProperty scope="context" name="service.name" source="spring.application.name" defaultValue="unknown"/>
+    <property name="log.pattern" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [${service.name}] [%thread] [traceId=%X{traceId:-}] %-5level %logger{20} - [%method,%line] - %msg%n"/>
 
     <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>

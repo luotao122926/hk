@@ -19,6 +19,18 @@ export interface DownloadOptions {
 
 let redirectingToLogin = false
 const REQUEST_WARN_MS = 300
+const TRACE_ID_HEADER = 'X-Trace-Id'
+
+/** 接口错误保留服务端链路编号，便于反馈与日志定位。 */
+export class RequestError extends Error {
+    readonly traceId?: string
+
+    constructor(message: string, traceId?: string, cause?: unknown) {
+        super(traceId ? `${message}（请求编号：${traceId}）` : message, {cause})
+        this.name = 'RequestError'
+        this.traceId = traceId
+    }
+}
 const DEFAULT_DATA_SOURCE_SERVICES = new Set([
     'auth',
     'system',
@@ -307,16 +319,18 @@ export async function request<T>(options: RequestOptions): Promise<T> {
         throw error
     }
 
+    const receivedTraceId = response.headers.get(TRACE_ID_HEADER)
+    const traceId = receivedTraceId && /^[0-9a-f]{32}$/.test(receivedTraceId) ? receivedTraceId : undefined
     let payload: unknown
     try {
         payload = await parseResponse(response)
     } catch (error) {
         logRequestDuration(options, requestStartedAt, true)
-        const message = '接口响应解析失败，请稍后重试'
+        const requestError = new RequestError('接口响应解析失败，请稍后重试', traceId, error)
         if (options.showError !== false) {
-            void showError(message)
+            void showError(requestError.message)
         }
-        throw new Error(message, {cause: error})
+        throw requestError
     }
     logRequestDuration(options, requestStartedAt, !response.ok)
     const payloadCode = getPayloadCode(payload)
@@ -327,27 +341,27 @@ export async function request<T>(options: RequestOptions): Promise<T> {
             redirectToLogin()
         } else {
             if (options.showError !== false) {
-                void showError(getPayloadMessage(payload, '认证失败，请检查登录信息'))
+                void showError(new RequestError(getPayloadMessage(payload, '认证失败，请检查登录信息'), traceId).message)
             }
         }
-        throw new Error(getPayloadMessage(payload, '登录状态已过期，请重新登录'))
+        throw new RequestError(getPayloadMessage(payload, '登录状态已过期，请重新登录'), traceId)
     }
 
     if (!response.ok) {
-        const message = getPayloadMessage(payload, `请求失败（HTTP ${response.status}），请稍后重试`)
+        const error = new RequestError(getPayloadMessage(payload, `请求失败（HTTP ${response.status}），请稍后重试`), traceId)
         if (options.showError !== false) {
-            void showError(message)
+            void showError(error.message)
         }
-        throw new Error(message)
+        throw error
     }
 
     if (payloadCode !== undefined) {
         if (payloadCode !== 200) {
-            const message = getPayloadMessage(payload, '请求失败')
+            const error = new RequestError(getPayloadMessage(payload, '请求失败'), traceId)
             if (options.showError !== false) {
-                void showError(message)
+                void showError(error.message)
             }
-            throw new Error(message)
+            throw error
         }
     }
 

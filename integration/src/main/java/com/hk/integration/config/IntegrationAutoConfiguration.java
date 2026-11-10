@@ -1,5 +1,7 @@
 package com.hk.integration.config;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.integration.auth.DefaultIntegrationAuthService;
 import com.hk.integration.auth.IntegrationAuthService;
 import com.hk.integration.core.IntegrationExecutor;
@@ -82,6 +84,7 @@ public class IntegrationAutoConfiguration {
     @ConditionalOnMissingBean(name = "integrationPullTaskExecutor")
     public ThreadPoolTaskExecutor integrationPullTaskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setTaskDecorator(TraceContext::wrap);
         executor.setCorePoolSize(2);
         executor.setMaxPoolSize(8);
         executor.setQueueCapacity(100);

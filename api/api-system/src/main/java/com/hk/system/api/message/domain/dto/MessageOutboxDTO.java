@@ -27,6 +27,11 @@ public class MessageOutboxDTO {
     private String messageId;
 
     /**
+     * 消息链路追踪标识。
+     */
+    private String traceId;
+
+    /**
      * 业务类型。
      */
     private String businessType;

@@ -21,6 +21,7 @@ import java.util.Map;
  * @param taskId            任务标识
  * @param operatorId        操作人标识
  * @param action            动作
+ * @param traceId           流程生命周期链路标识
  * @param payload           扩展载荷
  * @author hk
  */
@@ -37,6 +38,7 @@ public record WorkflowEvent(
         String taskId,
         String operatorId,
         WorkflowAction action,
+        String traceId,
         Map<String, Object> payload) {
 
     /**

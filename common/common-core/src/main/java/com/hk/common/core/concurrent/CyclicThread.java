@@ -1,5 +1,7 @@
 package com.hk.common.core.concurrent;
 
+import com.hk.common.core.trace.TraceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -118,11 +120,13 @@ public class CyclicThread {
     private void runLoop() {
         LOGGER.info("周期线程启动，name={}", name);
         while (running) {
-            try {
-                runnable.run();
-            } catch (Throwable throwable) {
-                if (running) {
-                    LOGGER.error("周期任务执行失败，name={}", name, throwable);
+            try (TraceContext.Scope ignored = TraceContext.open(TraceContext.generate())) {
+                try {
+                    runnable.run();
+                } catch (Throwable throwable) {
+                    if (running) {
+                        LOGGER.error("周期任务执行失败，name={}", name, throwable);
+                    }
                 }
             }
             if (running) {

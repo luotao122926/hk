@@ -1,5 +1,7 @@
 package com.hk.job.core.context;
 
+import com.hk.common.core.trace.TraceContext;
+
 import com.hk.common.core.utils.DateUtils;
 import com.hk.job.core.log.JobFileAppender;
 import org.slf4j.Logger;
@@ -158,10 +160,11 @@ public class JobHelper {
     }
 
     /**
-     * append log
+     * 将任务日志与本次执行链路编号一并写入任务日志文件。
      *
-     * @param callInfo  call info
-     * @param appendLog append log
+     * @param callInfo 日志调用位置
+     * @param appendLog 日志正文
+     * @return 是否成功写入任务日志文件
      */
     private static boolean logDetail(StackTraceElement callInfo, String appendLog) {
         JobContext jobContext = JobContext.getJobContext();
@@ -173,6 +176,7 @@ public class JobHelper {
                 "[" + callInfo.getClassName() + "#" + callInfo.getMethodName() + "]" + "-" +
                 "[" + callInfo.getLineNumber() + "]" + "-" +
                 "[" + Thread.currentThread().getName() + "]" + " " +
+                "[traceId=" + (TraceContext.current() == null ? "" : TraceContext.current()) + "] " +
                 (appendLog != null ? appendLog : "");
 
         String logFileName = jobContext.getLogFileName();

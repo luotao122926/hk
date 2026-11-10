@@ -15,6 +15,7 @@ import com.hk.workflow.domain.enums.WorkflowOutboxStatus;
 import com.hk.workflow.domain.port.WorkflowCallbackInvoker;
 import com.hk.workflow.mapper.WorkflowApplicationMapper;
 import com.hk.workflow.mapper.WorkflowEventOutboxMapper;
+import com.hk.workflow.service.IWorkflowApplicationService;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +48,7 @@ class WorkflowEventOutboxServiceImplTest {
     private WorkflowEventOutboxMapper mapper;
     private WorkflowCallbackInvoker callbackInvoker;
     private WorkflowOutboxProperties properties;
+    private IWorkflowApplicationService applicationService;
     private WorkflowEventOutboxServiceImpl service;
     private WorkflowApplication application;
 
@@ -60,8 +62,9 @@ class WorkflowEventOutboxServiceImplTest {
         mapper = mock(WorkflowEventOutboxMapper.class);
         callbackInvoker = mock(WorkflowCallbackInvoker.class);
         properties = new WorkflowOutboxProperties();
+        applicationService = mock(IWorkflowApplicationService.class);
         service = new WorkflowEventOutboxServiceImpl(mock(WorkflowEventOutboxConvert.class),
-                callbackInvoker, properties);
+                callbackInvoker, properties, applicationService);
         ReflectionTestUtils.setField(service, "baseMapper", mapper);
         when(mapper.insert(any(WorkflowEventOutbox.class))).thenReturn(1);
         when(mapper.update(isNull(), any())).thenReturn(1);
@@ -74,8 +77,10 @@ class WorkflowEventOutboxServiceImplTest {
         application.setBusinessId("PO-20");
         application.setProcessInstanceId("process-20");
         application.setExtensionService("purchase-service");
+        application.setTraceId("0123456789abcdef0123456789abcdef");
         WorkflowApplicationMapper applicationMapper = mock(WorkflowApplicationMapper.class);
         when(applicationMapper.selectList(any())).thenAnswer(call -> List.of(application));
+        when(applicationService.getById(20L)).thenReturn(application);
     }
 
     /**
@@ -108,6 +113,7 @@ class WorkflowEventOutboxServiceImplTest {
         assertEquals("PROCESS_APPROVED", record.getValue().getEventType());
         assertEquals("20", event.getValue().applicationId());
         assertEquals("PO-20", event.getValue().businessId());
+        assertEquals("0123456789abcdef0123456789abcdef", event.getValue().traceId());
         assertEquals(WorkflowOutboxStatus.COMPLETED.name(), record.getValue().getStatus());
         assertNotNull(record.getValue().getDeliveredAt());
     }
@@ -171,13 +177,44 @@ class WorkflowEventOutboxServiceImplTest {
      */
     @Test
     void shouldDispatchWorkflowCallback() {
+        when(callbackInvoker.handleCallback(eq("purchase-service"), any(WorkflowEvent.class)))
+                .thenAnswer(invocation -> {
+                    assertEquals("0123456789abcdef0123456789abcdef", com.hk.common.core.trace.TraceContext.current());
+                    return WorkflowCallbackResult.success();
+                });
+        application.setTraceId("0123456789abcdef0123456789abcdef");
         WorkflowEventOutbox record = record(WorkflowOutboxStatus.PENDING);
         service.dispatch(record);
 
-        verify(callbackInvoker).handleCallback(eq("purchase-service"), any(WorkflowEvent.class));
+        ArgumentCaptor<WorkflowEvent> eventCaptor = ArgumentCaptor.forClass(WorkflowEvent.class);
+        verify(callbackInvoker).handleCallback(eq("purchase-service"), eventCaptor.capture());
+        assertEquals("0123456789abcdef0123456789abcdef", eventCaptor.getValue().traceId());
         verify(mapper).updateById(record);
         assertEquals(WorkflowOutboxStatus.COMPLETED.name(), record.getStatus());
         assertNotNull(record.getDeliveredAt());
+    }
+
+    /**
+     * 验证历史事件缺少链路标识时从申请记录恢复原始编号。
+     */
+    @Test
+    void shouldRestoreTraceIdForLegacyEvent() {
+        application.setTraceId("0123456789abcdef0123456789abcdef");
+        when(callbackInvoker.handleCallback(eq("purchase-service"), any(WorkflowEvent.class)))
+                .thenAnswer(invocation -> {
+                    assertEquals("0123456789abcdef0123456789abcdef", com.hk.common.core.trace.TraceContext.current());
+                    return WorkflowCallbackResult.success();
+                });
+        WorkflowEventOutbox record = record(WorkflowOutboxStatus.PENDING);
+        WorkflowEvent legacyEvent = new WorkflowEvent("event-1", WorkflowEventType.PROCESS_APPROVED,
+                1, Instant.now(), 1, "20", "PURCHASE", "PO-20", "process-20",
+                null, "9", null, null, Map.of());
+        record.setPayloadJson(JSON.toJSONString(legacyEvent));
+
+        service.dispatch(record);
+
+        verify(applicationService).getById(20L);
+        verify(callbackInvoker).handleCallback(eq("purchase-service"), any(WorkflowEvent.class));
     }
 
     /**
@@ -331,9 +368,10 @@ class WorkflowEventOutboxServiceImplTest {
     private WorkflowEventOutbox record(WorkflowOutboxStatus status) {
         WorkflowEvent event = new WorkflowEvent("event-1", WorkflowEventType.PROCESS_APPROVED,
                 1, Instant.now(), 1, "20", "PURCHASE", "PO-20", "process-20",
-                null, "9", null, Map.of());
+                null, "9", null, "0123456789abcdef0123456789abcdef", Map.of());
         WorkflowEventOutbox record = new WorkflowEventOutbox();
         record.setId(30L);
+        record.setApplicationId(20L);
         record.setEventId("event-1");
         record.setStatus(status.name());
         record.setRetryCount(0);

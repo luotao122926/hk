@@ -25,7 +25,7 @@ public class AsyncLogService {
      * @param operLog 操作日志数据传输对象
      * @throws Exception 远程调用失败时抛出
      */
-    @Async
+    @Async("ioExecutor")
     public void saveSysLog(OperLogDTO operLog) throws Exception {
         if (operLog == null) {
             return;
