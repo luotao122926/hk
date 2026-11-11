@@ -1,6 +1,6 @@
 {
   "organized_at": "2026-10-30",
-  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围",
+  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围；2026-11-11 新增班组日历实例表及页面资源已实际执行并重复执行核验；2026-11-11 班次规则资源池字段已从 hk-basic 与 hk 兼容表删除并验证无资源池读写；2026-11-11 班次规则编码名称及编码唯一索引已在 hk-basic 与 hk 兼容表执行并验证；2026-11-11 班组日历实例班次关联改名与编码名称快照已实际核验；2026-11-11 班组日历可用小时精度 decimal(12,6) 及小数持久化已实际核验；2026-11-11 资源日历实例表、唯一键、时间戳及页面资源已实际执行核验；2026-11-11 资源日历 generated_at 已改为时间段字符串并同步列资源；2026-11-11 异常日历结构化规则已在 hk-basic 与 hk 兼容表执行，并验证唯一键及资源幂等；2026-11-11 异常日历对象类型已统一 CalendarObjectType，并在 hk-basic、hk 核验约束及页面枚举元数据；2026-11-11 假日规则改为结构化日期及放假时间段，已在 hk-basic、hk 执行并同步页面资源",
   "ddl_hash_format": "移除 SQL 注释并保留语句内格式、使用 LF，以分号和换行结尾的 CREATE TABLE 语句的 SHA-256",
   "scope": [
     "hk",
@@ -29,7 +29,7 @@
       ]
     },
     "hk-basic": {
-      "tables": 34,
+      "tables": 36,
       "categories": [
         "01_基础主数据",
         "02_需求管理",
@@ -58,7 +58,7 @@
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "sha256": "0b0017433c864e57b6fee92a6ee39f28cd8cdf90fa199b06e4d5d9599bc4697c"
+      "sha256": "edff37f246148a96ec361a352cb8c595e38616975d605a6a771cbc01aadc0119"
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DML.sql",
@@ -102,7 +102,7 @@
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DML.sql",
-      "sha256": "9aba6c6c7d1ebe6081d394f14f0d78f856bfc5f4922a6d5b9b637191efe40a36"
+      "sha256": "753ad90e2f4f90e62766c50d4c93dc15ac203b0a1a06dca8a860177e7c1a758a"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
@@ -186,7 +186,7 @@
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
-      "sha256": "94ee73a249274bba36ef01bff69945a0c903eef6b42388dc3fec272c0a7065ea"
+      "sha256": "d3fcc43ab70398231f3f5407ccca4140825657f169e1a47c03c6f1eb93504f4c"
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DML.sql",
@@ -309,11 +309,11 @@
       "table": "exception_calendar",
       "category": "01_基础主数据",
       "comment": "异常日历",
-      "columns": 13,
+      "columns": 20,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "188ccbee3f1b8e52dc990d306b88c71887ca3bf3cdd72ac38b6dafcc8ebc83cd",
+      "ddl_sha256": "e010e25c5dada05043b172853a698d816a4a44d94f829d142b1133e55da08985",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -322,11 +322,11 @@
       "table": "holiday_rule",
       "category": "01_基础主数据",
       "comment": "假日规则",
-      "columns": 12,
+      "columns": 19,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "640e9fcbfb2d344c68ffab5994cdf91e4a3535004af7fba790accac1e6eefde4",
+      "ddl_sha256": "3cfa3f14666d9b7db0639d95f26551af1431b1caf1d9df74c544ed107bc1d25c",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -595,11 +595,11 @@
       "table": "shift_rule",
       "category": "01_基础主数据",
       "comment": "班次规则",
-      "columns": 13,
+      "columns": 12,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "3021ae35d1ac1d051548f46fdd419508cbf4519cd7f57e10601d5ba69dac9fed",
+      "ddl_sha256": "9190472016b150252528d98ed723ef1fd3bfe1f23b6ade70235958f373a06bbd",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -1259,11 +1259,11 @@
       "table": "exception_calendar",
       "category": "10_基础数据兼容",
       "comment": "异常日历",
-      "columns": 13,
+      "columns": 20,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "188ccbee3f1b8e52dc990d306b88c71887ca3bf3cdd72ac38b6dafcc8ebc83cd",
+      "ddl_sha256": "e010e25c5dada05043b172853a698d816a4a44d94f829d142b1133e55da08985",
       "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
       "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
@@ -1298,11 +1298,11 @@
       "table": "holiday_rule",
       "category": "10_基础数据兼容",
       "comment": "假日规则",
-      "columns": 12,
+      "columns": 19,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "640e9fcbfb2d344c68ffab5994cdf91e4a3535004af7fba790accac1e6eefde4",
+      "ddl_sha256": "3cfa3f14666d9b7db0639d95f26551af1431b1caf1d9df74c544ed107bc1d25c",
       "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
       "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
@@ -1649,11 +1649,11 @@
       "table": "shift_rule",
       "category": "10_基础数据兼容",
       "comment": "班次规则",
-      "columns": 13,
+      "columns": 12,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "3021ae35d1ac1d051548f46fdd419508cbf4519cd7f57e10601d5ba69dac9fed",
+      "ddl_sha256": "9190472016b150252528d98ed723ef1fd3bfe1f23b6ade70235958f373a06bbd",
       "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
       "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
@@ -2584,6 +2584,32 @@
       "ddl_sha256": "24c652d4ff5a65932618ff9c2688696d993e6de15f0e5fd4bd33f5d37c22af68",
       "ddl_file": "sql/mysql/nacos/01_配置中心/DDL.sql",
       "dml_file": "sql/mysql/nacos/01_配置中心/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "shift_group_calendar_instance",
+      "category": "01_基础主数据",
+      "comment": "班组日历实例",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "5e86bbcd562ca489bc4f9ae24b6e09e4bd214f724c3eaabd537ba65890ade6ea",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "resource_calendar_instance",
+      "category": "01_基础主数据",
+      "comment": "班组日历实例",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "69db4bbef60fc500922395def41ec807843aaf2e7154ab17062a6faa544da9e0",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     }
   ]
 }

@@ -12,31 +12,26 @@ import java.time.LocalDate;
  * 班次规则视图对象。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 10:11:36
  */
 @Getter
 @Setter
 public class ShiftRuleVO extends BaseVO {
 
     /**
+     * 班次编码。
+     */
+    private String shiftCode;
+
+    /**
+     * 班次名称。
+     */
+    private String shiftName;
+
+    /**
      * 记录标识。
      */
     private Long id;
-
-    /**
-     * 资源池标识。
-     */
-    private Long poolId;
-
-    /**
-     * 资源池编码。
-     */
-    private String poolCode;
-
-    /**
-     * 资源池名称。
-     */
-    private String poolName;
 
     /**
      * 起始日期。

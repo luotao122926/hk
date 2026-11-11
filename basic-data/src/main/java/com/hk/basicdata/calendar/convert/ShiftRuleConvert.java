@@ -11,7 +11,7 @@ import org.mapstruct.Mapper;
  * 班次规则模型转换器。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 10:11:36
  */
 @Mapper(config = BaseMapperStruct.class)
 public interface ShiftRuleConvert extends BaseConvert<ShiftRule, ShiftRuleDTO, ShiftRuleVO> {

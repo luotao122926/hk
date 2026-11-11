@@ -22,4 +22,12 @@ public interface ExceptionCalendarMapper extends BatchMapper<ExceptionCalendar> 
      * @return 业务列表
      */
     List<ExceptionCalendarVO> selectExceptionCalendarList(ExceptionCalendarDTO query);
+
+    /**
+     * 通过规则编码查询已有记录，用于唯一性校验。
+     *
+     * @param query 规则编码查询对象
+     * @return 已有记录，不存在时返回空
+     */
+    ExceptionCalendarVO selectByRuleCode(ExceptionCalendarDTO query);
 }

@@ -11,7 +11,7 @@ import java.util.List;
  * 假日规则数据映射接口。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 15:27:37
  */
 public interface HolidayRuleMapper extends BatchMapper<HolidayRule> {
 
@@ -22,4 +22,12 @@ public interface HolidayRuleMapper extends BatchMapper<HolidayRule> {
      * @return 业务列表
      */
     List<HolidayRuleVO> selectHolidayRuleList(HolidayRuleDTO query);
+
+    /**
+     * 通过规则编码查询已有记录，用于唯一性校验。
+     *
+     * @param query 规则编码查询对象
+     * @return 已有记录，不存在时返回空
+     */
+    HolidayRuleVO selectByRuleCode(HolidayRuleDTO query);
 }

@@ -17,29 +17,25 @@ import java.util.Date;
  * 班次规则请求及查询对象。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 10:11:36
  */
 @Getter
 @Setter
 public class ShiftRuleDTO extends BaseQueryDTO {
 
     /**
-     * 资源池标识。
+     * 班次编码。
      */
-    private Long poolId;
+    @NotBlank(message = "班次编码不能为空")
+    @Size(max = 20, message = "班次编码不能超过20个字符")
+    private String shiftCode;
 
     /**
-     * 资源池编码。
+     * 班次名称。
      */
-    @NotBlank(message = "资源池编码不能为空")
-    @Size(max = 20, message = "资源池编码不能超过20个字符")
-    private String poolCode;
-
-    /**
-     * 资源池名称。
-     */
-    @Size(max = 100, message = "资源池名称不能超过100个字符")
-    private String poolName;
+    @NotBlank(message = "班次名称不能为空")
+    @Size(max = 100, message = "班次名称不能超过100个字符")
+    private String shiftName;
 
     /**
      * 起始日期。

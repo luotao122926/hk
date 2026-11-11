@@ -35,7 +35,7 @@ async function remove(id?: number) {
 onMounted(async () => {
   await Promise.all([
     fetchRows(),
-    ...["ExceptionCalendarSourceType","CommonStatus"].map(async type => {
+    ...["CalendarObjectType","ExceptionCalendarRecurrenceType","CommonStatus"].map(async type => {
       try {
         enums.value[type] = await getCommonEnumOptions(type, runtimeEnv.prefixes.basicData, false)
       } catch (error) {
@@ -65,11 +65,18 @@ onMounted(async () => {
         <table>
           <thead>
           <tr>
-            <th data-column-code="resourceCode">资源编码</th>
-            <th data-column-code="resourceName">资源名称</th>
-            <th data-column-code="rule">规则</th>
-            <th data-column-code="maintenanceHours">维护保养时长（小时）</th>
-            <th data-column-code="sourceType">来源</th>
+            <th data-column-code="ruleCode">规则编码</th>
+            <th data-column-code="ruleName">规则名称</th>
+            <th data-column-code="objectType">对象类型</th>
+            <th data-column-code="objectCode">对象编码</th>
+            <th data-column-code="objectName">对象名称</th>
+            <th data-column-code="recurrenceType">日期模式</th>
+            <th data-column-code="specificDate">指定日期</th>
+            <th data-column-code="weekDay">星期几</th>
+            <th data-column-code="monthDay">每月几号</th>
+            <th data-column-code="effectiveFrom">生效开始日期</th>
+            <th data-column-code="effectiveTo">生效结束日期</th>
+            <th data-column-code="timeRanges">异常时间段</th>
             <th data-column-code="status">启停状态</th>
             <th data-column-code="createBy">创建人</th>
             <th data-column-code="createTime">创建时间</th>
@@ -81,11 +88,18 @@ onMounted(async () => {
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.resourceCode ?? '-' }}</td>
-            <td>{{ row.resourceName ?? '-' }}</td>
-            <td>{{ row.rule ?? '-' }}</td>
-            <td>{{ row.maintenanceHours ?? '-' }}</td>
-            <td>{{ enumLabel('ExceptionCalendarSourceType', row.sourceType) }}</td>
+            <td>{{ row.ruleCode ?? '-' }}</td>
+            <td>{{ row.ruleName ?? '-' }}</td>
+            <td>{{ enumLabel('CalendarObjectType', row.objectType) }}</td>
+            <td>{{ row.objectCode ?? '-' }}</td>
+            <td>{{ row.objectName ?? '-' }}</td>
+            <td>{{ enumLabel('ExceptionCalendarRecurrenceType', row.recurrenceType) }}</td>
+            <td>{{ formatDisplayTime(row.specificDate) || '-' }}</td>
+            <td>{{ row.weekDay ?? '-' }}</td>
+            <td>{{ row.monthDay ?? '-' }}</td>
+            <td>{{ formatDisplayTime(row.effectiveFrom) || '-' }}</td>
+            <td>{{ formatDisplayTime(row.effectiveTo) || '-' }}</td>
+            <td>{{ row.timeRanges ?? '-' }}</td>
             <td>{{ enumLabel('CommonStatus', row.status) }}</td>
             <td>{{ row.createBy ?? '-' }}</td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>

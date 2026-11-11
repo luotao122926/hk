@@ -1,17 +1,18 @@
 package com.hk.basicdata.calendar.domain;
 
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.hk.common.core.web.domain.BaseEntity;
+import com.hk.basicdata.calendar.enums.ExceptionCalendarRecurrenceType;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.math.BigDecimal;
+import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.hk.common.core.web.domain.BaseEntity;
+import com.baomidou.mybatisplus.annotation.TableName;
 
 /**
- * 异常日历数据库实体。
+ * 异常日历规则实体。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 12:30:00
  */
 @Getter
 @Setter
@@ -19,32 +20,70 @@ import java.math.BigDecimal;
 public class ExceptionCalendar extends BaseEntity {
 
     /**
-     * 资源标识。
+     * 规则编码。
      */
-    private Long resourceId;
+    private String ruleCode;
 
     /**
-     * 资源编码。
+     * 规则名称。
      */
-    private String resourceCode;
+    private String ruleName;
 
     /**
-     * 资源名称。
+     * 对象类型。
      */
-    private String resourceName;
+    private String objectType;
 
     /**
-     * 规则。
+     * 对象标识。
      */
-    private String rule;
+    private Long objectId;
 
     /**
-     * 维护保养时长（小时）。
+     * 对象编码。
      */
-    private BigDecimal maintenanceHours;
+    private String objectCode;
 
     /**
-     * 来源。
+     * 对象名称。
      */
-    private String sourceType;
+    private String objectName;
+
+    /**
+     * 日期模式。
+     */
+    private ExceptionCalendarRecurrenceType recurrenceType;
+
+    /**
+     * 指定日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate specificDate;
+
+    /**
+     * 星期几。
+     */
+    private Integer weekDay;
+
+    /**
+     * 每月几号。
+     */
+    private Integer monthDay;
+
+    /**
+     * 生效开始日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveFrom;
+
+    /**
+     * 生效结束日期。
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveTo;
+
+    /**
+     * 异常时间段。
+     */
+    private String timeRanges;
 }

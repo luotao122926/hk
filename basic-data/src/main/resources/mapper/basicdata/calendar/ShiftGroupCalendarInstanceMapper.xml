@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.calendar.mapper.ShiftGroupCalendarInstanceMapper">
+    <resultMap id="ShiftGroupCalendarInstanceResult" type="com.hk.basicdata.calendar.domain.ShiftGroupCalendarInstance" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="calDate" column="cal_date"/>
+        <result property="effectiveAvailableHours" column="effective_available_hours"/>
+        <result property="shiftRuleCode" column="shift_rule_code"/>
+        <result property="shiftRuleName" column="shift_rule_name"/>
+        <result property="shiftRuleId" column="shift_rule_id"/>
+        <result property="generatedAt" column="generated_at"/>
+    </resultMap>
+    <resultMap id="ShiftGroupCalendarInstanceVOResult" type="com.hk.basicdata.calendar.domain.vo.ShiftGroupCalendarInstanceVO" extends="ShiftGroupCalendarInstanceResult"/>
+    <sql id="shiftGroupCalendarInstanceQueryColumns">s.id, s.cal_date, s.effective_available_hours, s.shift_rule_id, s.shift_rule_code, s.shift_rule_name, s.generated_at, s.status, s.create_by, s.create_time, s.update_by, s.update_time, s.remark</sql>
+    <sql id="shiftGroupCalendarInstanceColumns">id, cal_date, effective_available_hours, shift_rule_id, shift_rule_code, shift_rule_name, generated_at, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectShiftGroupCalendarInstanceList" resultMap="ShiftGroupCalendarInstanceVOResult">
+        select <include refid="shiftGroupCalendarInstanceQueryColumns"/>
+        from shift_group_calendar_instance s
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value="s."/></include>
+            <if test="calDate != null">and s.cal_date = #{calDate}</if>
+            <if test="effectiveAvailableHours != null">and s.effective_available_hours = #{effectiveAvailableHours}</if>
+            <if test="shiftRuleId != null">and s.shift_rule_id = #{shiftRuleId}</if>
+            <if test="shiftRuleCode != null and shiftRuleCode != ''">and s.shift_rule_code = #{shiftRuleCode}</if>
+            <if test="shiftRuleName != null and shiftRuleName != ''">and s.shift_rule_name like concat('%', #{shiftRuleName}, '%')</if>
+            <if test="generatedAt != null and generatedAt != ''">and s.generated_at = #{generatedAt}</if>
+            <if test="calDateStart != null">and s.cal_date &gt;= #{calDateStart}</if>
+            <if test="calDateEnd != null">and s.cal_date &lt;= #{calDateEnd}</if>
+        </where>
+    </select>
+    <select id="selectByCalendarKey" resultType="com.hk.basicdata.calendar.domain.vo.ShiftGroupCalendarInstanceVO">
+        select id from shift_group_calendar_instance
+        where cal_date = #{calDate} and shift_rule_id = #{shiftRuleId} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into shift_group_calendar_instance (<include refid="shiftGroupCalendarInstanceColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.calDate}, #{item.effectiveAvailableHours}, #{item.shiftRuleId}, #{item.shiftRuleCode}, #{item.shiftRuleName}, #{item.generatedAt}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update shift_group_calendar_instance
+        <set>
+            cal_date = case id <foreach collection="list" item="item">when #{item.id} then #{item.calDate}</foreach> else cal_date end,
+            effective_available_hours = case id <foreach collection="list" item="item">when #{item.id} then #{item.effectiveAvailableHours}</foreach> else effective_available_hours end,
+            shift_rule_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.shiftRuleId}</foreach> else shift_rule_id end,
+            shift_rule_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.shiftRuleCode}</foreach> else shift_rule_code end,
+            shift_rule_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.shiftRuleName}</foreach> else shift_rule_name end,
+            generated_at = case id <foreach collection="list" item="item">when #{item.id} then #{item.generatedAt}</foreach> else generated_at end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end,
+        </set>
+        where id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
+</mapper>

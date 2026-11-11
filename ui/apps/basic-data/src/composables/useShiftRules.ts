@@ -66,12 +66,9 @@ export function useShiftRules() {
         dialogError.value = ''
         saving.value = true
         try {
-            if (payload.poolCode == null || String(payload.poolCode).trim() === '') {
-                throw new Error('资源池编码不能为空')
-            }
-            if (payload.poolCode && payload.poolCode.length > 20) {
-                throw new Error('资源池编码不能超过20个字符')
-            }
+            payload.shiftCode = payload.shiftCode.trim()
+            if (!payload.shiftCode || payload.shiftCode.length > 20) throw new Error('班次编码不能为空且不能超过20个字符')
+            if (!payload.shiftName.trim() || payload.shiftName.length > 100) throw new Error('班次名称不能为空且不能超过100个字符')
             if (payload.startDate && !/^\d{4}-\d{2}-\d{2}$/.test(payload.startDate)) {
                 throw new Error('起始日期格式无效')
             }

@@ -2,117 +2,80 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.calendar.mapper.HolidayRuleMapper">
     <resultMap id="HolidayRuleResult" type="com.hk.basicdata.calendar.domain.HolidayRule" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="ruleCode" column="rule_code"/>
+        <result property="ruleName" column="rule_name"/>
         <result property="orgId" column="org_id"/>
         <result property="orgCode" column="org_code"/>
         <result property="orgName" column="org_name"/>
-        <result property="holidayRule" column="holiday_rule"/>
-        <result property="isHolidayFlag" column="is_holiday_flag"/>
+        <result property="recurrenceType" column="recurrence_type"/>
+        <result property="specificDate" column="specific_date"/>
+        <result property="weekDay" column="week_day"/>
+        <result property="monthDay" column="month_day"/>
+        <result property="effectiveFrom" column="effective_from"/>
+        <result property="effectiveTo" column="effective_to"/>
+        <result property="timeRanges" column="time_ranges"/>
     </resultMap>
     <resultMap id="HolidayRuleVOResult" type="com.hk.basicdata.calendar.domain.vo.HolidayRuleVO" extends="HolidayRuleResult"/>
-    <sql id="holidayRuleColumns">
-        id,
-        org_id,
-        org_code,
-        org_name,
-        holiday_rule,
-        is_holiday_flag,
-        status,
-        create_by,
-        create_time,
-        update_by,
-        update_time,
-        remark
-    </sql>
+    <sql id="holidayRuleColumns">id, rule_code, rule_name, org_id, org_code, org_name, recurrence_type, specific_date, week_day, month_day, effective_from, effective_to, time_ranges, status, create_by, create_time, update_by, update_time, remark</sql>
     <select id="selectHolidayRuleList" resultMap="HolidayRuleVOResult">
-        select <include refid="holidayRuleColumns"/>
-        from holiday_rule
+        select <include refid="holidayRuleColumns"/> from holiday_rule
         <where>
-            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
-                <property name="alias" value=""/>
-            </include>
-
-            <if test="orgId != null">
-                and org_id = #{orgId}
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="ruleCode != null and ruleCode != ''">and rule_code = #{ruleCode}</if>
+            <if test="ruleName != null and ruleName != ''">and rule_name like concat('%', #{ruleName}, '%')</if>
+            <if test="orgId != null">and org_id = #{orgId}</if>
+            <if test="orgCode != null and orgCode != ''">and org_code = #{orgCode}</if>
+            <if test="orgName != null and orgName != ''">and org_name like concat('%', #{orgName}, '%')</if>
+            <if test="recurrenceType != null">and recurrence_type = #{recurrenceType}</if>
+            <if test="specificDate != null">and specific_date = #{specificDate}</if>
+            <if test="weekDay != null">and week_day = #{weekDay}</if>
+            <if test="monthDay != null">and month_day = #{monthDay}</if>
+            <if test="effectiveFrom != null">and effective_from = #{effectiveFrom}</if>
+            <if test="effectiveTo != null">and effective_to = #{effectiveTo}</if>
+            <if test="timeRanges != null and timeRanges != ''">and time_ranges = #{timeRanges}</if>
+            <if test="specificDateStart != null">and specific_date &gt;= #{specificDateStart}</if>
+            <if test="specificDateEnd != null">and specific_date &lt;= #{specificDateEnd}</if>
+            <if test="effectiveFromStart != null">and effective_from &gt;= #{effectiveFromStart}</if>
+            <if test="effectiveFromEnd != null">and effective_from &lt;= #{effectiveFromEnd}</if>
+            <if test="effectiveToStart != null">and effective_to &gt;= #{effectiveToStart}</if>
+            <if test="effectiveToEnd != null">and effective_to &lt;= #{effectiveToEnd}</if>
+            <if test="matchDate != null">
+                and status = '0'
+                and (effective_from is null or effective_from &lt;= #{matchDate})
+                and (effective_to is null or effective_to &gt;= #{matchDate})
+                and ((recurrence_type='ONCE' and specific_date=#{matchDate})
+                  or (recurrence_type='WEEKLY' and week_day=#{matchWeekDay})
+                  or (recurrence_type='MONTHLY' and month_day=#{matchMonthDay}))
             </if>
-            <if test="orgCode != null and orgCode != ''">
-                and org_code = #{orgCode}
-            </if>
-            <if test="orgName != null and orgName != ''">
-                and org_name = #{orgName}
-            </if>
-            <if test="holidayRule != null and holidayRule != ''">
-                and holiday_rule like concat('%', #{holidayRule}, '%')
-            </if>
-            <if test="isHolidayFlag != null and isHolidayFlag != ''">
-                and is_holiday_flag = #{isHolidayFlag}
-            </if>
-
         </where>
+    </select>
+    <select id="selectByRuleCode" resultType="com.hk.basicdata.calendar.domain.vo.HolidayRuleVO">
+        select id from holiday_rule where rule_code=#{ruleCode} limit 1
     </select>
     <insert id="executeBatchInsert">
         insert into holiday_rule (<include refid="holidayRuleColumns"/>) values
-        <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.orgId}, #{item.orgCode}, #{item.orgName}, #{item.holidayRule}, #{item.isHolidayFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
-        </foreach>
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.ruleCode}, #{item.ruleName}, #{item.orgId}, #{item.orgCode}, #{item.orgName}, #{item.recurrenceType}, #{item.specificDate}, #{item.weekDay}, #{item.monthDay}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.timeRanges}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
     </insert>
     <update id="executeBatchUpdate">
         update holiday_rule
         <set>
-            org_id = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgId}
-            </foreach>
-            else org_id end,
-            org_code = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgCode}
-            </foreach>
-            else org_code end,
-            org_name = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.orgName}
-            </foreach>
-            else org_name end,
-            holiday_rule = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.holidayRule}
-            </foreach>
-            else holiday_rule end,
-            is_holiday_flag = case id
-            <foreach collection="list" item="item">
-                when #{item.id} then #{item.isHolidayFlag}
-            </foreach>
-            else is_holiday_flag end,
-            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
-                <property name="column" value="status"/>
-                <property name="idColumn" value="id"/>
-                <property name="idProperty" value="id"/>
-                <property name="property" value="status"/>
-                <property name="ignoreNull" value="false"/>
-            </include>,
-            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
-                <property name="column" value="update_by"/>
-                <property name="idColumn" value="id"/>
-                <property name="idProperty" value="id"/>
-                <property name="property" value="updateBy"/>
-                <property name="ignoreNull" value="false"/>
-            </include>,
-            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
-                <property name="column" value="update_time"/>
-                <property name="idColumn" value="id"/>
-                <property name="idProperty" value="id"/>
-                <property name="property" value="updateTime"/>
-                <property name="ignoreNull" value="false"/>
-            </include>,
-            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
-                <property name="column" value="remark"/>
-                <property name="idColumn" value="id"/>
-                <property name="idProperty" value="id"/>
-                <property name="property" value="remark"/>
-                <property name="ignoreNull" value="false"/>
-            </include>,
+            rule_code=case id <foreach collection="list" item="item">when #{item.id} then #{item.ruleCode}</foreach> else rule_code end,
+            rule_name=case id <foreach collection="list" item="item">when #{item.id} then #{item.ruleName}</foreach> else rule_name end,
+            org_id=case id <foreach collection="list" item="item">when #{item.id} then #{item.orgId}</foreach> else org_id end,
+            org_code=case id <foreach collection="list" item="item">when #{item.id} then #{item.orgCode}</foreach> else org_code end,
+            org_name=case id <foreach collection="list" item="item">when #{item.id} then #{item.orgName}</foreach> else org_name end,
+            recurrence_type=case id <foreach collection="list" item="item">when #{item.id} then #{item.recurrenceType}</foreach> else recurrence_type end,
+            specific_date=case id <foreach collection="list" item="item">when #{item.id} then #{item.specificDate}</foreach> else specific_date end,
+            week_day=case id <foreach collection="list" item="item">when #{item.id} then #{item.weekDay}</foreach> else week_day end,
+            month_day=case id <foreach collection="list" item="item">when #{item.id} then #{item.monthDay}</foreach> else month_day end,
+            effective_from=case id <foreach collection="list" item="item">when #{item.id} then #{item.effectiveFrom}</foreach> else effective_from end,
+            effective_to=case id <foreach collection="list" item="item">when #{item.id} then #{item.effectiveTo}</foreach> else effective_to end,
+            time_ranges=case id <foreach collection="list" item="item">when #{item.id} then #{item.timeRanges}</foreach> else time_ranges end,
+            status=case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by=case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time=case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark=case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end,
         </set>
-        where id in
-        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+        where id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
     </update>
 </mapper>

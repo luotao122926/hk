@@ -2,7 +2,7 @@ import {computed, reactive, ref, shallowRef} from 'vue'
 import {runtimeEnv} from 'config/runtime'
 import {
     createEmptyExceptionCalendar, deleteExceptionCalendar, getExceptionCalendar, listExceptionCalendars, saveExceptionCalendar,
-    getCommonEnumOptions, type ExceptionCalendarRow, showError
+    type ExceptionCalendarRow, showError
 } from 'core'
 
 export function useExceptionCalendars() {
@@ -67,34 +67,15 @@ export function useExceptionCalendars() {
         dialogError.value = ''
         saving.value = true
         try {
-            if (payload.resourceCode == null || String(payload.resourceCode).trim() === '') {
-                throw new Error('资源编码不能为空')
-            }
-            if (payload.resourceCode && payload.resourceCode.length > 20) {
-                throw new Error('资源编码不能超过20个字符')
-            }
-            if (payload.rule && payload.rule.length > 100) {
-                throw new Error('规则不能超过100个字符')
-            }
-            if (payload.maintenanceHours == null || String(payload.maintenanceHours).trim() === '') {
-                throw new Error('维护保养时长（小时）不能为空')
-            }
-            if (!/^\d{1,5}(\.\d{1,4})?$/.test(String(payload.maintenanceHours)) || Number(payload.maintenanceHours) < 0) {
-                throw new Error('维护保养时长（小时）不能小于0，最多5位整数和4位小数')
-            }
-            if (payload.sourceType == null || String(payload.sourceType).trim() === '') {
-                throw new Error('来源不能为空')
-            }
-            if (payload.sourceType && payload.sourceType.length > 20) {
-                throw new Error('来源不能超过20个字符')
-            }
-            const sourceTypeOptions = await getCommonEnumOptions('ExceptionCalendarSourceType', runtimeEnv.prefixes.basicData, false)
-            if (!sourceTypeOptions.some(option => option.value === payload.sourceType)) {
-                throw new Error('来源无效')
-            }
-            if (payload.remark && payload.remark.length > 500) {
-                throw new Error('备注不能超过500个字符')
-            }
+            if (!payload.ruleCode.trim() || payload.ruleCode.length > 20) throw new Error('规则编码必填，最多20个字符')
+            if (!payload.ruleName.trim() || payload.ruleName.length > 100) throw new Error('规则名称必填，最多100个字符')
+            if (!payload.objectId || !payload.objectCode) throw new Error('请选择关联对象')
+            if (!payload.timeRanges.trim() || payload.timeRanges.length > 2000) throw new Error('异常时间段必填，最多2000个字符')
+            if (payload.recurrenceType === 'ONCE' && !payload.specificDate) throw new Error('请选择指定日期')
+            if (payload.recurrenceType !== 'ONCE' && !payload.effectiveFrom) throw new Error('周期规则必须填写生效开始日期')
+            if (payload.recurrenceType === 'WEEKLY' && (!payload.weekDay || payload.weekDay < 1 || payload.weekDay > 7)) throw new Error('星期几范围为1至7')
+            if (payload.recurrenceType === 'MONTHLY' && (!payload.monthDay || payload.monthDay < 1 || payload.monthDay > 31)) throw new Error('每月几号范围为1至31')
+            if (payload.effectiveFrom && payload.effectiveTo && payload.effectiveTo < payload.effectiveFrom) throw new Error('生效结束日期不能早于开始日期')
             await saveExceptionCalendar(payload)
             formOpen.value = false
             await fetchRows()

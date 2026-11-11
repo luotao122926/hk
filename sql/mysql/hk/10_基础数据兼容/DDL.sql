@@ -2222,9 +2222,8 @@ CREATE TABLE IF NOT EXISTS `pool_capacity_bucket`
 
 CREATE TABLE IF NOT EXISTS `shift_rule` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
-    `pool_id` bigint NOT NULL COMMENT '资源池标识',
-    `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
-    `pool_name` varchar(100) DEFAULT NULL COMMENT '资源池名称',
+    `shift_code` varchar(20) NOT NULL COMMENT '班次编码',
+    `shift_name` varchar(100) NOT NULL COMMENT '班次名称',
     `start_date` date DEFAULT NULL COMMENT '起始日期',
     `end_date` date DEFAULT NULL COMMENT '截止日期',
     `shift_hours_per_day` decimal(9,4) NOT NULL COMMENT '每天班次时长（小时）',
@@ -2235,51 +2234,79 @@ CREATE TABLE IF NOT EXISTS `shift_rule` (
     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
     `remark` varchar(500) DEFAULT '' COMMENT '备注',
     PRIMARY KEY (`id`),
-    KEY `idx_shift_rule_pool` (`pool_id`),
+    UNIQUE KEY `uk_shift_rule_code` (`shift_code`),
     CONSTRAINT `chk_shift_rule_status` CHECK (`status` IN ('0', '1')),
     CONSTRAINT `chk_shift_rule_dates` CHECK (`start_date` IS NULL OR `end_date` IS NULL OR `end_date` >= `start_date`),
     CONSTRAINT `chk_shift_rule_hours` CHECK (`shift_hours_per_day` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='班次规则';
 
 CREATE TABLE IF NOT EXISTS `holiday_rule` (
-    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
-    `org_id` bigint NOT NULL COMMENT '组织标识',
-    `org_code` varchar(20) NOT NULL COMMENT '组织编码',
-    `org_name` varchar(100) DEFAULT NULL COMMENT '组织名称',
-    `holiday_rule` varchar(100) DEFAULT NULL COMMENT '规则',
-    `is_holiday_flag` varchar(2) NOT NULL COMMENT '是否假日',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态（0启用 1停用）',
-    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
-    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
-    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-    `remark` varchar(500) DEFAULT '' COMMENT '备注',
-    PRIMARY KEY (`id`),
-    KEY `idx_holiday_rule_org` (`org_id`),
-    CONSTRAINT `chk_holiday_rule_status` CHECK (`status` IN ('0', '1')),
-    CONSTRAINT `chk_holiday_rule_flag` CHECK (`is_holiday_flag` IN ('Y', 'N'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='假日规则';
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+  `rule_code` varchar(20) NOT NULL COMMENT '规则编码',
+  `rule_name` varchar(100) NOT NULL COMMENT '规则名称',
+  `org_id` bigint NOT NULL COMMENT '组织标识',
+  `org_code` varchar(20) NOT NULL COMMENT '组织编码',
+  `org_name` varchar(100) DEFAULT NULL COMMENT '组织名称快照',
+  `recurrence_type` varchar(20) NOT NULL COMMENT '日期模式：ONCE指定日期、WEEKLY每周、MONTHLY每月',
+  `specific_date` date DEFAULT NULL COMMENT '指定日期',
+  `week_day` int DEFAULT NULL COMMENT '星期几，1周一至7周日',
+  `month_day` int DEFAULT NULL COMMENT '每月几号，不存在该日期时跳过',
+  `effective_from` date DEFAULT NULL COMMENT '生效开始日期',
+  `effective_to` date DEFAULT NULL COMMENT '生效结束日期',
+  `time_ranges` varchar(2000) NOT NULL COMMENT '放假时间段',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_holiday_rule_code` (`rule_code`),
+  KEY `idx_holiday_rule_org` (`org_id`),
+  CONSTRAINT `chk_holiday_rule_recurrence` CHECK (
+    (`recurrence_type`='ONCE' AND `specific_date` IS NOT NULL AND `week_day` IS NULL AND `month_day` IS NULL)
+    OR (`recurrence_type`='WEEKLY' AND `specific_date` IS NULL AND `week_day` IS NOT NULL AND `week_day` BETWEEN 1 AND 7 AND `month_day` IS NULL AND `effective_from` IS NOT NULL)
+    OR (`recurrence_type`='MONTHLY' AND `specific_date` IS NULL AND `week_day` IS NULL AND `month_day` IS NOT NULL AND `month_day` BETWEEN 1 AND 31 AND `effective_from` IS NOT NULL)),
+  CONSTRAINT `chk_holiday_rule_dates` CHECK ((`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`)
+    AND (`specific_date` IS NULL OR ((`effective_from` IS NULL OR `specific_date` >= `effective_from`) AND (`effective_to` IS NULL OR `specific_date` <= `effective_to`)))),
+  CONSTRAINT `chk_holiday_rule_ranges` CHECK (CHAR_LENGTH(TRIM(`time_ranges`)) > 0),
+  CONSTRAINT `chk_holiday_rule_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='假日规则';
 
 CREATE TABLE IF NOT EXISTS `exception_calendar` (
-    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
-    `resource_id` bigint NOT NULL COMMENT '资源标识',
-    `resource_code` varchar(20) NOT NULL COMMENT '资源编码',
-    `resource_name` varchar(100) DEFAULT NULL COMMENT '资源名称',
-    `rule` varchar(100) DEFAULT NULL COMMENT '规则',
-    `maintenance_hours` decimal(9,4) NOT NULL COMMENT '维护保养时长（小时）',
-    `source_type` varchar(20) NOT NULL COMMENT '来源',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态（0启用 1停用）',
-    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
-    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
-    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-    `remark` varchar(500) DEFAULT '' COMMENT '备注',
-    PRIMARY KEY (`id`),
-    KEY `idx_exception_calendar_resource` (`resource_id`),
-    CONSTRAINT `chk_exception_calendar_status` CHECK (`status` IN ('0', '1')),
-    CONSTRAINT `chk_exception_calendar_hours` CHECK (`maintenance_hours` >= 0),
-    CONSTRAINT `chk_exception_calendar_source` CHECK (`source_type` IN ('ENTERPRISE_IMPORT', 'STANDARD_MAINTENANCE'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='异常日历';
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+  `rule_code` varchar(20) NOT NULL COMMENT '规则编码',
+  `rule_name` varchar(100) NOT NULL COMMENT '规则名称',
+  `object_type` varchar(20) NOT NULL COMMENT '对象类型：CalendarObjectType，RESOURCE_POOL资源池、RESOURCE资源',
+  `object_id` bigint NOT NULL COMMENT '对象标识',
+  `object_code` varchar(20) NOT NULL COMMENT '对象编码',
+  `object_name` varchar(100) DEFAULT NULL COMMENT '对象名称快照',
+  `recurrence_type` varchar(20) NOT NULL COMMENT '日期模式：ONCE指定日期、WEEKLY每周、MONTHLY每月',
+  `specific_date` date DEFAULT NULL COMMENT '指定日期',
+  `week_day` int DEFAULT NULL COMMENT '星期几，1周一至7周日',
+  `month_day` int DEFAULT NULL COMMENT '每月几号，不存在该日期时跳过',
+  `effective_from` date DEFAULT NULL COMMENT '生效开始日期',
+  `effective_to` date DEFAULT NULL COMMENT '生效结束日期',
+  `time_ranges` varchar(2000) NOT NULL COMMENT '异常时间段',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_exception_calendar_code` (`rule_code`),
+  KEY `idx_exception_calendar_object` (`object_type`,`object_id`),
+  CONSTRAINT `chk_exception_calendar_type` CHECK (`object_type` IN ('RESOURCE_POOL','RESOURCE')),
+  CONSTRAINT `chk_exception_calendar_recurrence` CHECK (
+    (`recurrence_type`='ONCE' AND `specific_date` IS NOT NULL AND `week_day` IS NULL AND `month_day` IS NULL)
+    OR (`recurrence_type`='WEEKLY' AND `specific_date` IS NULL AND `week_day` IS NOT NULL AND `week_day` BETWEEN 1 AND 7 AND `month_day` IS NULL AND `effective_from` IS NOT NULL)
+    OR (`recurrence_type`='MONTHLY' AND `specific_date` IS NULL AND `week_day` IS NULL AND `month_day` IS NOT NULL AND `month_day` BETWEEN 1 AND 31 AND `effective_from` IS NOT NULL)),
+  CONSTRAINT `chk_exception_calendar_dates` CHECK ((`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`)
+    AND (`specific_date` IS NULL OR ((`effective_from` IS NULL OR `specific_date` >= `effective_from`) AND (`effective_to` IS NULL OR `specific_date` <= `effective_to`)))),
+  CONSTRAINT `chk_exception_calendar_ranges` CHECK (CHAR_LENGTH(TRIM(`time_ranges`)) > 0),
+  CONSTRAINT `chk_exception_calendar_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='异常日历';
 
 -- 2026-10-30 物料供应方法。
 CREATE TABLE IF NOT EXISTS `supply_method` (

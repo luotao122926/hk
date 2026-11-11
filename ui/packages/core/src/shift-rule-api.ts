@@ -2,9 +2,8 @@ import {queryRequest, request} from './request'
 
 export interface ShiftRuleRow {
     id?: number
-    poolId: number | null
-    poolCode: string
-    poolName: string
+    shiftCode: string
+    shiftName: string
     startDate: string | null
     endDate: string | null
     shiftHoursPerDay: number | string | null
@@ -18,9 +17,8 @@ export interface ShiftRuleRow {
 
 export function createEmptyShiftRule(): ShiftRuleRow {
     return {
-        poolId: null,
-        poolCode: '',
-        poolName: '',
+        shiftCode: '',
+        shiftName: '',
         startDate: null,
         endDate: null,
         shiftHoursPerDay: null,

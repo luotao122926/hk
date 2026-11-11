@@ -1,8 +1,7 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
-import {runtimeEnv} from 'config/runtime'
 import {
     createEmptyHolidayRule, deleteHolidayRule, getHolidayRule, listHolidayRules, saveHolidayRule,
-    getCommonEnumOptions, type HolidayRuleRow, showError
+    type HolidayRuleRow, showError
 } from 'core'
 
 export function useHolidayRules() {
@@ -67,28 +66,15 @@ export function useHolidayRules() {
         dialogError.value = ''
         saving.value = true
         try {
-            if (payload.orgCode == null || String(payload.orgCode).trim() === '') {
-                throw new Error('组织编码不能为空')
-            }
-            if (payload.orgCode && payload.orgCode.length > 20) {
-                throw new Error('组织编码不能超过20个字符')
-            }
-            if (payload.holidayRule && payload.holidayRule.length > 100) {
-                throw new Error('规则不能超过100个字符')
-            }
-            if (payload.isHolidayFlag == null || String(payload.isHolidayFlag).trim() === '') {
-                throw new Error('是否假日不能为空')
-            }
-            if (payload.isHolidayFlag && payload.isHolidayFlag.length > 2) {
-                throw new Error('是否假日不能超过2个字符')
-            }
-            const isHolidayFlagOptions = await getCommonEnumOptions('YesNoFlag', runtimeEnv.prefixes.basicData, false)
-            if (!isHolidayFlagOptions.some(option => option.value === payload.isHolidayFlag)) {
-                throw new Error('是否假日无效')
-            }
-            if (payload.remark && payload.remark.length > 500) {
-                throw new Error('备注不能超过500个字符')
-            }
+            if (!payload.ruleCode.trim() || payload.ruleCode.length > 20) throw new Error('规则编码必填，最多20个字符')
+            if (!payload.ruleName.trim() || payload.ruleName.length > 100) throw new Error('规则名称必填，最多100个字符')
+            if (!payload.orgCode?.trim() || payload.orgCode.length > 20) throw new Error('请选择组织，组织编码最多20个字符')
+            if (!payload.timeRanges.trim() || payload.timeRanges.length > 2000) throw new Error('放假时间段必填，最多2000个字符')
+            if (payload.recurrenceType === 'ONCE' && !payload.specificDate) throw new Error('请选择指定日期')
+            if (payload.recurrenceType !== 'ONCE' && !payload.effectiveFrom) throw new Error('周期规则必须填写生效开始日期')
+            if (payload.recurrenceType === 'WEEKLY' && (!payload.weekDay || payload.weekDay < 1 || payload.weekDay > 7)) throw new Error('星期几范围为1至7')
+            if (payload.recurrenceType === 'MONTHLY' && (!payload.monthDay || payload.monthDay < 1 || payload.monthDay > 31)) throw new Error('每月几号范围为1至31')
+            if (payload.effectiveFrom && payload.effectiveTo && payload.effectiveTo < payload.effectiveFrom) throw new Error('生效结束日期不能早于开始日期')
             await saveHolidayRule(payload)
             formOpen.value = false
             await fetchRows()

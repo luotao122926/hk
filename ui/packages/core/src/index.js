@@ -70,3 +70,7 @@ export * from './holiday-rule-api'
 export * from './exception-calendar-api'
 
 export * from './order-execution-api'
+
+export * from './shift-group-calendar-instance-api'
+
+export * from './resource-calendar-instance-api'

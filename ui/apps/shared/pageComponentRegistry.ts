@@ -1,3 +1,5 @@
+import ResourceCalendarInstancesPage from '../basic-data/src/pages/ResourceCalendarInstancesPage.vue'
+import ShiftGroupCalendarInstancesPage from '../basic-data/src/pages/ShiftGroupCalendarInstancesPage.vue'
 import PoolConsumablesPage from '../basic-data/src/pages/PoolConsumablesPage.vue'
 import TransferPathsPage from '../basic-data/src/pages/TransferPathsPage.vue'
 import SupplyMethodsPage from '../basic-data/src/pages/SupplyMethodsPage.vue'
@@ -84,6 +86,10 @@ const pageComponents: Record<string, Component> = {
     'basic-data/transfer-paths/index': TransferPathsPage,
     'supply-methods': SupplyMethodsPage,
     'basic-data/supply-methods/index': SupplyMethodsPage,
+    'resource-calendar-instances': ResourceCalendarInstancesPage,
+    'basic-data/resource-calendar-instances/index': ResourceCalendarInstancesPage,
+    'shift-group-calendar-instances': ShiftGroupCalendarInstancesPage,
+    'basic-data/shift-group-calendar-instances/index': ShiftGroupCalendarInstancesPage,
     'shift-rules': ShiftRulesPage,
     'basic-data/shift-rules/index': ShiftRulesPage,
     'holiday-rules': HolidayRulesPage,

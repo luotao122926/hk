@@ -16,23 +16,23 @@ import java.util.Date;
  * 班次规则独立导入导出模型，不包含技术主键。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 10:11:36
  */
 @Getter
 @Setter
 public class ShiftRuleExcel {
 
     /**
-     * 资源池编码。
+     * 班次编码。
      */
-    @Excel(name = "资源池编码", sort = 1)
-    private String poolCode;
+    @Excel(name = "班次编码", sort = 1)
+    private String shiftCode;
 
     /**
-     * 资源池名称。
+     * 班次名称。
      */
-    @Excel(name = "资源池名称", sort = 2)
-    private String poolName;
+    @Excel(name = "班次名称", sort = 2)
+    private String shiftName;
 
     /**
      * 起始日期。

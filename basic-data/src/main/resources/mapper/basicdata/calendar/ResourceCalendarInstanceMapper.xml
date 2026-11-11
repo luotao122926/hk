@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.calendar.mapper.ResourceCalendarInstanceMapper">
+    <resultMap id="ResourceCalendarInstanceResult" type="com.hk.basicdata.calendar.domain.ResourceCalendarInstance" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="objectType" column="object_type"/>
+        <result property="objectId" column="object_id"/>
+        <result property="objectCode" column="object_code"/>
+        <result property="objectName" column="object_name"/>
+        <result property="calDate" column="cal_date"/>
+        <result property="effectiveAvailableHours" column="effective_available_hours"/>
+        <result property="generatedAt" column="generated_at"/>
+</resultMap>
+    <resultMap id="ResourceCalendarInstanceVOResult" type="com.hk.basicdata.calendar.domain.vo.ResourceCalendarInstanceVO" extends="ResourceCalendarInstanceResult"/>
+    <select id="selectResourceCalendarInstanceList" resultMap="ResourceCalendarInstanceVOResult">
+        select s.id, s.object_type, s.object_id, s.object_code, s.object_name, s.cal_date, s.effective_available_hours, s.generated_at, s.status, s.create_by, s.create_time, s.update_by, s.update_time, s.remark from resource_calendar_instance s
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value="s."/></include>
+            <if test="objectType != null and objectType != ''">and s.object_type = #{objectType}</if>
+            <if test="objectId != null">and s.object_id = #{objectId}</if>
+            <if test="objectCode != null and objectCode != ''">and s.object_code = #{objectCode}</if>
+            <if test="objectName != null and objectName != ''">and s.object_name = #{objectName}</if>
+            <if test="calDate != null">and s.cal_date = #{calDate}</if>
+            <if test="effectiveAvailableHours != null">and s.effective_available_hours = #{effectiveAvailableHours}</if>
+            <if test="generatedAt != null and generatedAt != ''">and s.generated_at = #{generatedAt}</if>
+            <if test="calDateStart != null">and s.cal_date &gt;= #{calDateStart}</if>
+            <if test="calDateEnd != null">and s.cal_date &lt;= #{calDateEnd}</if>
+        </where>
+    </select>
+    <select id="selectByCalendarKey" resultType="com.hk.basicdata.calendar.domain.vo.ResourceCalendarInstanceVO">
+        select id from resource_calendar_instance where object_type=#{objectType} and object_code=#{objectCode} and cal_date=#{calDate} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into resource_calendar_instance (id, object_type, object_id, object_code, object_name, cal_date, effective_available_hours, generated_at, status, create_by, create_time, update_by, update_time, remark) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.objectType}, #{item.objectId}, #{item.objectCode}, #{item.objectName}, #{item.calDate}, #{item.effectiveAvailableHours}, #{item.generatedAt}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update resource_calendar_instance
+        <set>
+            object_type = case id <foreach collection="list" item="item">when #{item.id} then #{item.objectType}</foreach> else object_type end,
+            object_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.objectId}</foreach> else object_id end,
+            object_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.objectCode}</foreach> else object_code end,
+            object_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.objectName}</foreach> else object_name end,
+            cal_date = case id <foreach collection="list" item="item">when #{item.id} then #{item.calDate}</foreach> else cal_date end,
+            effective_available_hours = case id <foreach collection="list" item="item">when #{item.id} then #{item.effectiveAvailableHours}</foreach> else effective_available_hours end,
+            generated_at = case id <foreach collection="list" item="item">when #{item.id} then #{item.generatedAt}</foreach> else generated_at end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end,
+        </set>
+        where id in <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
+</mapper>

@@ -46,7 +46,7 @@ class BasicDataBusinessRegistrationTest {
         BaseSql.register(configuration);
         var resources = new PathMatchingResourcePatternResolver()
                 .getResources("classpath*:mapper/basicdata/**/*.xml");
-        assertEquals(31, resources.length);
+        assertEquals(32, resources.length);
         Set<String> mapperNames = new HashSet<>();
         Set<String> groups = new HashSet<>();
         for (var resource : resources) {
@@ -72,7 +72,7 @@ class BasicDataBusinessRegistrationTest {
             var scanner = new ClassPathMapperScanner(context);
             scanner.setSqlSessionFactoryBeanName("sqlSessionFactory");
             scanner.registerFilters();
-            assertEquals(31, scanner.scan(HkBasicDataApplication.class.getAnnotation(MapperScan.class).basePackages()));
+            assertEquals(32, scanner.scan(HkBasicDataApplication.class.getAnnotation(MapperScan.class).basePackages()));
             context.refresh();
             for (String mapperName : mapperNames) {
                 assertNotNull(context.getBean(Class.forName(mapperName)), mapperName);

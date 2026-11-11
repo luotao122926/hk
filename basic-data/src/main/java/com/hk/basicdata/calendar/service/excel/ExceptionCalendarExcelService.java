@@ -3,27 +3,33 @@ package com.hk.basicdata.calendar.service.excel;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.calendar.convert.ExceptionCalendarConvert;
 import com.hk.basicdata.calendar.domain.ExceptionCalendar;
+import com.hk.basicdata.calendar.domain.dto.ExceptionCalendarDTO;
+import com.hk.basicdata.resource.domain.ResourcePool;
 import com.hk.basicdata.resource.domain.Resource;
-import com.hk.basicdata.calendar.domain.excel.ExceptionCalendarExcel;
+import com.hk.basicdata.resource.mapper.ResourcePoolMapper;
 import com.hk.basicdata.resource.mapper.ResourceMapper;
+import com.hk.basicdata.calendar.enums.CalendarObjectType;
+import com.hk.basicdata.calendar.utils.TimeRangeUtils;
+
+import com.hk.basicdata.calendar.domain.excel.ExceptionCalendarExcel;
+import com.hk.basicdata.calendar.mapper.ExceptionCalendarMapper;
 import com.hk.basicdata.calendar.service.IExceptionCalendarService;
-import com.hk.common.core.exception.ServiceException;
+
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
+import com.hk.common.core.exception.ServiceException;
 import com.hk.common.datasource.utils.BatchQueryUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
-
-import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
+import java.util.Objects;
 
 /**
- * 异常日历导入导出服务，仅支持新增导入。
+ * 异常日历导入导出服务，按对象类型和业务编码解析关联。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 09:41:51
  */
 @Service
 public class ExceptionCalendarExcelService extends AbstractExcelService<ExceptionCalendarExcel, ExceptionCalendar> {
@@ -32,26 +38,36 @@ public class ExceptionCalendarExcelService extends AbstractExcelService<Exceptio
 
     private final ExceptionCalendarConvert converter;
 
-    @Autowired
-    private ResourceMapper relatedMapper;
+    private final ResourcePoolMapper pools;
+
+    private final ResourceMapper resources;
+
+    private final ExceptionCalendarMapper mapper;
 
     /**
-     * 注册导入导出模型和字段校验转换。
+     * 注册日历实例导入导出策略。
      *
-     * @param businessService 业务持久化服务
-     * @param converter 业务对象转换器
+     * @param service 日历服务
+     * @param converter 模型转换器
+     * @param pools 资源池映射器
+     * @param resources 资源映射器
+     * @param mapper 异常规则映射器
      */
-    public ExceptionCalendarExcelService(IExceptionCalendarService businessService, ExceptionCalendarConvert converter) {
-        super(businessService, "exceptionCalendar", "异常日历", converter::toDto);
-        this.businessService = businessService;
+    public ExceptionCalendarExcelService(IExceptionCalendarService service, ExceptionCalendarConvert converter,
+            ResourcePoolMapper pools, ResourceMapper resources, ExceptionCalendarMapper mapper) {
+        super(service, "exceptionCalendar", "异常日历", converter::toDto);
+        this.businessService = service;
         this.converter = converter;
+        this.pools = pools;
+        this.resources = resources;
+        this.mapper = mapper;
     }
 
     /**
-     * 按页面数据权限查询导出数据。
+     * 查询应用页面权限的导出数据。
      *
      * @param query 查询条件
-     * @return 导出实体
+     * @return 导出数据
      */
     @Override
     protected List<ExceptionCalendar> selectPersistenceData(ExceptionCalendar query) {
@@ -59,43 +75,145 @@ public class ExceptionCalendarExcelService extends AbstractExcelService<Exceptio
     }
 
     /**
-     * 批量查询当前批次的关联对象，不在逐行校验中访问数据库。
+     * 按批次缓存关联对象，避免逐行访问数据库。
      *
-     * @param context 当前导入批次上下文
-     * @throws ServiceException 请求启用导入更新时抛出
+     * @param context 导入批次
      */
     @Override
     protected void prepareValidation(ImportValidationContext<ExceptionCalendar> context) {
         if (context.updateSupport()) {
             throw new ServiceException("异常日历仅支持新增导入");
         }
-        List<String> codes = context.dataList().stream().map(ExceptionCalendar::getResourceCode)
-                .filter(code -> code != null && !code.isBlank()).distinct().toList();
-        Map<String, Resource> sources = context.getCache(SOURCES, Resource.class);
-        BatchQueryUtils.query(codes, batch -> relatedMapper.selectList(
-                        Wrappers.<Resource>lambdaQuery().in(Resource::getResourceCode, batch)))
-                .forEach(related -> sources.put(normalize(related.getResourceCode()), related));
-        for (ExceptionCalendar row : context.dataList()) {
-            Resource related = sources.get(normalize(row.getResourceCode()));
-            if (related != null) {
-                row.setResourceId(related.getId());
-                row.setResourceCode(related.getResourceCode());
-                row.setResourceName(related.getResourceName());
+        var codes = context.dataList().stream().map(ExceptionCalendar::getObjectCode)
+                .filter(Objects::nonNull).distinct().toList();
+        Map<String, ResourcePool> poolCache = context.getCache("pools", ResourcePool.class);
+        Map<String, Resource> resourceCache = context.getCache("resources", Resource.class);
+        if (!codes.isEmpty()) {
+            BatchQueryUtils.query(codes, batch -> pools.selectList(Wrappers.<ResourcePool>lambdaQuery().in(ResourcePool::getPoolCode, batch)))
+                    .forEach(row -> poolCache.put(normalize(row.getPoolCode()), row));
+            BatchQueryUtils.query(codes, batch -> resources.selectList(Wrappers.<Resource>lambdaQuery()
+                    .in(Resource::getResourceCode, batch)))
+                    .forEach(row -> resourceCache.put(normalize(row.getResourceCode()), row));
+        }
+        var ruleCodes = context.dataList().stream().map(ExceptionCalendar::getRuleCode).filter(Objects::nonNull).distinct().toList();
+        Map<String, String> existing = context.getCache(ImportValidationContext.EXISTING, String.class);
+        BatchQueryUtils.query(ruleCodes, batch -> mapper.selectList(Wrappers.<ExceptionCalendar>lambdaQuery().in(ExceptionCalendar::getRuleCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getRuleCode()), row.getId().toString()));
+        context.dataList().forEach(row -> {
+            if (CalendarObjectType.RESOURCE_POOL.getCode().equals(row.getObjectType())) {
+                var source = poolCache.get(normalize(row.getObjectCode()));
+                if (source != null) {
+                    row.setObjectId(source.getId());
+                    row.setObjectName(source.getPoolName());
+                    row.setObjectCode(source.getPoolCode());
+                }
+            } else if (CalendarObjectType.RESOURCE.getCode().equals(row.getObjectType())) {
+                var source = resourceCache.get(normalize(row.getObjectCode()));
+                if (source != null) {
+                    row.setObjectId(source.getId());
+                    row.setObjectName(source.getResourceName());
+                    row.setObjectCode(source.getResourceCode());
+                }
             }
+        });
+    }
+
+    /**
+     * 校验关联对象存在性。
+     *
+     * @param item 当前行
+     * @param context 导入上下文
+     * @param errors 行错误
+     */
+    @Override
+    protected void validateForeignKey(ExceptionCalendar item, ImportValidationContext<ExceptionCalendar> context, List<String> errors) {
+        if (item.getObjectId() == null) {
+            errors.add("对象编码在指定对象类型中不存在");
         }
     }
 
     /**
-     * 使用批次缓存校验关联有效性。
+     * 显式转换导入模型。
      *
-     * @param item 当前行
-     * @param context 当前导入上下文
-     * @param errors 当前行错误集合
+     * @param source 导入行
+     * @return 持久化对象
      */
     @Override
-    protected void validateForeignKey(ExceptionCalendar item, ImportValidationContext<ExceptionCalendar> context, List<String> errors) {
-        if (!context.getCache(SOURCES, Resource.class).containsKey(normalize(item.getResourceCode()))) {
-            errors.add("资源编码不存在");
+    protected ExceptionCalendar convertToPersistence(ExceptionCalendarExcel source) {
+        return converter.fromExcel(source);
+    }
+
+    /**
+     * 显式转换导出模型。
+     *
+     * @param source 持久化对象
+     * @return 导出行
+     */
+    @Override
+    protected ExceptionCalendarExcel convertToExcel(ExceptionCalendar source) {
+        return converter.toExcel(source);
+    }
+
+    /**
+     * 导出查询使用独立查询对象，日期范围不进入导入模型。
+     *
+     * @return 查询对象类型
+     */
+    @Override
+    public Class<?> getQueryClass() {
+        return ExceptionCalendarDTO.class;
+    }
+
+    /**
+     * 直接保留查询日期范围与对象标识，按页面权限导出。
+     *
+     * @param query 导出查询对象
+     * @return 导出数据
+     */
+    @Override
+    public List<ExceptionCalendarExcel> selectExportDataByQuery(Object query) {
+        return businessService.selectExceptionCalendarList((ExceptionCalendarDTO) query).stream()
+                .map(converter::toEntityFromVo).map(converter::toExcel).toList();
+    }
+
+    /**
+     * 规则编码组成导入唯一键。
+     *
+     * @param item 导入行
+     * @param context 当前批次
+     * @return 唯一键，必要字段缺失时不参与判重
+     */
+    @Override
+    protected Object getBatchUniqueValue(ExceptionCalendar item,
+            ImportValidationContext<ExceptionCalendar> context) {
+        return normalize(item.getRuleCode());
+    }
+
+    /**
+     * 提供重复记录提示的业务名称。
+     *
+     * @return 业务唯一键名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "规则编码";
+    }
+
+    /**
+     * 使用公共工具合并排序导入异常时间段。
+     *
+     * @param item 当前导入行
+     * @param context 导入批次
+     * @param errors 行错误
+     */
+    @Override
+    protected void validateFieldLegal(ExceptionCalendar item,
+            ImportValidationContext<ExceptionCalendar> context, List<String> errors) {
+        try {
+            item.setTimeRanges(TimeRangeUtils.mergeTimeRanges(item.getTimeRanges()));
+        } catch (ServiceException exception) {
+            errors.add(exception.getMessage());
         }
+        super.validateFieldLegal(item, context, errors);
     }
 }

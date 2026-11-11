@@ -35,7 +35,7 @@ async function remove(id?: number) {
 onMounted(async () => {
   await Promise.all([
     fetchRows(),
-    ...["YesNoFlag","CommonStatus"].map(async type => {
+    ...["ExceptionCalendarRecurrenceType","CommonStatus"].map(async type => {
       try {
         enums.value[type] = await getCommonEnumOptions(type, runtimeEnv.prefixes.basicData, false)
       } catch (error) {
@@ -65,10 +65,17 @@ onMounted(async () => {
         <table>
           <thead>
           <tr>
+            <th data-column-code="ruleCode">规则编码</th>
+            <th data-column-code="ruleName">规则名称</th>
             <th data-column-code="orgCode">组织编码</th>
             <th data-column-code="orgName">组织名称</th>
-            <th data-column-code="holidayRule">规则</th>
-            <th data-column-code="isHolidayFlag">是否假日</th>
+            <th data-column-code="recurrenceType">日期模式</th>
+            <th data-column-code="specificDate">指定日期</th>
+            <th data-column-code="weekDay">星期几</th>
+            <th data-column-code="monthDay">每月几号</th>
+            <th data-column-code="effectiveFrom">生效开始日期</th>
+            <th data-column-code="effectiveTo">生效结束日期</th>
+            <th data-column-code="timeRanges">放假时间段</th>
             <th data-column-code="status">启停状态</th>
             <th data-column-code="createBy">创建人</th>
             <th data-column-code="createTime">创建时间</th>
@@ -80,10 +87,17 @@ onMounted(async () => {
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
+            <td>{{ row.ruleCode ?? '-' }}</td>
+            <td>{{ row.ruleName ?? '-' }}</td>
             <td>{{ row.orgCode ?? '-' }}</td>
             <td>{{ row.orgName ?? '-' }}</td>
-            <td>{{ row.holidayRule ?? '-' }}</td>
-            <td>{{ enumLabel('YesNoFlag', row.isHolidayFlag) }}</td>
+            <td>{{ enumLabel('ExceptionCalendarRecurrenceType', row.recurrenceType) }}</td>
+            <td>{{ formatDisplayTime(row.specificDate) || '-' }}</td>
+            <td>{{ row.weekDay ?? '-' }}</td>
+            <td>{{ row.monthDay ?? '-' }}</td>
+            <td>{{ formatDisplayTime(row.effectiveFrom) || '-' }}</td>
+            <td>{{ formatDisplayTime(row.effectiveTo) || '-' }}</td>
+            <td>{{ row.timeRanges ?? '-' }}</td>
             <td>{{ enumLabel('CommonStatus', row.status) }}</td>
             <td>{{ row.createBy ?? '-' }}</td>
             <td>{{ formatDisplayTime(row.createTime) || '-' }}</td>

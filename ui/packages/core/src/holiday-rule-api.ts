@@ -2,11 +2,18 @@ import {queryRequest, request} from './request'
 
 export interface HolidayRuleRow {
     id?: number
+    ruleCode: string
+    ruleName: string
     orgId: number | null
     orgCode: string
     orgName: string
-    holidayRule: string
-    isHolidayFlag: string
+    recurrenceType: string
+    specificDate: string | null
+    weekDay: number | null
+    monthDay: number | null
+    effectiveFrom: string | null
+    effectiveTo: string | null
+    timeRanges: string
     status: string
     createBy?: string
     createTime?: string
@@ -17,11 +24,9 @@ export interface HolidayRuleRow {
 
 export function createEmptyHolidayRule(): HolidayRuleRow {
     return {
-        orgId: null,
-        orgCode: '',
-        orgName: '',
-        holidayRule: '',
-        isHolidayFlag: 'N',
+        ruleCode: '', ruleName: '', orgId: null,
+        orgCode: '', orgName: '', recurrenceType: 'ONCE', specificDate: null,
+        weekDay: null, monthDay: null, effectiveFrom: null, effectiveTo: null, timeRanges: '',
         status: '0',
         remark: ''
     }

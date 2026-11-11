@@ -11,6 +11,9 @@ import com.hk.common.log.enums.BusinessType;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
+import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.model.LabelValuePage;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -18,7 +21,7 @@ import java.util.List;
  * 班次规则管理接口。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 10:11:36
  */
 @RestController
 @RequestMapping("/shiftRule")
@@ -55,7 +58,7 @@ public class ShiftRuleController extends BaseController {
     }
 
     /**
-     * 新增班次规则，关联填充与字段校验由业务层统一执行。
+     * 新增班次规则，字段校验由业务层统一执行。
      *
      * @param dto 业务数据
      * @return 操作结果
@@ -88,5 +91,18 @@ public class ShiftRuleController extends BaseController {
     @Log(title = "班次规则", businessType = BusinessType.DELETE)
     public AjaxResult<Integer> remove(@PathVariable Long[] ids) {
         return toAjax(service.removeBatchByIds(Arrays.asList(ids)));
+    }
+
+    /**
+     * 分页查询规则选项，描述不包含技术标识。
+     *
+     * @param pageNum 页码
+     * @return 已授权规则选项
+     */
+    @GetMapping("/labelValueOptions")
+    public AjaxResult<LabelValuePage<Long>> labelValueOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<ShiftRuleVO> rows = service.selectShiftRuleList(new ShiftRuleDTO());
+        return success(getLabelValuePage(rows, currentPage, row -> new LabelValue<>(row.getShiftName() + "（" + row.getShiftCode() + "）", row.getId())));
     }
 }

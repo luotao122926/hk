@@ -11,11 +11,16 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import com.hk.basicdata.calendar.domain.dto.HolidayRuleDTO;
+import com.hk.basicdata.calendar.mapper.HolidayRuleMapper;
+import com.hk.basicdata.calendar.utils.TimeRangeUtils;
 
 import static com.hk.common.core.excel.importer.model.ImportValidationContext.SOURCES;
 
@@ -23,7 +28,7 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
  * 假日规则导入导出服务，仅支持新增导入。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 15:27:37
  */
 @Service
 public class HolidayRuleExcelService extends AbstractExcelService<HolidayRuleExcel, HolidayRule> {
@@ -32,8 +37,11 @@ public class HolidayRuleExcelService extends AbstractExcelService<HolidayRuleExc
 
     private final HolidayRuleConvert converter;
 
-    @Autowired
+    @Resource
     private OrganizationMapper relatedMapper;
+
+    @Resource
+    private HolidayRuleMapper mapper;
 
     /**
      * 注册导入导出模型和字段校验转换。
@@ -66,15 +74,18 @@ public class HolidayRuleExcelService extends AbstractExcelService<HolidayRuleExc
      */
     @Override
     protected void prepareValidation(ImportValidationContext<HolidayRule> context) {
-        if (context.updateSupport()) {
-            throw new ServiceException("假日规则仅支持新增导入");
-        }
         List<String> codes = context.dataList().stream().map(HolidayRule::getOrgCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         Map<String, Organization> sources = context.getCache(SOURCES, Organization.class);
         BatchQueryUtils.query(codes, batch -> relatedMapper.selectList(
                         Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, batch)))
                 .forEach(related -> sources.put(normalize(related.getOrgCode()), related));
+        List<String> ruleCodes = context.dataList().stream().map(HolidayRule::getRuleCode)
+                .filter(Objects::nonNull).distinct().toList();
+        Map<String, String> existing = context.getCache(ImportValidationContext.EXISTING, String.class);
+        BatchQueryUtils.query(ruleCodes, batch -> mapper.selectList(
+                        Wrappers.<HolidayRule>lambdaQuery().in(HolidayRule::getRuleCode, batch)))
+                .forEach(row -> existing.put(normalize(row.getRuleCode()), row.getId().toString()));
         for (HolidayRule row : context.dataList()) {
             Organization related = sources.get(normalize(row.getOrgCode()));
             if (related != null) {
@@ -97,5 +108,88 @@ public class HolidayRuleExcelService extends AbstractExcelService<HolidayRuleExc
         if (!context.getCache(SOURCES, Organization.class).containsKey(normalize(item.getOrgCode()))) {
             errors.add("组织编码不存在");
         }
+    }
+
+    /**
+     * 显式转换导入行。
+     *
+     * @param source 导入模型
+     * @return 持久化对象
+     */
+    @Override
+    protected HolidayRule convertToPersistence(HolidayRuleExcel source) {
+        return converter.fromExcel(source);
+    }
+
+    /**
+     * 显式转换导出行。
+     *
+     * @param source 持久化对象
+     * @return 导出模型
+     */
+    @Override
+    protected HolidayRuleExcel convertToExcel(HolidayRule source) {
+        return converter.toExcel(source);
+    }
+
+    /**
+     * 导出保留查询 DTO 中的日期范围。
+     *
+     * @return 查询对象类型
+     */
+    @Override
+    public Class<?> getQueryClass() {
+        return HolidayRuleDTO.class;
+    }
+
+    /**
+     * 按页面数据权限导出结构化假日规则。
+     *
+     * @param query 查询条件
+     * @return 导出行
+     */
+    @Override
+    public List<HolidayRuleExcel> selectExportDataByQuery(Object query) {
+        return businessService.selectHolidayRuleList((HolidayRuleDTO) query).stream()
+                .map(converter::toEntityFromVo).map(converter::toExcel).toList();
+    }
+
+    /**
+     * 使用规则编码参与公共批内唯一性校验。
+     *
+     * @param item 当前行
+     * @param context 导入批次
+     * @return 规范化规则编码
+     */
+    @Override
+    protected Object getBatchUniqueValue(HolidayRule item, ImportValidationContext<HolidayRule> context) {
+        return normalize(item.getRuleCode());
+    }
+
+    /**
+     * 提供唯一性错误中的业务字段名称。
+     *
+     * @return 唯一键名称
+     */
+    @Override
+    protected String getBatchUniqueLabel() {
+        return "规则编码";
+    }
+
+    /**
+     * 合并并排序放假时间段，再执行公共字段校验。
+     *
+     * @param item 当前导入行
+     * @param context 导入批次
+     * @param errors 当前行错误
+     */
+    @Override
+    protected void validateFieldLegal(HolidayRule item, ImportValidationContext<HolidayRule> context, List<String> errors) {
+        try {
+            item.setTimeRanges(TimeRangeUtils.mergeTimeRanges(item.getTimeRanges()));
+        } catch (ServiceException exception) {
+            errors.add(exception.getMessage());
+        }
+        super.validateFieldLegal(item, context, errors);
     }
 }

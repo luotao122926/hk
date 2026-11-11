@@ -1,9 +1,14 @@
 package com.hk.basicdata.calendar.service.impl;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.calendar.convert.ExceptionCalendarConvert;
 import com.hk.basicdata.calendar.domain.ExceptionCalendar;
 import com.hk.basicdata.resource.domain.Resource;
+import com.hk.basicdata.resource.domain.ResourcePool;
+import com.hk.basicdata.resource.mapper.ResourcePoolMapper;
+import com.hk.basicdata.calendar.enums.CalendarObjectType;
+import com.hk.basicdata.calendar.utils.TimeRangeUtils;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import com.hk.basicdata.calendar.domain.dto.ExceptionCalendarDTO;
 import com.hk.basicdata.calendar.domain.vo.ExceptionCalendarVO;
 import com.hk.basicdata.calendar.mapper.ExceptionCalendarMapper;
@@ -32,6 +37,9 @@ public class ExceptionCalendarServiceImpl extends BaseServiceImpl<ExceptionCalen
     @jakarta.annotation.Resource
     private ResourceMapper relatedMapper;
 
+    @jakarta.annotation.Resource
+    private ResourcePoolMapper poolMapper;
+
     /**
      * 查询当前页面允许访问的主数据。
      *
@@ -45,7 +53,7 @@ public class ExceptionCalendarServiceImpl extends BaseServiceImpl<ExceptionCalen
     }
 
     /**
-     * 填充关联后新增，记录只由默认主键区分。
+     * 校验规则编码唯一性与对象关联后新增异常规则。
      *
      * @param dto 业务数据
      * @return 是否新增成功
@@ -90,17 +98,31 @@ public class ExceptionCalendarServiceImpl extends BaseServiceImpl<ExceptionCalen
      * @throws ServiceException 关联不存在或字段不合法时抛出
      */
     private void validateAndFill(ExceptionCalendar entity) {
-        Resource related = relatedMapper.selectOne(Wrappers.<Resource>lambdaQuery()
-                .eq(Resource::getResourceCode, entity.getResourceCode()));
-        if (related == null) {
-            throw new ServiceException("资源编码不存在");
-        }
-        entity.setResourceId(related.getId());
-        entity.setResourceCode(related.getResourceCode());
-        entity.setResourceName(related.getResourceName());
+        entity.setTimeRanges(TimeRangeUtils.mergeTimeRanges(entity.getTimeRanges()));
         var violations = validator.validate(converter.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
+        }
+        switch (CalendarObjectType.valueOf(entity.getObjectType())) {
+            case RESOURCE -> {
+                Resource source = relatedMapper.selectById(entity.getObjectId());
+                if (source == null || !Objects.equals(source.getResourceCode(), entity.getObjectCode())) {
+                    throw new ServiceException("资源标识与编码不存在或不匹配");
+                }
+                entity.setObjectName(source.getResourceName());
+            }
+            case RESOURCE_POOL -> {
+                ResourcePool source = poolMapper.selectById(entity.getObjectId());
+                if (source == null || !Objects.equals(source.getPoolCode(), entity.getObjectCode())) {
+                    throw new ServiceException("资源池标识与编码不存在或不匹配");
+                }
+                entity.setObjectName(source.getPoolName());
+            }
+            default -> throw new ServiceException("对象类型不合法");
+        }
+        var duplicate = getBaseMapper().selectByRuleCode(converter.toDto(entity));
+        if (duplicate != null && !Objects.equals(duplicate.getId(), entity.getId())) {
+            throw new ServiceException("规则编码已存在");
         }
     }
 }

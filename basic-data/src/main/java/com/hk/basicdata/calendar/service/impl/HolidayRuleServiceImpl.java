@@ -19,12 +19,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
+import com.hk.basicdata.calendar.utils.TimeRangeUtils;
 
 /**
  * 假日规则业务实现。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 15:27:37
  */
 @Service
 public class HolidayRuleServiceImpl extends BaseServiceImpl<HolidayRuleMapper, HolidayRule, HolidayRuleVO> implements IHolidayRuleService {
@@ -51,7 +53,7 @@ public class HolidayRuleServiceImpl extends BaseServiceImpl<HolidayRuleMapper, H
     }
 
     /**
-     * 填充关联后新增，记录只由默认主键区分。
+     * 校验规则编码唯一性、组织关联及放假时间段后新增。
      *
      * @param dto 业务数据
      * @return 是否新增成功
@@ -96,6 +98,7 @@ public class HolidayRuleServiceImpl extends BaseServiceImpl<HolidayRuleMapper, H
      * @throws ServiceException 关联不存在或字段不合法时抛出
      */
     private void validateAndFill(HolidayRule entity) {
+        entity.setTimeRanges(TimeRangeUtils.mergeTimeRanges(entity.getTimeRanges()));
         Organization related = relatedMapper.selectOne(Wrappers.<Organization>lambdaQuery()
                 .eq(Organization::getOrgCode, entity.getOrgCode()));
         if (related == null) {
@@ -107,6 +110,10 @@ public class HolidayRuleServiceImpl extends BaseServiceImpl<HolidayRuleMapper, H
         var violations = validator.validate(converter.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
+        }
+        HolidayRuleVO duplicate = getBaseMapper().selectByRuleCode(converter.toDto(entity));
+        if (duplicate != null && !Objects.equals(duplicate.getId(), entity.getId())) {
+            throw new ServiceException("规则编码已存在");
         }
     }
 }

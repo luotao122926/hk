@@ -2,12 +2,19 @@ import {queryRequest, request} from './request'
 
 export interface ExceptionCalendarRow {
     id?: number
-    resourceId: number | null
-    resourceCode: string
-    resourceName: string
-    rule: string
-    maintenanceHours: number | string | null
-    sourceType: string
+    ruleCode: string
+    ruleName: string
+    objectType: string
+    objectId: number | null
+    objectCode: string
+    objectName: string
+    recurrenceType: string
+    specificDate: string | null
+    weekDay: number | null
+    monthDay: number | null
+    effectiveFrom: string | null
+    effectiveTo: string | null
+    timeRanges: string
     status: string
     createBy?: string
     createTime?: string
@@ -18,12 +25,9 @@ export interface ExceptionCalendarRow {
 
 export function createEmptyExceptionCalendar(): ExceptionCalendarRow {
     return {
-        resourceId: null,
-        resourceCode: '',
-        resourceName: '',
-        rule: '',
-        maintenanceHours: null,
-        sourceType: 'STANDARD_MAINTENANCE',
+        ruleCode: '', ruleName: '', objectType: 'RESOURCE', objectId: null,
+        objectCode: '', objectName: '', recurrenceType: 'ONCE', specificDate: null,
+        weekDay: null, monthDay: null, effectiveFrom: null, effectiveTo: null, timeRanges: '',
         status: '0',
         remark: ''
     }

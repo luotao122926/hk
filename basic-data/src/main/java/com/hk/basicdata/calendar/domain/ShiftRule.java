@@ -13,7 +13,7 @@ import java.time.LocalDate;
  * 班次规则数据库实体。
  *
  * @author hk
- * @date 2026-10-30 15:00:00
+ * @date 2026-11-11 10:11:36
  */
 @Getter
 @Setter
@@ -21,19 +21,14 @@ import java.time.LocalDate;
 public class ShiftRule extends BaseEntity {
 
     /**
-     * 资源池标识。
+     * 班次编码。
      */
-    private Long poolId;
+    private String shiftCode;
 
     /**
-     * 资源池编码。
+     * 班次名称。
      */
-    private String poolCode;
-
-    /**
-     * 资源池名称。
-     */
-    private String poolName;
+    private String shiftName;
 
     /**
      * 起始日期。

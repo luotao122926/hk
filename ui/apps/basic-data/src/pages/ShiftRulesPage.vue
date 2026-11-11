@@ -65,8 +65,8 @@ onMounted(async () => {
         <table>
           <thead>
           <tr>
-            <th data-column-code="poolCode">资源池编码</th>
-            <th data-column-code="poolName">资源池名称</th>
+            <th data-column-code="shiftCode">班次编码</th>
+            <th data-column-code="shiftName">班次名称</th>
             <th data-column-code="startDate">起始日期</th>
             <th data-column-code="endDate">截止日期</th>
             <th data-column-code="shiftHoursPerDay">每天班次时长（小时）</th>
@@ -81,8 +81,8 @@ onMounted(async () => {
           </thead>
           <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td>{{ row.poolCode ?? '-' }}</td>
-            <td>{{ row.poolName ?? '-' }}</td>
+            <td>{{ row.shiftCode || '-' }}</td>
+            <td>{{ row.shiftName || '-' }}</td>
             <td>{{ formatDisplayTime(row.startDate) || '-' }}</td>
             <td>{{ formatDisplayTime(row.endDate) || '-' }}</td>
             <td>{{ row.shiftHoursPerDay ?? '-' }}</td>
