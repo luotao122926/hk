@@ -10,7 +10,7 @@ import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.bean.BeanValidators;
+import com.hk.common.core.validation.BeanValidators;
 import com.hk.system.calculation.convert.CalculationRuleConvert;
 import com.hk.system.calculation.convert.CalculationRuleInputConvert;
 import com.hk.system.calculation.domain.CalculationRule;

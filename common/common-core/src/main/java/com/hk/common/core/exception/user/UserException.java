@@ -1,6 +1,6 @@
 package com.hk.common.core.exception.user;
 
-import com.hk.common.core.exception.base.BaseException;
+import com.hk.common.core.exception.BaseException;
 
 /**
  * 用户信息异常类

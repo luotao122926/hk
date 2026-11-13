@@ -5,7 +5,7 @@ import com.hk.common.message.channel.MessageChannelSender;
 import com.hk.common.message.core.channel.AbstractMessageSendingChannel;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.model.MessageEnvelope;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
+import com.hk.common.message.core.persistence.service.IMessageOutboxService;
 
 import java.util.LinkedHashMap;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.hk.workflow.domain.enums;
 
-import com.hk.common.core.common.factory.CommonEnumFactory;
+import com.hk.common.core.enums.CommonEnumFactory;
 import com.hk.common.core.enums.BaseCodeEnum;
 import com.hk.workflow.core.enums.WorkflowApplicationStatus;
 import org.junit.jupiter.api.Test;

@@ -6,7 +6,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.resource.convert.ColumnConvert;
 import com.hk.system.resource.domain.Column;
 import com.hk.system.resource.domain.vo.ColumnOptionVO;

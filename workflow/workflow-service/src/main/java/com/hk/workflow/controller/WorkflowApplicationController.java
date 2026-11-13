@@ -3,7 +3,7 @@ package com.hk.workflow.controller;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.workflow.domain.dto.WorkflowApplicationDTO;
 import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
 import com.hk.workflow.service.IWorkflowApplicationService;

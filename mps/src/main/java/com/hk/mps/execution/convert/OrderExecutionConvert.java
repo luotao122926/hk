@@ -1,7 +1,7 @@
 package com.hk.mps.execution.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.mps.api.domain.dto.OrderExecutionCreateApiDTO;
 import com.hk.mps.execution.domain.OrderExecution;
 import com.hk.mps.execution.domain.dto.OrderExecutionDTO;

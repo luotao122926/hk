@@ -1,7 +1,7 @@
 package com.hk.system.resource.service.impl;
 
 import com.hk.system.resource.domain.dto.ColumnDTO;
-import com.hk.common.core.common.factory.CommonEnumFactory;
+import com.hk.common.core.enums.CommonEnumFactory;
 import com.hk.common.core.enums.DataType;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;

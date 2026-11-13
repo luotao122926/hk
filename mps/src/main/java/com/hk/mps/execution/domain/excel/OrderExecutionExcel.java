@@ -1,6 +1,6 @@
 package com.hk.mps.execution.domain.excel;
 
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
 import com.hk.mps.execution.enums.OrderExecutionStatus;

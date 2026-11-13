@@ -1,4 +1,5 @@
-com.hk.common.security.config.WebMvcConfig
-com.hk.common.security.service.TokenService
-com.hk.common.security.handler.GlobalExceptionHandler
+com.hk.common.security.web.config.WebMvcConfig
+com.hk.common.security.auth.service.TokenService
+com.hk.common.security.web.handler.GlobalExceptionHandler
 com.hk.common.security.permission.DataPermissionAutoConfiguration
+com.hk.common.security.config.SecurityCacheConfiguration

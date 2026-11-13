@@ -1,13 +1,13 @@
 package com.hk.system.notice.controller;
 
-import com.hk.common.core.model.LabelValue;
-import com.hk.common.core.text.Convert;
+import com.hk.common.core.web.domain.LabelValue;
+import com.hk.common.core.utils.text.Convert;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.notice.domain.Notice;
 import com.hk.system.notice.domain.dto.NoticeDTO;
 import com.hk.system.notice.service.INoticeReadService;

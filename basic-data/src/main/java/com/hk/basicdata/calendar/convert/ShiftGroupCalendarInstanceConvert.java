@@ -4,8 +4,8 @@ import com.hk.basicdata.calendar.domain.ShiftGroupCalendarInstance;
 import com.hk.basicdata.calendar.domain.dto.ShiftGroupCalendarInstanceDTO;
 import com.hk.basicdata.calendar.domain.excel.ShiftGroupCalendarInstanceExcel;
 import com.hk.basicdata.calendar.domain.vo.ShiftGroupCalendarInstanceVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

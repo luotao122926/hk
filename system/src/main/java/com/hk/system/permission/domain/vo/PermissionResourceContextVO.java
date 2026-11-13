@@ -1,6 +1,6 @@
 package com.hk.system.permission.domain.vo;
 
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import lombok.Getter;
 import lombok.Setter;
 

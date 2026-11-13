@@ -2,8 +2,8 @@ package com.hk.system.organization.domain;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.hk.common.core.annotation.EnumValue;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.validation.EnumValue;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.validation.constraints.NotBlank;

@@ -1,6 +1,6 @@
 package com.hk.system.datasource.domain.dto;
 
-import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.validation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;

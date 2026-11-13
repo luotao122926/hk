@@ -2,7 +2,7 @@ package com.hk.mps.execution.domain;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.validation.EnumValue;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.mps.execution.enums.OrderExecutionDataSource;
 import com.hk.mps.execution.enums.OrderExecutionStatus;

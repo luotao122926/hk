@@ -1,7 +1,7 @@
 package com.hk.common.log.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.domain.dto.OperLogDTO;
 import com.hk.common.log.domain.vo.OperLogVO;

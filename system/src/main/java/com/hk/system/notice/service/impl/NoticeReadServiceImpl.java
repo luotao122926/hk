@@ -2,7 +2,7 @@ package com.hk.system.notice.service.impl;
 
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.core.utils.sql.SqlUtil;
+import com.hk.common.core.mybatis.SqlUtil;
 import com.hk.system.notice.domain.Notice;
 import com.hk.system.notice.domain.NoticeRead;
 import com.hk.system.notice.domain.vo.NoticeReadVO;

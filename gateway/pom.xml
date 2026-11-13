@@ -70,6 +70,21 @@
             <artifactId>spring-cloud-loadbalancer</artifactId>
         </dependency>
 
+        <!-- 网关使用安全契约与 JWT，排除 Servlet 和租户数据源实现 -->
+        <dependency>
+            <groupId>com.hk</groupId>
+            <artifactId>common-security</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-webmvc</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.hk</groupId>
+                    <artifactId>common-datasource</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- HK 公共 Redis 组件 -->
         <dependency>
             <groupId>com.hk</groupId>

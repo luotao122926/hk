@@ -1,6 +1,6 @@
 package com.hk.common.core.trace;
 
-import com.hk.common.core.threadpool.CommonThreadPools;
+import com.hk.common.core.utils.concurrent.CommonThreadPools;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;

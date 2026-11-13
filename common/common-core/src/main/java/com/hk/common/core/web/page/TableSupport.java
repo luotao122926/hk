@@ -1,7 +1,7 @@
 package com.hk.common.core.web.page;
 
-import com.hk.common.core.text.Convert;
-import com.hk.common.core.utils.ServletUtils;
+import com.hk.common.core.utils.text.Convert;
+import com.hk.common.core.web.ServletUtils;
 
 /**
  * 表格数据处理

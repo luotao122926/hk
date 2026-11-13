@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.basicdata.customer.convert.CustomerConvert;
 import com.hk.basicdata.customer.domain.Customer;
 import com.hk.basicdata.customer.domain.dto.CustomerDTO;

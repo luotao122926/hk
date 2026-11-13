@@ -2,7 +2,7 @@ package com.hk.common.security.feign;
 
 import com.hk.common.core.constant.RequestHeaderConstants;
 import com.hk.common.core.constant.SecurityConstants;
-import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.security.context.SecurityContextHolder;
 import com.hk.common.core.trace.TraceContext;
 import feign.RequestTemplate;
 import feign.Target;

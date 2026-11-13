@@ -1,6 +1,6 @@
 package com.hk.job.admin;
 
-import com.hk.common.security.annotation.EnableCustomConfig;
+import com.hk.common.security.config.annotation.EnableCustomConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

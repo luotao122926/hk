@@ -1,7 +1,7 @@
 package com.hk.integration.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.integration.domain.IntegrationApiDefinition;
 import com.hk.integration.domain.dto.IntegrationApiDefinitionDTO;
 import com.hk.integration.domain.vo.IntegrationApiDefinitionVO;

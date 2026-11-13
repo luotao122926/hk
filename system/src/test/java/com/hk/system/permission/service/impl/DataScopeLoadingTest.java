@@ -1,6 +1,6 @@
 package com.hk.system.permission.service.impl;
 
-import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.security.permission.model.DataScopePermission;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.organization.domain.Dept;
 import com.hk.system.organization.mapper.DeptMapper;

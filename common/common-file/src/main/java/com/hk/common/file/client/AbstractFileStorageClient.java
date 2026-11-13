@@ -1,5 +1,7 @@
 package com.hk.common.file.client;
 
+import com.hk.common.file.multipart.InputStreamMultipartFile;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.exception.file.FileException;
 import com.hk.common.core.exception.file.FileNameLengthLimitExceededException;
@@ -9,7 +11,7 @@ import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.utils.file.FileTypeUtils;
 import com.hk.common.core.utils.file.MimeTypeUtils;
-import com.hk.common.core.utils.uuid.Seq;
+import com.hk.common.core.utils.id.Seq;
 import com.hk.common.file.domain.FileDownloadRequest;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;

@@ -1,7 +1,7 @@
 package com.hk.system.datasource.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.system.datasource.domain.DataSourceConfig;
 import com.hk.system.datasource.domain.dto.DataSourceConfigDTO;
 import com.hk.system.datasource.domain.vo.DataSourceConfigVO;

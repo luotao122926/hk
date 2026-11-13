@@ -7,7 +7,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.permission.domain.Role;
 import com.hk.system.permission.mapper.RoleMapper;

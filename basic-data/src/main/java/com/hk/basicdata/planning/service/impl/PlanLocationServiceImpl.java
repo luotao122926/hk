@@ -12,7 +12,7 @@ import com.hk.basicdata.planning.service.IPlanLocationService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;

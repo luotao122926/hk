@@ -1,7 +1,7 @@
 package com.hk.workflow.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.workflow.domain.WorkflowBusinessDefinition;
 import com.hk.workflow.domain.dto.WorkflowBusinessDefinitionDTO;
 import com.hk.workflow.domain.vo.WorkflowBusinessDefinitionVO;

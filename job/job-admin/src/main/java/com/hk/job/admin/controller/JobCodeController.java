@@ -3,7 +3,7 @@ package com.hk.job.admin.controller;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.job.admin.convert.JobInfoConvert;
 import com.hk.job.admin.convert.JobLogGlueConvert;
 import com.hk.job.admin.domain.JobInfo;

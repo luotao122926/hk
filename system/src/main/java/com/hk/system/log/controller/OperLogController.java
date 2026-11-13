@@ -9,7 +9,7 @@ import com.hk.common.log.domain.dto.OperLogDTO;
 import com.hk.common.log.domain.vo.OperLogVO;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.log.service.IOperLogService;
-import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.web.annotation.ApiWhitelist;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 

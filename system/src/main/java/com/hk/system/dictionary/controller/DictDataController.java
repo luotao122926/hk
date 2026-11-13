@@ -1,13 +1,13 @@
 package com.hk.system.dictionary.controller;
 
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.dictionary.domain.dto.DictDataDTO;
 import com.hk.system.dictionary.domain.DictData;
 import com.hk.system.dictionary.service.IDictDataService;

@@ -2,7 +2,7 @@ package com.hk.common.core.mybatis.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hk.common.core.web.domain.BaseEntity;
-import com.hk.common.core.utils.sql.SqlUtil;
+import com.hk.common.core.mybatis.SqlUtil;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.ArrayList;

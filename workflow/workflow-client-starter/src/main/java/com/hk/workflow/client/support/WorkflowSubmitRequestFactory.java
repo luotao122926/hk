@@ -1,8 +1,8 @@
 package com.hk.workflow.client.support;
 
 import com.alibaba.fastjson2.JSON;
-import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.model.LoginUser;
+import com.hk.common.security.auth.utils.SecurityUtils;
+import com.hk.common.security.auth.model.LoginIdentity;
 import com.hk.workflow.core.command.WorkflowSubmitCommand;
 import com.hk.workflow.core.model.WorkflowFieldDefinition;
 import com.hk.workflow.core.model.WorkflowSubmitRequest;
@@ -59,7 +59,7 @@ public class WorkflowSubmitRequestFactory {
         }
         String businessType = requireText(command.businessType(), "businessType").toUpperCase(Locale.ROOT);
         String businessId = requireText(command.businessId(), "businessId");
-        LoginUser loginUser = SecurityUtils.getLoginUser();
+        LoginIdentity loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null || loginUser.getSysUser() == null) {
             throw new IllegalStateException("发起工作流前必须完成用户认证");
         }

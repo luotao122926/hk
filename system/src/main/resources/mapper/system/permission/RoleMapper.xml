@@ -15,7 +15,7 @@
 
     <resultMap id="RoleVOResult" type="com.hk.system.api.permission.domain.vo.RoleVO" extends="SysRoleResult"/>
 
-    <resultMap id="PermissionSystemResult" type="com.hk.system.api.model.PermissionResource$SystemResource">
+    <resultMap id="PermissionSystemResult" type="com.hk.common.security.permission.model.PermissionResource$SystemResource">
         <id property="systemId" column="system_id"/>
         <result property="code" column="system_code"/>
         <result property="name" column="system_name"/>

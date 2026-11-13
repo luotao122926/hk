@@ -1,13 +1,13 @@
 package com.hk.system.tenant.controller;
 
 import com.hk.system.tenant.domain.dto.TenantDTO;
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.tenant.convert.TenantConvert;
 import com.hk.system.tenant.domain.Tenant;
 import com.hk.system.tenant.service.ITenantService;

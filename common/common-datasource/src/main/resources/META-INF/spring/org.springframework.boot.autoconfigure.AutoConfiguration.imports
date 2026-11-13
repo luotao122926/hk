@@ -1,2 +1,2 @@
-com.hk.common.datasource.config.MybatisPlusAutoConfiguration
-com.hk.common.datasource.config.TenantDataSourceAutoConfiguration
+com.hk.common.datasource.mybatis.config.MybatisPlusAutoConfiguration
+com.hk.common.datasource.tenant.config.TenantDataSourceAutoConfiguration

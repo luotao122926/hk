@@ -2,8 +2,8 @@ package com.hk.basicdata.customer.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.model.LabelValue;
-import com.hk.common.core.model.LabelValuePage;
+import com.hk.common.core.web.domain.LabelValue;
+import com.hk.common.core.web.domain.LabelValuePage;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;

@@ -1,6 +1,6 @@
 package com.hk.basicdata.material.domain.excel;
 
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import lombok.Getter;
 import lombok.Setter;

@@ -12,7 +12,7 @@ import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.file.domain.FileDownloadResult;
-import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.web.annotation.ApiWhitelist;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;

@@ -1,7 +1,7 @@
 package com.hk.basicdata.customer.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.basicdata.customer.domain.Customer;
 import com.hk.basicdata.customer.domain.dto.CustomerDTO;
 import com.hk.basicdata.customer.domain.vo.CustomerVO;

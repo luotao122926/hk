@@ -4,8 +4,8 @@ import com.hk.basicdata.calendar.domain.HolidayRule;
 import com.hk.basicdata.calendar.domain.dto.HolidayRuleDTO;
 import com.hk.basicdata.calendar.domain.excel.HolidayRuleExcel;
 import com.hk.basicdata.calendar.domain.vo.HolidayRuleVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

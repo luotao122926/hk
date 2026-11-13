@@ -1,5 +1,12 @@
 package com.hk.workflow.service.impl;
 
+import com.hk.workflow.domain.vo.WorkflowApplicationDetailVO;
+import com.hk.workflow.domain.vo.WorkflowApplicationListItemVO;
+import com.hk.workflow.domain.vo.WorkflowApplicationVO;
+import com.hk.workflow.domain.vo.WorkflowApprovalPathVO;
+import com.hk.workflow.domain.vo.WorkflowCurrentTaskVO;
+import com.hk.workflow.domain.vo.WorkflowTimelineItemVO;
+
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;

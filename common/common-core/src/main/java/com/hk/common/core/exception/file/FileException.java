@@ -1,6 +1,6 @@
 package com.hk.common.core.exception.file;
 
-import com.hk.common.core.exception.base.BaseException;
+import com.hk.common.core.exception.BaseException;
 
 /**
  * 文件信息异常类

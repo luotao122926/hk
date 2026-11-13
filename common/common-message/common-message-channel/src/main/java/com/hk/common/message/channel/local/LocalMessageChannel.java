@@ -2,7 +2,7 @@ package com.hk.common.message.channel.local;
 
 import com.hk.common.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.common.message.core.enums.MessageChannelType;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
+import com.hk.common.message.core.persistence.service.IMessageOutboxService;
 
 import java.util.List;
 

@@ -2,9 +2,9 @@ package com.hk.system.user.controller;
 
 import com.hk.common.core.constant.SecurityConstants;
 import com.hk.common.core.enums.CommonStatus;
-import com.hk.common.core.model.LabelValue;
-import com.hk.common.core.model.DataScopePermission;
-import com.hk.common.core.text.Convert;
+import com.hk.common.core.web.domain.LabelValue;
+import com.hk.common.security.permission.model.DataScopePermission;
+import com.hk.common.core.utils.text.Convert;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
@@ -12,9 +12,9 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.annotation.ApiWhitelist;
-import com.hk.common.security.service.TokenService;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.web.annotation.ApiWhitelist;
+import com.hk.common.security.auth.service.TokenService;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.organization.domain.dto.DeptDTO;
 import com.hk.system.api.permission.domain.dto.RoleDTO;
 import com.hk.system.api.user.domain.dto.UserDTO;
@@ -23,7 +23,7 @@ import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.api.user.enums.UserStatus;
 import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.system.organization.convert.DeptConvert;
 import com.hk.system.organization.convert.PostConvert;
 import com.hk.system.permission.convert.RoleConvert;
@@ -234,7 +234,7 @@ public class UserController extends BaseController {
      */
     @GetMapping("/getInfo")
     public AjaxResult<?> getInfo() {
-        LoginUser loginUser = SecurityUtils.getLoginUser();
+        LoginUser loginUser = SecurityUtils.getLoginUser(LoginUser.class);
         UserVO user = loginUser.getSysUser();
         User databaseUser = userService.getById(loginUser.getUserid());
         if (StringUtils.isNull(databaseUser)) {

@@ -1,6 +1,6 @@
 package com.hk.workflow.core.enums;
 
-import com.hk.common.core.common.factory.CommonEnumFactory;
+import com.hk.common.core.enums.CommonEnumFactory;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

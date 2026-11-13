@@ -1,5 +1,11 @@
 package com.hk.job.admin.service.impl;
 
+import com.hk.job.admin.mapper.JobGroupMapper;
+import com.hk.job.admin.mapper.JobInfoMapper;
+import com.hk.job.admin.mapper.JobLogGlueMapper;
+import com.hk.job.admin.mapper.JobLogMapper;
+import com.hk.job.admin.mapper.JobLogReportMapper;
+
 
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.DateUtils;

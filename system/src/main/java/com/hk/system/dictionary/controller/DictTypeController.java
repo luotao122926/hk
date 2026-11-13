@@ -5,7 +5,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.dictionary.domain.dto.DictTypeDTO;
 import com.hk.system.dictionary.domain.DictType;
 import com.hk.system.dictionary.domain.vo.DictTypeOptionVO;

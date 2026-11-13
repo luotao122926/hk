@@ -8,7 +8,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.datasource.utils.BatchQueryUtils;
-import com.hk.common.security.utils.DictUtils;
+import com.hk.system.api.dictionary.utils.DictUtils;
 import com.hk.system.api.dictionary.domain.vo.DictCacheVO;
 import com.hk.system.api.dictionary.domain.vo.DictTypeVO;
 import com.hk.system.dictionary.convert.DictDataConvert;

@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 
 /**

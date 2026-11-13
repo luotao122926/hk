@@ -1,6 +1,6 @@
 package com.hk.job.admin.scheduler.thread;
 
-import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.utils.concurrent.CyclicThread;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.common.message.core.model.MessageCommand;

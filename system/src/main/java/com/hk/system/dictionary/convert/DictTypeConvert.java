@@ -1,7 +1,7 @@
 package com.hk.system.dictionary.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.system.api.dictionary.domain.dto.DictTypeDTO;
 import com.hk.system.api.dictionary.domain.vo.DictCacheVO;
 import com.hk.system.api.dictionary.domain.vo.DictTypeVO;

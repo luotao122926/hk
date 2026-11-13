@@ -3,7 +3,7 @@ package com.hk.basicdata;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.common.core.mybatis.mapper.BaseSql;
-import com.hk.common.core.common.service.CommonServiceImpl;
+import com.hk.common.core.web.service.impl.CommonServiceImpl;
 import com.hk.basicdata.api.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.Item;
 import com.hk.basicdata.material.service.IItemService;

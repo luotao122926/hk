@@ -7,7 +7,7 @@ import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
 import com.hk.common.redis.service.RedisService;
-import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.web.annotation.ApiWhitelist;
 import com.hk.system.api.log.domain.dto.LoginInfoDTO;
 import com.hk.system.api.log.domain.vo.LoginInfoVO;
 import com.hk.system.log.service.ILoginInfoService;

@@ -1,10 +1,10 @@
 package com.hk.system.permission.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.security.service.TokenService;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.service.TokenService;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.system.user.convert.UserConvert;
 import com.hk.system.user.domain.User;
 import com.hk.system.permission.service.IPermissionService;
@@ -47,7 +47,7 @@ public class PermissionResourceController {
         if (user == null) {
             return AjaxResult.error("当前登录用户不存在，请重新登录");
         }
-        LoginUser loginUser = SecurityUtils.getLoginUser();
+        LoginUser loginUser = SecurityUtils.getLoginUser(LoginUser.class);
         loginUser.setSysUser(userConvert.toVo(user));
         permissionService.loadPermissions(loginUser);
         tokenService.setLoginUser(loginUser);

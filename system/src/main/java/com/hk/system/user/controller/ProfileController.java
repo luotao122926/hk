@@ -11,8 +11,8 @@ import com.hk.common.file.enums.FileStorageEnum;
 import com.hk.common.file.utils.FileUploadUtils;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.service.TokenService;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.service.TokenService;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.system.user.convert.UserConvert;
@@ -64,7 +64,7 @@ public class ProfileController extends BaseController {
     @PutMapping("/updateProfile")
     public AjaxResult<?> updateProfile(@RequestBody UserDTO request) {
         User user = userConvert.toEntity(request);
-        LoginUser loginUser = SecurityUtils.getLoginUser();
+        LoginUser loginUser = SecurityUtils.getLoginUser(LoginUser.class);
         User currentUser = userConvert.toEntityFromVo(loginUser.getSysUser());
         currentUser.setNickName(user.getNickName());
         currentUser.setEmail(user.getEmail());
@@ -100,7 +100,7 @@ public class ProfileController extends BaseController {
     public AjaxResult<?> updatePwd(@RequestBody Map<String, String> params) {
         String oldPassword = params.get("oldPassword");
         String newPassword = params.get("newPassword");
-        LoginUser loginUser = SecurityUtils.getLoginUser();
+        LoginUser loginUser = SecurityUtils.getLoginUser(LoginUser.class);
         Long userId = loginUser.getUserid();
         String password = loginUser.getSysUser().getPassword();
         if (!SecurityUtils.matchesPassword(oldPassword, password)) {
@@ -129,7 +129,7 @@ public class ProfileController extends BaseController {
     @PostMapping("/avatar")
     public AjaxResult<?> avatar(@RequestParam("avatarfile") MultipartFile file) {
         if (!file.isEmpty()) {
-            LoginUser loginUser = SecurityUtils.getLoginUser();
+            LoginUser loginUser = SecurityUtils.getLoginUser(LoginUser.class);
             String extension = FileTypeUtils.getExtension(file);
             if (!StringUtils.equalsAnyIgnoreCase(extension, MimeTypeUtils.IMAGE_EXTENSION)) {
                 return error("文件格式不正确，请上传" + Arrays.toString(MimeTypeUtils.IMAGE_EXTENSION) + "格式");

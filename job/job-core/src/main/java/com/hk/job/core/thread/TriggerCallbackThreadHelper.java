@@ -1,8 +1,8 @@
 package com.hk.job.core.thread;
 
-import com.hk.common.core.concurrent.CyclicThread;
-import com.hk.common.core.concurrent.MessageQueue;
-import com.hk.common.core.utils.DigestUtils;
+import com.hk.common.core.utils.concurrent.CyclicThread;
+import com.hk.common.core.utils.concurrent.MessageQueue;
+import com.hk.common.core.utils.codec.DigestUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.constant.Const;

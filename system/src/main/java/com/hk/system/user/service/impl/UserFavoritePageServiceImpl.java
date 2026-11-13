@@ -2,7 +2,7 @@ package com.hk.system.user.service.impl;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.system.user.domain.UserFavoritePage;
 import com.hk.system.user.domain.dto.UserFavoritePageDTO;
 import com.hk.system.user.domain.vo.UserFavoritePageVO;

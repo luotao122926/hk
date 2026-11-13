@@ -1,5 +1,6 @@
 package com.hk.system.api.user.domain.vo;
 
+import com.hk.common.security.auth.model.UserIdentity;
 import com.hk.system.api.organization.domain.vo.DeptVO;
 import com.hk.system.api.permission.domain.vo.RoleVO;
 
@@ -18,7 +19,7 @@ import java.util.List;
  */
 @Getter
 @Setter
-public class UserVO extends BaseVO {
+public class UserVO extends BaseVO implements UserIdentity {
 
     /**
      * 用户标识。

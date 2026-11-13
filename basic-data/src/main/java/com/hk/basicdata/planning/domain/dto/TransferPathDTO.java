@@ -1,7 +1,7 @@
 package com.hk.basicdata.planning.domain.dto;
 
 import com.hk.common.core.web.domain.BaseQueryDTO;
-import com.hk.common.core.annotation.EnumValue;
+import com.hk.common.core.validation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import jakarta.validation.constraints.*;
 import com.fasterxml.jackson.annotation.JsonFormat;

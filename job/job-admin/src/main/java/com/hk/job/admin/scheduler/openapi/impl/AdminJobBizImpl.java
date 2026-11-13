@@ -1,6 +1,6 @@
 package com.hk.job.admin.scheduler.openapi.impl;
 
-import com.hk.common.core.concurrent.TokenBucket;
+import com.hk.common.core.utils.concurrent.TokenBucket;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.dto.JobInfoDTO;
 import com.hk.job.admin.service.IJobService;

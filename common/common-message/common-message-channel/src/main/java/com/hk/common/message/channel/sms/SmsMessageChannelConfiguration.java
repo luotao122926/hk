@@ -1,7 +1,7 @@
 package com.hk.common.message.channel.sms;
 
 import com.hk.common.message.core.channel.MessageChannel;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
+import com.hk.common.message.core.persistence.service.IMessageOutboxService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;

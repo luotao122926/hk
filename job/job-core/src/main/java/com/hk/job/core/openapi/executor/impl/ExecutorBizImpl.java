@@ -1,5 +1,11 @@
 package com.hk.job.core.openapi.executor.impl;
 
+import com.hk.job.core.openapi.executor.dto.IdleBeatRequest;
+import com.hk.job.core.openapi.executor.dto.KillRequest;
+import com.hk.job.core.openapi.executor.dto.LogData;
+import com.hk.job.core.openapi.executor.dto.LogRequest;
+import com.hk.job.core.openapi.executor.dto.TriggerRequest;
+
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.core.constant.ExecutorBlockStrategyEnum;
 import com.hk.job.core.context.JobContext;

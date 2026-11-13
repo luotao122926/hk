@@ -1,7 +1,7 @@
 package com.hk.system.organization.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.system.api.organization.domain.dto.DeptDTO;
 import com.hk.system.api.organization.domain.vo.DeptVO;
 import com.hk.system.organization.domain.Dept;

@@ -2,9 +2,9 @@ package com.hk.common.datasource.utils;
 
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.github.pagehelper.PageHelper;
-import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.web.RequestContext;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
-import com.hk.common.core.threadpool.CommonThreadPools;
+import com.hk.common.core.utils.concurrent.CommonThreadPools;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -70,7 +70,7 @@ public final class BatchQueryUtils {
             return result;
         }
         String dataSourceKey = DynamicDataSourceContextHolder.peek();
-        Map<String, Object> securitySnapshot = new ConcurrentHashMap<>(SecurityContextHolder.getLocalMap());
+        Map<String, Object> securitySnapshot = new ConcurrentHashMap<>(RequestContext.getLocalMap());
         int windowSize = BatchMapper.DEFAULT_BATCH_SIZE * QUERY_CONCURRENCY;
         for (int window = 0; window < values.size(); window += windowSize) {
             List<CompletableFuture<List<V>>> futures = new ArrayList<>();
@@ -79,16 +79,16 @@ public final class BatchQueryUtils {
                 List<K> batch = List.copyOf(values.subList(offset,
                         Math.min(offset + BatchMapper.DEFAULT_BATCH_SIZE, values.size())));
                 futures.add(CompletableFuture.supplyAsync(() -> {
-                    Map<String, Object> previousSecurity = SecurityContextHolder.getLocalMap();
+                    Map<String, Object> previousSecurity = RequestContext.getLocalMap();
                     Boolean previousWorker = QUERY_WORKER.get();
                     DynamicDataSourceContextHolder.push(dataSourceKey);
                     try {
                         QUERY_WORKER.set(true);
-                        SecurityContextHolder.setLocalMap(new ConcurrentHashMap<>(securitySnapshot));
+                        RequestContext.setLocalMap(new ConcurrentHashMap<>(securitySnapshot));
                         return Objects.requireNonNull(query.apply(batch), "关联查询结果不能为空");
                     } finally {
                         PageHelper.clearPage();
-                        SecurityContextHolder.setLocalMap(previousSecurity);
+                        RequestContext.setLocalMap(previousSecurity);
                         DynamicDataSourceContextHolder.poll();
                         if (previousWorker == null) {
                             QUERY_WORKER.remove();

@@ -8,7 +8,7 @@ import com.hk.basicdata.calendar.domain.vo.ShiftRuleVO;
 import com.hk.basicdata.calendar.service.IShiftGroupCalendarInstanceService;
 import com.hk.basicdata.calendar.service.IShiftRuleService;
 import com.hk.basicdata.calendar.mapper.ShiftGroupCalendarInstanceMapper;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.excel.processor.ExcelFieldDefinition;
 import org.springframework.test.util.ReflectionTestUtils;
 import java.util.Set;

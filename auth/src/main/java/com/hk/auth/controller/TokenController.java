@@ -5,13 +5,13 @@ import com.hk.auth.form.RegisterBody;
 import com.hk.auth.form.UnLockBody;
 import com.hk.auth.service.CaptchaService;
 import com.hk.auth.service.SysLoginService;
-import com.hk.common.core.utils.JwtUtils;
+import com.hk.common.security.auth.JwtUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.web.annotation.ApiWhitelist;
 import com.hk.common.security.auth.AuthUtil;
-import com.hk.common.security.service.TokenService;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.service.TokenService;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -89,7 +89,7 @@ public class TokenController {
 
     @PostMapping("/refresh")
     public AjaxResult<?> refresh(HttpServletRequest request) {
-        LoginUser loginUser = tokenService.getLoginUser(request);
+        LoginUser loginUser = tokenService.getLoginUser(request, LoginUser.class);
         if (StringUtils.isNotNull(loginUser)) {
             // 刷新令牌有效期
             tokenService.refreshToken(loginUser);

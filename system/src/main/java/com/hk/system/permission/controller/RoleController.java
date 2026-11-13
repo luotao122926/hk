@@ -2,13 +2,13 @@ package com.hk.system.permission.controller;
 
 import com.hk.system.api.organization.domain.dto.DeptDTO;
 import com.hk.system.tenant.domain.dto.TenantDTO;
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.permission.domain.dto.RoleDTO;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import com.hk.system.api.user.domain.vo.UserVO;

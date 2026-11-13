@@ -1,7 +1,7 @@
 package com.hk.integration.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.web.annotation.ApiWhitelist;
 import com.hk.integration.core.IntegrationExecutor;
 import com.hk.integration.model.request.IntegrationOutboundRequest;
 import com.hk.integration.model.response.IntegrationHandleResult;

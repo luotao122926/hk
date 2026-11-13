@@ -3,8 +3,8 @@ package com.hk.basicdata.organization.convert;
 import com.hk.basicdata.organization.domain.ProductionLine;
 import com.hk.basicdata.organization.domain.dto.ProductionLineDTO;
 import com.hk.basicdata.organization.domain.vo.ProductionLineVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

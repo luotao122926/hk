@@ -7,7 +7,7 @@ import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.datasource.utils.BatchQueryUtils;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.permission.domain.dto.RoleDTO;
 import com.hk.system.api.permission.domain.vo.RoleVO;
 import com.hk.system.permission.convert.RoleConvert;

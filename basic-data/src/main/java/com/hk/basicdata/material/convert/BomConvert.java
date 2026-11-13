@@ -3,8 +3,8 @@ package com.hk.basicdata.material.convert;
 import com.hk.basicdata.material.domain.Bom;
 import com.hk.basicdata.material.domain.dto.BomDTO;
 import com.hk.basicdata.material.domain.vo.BomVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

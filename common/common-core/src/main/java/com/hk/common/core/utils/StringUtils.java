@@ -1,7 +1,7 @@
 package com.hk.common.core.utils;
 
 import com.hk.common.core.constant.Constants;
-import com.hk.common.core.text.StrFormatter;
+import com.hk.common.core.utils.text.StrFormatter;
 import org.apache.commons.lang3.Strings;
 import org.springframework.util.AntPathMatcher;
 

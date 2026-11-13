@@ -1,6 +1,6 @@
 package com.hk.system;
 
-import com.hk.common.security.annotation.EnableCustomConfig;
+import com.hk.common.security.config.annotation.EnableCustomConfig;
 import com.hk.common.security.feign.FeignAutoConfiguration;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;

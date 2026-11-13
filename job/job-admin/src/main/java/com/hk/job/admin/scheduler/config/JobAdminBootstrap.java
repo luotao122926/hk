@@ -1,5 +1,18 @@
 package com.hk.job.admin.scheduler.config;
 
+import com.hk.job.admin.mapper.JobGroupMapper;
+import com.hk.job.admin.mapper.JobInfoMapper;
+import com.hk.job.admin.mapper.JobLockMapper;
+import com.hk.job.admin.mapper.JobLogMapper;
+import com.hk.job.admin.mapper.JobLogReportMapper;
+import com.hk.job.admin.mapper.JobRegistryMapper;
+import com.hk.job.admin.scheduler.thread.JobCompleteHelper;
+import com.hk.job.admin.scheduler.thread.JobFailAlarmMonitorHelper;
+import com.hk.job.admin.scheduler.thread.JobLogReportHelper;
+import com.hk.job.admin.scheduler.thread.JobRegistryHelper;
+import com.hk.job.admin.scheduler.thread.JobScheduleHelper;
+import com.hk.job.admin.scheduler.thread.JobTriggerPoolHelper;
+
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.message.core.gateway.MessagePublisher;
 import com.hk.job.admin.domain.JobGroup;

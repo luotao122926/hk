@@ -3,8 +3,8 @@ package com.hk.basicdata.inventory.convert;
 import com.hk.basicdata.inventory.domain.InventoryBalance;
 import com.hk.basicdata.inventory.domain.dto.InventoryBalanceDTO;
 import com.hk.basicdata.inventory.domain.vo.InventoryBalanceVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

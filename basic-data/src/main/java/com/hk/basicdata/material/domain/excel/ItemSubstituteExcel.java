@@ -1,7 +1,7 @@
 package com.hk.basicdata.material.domain.excel;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import lombok.Getter;
 import lombok.Setter;
 

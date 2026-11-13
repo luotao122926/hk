@@ -1,6 +1,6 @@
 package com.hk.job.admin.controller;
 
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;

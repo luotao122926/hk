@@ -1,6 +1,6 @@
 package com.hk.mps;
 
-import com.hk.common.security.annotation.EnableCustomConfig;
+import com.hk.common.security.config.annotation.EnableCustomConfig;
 import com.hk.common.security.feign.FeignAutoConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

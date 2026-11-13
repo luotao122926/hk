@@ -5,7 +5,7 @@ import com.hk.basicdata.material.domain.ItemWarehouse;
 import com.hk.basicdata.material.domain.dto.ItemWarehouseDTO;
 import com.hk.basicdata.material.domain.vo.ItemWarehouseVO;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 
 import java.util.List;
 import java.util.Map;

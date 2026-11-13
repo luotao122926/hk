@@ -1,6 +1,6 @@
 package com.hk.auth.service;
 
-import com.hk.common.core.exception.CaptchaException;
+import com.hk.common.core.exception.user.CaptchaException;
 import com.hk.common.core.web.domain.AjaxResult;
 
 /**

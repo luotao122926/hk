@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.hk.common.core.mybatis.mapper.BaseSql;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.permission.domain.dto.PermissionResourceQueryDTO;
 import com.hk.system.permission.domain.dto.PermissionResourceQueryDTO.ResourceContext;

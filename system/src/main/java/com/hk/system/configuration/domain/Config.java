@@ -1,7 +1,7 @@
 package com.hk.system.configuration.domain;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.enums.YesNoFlag;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;

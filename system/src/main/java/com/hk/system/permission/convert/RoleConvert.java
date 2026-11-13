@@ -1,7 +1,7 @@
 package com.hk.system.permission.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.system.api.permission.domain.dto.RoleDTO;
 import com.hk.system.api.permission.domain.vo.RoleVO;
 import com.hk.system.permission.domain.Role;

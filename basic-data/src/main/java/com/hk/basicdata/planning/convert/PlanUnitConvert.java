@@ -3,8 +3,8 @@ package com.hk.basicdata.planning.convert;
 import com.hk.basicdata.planning.domain.PlanUnit;
 import com.hk.basicdata.planning.domain.dto.PlanUnitDTO;
 import com.hk.basicdata.planning.domain.vo.PlanUnitVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

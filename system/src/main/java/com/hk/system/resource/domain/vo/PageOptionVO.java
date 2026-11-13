@@ -1,6 +1,6 @@
 package com.hk.system.resource.domain.vo;
 
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import lombok.Getter;
 import lombok.Setter;
 

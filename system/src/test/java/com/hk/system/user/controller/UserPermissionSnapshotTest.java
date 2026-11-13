@@ -1,11 +1,11 @@
 package com.hk.system.user.controller;
 
 import com.hk.common.core.constant.SecurityConstants;
-import com.hk.common.core.context.SecurityContextHolder;
-import com.hk.common.core.model.DataScopePermission;
-import com.hk.common.security.service.TokenService;
+import com.hk.common.security.context.SecurityContextHolder;
+import com.hk.common.security.permission.model.DataScopePermission;
+import com.hk.common.security.auth.service.TokenService;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.configuration.service.IConfigService;
 import com.hk.system.permission.controller.PermissionResourceController;

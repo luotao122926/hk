@@ -2,7 +2,7 @@ package com.hk.basicdata.inventory.domain.excel;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.hk.basicdata.inventory.enums.InventoryType;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import lombok.Getter;

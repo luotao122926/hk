@@ -2,7 +2,7 @@ package com.hk.common.message.channel.mq.rocketmq;
 
 import com.hk.common.message.core.consumer.MessageConsumer;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
-import com.hk.common.message.spring.MessageConsumerRegistry;
+import com.hk.common.message.spring.consumer.MessageConsumerRegistry;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;

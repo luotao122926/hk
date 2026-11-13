@@ -1,7 +1,7 @@
 package com.hk.basicdata.demand.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.basicdata.demand.domain.SalesOrder;
 import com.hk.basicdata.demand.domain.dto.SalesOrderDTO;
 import com.hk.basicdata.demand.domain.vo.SalesOrderVO;

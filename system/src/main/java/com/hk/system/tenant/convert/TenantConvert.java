@@ -1,7 +1,7 @@
 package com.hk.system.tenant.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.system.tenant.domain.Tenant;
 import com.hk.system.tenant.domain.dto.TenantDTO;
 import com.hk.system.tenant.domain.vo.TenantVO;

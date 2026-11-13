@@ -3,7 +3,7 @@ package com.hk.basicdata.calendar;
 import com.hk.basicdata.calendar.domain.dto.ResourceCalendarInstanceDTO;
 import com.hk.basicdata.calendar.domain.excel.ResourceCalendarInstanceExcel;
 import com.hk.basicdata.calendar.enums.CalendarObjectType;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;

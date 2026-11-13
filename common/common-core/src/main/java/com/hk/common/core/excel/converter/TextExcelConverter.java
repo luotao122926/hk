@@ -1,6 +1,8 @@
 package com.hk.common.core.excel.converter;
 
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.enums.ExcelCellType;
+
+import com.hk.common.core.excel.annotation.Excel;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;

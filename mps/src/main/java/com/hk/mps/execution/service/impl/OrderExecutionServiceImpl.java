@@ -7,7 +7,7 @@ import com.hk.basicdata.api.domain.vo.SalesOrderApiVO;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.CollectionUtils;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.mps.api.domain.dto.OrderExecutionCreateApiDTO;
 import com.hk.mps.execution.convert.OrderExecutionConvert;

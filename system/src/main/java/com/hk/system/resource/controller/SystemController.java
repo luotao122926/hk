@@ -1,12 +1,12 @@
 package com.hk.system.resource.controller;
 
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.resource.domain.dto.SystemDTO;
 import com.hk.system.resource.convert.SystemConvert;
 import com.hk.system.resource.domain.System;

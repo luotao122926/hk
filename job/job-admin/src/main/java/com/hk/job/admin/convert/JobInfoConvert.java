@@ -1,7 +1,7 @@
 package com.hk.job.admin.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.job.admin.domain.JobInfo;
 import com.hk.job.admin.domain.dto.JobInfoDTO;
 import com.hk.job.admin.domain.vo.JobInfoVO;

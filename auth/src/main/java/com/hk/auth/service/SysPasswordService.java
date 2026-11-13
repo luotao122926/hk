@@ -4,7 +4,7 @@ import com.hk.common.core.constant.CacheConstants;
 import com.hk.common.core.constant.Constants;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.redis.service.RedisService;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.user.domain.vo.UserVO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;

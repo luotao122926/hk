@@ -1,7 +1,7 @@
 package com.hk.system.permission.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.security.permission.model.DataScopePermission;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.permission.domain.DataScope;
 import com.hk.system.permission.domain.dto.DataScopeDTO;

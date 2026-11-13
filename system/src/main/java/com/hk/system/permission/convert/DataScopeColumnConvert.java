@@ -1,7 +1,7 @@
 package com.hk.system.permission.convert;
 
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.common.core.utils.SpringUtils;
 import com.hk.system.permission.domain.DataScopeColumn;
 import com.hk.system.permission.domain.dto.DataScopeColumnDTO;

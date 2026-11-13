@@ -2,7 +2,7 @@ package com.hk.common.security.permission;
 
 import com.github.pagehelper.PageHelper;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.security.permission.model.DataScopePermission;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.SqlCommandType;

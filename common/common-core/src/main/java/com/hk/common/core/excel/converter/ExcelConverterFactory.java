@@ -1,6 +1,6 @@
 package com.hk.common.core.excel.converter;
 
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.exception.ServiceException;
 
 import java.util.Map;

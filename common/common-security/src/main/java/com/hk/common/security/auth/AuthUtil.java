@@ -1,6 +1,6 @@
 package com.hk.common.security.auth;
 
-import com.hk.system.api.model.LoginUser;
+import com.hk.common.security.auth.model.LoginIdentity;
 
 /**
  * 令牌认证工具类。
@@ -44,7 +44,7 @@ public class AuthUtil {
      * @param token 访问令牌
      * @return 登录用户，缓存不存在时返回空
      */
-    public static LoginUser getLoginUser(String token) {
+    public static LoginIdentity getLoginUser(String token) {
         return authLogic.getLoginUser(token);
     }
 
@@ -53,7 +53,7 @@ public class AuthUtil {
      *
      * @param loginUser 登录用户
      */
-    public static void verifyLoginUserExpire(LoginUser loginUser) {
+    public static void verifyLoginUserExpire(LoginIdentity loginUser) {
         authLogic.verifyLoginUserExpire(loginUser);
     }
 }

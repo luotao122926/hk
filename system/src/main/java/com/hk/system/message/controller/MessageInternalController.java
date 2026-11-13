@@ -1,7 +1,7 @@
 package com.hk.system.message.controller;
 
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.web.annotation.ApiWhitelist;
 import com.hk.system.api.message.domain.dto.MessageConsumeDTO;
 import com.hk.system.api.message.domain.dto.MessageOutboxDTO;
 import com.hk.system.api.message.domain.vo.MessageTemplateVO;

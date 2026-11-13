@@ -2,9 +2,9 @@ package com.hk.common.security.auth;
 
 import com.hk.common.core.exception.auth.NotLoginException;
 import com.hk.common.core.utils.SpringUtils;
-import com.hk.common.security.service.TokenService;
-import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.model.LoginUser;
+import com.hk.common.security.auth.service.TokenService;
+import com.hk.common.security.auth.utils.SecurityUtils;
+import com.hk.common.security.auth.model.LoginIdentity;
 
 /**
  * 令牌认证与会话有效期校验辅助类。
@@ -50,12 +50,12 @@ public class AuthLogic {
      * @return 当前登录用户
      * @throws NotLoginException 令牌或登录上下文缺失时抛出
      */
-    public LoginUser getLoginUser() {
+    public LoginIdentity getLoginUser() {
         String token = SecurityUtils.getToken();
         if (token == null) {
             throw new NotLoginException("No token was provided");
         }
-        LoginUser loginUser = SecurityUtils.getLoginUser();
+        LoginIdentity loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null) {
             throw new NotLoginException("Invalid token");
         }
@@ -68,7 +68,7 @@ public class AuthLogic {
      * @param token 访问令牌
      * @return 登录用户，缓存不存在时返回空
      */
-    public LoginUser getLoginUser(String token) {
+    public LoginIdentity getLoginUser(String token) {
         return tokenService.getLoginUser(token);
     }
 
@@ -77,7 +77,7 @@ public class AuthLogic {
      *
      * @param loginUser 登录用户
      */
-    public void verifyLoginUserExpire(LoginUser loginUser) {
+    public void verifyLoginUserExpire(LoginIdentity loginUser) {
         tokenService.verifyToken(loginUser);
     }
 }

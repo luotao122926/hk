@@ -1,6 +1,6 @@
 package com.hk.integration.auth;
 
-import com.hk.common.core.utils.JwtUtils;
+import com.hk.common.security.auth.JwtUtils;
 import com.hk.integration.core.IntegrationStrategyRegistry;
 import com.hk.integration.domain.IntegrationApiDefinition;
 import com.hk.integration.domain.IntegrationAuthDefinition;

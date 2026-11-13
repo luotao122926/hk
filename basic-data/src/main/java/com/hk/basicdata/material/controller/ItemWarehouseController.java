@@ -8,7 +8,7 @@ import com.hk.basicdata.material.domain.vo.ItemWarehouseVO;
 import com.hk.basicdata.material.mapper.ItemMapper;
 import com.hk.basicdata.organization.mapper.WarehouseMapper;
 import com.hk.basicdata.material.service.IItemWarehouseService;
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;

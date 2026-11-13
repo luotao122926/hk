@@ -1,6 +1,6 @@
 package com.hk.workflow.convert;
 
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.workflow.domain.WorkflowOperationLog;
 import com.hk.workflow.domain.vo.WorkflowOperationLogVO;
 import org.mapstruct.Mapper;

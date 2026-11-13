@@ -1,6 +1,6 @@
 package com.hk.job.core.thread;
 
-import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.utils.concurrent.CyclicThread;
 import com.hk.common.core.utils.DateUtils;
 import com.hk.job.core.log.JobFileAppender;
 import com.hk.job.core.util.JobFileUtils;

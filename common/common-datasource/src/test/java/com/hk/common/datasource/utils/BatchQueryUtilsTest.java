@@ -3,8 +3,8 @@ package com.hk.common.datasource.utils;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.baomidou.dynamic.datasource.tx.TransactionContext;
 import com.github.pagehelper.PageHelper;
-import com.hk.common.core.context.SecurityContextHolder;
-import com.hk.common.core.threadpool.CommonThreadPools;
+import com.hk.common.core.web.RequestContext;
+import com.hk.common.core.utils.concurrent.CommonThreadPools;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -34,7 +34,7 @@ class BatchQueryUtilsTest {
     void clearContext() {
         PageHelper.clearPage();
         DynamicDataSourceContextHolder.clear();
-        SecurityContextHolder.remove();
+        RequestContext.remove();
         TransactionSynchronizationManager.clear();
         TransactionContext.remove();
     }
@@ -95,21 +95,21 @@ class BatchQueryUtilsTest {
         List<Integer> keys = IntStream.range(0, 1001).boxed().toList();
         for (String tenant : List.of("tenant-a", "tenant-b")) {
             DynamicDataSourceContextHolder.push(tenant);
-            SecurityContextHolder.setUserName(tenant);
+            RequestContext.setUserName(tenant);
             assertEquals(keys, BatchQueryUtils.query(keys, batch -> {
                 assertEquals(tenant, DynamicDataSourceContextHolder.peek());
-                assertEquals(tenant, SecurityContextHolder.getUserName());
-                SecurityContextHolder.setUserName("分片内部身份");
+                assertEquals(tenant, RequestContext.getUserName());
+                RequestContext.setUserName("分片内部身份");
                 return batch;
             }));
             assertEquals(tenant, DynamicDataSourceContextHolder.peek());
-            assertEquals(tenant, SecurityContextHolder.getUserName());
+            assertEquals(tenant, RequestContext.getUserName());
             DynamicDataSourceContextHolder.poll();
         }
-        SecurityContextHolder.remove();
+        RequestContext.remove();
         assertEquals(keys, BatchQueryUtils.query(keys, batch -> {
             assertEquals("", DynamicDataSourceContextHolder.peek());
-            assertEquals("", SecurityContextHolder.getUserName());
+            assertEquals("", RequestContext.getUserName());
             return batch;
         }));
     }

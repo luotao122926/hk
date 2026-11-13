@@ -2,7 +2,7 @@ package com.hk.common.security.permission;
 
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.security.enums.SqlAggregateFunction;
+import com.hk.common.security.permission.enums.SqlAggregateFunction;
 import net.sf.jsqlparser.expression.*;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.schema.Column;

@@ -3,8 +3,8 @@ package com.hk.basicdata.resource.convert;
 import com.hk.basicdata.resource.domain.ResourcePool;
 import com.hk.basicdata.resource.domain.dto.ResourcePoolDTO;
 import com.hk.basicdata.resource.domain.vo.ResourcePoolVO;
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
 
 /**

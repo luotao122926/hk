@@ -1,5 +1,11 @@
 package com.hk.common.file.utils;
 
+import com.hk.common.file.domain.FileDownloadRequest;
+import com.hk.common.file.domain.FileDownloadResult;
+import com.hk.common.file.domain.FileInfo;
+import com.hk.common.file.domain.FileOperationContext;
+import com.hk.common.file.domain.FileUploadRequest;
+
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.utils.file.FileUtils;
 import com.hk.common.file.client.FileStorageClient;
@@ -10,8 +16,8 @@ import com.hk.common.file.enums.FileOperationStatus;
 import com.hk.common.file.enums.FileOperationType;
 import com.hk.common.file.enums.FileStorageEnum;
 import com.hk.common.file.enums.FileStorageType;
-import com.hk.common.file.log.FileOperationLog;
-import com.hk.common.file.log.FileOperationLogService;
+import com.hk.common.file.log.domain.FileOperationLog;
+import com.hk.common.file.log.service.FileOperationLogService;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

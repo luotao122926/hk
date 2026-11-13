@@ -1,7 +1,7 @@
 package com.hk.gateway.filter;
 
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.html.EscapeUtil;
+import com.hk.common.core.utils.text.EscapeUtil;
 import com.hk.gateway.config.properties.XssProperties;
 import io.netty.buffer.ByteBufAllocator;
 import jakarta.annotation.Resource;

@@ -1,8 +1,15 @@
 package com.hk.job.admin.scheduler.openapi;
 
+import com.hk.job.core.openapi.admin.dto.CallbackRequest;
+import com.hk.job.core.openapi.admin.dto.JobAddRequest;
+import com.hk.job.core.openapi.admin.dto.JobOperateRequest;
+import com.hk.job.core.openapi.admin.dto.JobTriggerRequest;
+import com.hk.job.core.openapi.admin.dto.JobUpdateRequest;
+import com.hk.job.core.openapi.admin.dto.RegistryRequest;
+
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
-import com.hk.common.security.annotation.ApiWhitelist;
+import com.hk.common.security.web.annotation.ApiWhitelist;
 import com.hk.job.admin.domain.JobGroup;
 import com.hk.job.admin.scheduler.config.JobAdminBootstrap;
 import com.hk.job.core.constant.Const;

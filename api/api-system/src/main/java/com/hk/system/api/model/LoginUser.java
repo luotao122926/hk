@@ -1,11 +1,12 @@
 package com.hk.system.api.model;
 
-import com.hk.common.core.model.DataScopePermission;
+import com.hk.common.security.auth.model.LoginIdentity;
+import com.hk.common.security.permission.model.PermissionResource;
+import com.hk.common.security.permission.model.DataScopePermission;
 import com.hk.system.api.user.domain.vo.UserVO;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -16,7 +17,7 @@ import java.util.*;
  */
 @Setter
 @Getter
-public class LoginUser implements Serializable {
+public class LoginUser implements LoginIdentity {
 
     /**
      * 用户唯一标识

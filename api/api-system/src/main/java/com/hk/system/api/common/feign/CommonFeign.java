@@ -2,7 +2,7 @@ package com.hk.system.api.common.feign;
 
 import com.hk.api.common.CommonServiceApi;
 import com.hk.common.core.constant.ServiceNameConstants;
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.web.domain.AjaxResult;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -28,10 +28,12 @@
             <artifactId>spring-webmvc</artifactId>
         </dependency>
 
-        <!-- HK 系统 API 组件 -->
+        <!-- 登录身份和权限模型的访问器在本模块生成 -->
         <dependency>
-            <groupId>com.hk</groupId>
-            <artifactId>api-system</artifactId>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+            <optional>true</optional>
         </dependency>
 
         <dependency>

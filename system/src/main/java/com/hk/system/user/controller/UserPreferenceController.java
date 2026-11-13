@@ -4,7 +4,7 @@ import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.user.convert.UserPreferenceConvert;
 import com.hk.system.user.domain.UserPreference;
 import com.hk.system.user.domain.dto.UserPreferenceDTO;

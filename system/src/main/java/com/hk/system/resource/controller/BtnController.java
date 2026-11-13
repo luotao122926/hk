@@ -1,13 +1,13 @@
 package com.hk.system.resource.controller;
 
 import com.hk.system.resource.domain.dto.BtnDTO;
-import com.hk.common.core.model.LabelValue;
+import com.hk.common.core.web.domain.LabelValue;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.resource.convert.BtnConvert;
 import com.hk.system.resource.domain.Btn;
 import com.hk.system.resource.service.IBtnService;

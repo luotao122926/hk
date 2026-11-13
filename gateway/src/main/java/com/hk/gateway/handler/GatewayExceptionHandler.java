@@ -1,6 +1,6 @@
 package com.hk.gateway.handler;
 
-import com.hk.common.core.utils.ServletUtils;
+import com.hk.common.core.web.ServletUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.support.NotFoundException;

@@ -11,8 +11,8 @@ import com.hk.common.log.enums.BusinessType;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
-import com.hk.common.core.model.LabelValue;
-import com.hk.common.core.model.LabelValuePage;
+import com.hk.common.core.web.domain.LabelValue;
+import com.hk.common.core.web.domain.LabelValuePage;
 
 import java.util.Arrays;
 import java.util.List;

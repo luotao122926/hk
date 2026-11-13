@@ -1,21 +1,21 @@
 package com.hk.common.core.excel.importer.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.constant.SecurityConstants;
-import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.core.web.RequestContext;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.ExcelModelMapper;
-import com.hk.common.core.excel.export.ExportStrategy;
+import com.hk.common.core.excel.ExportStrategy;
 import com.hk.common.core.excel.importer.model.ImportResult;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
-import com.hk.common.core.excel.importer.strategy.ImportStrategy;
+import com.hk.common.core.excel.importer.ImportStrategy;
 import com.hk.common.core.excel.processor.ExcelFieldDefinition;
 import com.hk.common.core.excel.processor.ExcelProcessor;
 import com.hk.common.core.excel.processor.ExcelProcessorType;
-import com.hk.common.core.excel.processor.UseExcelProcessor;
+import com.hk.common.core.excel.annotation.UseExcelProcessor;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.utils.ServletUtils;
+import com.hk.common.core.web.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.BaseEntity;
 import jakarta.annotation.Resource;
@@ -547,7 +547,7 @@ public abstract class AbstractExcelService<E, P extends BaseEntity> implements I
      */
     protected List<ExcelFieldDefinition> resolveExportFields() {
         String scopeKey = requiredHeader("X-System-Id") + ":" + requiredHeader("X-Menu-Id") + ":" + requiredHeader("X-Page-Id");
-        Map<String, Set<String>> scopes = SecurityContextHolder.get(
+        Map<String, Set<String>> scopes = RequestContext.get(
                 SecurityConstants.COLUMN_PERMISSION_SCOPES, Map.class);
         Set<String> allowedCodes = scopes == null ? Set.of() : scopes.getOrDefault(scopeKey, Set.of());
         List<ExcelFieldDefinition> fields = resolveExcelFields(allowedCodes, Excel.Type.EXPORT);

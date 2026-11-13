@@ -1,6 +1,6 @@
 package com.hk.job.admin.scheduler.thread;
 
-import com.hk.common.core.concurrent.CyclicThread;
+import com.hk.common.core.utils.concurrent.CyclicThread;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.job.admin.domain.JobGroup;

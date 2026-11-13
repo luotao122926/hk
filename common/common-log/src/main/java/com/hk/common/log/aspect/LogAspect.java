@@ -1,17 +1,17 @@
 package com.hk.common.log.aspect;
 
 import com.alibaba.fastjson2.JSON;
-import com.hk.common.core.text.Convert;
+import com.hk.common.core.utils.text.Convert;
 import com.hk.common.core.utils.ExceptionUtil;
-import com.hk.common.core.utils.ServletUtils;
+import com.hk.common.core.web.ServletUtils;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.core.utils.ip.IpUtils;
+import com.hk.common.core.web.IpUtils;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.domain.dto.OperLogDTO;
 import com.hk.common.log.enums.BusinessStatus;
 import com.hk.common.log.filter.PropertyPreExcludeFilter;
 import com.hk.common.log.service.AsyncLogService;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

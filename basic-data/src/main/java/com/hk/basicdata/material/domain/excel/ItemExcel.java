@@ -2,12 +2,12 @@ package com.hk.basicdata.material.domain.excel;
 
 import com.hk.basicdata.api.enums.ItemMakeOrBuy;
 import com.hk.basicdata.api.enums.MaterialCategory;
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.enums.BooleanFlag;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
-import com.hk.common.core.excel.converter.ExcelEnumValue;
+import com.hk.common.core.excel.enums.ExcelEnumValue;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
 import lombok.Getter;

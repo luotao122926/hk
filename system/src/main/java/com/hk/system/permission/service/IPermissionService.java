@@ -2,7 +2,7 @@ package com.hk.system.permission.service;
 
 import com.hk.common.core.exception.ServiceException;
 import com.hk.system.api.model.LoginUser;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 
 import java.util.Map;
 import java.util.Set;

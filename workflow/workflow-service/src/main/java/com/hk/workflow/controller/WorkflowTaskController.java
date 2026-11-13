@@ -3,8 +3,8 @@ package com.hk.workflow.controller;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
-import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.model.LoginUser;
+import com.hk.common.security.auth.utils.SecurityUtils;
+import com.hk.common.security.auth.model.LoginIdentity;
 import com.hk.workflow.core.command.WorkflowTaskActionCommand;
 import com.hk.workflow.core.context.WorkflowOperator;
 import com.hk.workflow.domain.dto.WorkflowTaskActionDTO;
@@ -71,7 +71,7 @@ public class WorkflowTaskController extends BaseController {
      */
     @PostMapping("/action")
     public AjaxResult<?> action(@Valid @RequestBody WorkflowTaskActionDTO dto) {
-        LoginUser loginUser = SecurityUtils.getLoginUser();
+        LoginIdentity loginUser = SecurityUtils.getLoginUser();
         if (loginUser == null || loginUser.getUserid() == null) {
             return error("当前用户未登录");
         }

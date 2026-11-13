@@ -1,6 +1,6 @@
 package com.hk.common.core.excel.processor;
 
-import com.hk.common.core.annotation.Excel;
+import com.hk.common.core.excel.annotation.Excel;
 
 import java.lang.reflect.Field;
 

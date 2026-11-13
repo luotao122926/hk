@@ -1,7 +1,7 @@
 package com.hk.common.security.permission;
 
 import com.hk.common.core.constant.SecurityConstants;
-import com.hk.common.core.context.SecurityContextHolder;
+import com.hk.common.security.context.SecurityContextHolder;
 import com.hk.common.core.exception.ServiceException;
 import org.apache.ibatis.session.Configuration;
 

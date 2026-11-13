@@ -1,7 +1,7 @@
 package com.hk.system.user.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import com.hk.system.api.user.domain.vo.UserVO;
 import com.hk.system.user.domain.User;

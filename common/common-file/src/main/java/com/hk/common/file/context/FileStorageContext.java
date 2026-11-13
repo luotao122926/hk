@@ -5,7 +5,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.common.file.client.FileStorageClient;
 import com.hk.common.file.config.FileProperties;
 import com.hk.common.file.enums.FileStorageType;
-import com.hk.common.file.log.FileOperationLogService;
+import com.hk.common.file.log.service.FileOperationLogService;
 import com.hk.common.file.utils.FileUploadUtils;
 import org.springframework.stereotype.Component;
 

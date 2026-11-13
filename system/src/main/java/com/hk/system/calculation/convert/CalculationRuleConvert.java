@@ -1,7 +1,7 @@
 package com.hk.system.calculation.convert;
 
-import com.hk.common.core.mapstruct.BaseConvert;
-import com.hk.common.core.mapstruct.BaseMapperStruct;
+import com.hk.common.core.utils.bean.BaseConvert;
+import com.hk.common.core.utils.bean.BaseMapperStruct;
 import com.hk.system.calculation.domain.CalculationRule;
 import com.hk.system.calculation.domain.dto.CalculationRuleDTO;
 import com.hk.system.calculation.domain.vo.CalculationRuleVO;

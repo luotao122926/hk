@@ -9,10 +9,10 @@ import com.hk.basicdata.material.service.IItemService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.excel.processor.ExcelProcessorType;
-import com.hk.common.core.excel.processor.UseExcelProcessor;
+import com.hk.common.core.excel.annotation.UseExcelProcessor;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.datasource.utils.BatchQueryUtils;
-import com.hk.common.security.utils.DictUtils;
+import com.hk.system.api.dictionary.utils.DictUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

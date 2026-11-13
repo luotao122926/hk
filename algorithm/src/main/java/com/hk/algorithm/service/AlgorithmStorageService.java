@@ -4,7 +4,7 @@ import com.hk.algorithm.domain.AlgorithmExecutionConfig;
 import com.hk.algorithm.domain.AlgorithmExecutionLog;
 import com.hk.algorithm.domain.model.AlgorithmExecutionContext;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.file.client.PathMultipartFile;
+import com.hk.common.file.multipart.PathMultipartFile;
 import com.hk.common.file.domain.FileInfo;
 import com.hk.common.file.domain.FileUploadRequest;
 import com.hk.common.file.enums.FileStorageEnum;

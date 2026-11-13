@@ -3,7 +3,7 @@ package com.hk.system.permission.mapper;
 import com.hk.system.api.permission.domain.dto.RoleDTO;
 import com.hk.common.core.mybatis.mapper.BatchMapper;
 import com.hk.system.permission.domain.Role;
-import com.hk.system.api.model.PermissionResource;
+import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.system.permission.domain.dto.PermissionResourceQueryDTO;
 import com.hk.system.permission.domain.vo.PermissionResourceContextVO;
 import org.apache.ibatis.annotations.Param;

@@ -3,7 +3,7 @@ package com.hk.common.message.channel.sms;
 import com.hk.common.message.channel.support.AbstractProviderMessageChannel;
 import com.hk.common.message.core.enums.MessageChannelType;
 import com.hk.common.message.core.model.MessageEnvelope;
-import com.hk.common.message.core.persistence.IMessageOutboxService;
+import com.hk.common.message.core.persistence.service.IMessageOutboxService;
 
 import java.util.List;
 

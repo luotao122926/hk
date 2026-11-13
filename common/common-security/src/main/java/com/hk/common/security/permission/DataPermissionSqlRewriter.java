@@ -3,13 +3,13 @@ package com.hk.common.security.permission;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.hk.common.core.exception.ServiceException;
-import com.hk.common.core.model.DataPermissionConditionSnapshot;
-import com.hk.common.core.model.DataScopePermission;
-import com.hk.common.core.model.DataScopePermissionBranch;
-import com.hk.common.security.enums.DataPermissionOperator;
-import com.hk.common.security.enums.DataPermissionValueType;
-import com.hk.common.security.utils.SecurityUtils;
-import com.hk.system.api.model.LoginUser;
+import com.hk.common.security.permission.model.DataPermissionConditionSnapshot;
+import com.hk.common.security.permission.model.DataScopePermission;
+import com.hk.common.security.permission.model.DataScopePermissionBranch;
+import com.hk.common.security.permission.enums.DataPermissionOperator;
+import com.hk.common.security.permission.enums.DataPermissionValueType;
+import com.hk.common.security.auth.utils.SecurityUtils;
+import com.hk.common.security.auth.model.LoginIdentity;
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.Parenthesis;
 import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
@@ -50,8 +50,8 @@ public class DataPermissionSqlRewriter {
      *
      * @return 当前可信登录用户
      */
-    static LoginUser currentUser() {
-        LoginUser user = SecurityUtils.getLoginUser();
+    static LoginIdentity currentUser() {
+        LoginIdentity user = SecurityUtils.getLoginUser();
         if (user == null || user.getDataPermission() == null) {
             throw new ServiceException("数据权限登录信息缺失，请重新登录");
         }
@@ -84,7 +84,7 @@ public class DataPermissionSqlRewriter {
         if (DataPermissionSqlUtils.isFiltered(source)) {
             return source;
         }
-        LoginUser user = currentUser();
+        LoginIdentity user = currentUser();
         List<DataScopePermissionBranch> branches = user.getDataPermission().getBranches();
         if (branches.isEmpty()
                 || branches.stream().anyMatch(branch -> branch.isAllData() && branch.getPageConditions().isEmpty())) {
@@ -256,7 +256,7 @@ public class DataPermissionSqlRewriter {
      */
     private String scope(Configuration configuration, Map<String, ParameterMapping> mappings,
                          Map<String, Object> values, String prefix, TableInfo resource,
-                         DataScopePermissionBranch branch, LoginUser user) {
+                         DataScopePermissionBranch branch, LoginIdentity user) {
         if (branch.isAllData()) {
             return "1 = 1";
         }
@@ -292,7 +292,7 @@ public class DataPermissionSqlRewriter {
      */
     private String condition(Configuration configuration, Map<String, ParameterMapping> mappings,
                              Map<String, Object> values, Function<String, String> resolver,
-                             DataPermissionConditionSnapshot condition, LoginUser user) {
+                             DataPermissionConditionSnapshot condition, LoginIdentity user) {
         DataPermissionMetadata.validateValues(condition.getDataType(), condition.getOperator(),
                 condition.getValueType(), condition.getValues());
         String field = "(" + resolver.apply(condition.getFieldCode()) + ")";

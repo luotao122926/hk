@@ -3,7 +3,7 @@ package com.hk.common.message.channel.mq.rocketmq;
 import com.hk.common.message.core.enums.MessageConsumeResult;
 import com.hk.common.message.core.gateway.MessageInboundDispatcher;
 import com.hk.common.message.core.model.MessageEnvelope;
-import com.hk.common.message.spring.MessageConsumerRegistry;
+import com.hk.common.message.spring.consumer.MessageConsumerRegistry;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;

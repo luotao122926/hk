@@ -3,7 +3,7 @@ package com.hk.system.resource.service.impl;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
 import com.hk.common.core.utils.StringUtils;
-import com.hk.common.security.utils.SecurityUtils;
+import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.resource.domain.dto.SystemDTO;
 import com.hk.system.api.resource.domain.vo.SystemVO;
 import com.hk.system.resource.convert.SystemConvert;
