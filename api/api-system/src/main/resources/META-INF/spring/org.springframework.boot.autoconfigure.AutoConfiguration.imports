@@ -1,1 +1,1 @@
-com.hk.system.api.factory.RemoteLogFallbackFactory
+com.hk.system.api.log.feign.LogFeignFallbackFactory
