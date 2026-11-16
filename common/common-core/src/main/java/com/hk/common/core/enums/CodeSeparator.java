@@ -1,11 +1,14 @@
 package com.hk.common.core.enums;
 
+import lombok.Getter;
+
 /**
  * 编号分隔字符白名单，只允许数据库字符串字段可存储的基础 ASCII 字符。
  *
  * @author hk
  * @date 2026-11-04 10:15:00
  */
+@Getter
 public enum CodeSeparator {
 
     /**
@@ -30,6 +33,7 @@ public enum CodeSeparator {
 
     /**
      * 实际写入编号的分隔字符。
+     *  获取分隔字符，无分隔时返回空字符串。
      */
     private final String value;
 
@@ -42,12 +46,4 @@ public enum CodeSeparator {
         this.value = value;
     }
 
-    /**
-     * 获取分隔字符，无分隔时返回空字符串。
-     *
-     * @return 实际分隔字符
-     */
-    public String getValue() {
-        return value;
-    }
 }

@@ -2412,3 +2412,71 @@ CREATE TABLE IF NOT EXISTS `plan_period` (
 --   CHANGE COLUMN `product_family_name` `item_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组名称快照',
 --   ADD CONSTRAINT `chk_item_family` CHECK ((char_length(trim(`item_family_id`)) > 0));
 -- RENAME TABLE `hk-basic`.`product_family` TO `hk-basic`.`item_family`, `hk-basic`.`product_group_specification` TO `hk-basic`.`item_group_specification`;
+
+-- hk-basic.routing：工序主数据，仅维护编码与名称，不存时间或资源池关联。
+CREATE TABLE IF NOT EXISTS `routing` (
+    `id` bigint NOT NULL COMMENT '默认工序主键',
+    `routing_code` varchar(20) NOT NULL COMMENT '工序编码',
+    `routing_name` varchar(50) NOT NULL COMMENT '工序名称',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_code` (`routing_code`),
+    CONSTRAINT `chk_routing_code` CHECK (CHAR_LENGTH(TRIM(`routing_code`)) > 0),
+    CONSTRAINT `chk_routing_name` CHECK (CHAR_LENGTH(TRIM(`routing_name`)) > 0),
+    CONSTRAINT `chk_routing_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工序主数据';
+
+-- hk-basic.routing_step：同一路径编号下按顺序号排列，可在不同位置重复引用同一工序。
+CREATE TABLE IF NOT EXISTS `routing_step` (
+    `id` bigint NOT NULL COMMENT '默认路径行主键',
+    `routing_step_code` varchar(20) NOT NULL COMMENT '工艺路径编号，同编号组成一条路径',
+    `seq_no` int NOT NULL COMMENT '路径内顺序号，小号先做',
+    `routing_id` bigint NOT NULL COMMENT '工序默认主键',
+    `routing_code` varchar(20) NOT NULL COMMENT '工序编码快照',
+    `routing_name` varchar(50) NOT NULL COMMENT '工序名称快照',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_step_code_seq` (`routing_step_code`, `seq_no`),
+    KEY `idx_routing_step_routing_id` (`routing_id`),
+    CONSTRAINT `fk_routing_step_routing` FOREIGN KEY (`routing_id`) REFERENCES `routing` (`id`),
+    CONSTRAINT `chk_routing_step_code` CHECK (CHAR_LENGTH(TRIM(`routing_step_code`)) > 0),
+    CONSTRAINT `chk_routing_step_seq` CHECK (`seq_no` BETWEEN 1 AND 9999),
+    CONSTRAINT `chk_routing_step_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工艺路径步骤';
+
+-- hk-basic.routing_resource_pool：工序与备选资源池多对多关联，主备不改变池物料消耗矩阵口径。
+CREATE TABLE IF NOT EXISTS `routing_resource_pool` (
+    `id` bigint NOT NULL COMMENT '默认关联主键',
+    `routing_id` bigint NOT NULL COMMENT '工序默认主键',
+    `routing_code` varchar(20) NOT NULL COMMENT '工序编码快照',
+    `routing_name` varchar(50) NOT NULL COMMENT '工序名称快照',
+    `pool_id` bigint NOT NULL COMMENT '资源池默认主键',
+    `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar(50) NOT NULL COMMENT '资源池名称快照',
+    `priority_flag` varchar(4) NOT NULL COMMENT '主备优先级（MAIN主 BACK备）',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_resource_pool` (`routing_id`, `pool_code`),
+    KEY `idx_routing_resource_pool_pool_id` (`pool_id`),
+    KEY `idx_routing_resource_pool_pool_code` (`pool_code`),
+    CONSTRAINT `fk_routing_resource_pool_routing` FOREIGN KEY (`routing_id`) REFERENCES `routing` (`id`),
+    CONSTRAINT `fk_routing_resource_pool_pool_id` FOREIGN KEY (`pool_id`) REFERENCES `resource_pool` (`id`),
+    CONSTRAINT `fk_routing_resource_pool_pool_code` FOREIGN KEY (`pool_code`) REFERENCES `resource_pool` (`pool_code`),
+    CONSTRAINT `chk_routing_resource_pool_priority` CHECK (`priority_flag` IN ('MAIN','BACK')),
+    CONSTRAINT `chk_routing_resource_pool_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='工序资源池关联';

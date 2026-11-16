@@ -14,6 +14,8 @@ import com.hk.basicdata.inventory.domain.ItemWarehouse;
 import com.hk.basicdata.inventory.domain.Warehouse;
 import com.hk.basicdata.inventory.mapper.ItemWarehouseMapper;
 import com.hk.basicdata.inventory.mapper.WarehouseMapper;
+import com.hk.basicdata.routing.domain.Routing;
+import com.hk.basicdata.routing.mapper.RoutingMapper;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -38,6 +40,41 @@ import static org.junit.jupiter.api.Assertions.*;
  * @date 2026-11-04 12:20:00
  */
 class BasicDataBusinessRegistrationTest {
+
+    /**
+     * 验证工序独立目录的映射与应用扫描路径，避免迁移后残留旧资源或遗漏代理。
+     *
+     * @throws Exception 映射读取、解析或代理注册失败时抛出
+     */
+    @Test
+    void registersRoutingMapperInOwnDomain() throws Exception {
+        var configuration = new MybatisConfiguration();
+        var source = new JdbcDataSource();
+        source.setURL("jdbc:h2:mem:routing_registration;MODE=MySQL");
+        configuration.setEnvironment(new Environment("test", new JdbcTransactionFactory(), source));
+        BaseSql.register(configuration);
+        var resolver = new PathMatchingResourcePatternResolver();
+        String path = "classpath:mapper/basicdata/routing/RoutingMapper.xml";
+        try (var input = resolver.getResource(path).getInputStream()) {
+            new XMLMapperBuilder(input, configuration, path, configuration.getSqlFragments()).parse();
+        }
+        String namespace = RoutingMapper.class.getName();
+        assertEquals(Routing.class, configuration.getResultMap(namespace + ".RoutingResult").getType());
+        assertTrue(configuration.hasStatement(namespace + ".selectRoutingList"));
+        assertTrue(configuration.hasStatement(namespace + ".executeBatchInsert"));
+        assertTrue(configuration.hasStatement(namespace + ".executeBatchUpdate"));
+        assertFalse(resolver.getResource("classpath:mapper/basicdata/material/RoutingMapper.xml").exists());
+        var factory = new MybatisSqlSessionFactoryBuilder().build(configuration);
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.registerBean("sqlSessionFactory", SqlSessionFactory.class, () -> factory);
+            var scanner = new ClassPathMapperScanner(context);
+            scanner.setSqlSessionFactoryBeanName("sqlSessionFactory");
+            scanner.registerFilters();
+            scanner.scan(HkBasicDataApplication.class.getAnnotation(MapperScan.class).basePackages());
+            context.refresh();
+            assertNotNull(context.getBean(RoutingMapper.class));
+        }
+    }
 
     /**
      * 验证物料供应方法迁入物料目录后，真实映射、实体及业务枚举仍可正常加载。
@@ -106,7 +143,7 @@ class BasicDataBusinessRegistrationTest {
         BaseSql.register(configuration);
         var resources = new PathMatchingResourcePatternResolver()
                 .getResources("classpath*:mapper/basicdata/**/*.xml");
-        assertEquals(32, resources.length);
+        assertEquals(35, resources.length);
         Set<String> mapperNames = new HashSet<>();
         Set<String> groups = new HashSet<>();
         for (var resource : resources) {
@@ -125,7 +162,7 @@ class BasicDataBusinessRegistrationTest {
             assertTrue(configuration.hasStatement(mapperName + ".executeBatchUpdate"), mapperName);
             assertNotNull(configuration.getResultMap(mapperName + "." + name.replace("Mapper", "Result")));
         }
-        assertEquals(Set.of("material", "organization", "planning", "resource", "calendar", "inventory", "demand", "customer", "supplier"), groups);
+        assertEquals(Set.of("material", "organization", "planning", "resource", "calendar", "inventory", "demand", "customer", "supplier", "routing"), groups);
         SqlSessionFactory factory = new MybatisSqlSessionFactoryBuilder().build(configuration);
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean("sqlSessionFactory", SqlSessionFactory.class, () -> factory);

@@ -2,6 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router';
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        {path: '/routing-resource-pools', component: () => import('../pages/RoutingResourcePoolsPage.vue')},
+        {path: '/routing-steps', alias: '/ibp/process-route', component: () => import('../pages/RoutingStepsPage.vue')},
+        {path: '/routings', alias: '/ibp/process-information', component: () => import('../pages/RoutingsPage.vue')},
         {path: '/ibp/planning-cycle', alias: '/plan-period', name: 'ibp-planning-cycle', component: () => import('../pages/PlanPeriodPage.vue')},
         {path: '/pool-consumables', component: () => import('../pages/PoolConsumablesPage.vue')},
         {path: '/sales-orders', alias: '/ibp/order-information', component: () => import('../pages/SalesOrdersPage.vue')},

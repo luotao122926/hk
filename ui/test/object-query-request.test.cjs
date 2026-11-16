@@ -36,6 +36,65 @@ function createClient() {
     return {calls, load}
 }
 
+test('工序资源池通过 JSON 保留工序、资源池及主备优先级，编辑使用 PUT', async () => {
+    const {calls, load} = createClient()
+    const api = load('routing-resource-pool-api')
+    assert.equal(calls.length, 0)
+    const row = {...api.createEmptyRoutingResourcePool(), routingId: '987654321098765432', poolCode: 'P01', priorityFlag: 'BACK'}
+    await api.saveRoutingResourcePool(row)
+    assert.equal(calls[0].url, '/basic-data/routingResourcePool/add')
+    assert.equal(calls[0].method, 'POST')
+    assert.deepEqual(JSON.parse(calls[0].body), row)
+    await api.listRoutingResourcePools({routingId: row.routingId, poolCode: 'P01', priorityFlag: 'BACK', ids: [77], pageNum: 2})
+    const url = new URL(calls[1].url, 'http://localhost')
+    assert.equal(url.pathname, '/basic-data/routingResourcePool/list')
+    assert.equal(url.searchParams.get('pageNum'), '2')
+    assert.equal(calls[1].method, 'POST')
+    assert.deepEqual(JSON.parse(calls[1].body), {routingId: row.routingId, poolCode: 'P01', priorityFlag: 'BACK', ids: [77]})
+    await api.saveRoutingResourcePool({...row, id: 77})
+    assert.equal(calls[2].method, 'PUT')
+    assert.equal(calls[2].url, '/basic-data/routingResourcePool/edit')
+})
+
+test('工艺路径步骤保留分组编号、顺序号及工序主键，并通过 JSON 查询', async () => {
+    const {calls, load} = createClient()
+    const api = load('routing-step-api')
+    assert.equal(calls.length, 0)
+    const row = {...api.createEmptyRoutingStep(), routingStepCode: 'P01', seqNo: 2, routingId: '987654321098765432'}
+    await api.saveRoutingStep(row)
+    assert.equal(calls[0].url, '/basic-data/routingStep/add')
+    assert.equal(calls[0].method, 'POST')
+    assert.deepEqual(JSON.parse(calls[0].body), row)
+    await api.listRoutingSteps({routingStepCode: 'P01', seqNo: 2, routingId: row.routingId, ids: [77], pageNum: 3})
+    const url = new URL(calls[1].url, 'http://localhost')
+    assert.equal(url.pathname, '/basic-data/routingStep/list')
+    assert.equal(url.searchParams.get('pageNum'), '3')
+    assert.deepEqual(JSON.parse(calls[1].body), {routingStepCode: 'P01', seqNo: 2, routingId: row.routingId, ids: [77]})
+    await api.saveRoutingStep({...row, id: 77})
+    assert.equal(calls[2].method, 'PUT')
+    assert.equal(calls[2].url, '/basic-data/routingStep/edit')
+})
+
+test('工序列表使用 JSON 查询，新增编辑使用对应接口且保留业务字段', async () => {
+    const {calls, load} = createClient()
+    const api = load('routing-api')
+    await api.listRoutings({routingCode: 'R01', routingName: '切割', ids: [77], pageNum: 2, pageSize: 20})
+    const url = new URL(calls[0].url, 'http://localhost')
+    assert.equal(url.pathname, '/basic-data/routing/list')
+    assert.equal(url.searchParams.get('pageNum'), '2')
+    assert.equal(calls[0].method, 'POST')
+    assert.deepEqual(JSON.parse(calls[0].body), {routingCode: 'R01', routingName: '切割', ids: [77]})
+    const row = {...api.createEmptyRouting(), routingCode: 'R01', routingName: '切割'}
+    await api.saveRouting(row)
+    assert.equal(calls[1].url, '/basic-data/routing/add')
+    assert.equal(calls[1].method, 'POST')
+    assert.deepEqual(JSON.parse(calls[1].body), row)
+    await api.saveRouting({...row, id: 77})
+    assert.equal(calls[2].url, '/basic-data/routing/edit')
+    assert.equal(calls[2].method, 'PUT')
+    assert.equal(JSON.parse(calls[2].body).id, 77)
+})
+
 test('JSON 查询保留类型和嵌套结构，分页排序独立传输且不修改入参', async () => {
     const {calls, load} = createClient()
     const query = {pageNum: 3, pageSize: 20, status: '0', count: 0, enabled: false,

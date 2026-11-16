@@ -73,3 +73,9 @@ export * from './shift-group-calendar-instance-api'
 
 export * from './resource-calendar-instance-api'
 export * from './plan-period-api'
+
+export * from './routing-api';
+
+export * from './routing-step-api';
+
+export * from './routing-resource-pool-api';

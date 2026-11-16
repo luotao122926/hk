@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 仅在明确提供测试端口时运行，不连接业务 Redis，也不清空整个数据库。
  *
  * @author hk
- * @date 2026-11-04 09:43:54
+ * @date 2026-11-16 15:13:25
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @EnabledIfEnvironmentVariable(named = "HK_TEST_REDIS_PORT", matches = "\\d+")
@@ -286,6 +286,74 @@ class CodeGeneratorRedisIntegrationTest {
                 CodeSeparator.HYPHEN, CodeSegmentRule.DATE_YYYYMMDD, CodeSeparator.DOT,
                 CodeSuffixRule.DAILY_SEQUENCE_4, CLOCK));
         assertEquals("1", state.opsForHash().get(key, "DAY:20261104"));
+    }
+
+    /**
+     * 缺省中间段使用持续流水，跨日期继续递增并忽略无效的尾段分隔符。
+     */
+    @Test
+    void generatesPrefixAndContinuousSequenceWithoutMiddleSegment() {
+        assertEquals("TST_BC_SEPARATED-0000000001", CodeGeneratorUtil.next(Prefix.TST_BC_SEPARATED,
+                CodeSeparator.HYPHEN, null, CodeSeparator.DOT, CodeSuffixRule.CONTINUOUS_SEQUENCE_10, CLOCK));
+        assertEquals("TST_BC_SEPARATED-0000000002", CodeGeneratorUtil.next(Prefix.TST_BC_SEPARATED,
+                CodeSeparator.HYPHEN, null, CodeSeparator.UNDERSCORE, CodeSuffixRule.CONTINUOUS_SEQUENCE_10,
+                Clock.offset(CLOCK, Duration.ofDays(31))));
+        String key = "business:code:TST_BC_SEPARATED";
+        assertEquals("NONE:CONTINUOUS_SEQUENCE_10:HYPHEN:NONE", state.opsForHash().get(key, "rule"));
+        assertEquals("2", state.opsForHash().get(key, "CONTINUOUS"));
+        assertThrows(IllegalStateException.class, () -> CodeGeneratorUtil.next(Prefix.TST_BC_SEPARATED,
+                CodeSeparator.HYPHEN, CodeSegmentRule.DATE_YYYYMMDD, CodeSeparator.NONE,
+                CodeSuffixRule.CONTINUOUS_SEQUENCE_10, CLOCK));
+    }
+
+    /**
+     * 缺省流水尾段只绑定日期格式，不创建计数且不输出多余分隔符。
+     */
+    @Test
+    void generatesPrefixAndDateWithoutCounter() {
+        assertEquals("TST_BC_DAILY-20261104", CodeGeneratorUtil.next(Prefix.TST_BC_DAILY,
+                CodeSeparator.HYPHEN, CodeSegmentRule.DATE_YYYYMMDD, CodeSeparator.DOT, null, CLOCK));
+        assertEquals("TST_BC_DAILY-20261105", CodeGeneratorUtil.next(Prefix.TST_BC_DAILY,
+                CodeSeparator.HYPHEN, CodeSegmentRule.DATE_YYYYMMDD, CodeSeparator.UNDERSCORE, null,
+                Clock.offset(CLOCK, Duration.ofDays(1))));
+        String key = "business:code:TST_BC_DAILY";
+        assertEquals("DATE_YYYYMMDD:NONE:HYPHEN:NONE", state.opsForHash().get(key, "rule"));
+        assertEquals(1L, state.opsForHash().size(key));
+        assertEquals(-1L, state.getExpire(key));
+        assertThrows(IllegalStateException.class, () -> new CodeCaller(CLOCK).next(Prefix.TST_BC_DAILY,
+                CodeSegmentRule.DATE_YYYYMMDD, CodeSuffixRule.DAILY_SEQUENCE_6));
+    }
+
+    /**
+     * 随机中间段也可以单独搭配前缀，规则仍由 Redis 绑定。
+     */
+    @Test
+    void generatesPrefixAndRandomSegmentWithoutCounter() {
+        String code = new CodeCaller(CLOCK).next(Prefix.TST_BC_RANDOM,
+                CodeSegmentRule.RANDOM_ALPHANUMERIC_8, null);
+        assertTrue(code.matches("TST_BC_RANDOM[A-Z0-9]{8}"));
+        String key = "business:code:TST_BC_RANDOM";
+        assertEquals("RANDOM_ALPHANUMERIC_8:NONE", state.opsForHash().get(key, "rule"));
+        assertEquals(1L, state.opsForHash().size(key));
+        assertThrows(IllegalStateException.class, () -> new CodeCaller(CLOCK).next(Prefix.TST_BC_RANDOM,
+                CodeSegmentRule.DATE_YYYYMM, null));
+    }
+
+    /**
+     * 前缀必填，后两段不可同时缺省，无日期时拒绝会重置的流水规则且不写入状态。
+     */
+    @Test
+    void rejectsMissingSegmentsAndResettingSequenceWithoutDate() {
+        CodeCaller generator = new CodeCaller(CLOCK);
+        assertThrows(NullPointerException.class, () -> generator.next(null,
+                CodeSegmentRule.DATE_YYYYMMDD, null));
+        assertThrows(IllegalArgumentException.class, () -> generator.next(Prefix.TST_BC_DAILY, null, null));
+        for (CodeSuffixRule suffix : CodeSuffixRule.values()) {
+            if (suffix != CodeSuffixRule.CONTINUOUS_SEQUENCE_10) {
+                assertThrows(IllegalArgumentException.class, () -> generator.next(Prefix.TST_BC_DAILY, null, suffix));
+            }
+        }
+        assertFalse(state.hasKey("business:code:TST_BC_DAILY"));
     }
 
     /**

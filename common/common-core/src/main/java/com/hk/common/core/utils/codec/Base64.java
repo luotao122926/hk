@@ -1,5 +1,7 @@
 package com.hk.common.core.utils.codec;
 
+import java.util.Arrays;
+
 /**
  * Base64工具类
  *
@@ -18,9 +20,7 @@ public final class Base64 {
     static final private char[] lookUpBase64Alphabet = new char[LOOKUPLENGTH];
 
     static {
-        for (int i = 0; i < BASELENGTH; ++i) {
-            base64Alphabet[i] = -1;
-        }
+        Arrays.fill(base64Alphabet, (byte) -1);
         for (int i = 'Z'; i >= 'A'; i--) {
             base64Alphabet[i] = (byte) (i - 'A');
         }

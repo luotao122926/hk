@@ -18,11 +18,12 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * 根据枚举生成业务编号及两处分隔字符，通过 Redis 原子绑定规则并分配流水号。
+ * 根据枚举生成两段或三段业务编号，通过 Redis 原子绑定规则并按需分配流水号。
+ * 前缀必填，中间段与尾段至少选择一个，缺省段使用空值表示。
  * 不生成数据库主键，不回收流水号，也不在 Redis 故障时降级发号。
  *
  * @author hk
- * @date 2026-11-04 10:15:00
+ * @date 2026-11-16 15:13:25
  */
 public final class CodeGeneratorUtil {
 
@@ -107,6 +108,10 @@ public final class CodeGeneratorUtil {
             "if not boundRule then",
             "    redis.call('HSET', key, 'rule', rule)",
             "end",
+            "-- 未选择流水尾段时仅绑定格式，不创建计数分区。",
+            "if period == '' then",
+            "    return '0'",
+            "end",
             "-- Redis 在整数域中精确递增，再读取原始字符串，避免 Lua 数值返回时发生舍入。",
             "redis.call('HINCRBY', key, period, 1)",
             "return redis.call('HGET', key, period)",
@@ -119,12 +124,12 @@ public final class CodeGeneratorUtil {
     }
 
     /**
-     * 根据枚举生成前缀、日期或随机中间段以及递增尾段。
+     * 根据枚举生成必填前缀及可选的中间段、流水尾段，后两段至少选择一个。
      * 同名前缀共用计数空间，业务规则首次使用后不可通过本方法修改。
      *
      * @param prefix 业务前缀枚举，使用枚举名称作为实际前缀
-     * @param segmentRule 中间段规则
-     * @param suffixRule 尾段规则
+     * @param segmentRule 中间段规则，可为空
+     * @param suffixRule 尾段规则，可为空；中间段为空时仅支持持续流水
      * @param <P> 业务前缀枚举类型
      * @return 完整业务编号
      * @throws IllegalArgumentException 枚举组合或前缀不合法时抛出
@@ -135,13 +140,14 @@ public final class CodeGeneratorUtil {
     }
 
     /**
-     * 使用枚举分别指定前缀与中间段、中间段与尾段之间的分隔字符。
+     * 使用枚举指定前缀之后及中间段与尾段之间的分隔字符。
+     * 省略中间段时使用前缀分隔符连接尾段；任一可选段缺省时忽略尾段分隔符。
      *
      * @param prefix 业务前缀枚举
-     * @param prefixSeparator 前缀与中间段之间的分隔字符
-     * @param segmentRule 中间段规则
-     * @param suffixSeparator 中间段与尾段之间的分隔字符
-     * @param suffixRule 尾段规则
+     * @param prefixSeparator 前缀与后续非空段之间的分隔字符
+     * @param segmentRule 中间段规则，可为空
+     * @param suffixSeparator 中间段与尾段均存在时使用的分隔字符
+     * @param suffixRule 尾段规则，可为空；中间段为空时仅支持持续流水
      * @param <P> 业务前缀枚举类型
      * @return 完整业务编号
      * @throws IllegalArgumentException 前缀或规则组合不合法时抛出
@@ -157,10 +163,10 @@ public final class CodeGeneratorUtil {
      * 使用指定时钟验证日期边界，生产入口统一使用北京时间。
      *
      * @param prefix 业务前缀枚举
-     * @param prefixSeparator 前缀与中间段的分隔字符
-     * @param segmentRule 中间段规则
-     * @param suffixSeparator 中间段与尾段的分隔字符
-     * @param suffixRule 尾段规则
+     * @param prefixSeparator 前缀与后续非空段的分隔字符
+     * @param segmentRule 中间段规则，可为空
+     * @param suffixSeparator 中间段与尾段均存在时使用的分隔字符
+     * @param suffixRule 尾段规则，可为空；中间段为空时仅支持持续流水
      * @param clock 本次取号时钟
      * @param <P> 业务前缀枚举类型
      * @return 完整业务编号
@@ -169,25 +175,31 @@ public final class CodeGeneratorUtil {
                                          CodeSeparator suffixSeparator, CodeSuffixRule suffixRule, Clock clock) {
         Objects.requireNonNull(prefix, "编号前缀不能为空");
         Objects.requireNonNull(prefixSeparator, "前缀分隔符不能为空，请使用 NONE 表示不分隔");
-        Objects.requireNonNull(segmentRule, "中间段规则不能为空");
         Objects.requireNonNull(suffixSeparator, "尾段分隔符不能为空，请使用 NONE 表示不分隔");
-        Objects.requireNonNull(suffixRule, "尾段规则不能为空");
+        if (segmentRule == null && suffixRule == null) {
+            throw new IllegalArgumentException("编号中间段与尾段至少选择一个");
+        }
         String prefixCode = prefix.name();
         if (!PREFIX_PATTERN.matcher(prefixCode).matches()) {
             throw new IllegalArgumentException("编号前缀必须为大写字母开头且不超过32个字符的枚举名称");
         }
-        if (!suffixRule.supports(segmentRule)) {
+        if (suffixRule != null && !suffixRule.supports(segmentRule)) {
             throw new IllegalArgumentException("编号中间段与流水重置周期不兼容");
         }
         LocalDate date = LocalDate.now(Objects.requireNonNull(clock, "编号时钟不能为空").withZone(CODE_ZONE));
-        String segment = segmentRule.generate(date);
-        String rule = segmentRule.name() + ":" + suffixRule.name();
+        String segment = segmentRule == null ? "" : segmentRule.generate(date);
+        if (segmentRule == null || suffixRule == null) {
+            suffixSeparator = CodeSeparator.NONE;
+        }
+        String rule = (segmentRule == null ? "NONE" : segmentRule.name()) + ":"
+                + (suffixRule == null ? "NONE" : suffixRule.name());
         if (prefixSeparator != CodeSeparator.NONE || suffixSeparator != CodeSeparator.NONE) {
             rule += ":" + prefixSeparator.name() + ":" + suffixSeparator.name();
         }
+        long maximum = suffixRule == null ? 0L : suffixRule.getMaximum();
         String result = redisTemplate().execute(NEXT_SCRIPT, ARGUMENT_SERIALIZER, RESULT_SERIALIZER,
-                List.of(KEY_PREFIX + prefixCode), rule, suffixRule.periodKey(date),
-                Long.toString(suffixRule.getMaximum()));
+                List.of(KEY_PREFIX + prefixCode), rule, suffixRule == null ? "" : suffixRule.periodKey(date),
+                Long.toString(maximum));
         if (result == null) {
             throw new IllegalStateException("Redis 未返回业务编号序号");
         }
@@ -203,11 +215,11 @@ public final class CodeGeneratorUtil {
         if (sequence == RULE_CONFLICT) {
             throw new IllegalStateException("业务编号前缀已经绑定其他生成规则：" + prefixCode);
         }
-        if (sequence == INVALID_STATE || sequence < 1 || sequence > suffixRule.getMaximum()) {
+        if (sequence == INVALID_STATE || sequence < (suffixRule == null ? 0 : 1) || sequence > maximum) {
             throw new IllegalStateException("业务编号计数状态异常，请核查 Redis 数据：" + prefixCode);
         }
         return prefixCode + prefixSeparator.getValue() + segment + suffixSeparator.getValue()
-                + suffixRule.format(sequence);
+                + (suffixRule == null ? "" : suffixRule.format(sequence));
     }
 
     /**

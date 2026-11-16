@@ -9,7 +9,7 @@ import java.util.Objects;
  * 业务编号尾段规则，统一限定流水号最小位数、重置周期与中间段组合，超出位数后自动扩展。
  *
  * @author hk
- * @date 2026-11-04 09:43:54
+ * @date 2026-11-16 15:13:25
  */
 public enum CodeSuffixRule {
 
@@ -69,15 +69,16 @@ public enum CodeSuffixRule {
 
     /**
      * 判断日期或随机中间段能否区分本规则的重置周期。
+     * 中间段缺省时仅允许持续流水，避免重置后生成重复编号。
      *
-     * @param segmentRule 中间段规则
+     * @param segmentRule 中间段规则，可为空
      * @return 是否允许组合
      */
     public boolean supports(CodeSegmentRule segmentRule) {
-        Objects.requireNonNull(segmentRule, "中间段规则不能为空");
         return switch (this) {
             case DAILY_SEQUENCE_4, DAILY_SEQUENCE_6 -> segmentRule == CodeSegmentRule.DATE_YYYYMMDD;
-            case MONTHLY_SEQUENCE_6, MONTHLY_SEQUENCE_8, MONTHLY_SEQUENCE_10 -> segmentRule != CodeSegmentRule.RANDOM_ALPHANUMERIC_8;
+            case MONTHLY_SEQUENCE_6, MONTHLY_SEQUENCE_8, MONTHLY_SEQUENCE_10 ->
+                    segmentRule == CodeSegmentRule.DATE_YYYYMMDD || segmentRule == CodeSegmentRule.DATE_YYYYMM;
             case CONTINUOUS_SEQUENCE_10 -> true;
         };
     }
