@@ -104,10 +104,6 @@ public class SupplierServiceImpl extends BaseServiceImpl<SupplierMapper, Supplie
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());
         }
-        SupplierVO duplicate = getBaseMapper().selectBySupplierCode(supplierConvert.toDto(entity));
-        if (duplicate != null && !Objects.equals(duplicate.getId(), entity.getId())) {
-            throw new ServiceException("供应商编码已存在");
-        }
         if (entity.getOrgCode() == null || entity.getOrgCode().isBlank()) {
             entity.setOrgId(null);
             entity.setOrgCode(null);
@@ -121,6 +117,10 @@ public class SupplierServiceImpl extends BaseServiceImpl<SupplierMapper, Supplie
             entity.setOrgId(related.getId());
             entity.setOrgCode(related.getOrgCode());
             entity.setOrgName(related.getOrgName());
+        }
+        SupplierVO duplicate = getBaseMapper().selectBySupplierCodeAndOrgCode(supplierConvert.toDto(entity));
+        if (duplicate != null && !Objects.equals(duplicate.getId(), entity.getId())) {
+            throw new ServiceException("同一组织下供应商编码已存在");
         }
     }
 }

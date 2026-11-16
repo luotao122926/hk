@@ -77,7 +77,7 @@ public class SupplierExcelService extends AbstractExcelService<SupplierExcel, Su
         List<String> codes = new ArrayList<>(codeSet);
         BatchQueryUtils.query(codes, batch -> supplierService.list(
                 Wrappers.<Supplier>lambdaQuery().in(Supplier::getSupplierCode, batch)))
-                .forEach(row -> existing.put(normalize(row.getSupplierCode()), row));
+                .forEach(row -> existing.put(supplierKey(row), row));
         List<String> orgCodes = dataList.stream().filter(Objects::nonNull).map(Supplier::getOrgCode)
                 .filter(code -> code != null && !code.isBlank()).distinct().toList();
         Map<String, Organization> organizations = context.getCache("organizations", Organization.class);
@@ -99,7 +99,7 @@ public class SupplierExcelService extends AbstractExcelService<SupplierExcel, Su
     }
 
     /**
-     * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
+     * 获取供应商编码与组织编码的批内唯一性校验值，空组织视为同一组。
      *
      * @param item    导入实体
      * @param context 当前批次上下文
@@ -107,10 +107,10 @@ public class SupplierExcelService extends AbstractExcelService<SupplierExcel, Su
      */
     @Override
     protected Object getBatchUniqueValue(Supplier item, ImportValidationContext<Supplier> context) {
-        if (item == null) {
+        if (item == null || item.getSupplierCode() == null || item.getSupplierCode().isBlank()) {
             return null;
         }
-        return normalize(item.getSupplierCode());
+        return supplierKey(item);
     }
 
     /**
@@ -120,11 +120,11 @@ public class SupplierExcelService extends AbstractExcelService<SupplierExcel, Su
      */
     @Override
     protected String getBatchUniqueLabel() {
-        return "供应商编码";
+        return "供应商编码和组织编码组合";
     }
 
     /**
-     * 独立校验数据库唯一性，支持更新时回填主键。
+     * 按供应商编码与组织编码组合校验数据库唯一性，支持更新时回填匹配记录的主键。
      *
      * @param item    导入实体
      * @param context 校验上下文
@@ -132,14 +132,25 @@ public class SupplierExcelService extends AbstractExcelService<SupplierExcel, Su
      */
     @Override
     protected void validateUniqueness(Supplier item, ImportValidationContext<Supplier> context, List<String> errors) {
-        Supplier original = context.getCache(EXISTING, Supplier.class).get(normalize(item.getSupplierCode()));
+        Supplier original = context.getCache(EXISTING, Supplier.class).get(supplierKey(item));
         if (original != null) {
             if (context.updateSupport()) {
                 item.setId(original.getId());
             } else {
-                errors.add("供应商编码已存在");
+                errors.add("同一组织下供应商编码已存在");
             }
         }
+    }
+
+    /**
+     * 构造规范化组合键，长度前缀避免两个编码包含分隔符时产生拼接冲突。
+     *
+     * @param item 供应商实体
+     * @return 供应商编码与组织编码组合键，空组织统一为空字符串
+     */
+    private String supplierKey(Supplier item) {
+        String supplierCode = normalize(item.getSupplierCode());
+        return supplierCode.length() + ":" + supplierCode + normalize(item.getOrgCode());
     }
 
     /**

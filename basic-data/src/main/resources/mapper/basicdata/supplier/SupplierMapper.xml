@@ -47,8 +47,10 @@
         </where>
     </select>
 
-    <select id="selectBySupplierCode" resultMap="SupplierVOResult">
-        select <include refid="supplierColumns"/> from supplier where supplier_code = #{supplierCode} limit 1
+    <select id="selectBySupplierCodeAndOrgCode" resultMap="SupplierVOResult">
+        select <include refid="supplierColumns"/> from supplier where supplier_code = #{supplierCode}
+        and coalesce(org_code, '') = coalesce(#{orgCode}, '')
+        limit 1
     </select>
 
     <insert id="executeBatchInsert">

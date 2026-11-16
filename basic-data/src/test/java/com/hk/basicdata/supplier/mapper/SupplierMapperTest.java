@@ -68,8 +68,15 @@ class SupplierMapperTest {
         String ddl = Files.readString(root.resolve("sql/mysql/hk-basic/01_基础主数据/DDL.sql"));
         var statement = Pattern.compile("CREATE TABLE IF NOT EXISTS `supplier`.*?;", Pattern.DOTALL).matcher(ddl);
         assertTrue(statement.find(), "仓库必须包含供应商最终建表定义");
+        /**
+         * H2 不支持 MySQL 函数索引，以仅限测试库的生成列实现相同的空值归组约束。
+         */
+        String testDdl = statement.group().replace(
+                "UNIQUE KEY `uk_supplier_code_org` (`supplier_code`, (COALESCE(`org_code`, '')))",
+                "`_org_code_unique` varchar(20) GENERATED ALWAYS AS (COALESCE(`org_code`, '')), "
+                        + "UNIQUE KEY `uk_supplier_code_org` (`supplier_code`, `_org_code_unique`)");
         try (var sql = session.getConnection().createStatement()) {
-            sql.execute(statement.group());
+            sql.execute(testDdl);
         }
     }
 
@@ -114,7 +121,7 @@ class SupplierMapperTest {
         var rows = mapper.selectSupplierList(query);
         assertEquals(1, rows.size());
         assertEquals("生产组织", rows.get(0).getOrgName());
-        assertEquals(first.getId(), mapper.selectBySupplierCode(query).getId());
+        assertEquals(first.getId(), mapper.selectBySupplierCodeAndOrgCode(query).getId());
         query.setIds(List.of(second.getId()));
         assertTrue(mapper.selectSupplierList(query).isEmpty());
         query.setIds(null);
@@ -123,7 +130,7 @@ class SupplierMapperTest {
     }
 
     /**
-     * 批量修改能够清空可选组织，创建字段保持不变，数据库拒绝重复编码及非法类别。
+     * 批量修改能够清空可选组织，创建字段保持不变，数据库拒绝同一组织重复编码及非法类别。
      */
     @Test
     void clearsOrganizationAndEnforcesDatabaseConstraints() {
@@ -141,10 +148,42 @@ class SupplierMapperTest {
         assertNull(stored.getOrgName());
         assertNull(stored.getSupplierType());
         assertEquals(created, stored.getCreateTime());
-        assertThrows(PersistenceException.class, () -> mapper.batchInsert(List.of(row("S01"))));
+        assertEquals(1, mapper.batchInsert(List.of(row("S01"))));
+        var duplicate = row("S01");
+        duplicate.setOrgCode(null);
+        assertThrows(PersistenceException.class, () -> mapper.batchInsert(List.of(duplicate)));
         var invalid = row("S03");
         invalid.setSupplierType("INVALID");
         assertThrows(PersistenceException.class, () -> mapper.batchInsert(List.of(invalid)));
+    }
+
+    /**
+     * 相同编码跨组织可保存，唯一查询严格匹配组织，空组织及修改目标组织同样受唯一约束保护。
+     */
+    @Test
+    void enforcesCompositeUniquenessAndExactOrganizationLookup() {
+        var first = row("SHARED");
+        var second = row("SHARED");
+        second.setOrgCode("ORG02");
+        var unassigned = row("SHARED");
+        unassigned.setOrgCode(null);
+        assertEquals(3, mapper.batchInsert(List.of(first, second, unassigned)));
+        var query = new SupplierDTO();
+        query.setSupplierCode("SHARED");
+        query.setOrgCode("ORG02");
+        assertEquals(second.getId(), mapper.selectBySupplierCodeAndOrgCode(query).getId());
+        query.setOrgCode("MISSING");
+        assertNull(mapper.selectBySupplierCodeAndOrgCode(query));
+        query.setOrgCode(null);
+        assertEquals(unassigned.getId(), mapper.selectBySupplierCodeAndOrgCode(query).getId());
+        query.setOrgCode("");
+        assertEquals(unassigned.getId(), mapper.selectBySupplierCodeAndOrgCode(query).getId());
+        assertThrows(PersistenceException.class, () -> mapper.batchInsert(List.of(row("SHARED"))));
+        var emptyOrg = row("SHARED");
+        emptyOrg.setOrgCode("");
+        assertThrows(PersistenceException.class, () -> mapper.batchInsert(List.of(emptyOrg)));
+        second.setOrgCode("ORG01");
+        assertThrows(PersistenceException.class, () -> mapper.batchUpdate(List.of(second)));
     }
 
     /**

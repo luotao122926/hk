@@ -2526,7 +2526,7 @@ CREATE TABLE IF NOT EXISTS `resource_calendar_instance` (
 -- 2026-11-13：供应商主数据，主键沿用默认 id，不包含 enable_flag。
 CREATE TABLE IF NOT EXISTS `supplier` (
   `id` bigint NOT NULL COMMENT '供应商标识',
-  `supplier_code` varchar(20) NOT NULL COMMENT '供应商唯一编码',
+  `supplier_code` varchar(20) NOT NULL COMMENT '供应商编码，与组织编码组合唯一',
   `supplier_name` varchar(50) NOT NULL COMMENT '供应商名称',
   `supplier_type` varchar(20) DEFAULT NULL COMMENT '供应商类别：原材料、外协、贸易',
   `supplier_grade` varchar(10) DEFAULT NULL COMMENT '供应商等级，仅作为管理属性',
@@ -2539,10 +2539,16 @@ CREATE TABLE IF NOT EXISTS `supplier` (
   `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
   `update_time` datetime DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`), UNIQUE KEY `uk_supplier_code` (`supplier_code`), KEY `idx_supplier_org` (`org_id`),
+  PRIMARY KEY (`id`), UNIQUE KEY `uk_supplier_code_org` (`supplier_code`, (COALESCE(`org_code`, ''))), KEY `idx_supplier_org` (`org_id`),
   CONSTRAINT `chk_supplier_type` CHECK (`supplier_type` IS NULL OR `supplier_type` IN ('RAW_MATERIAL','OUTSOURCING','TRADING')),
   CONSTRAINT `chk_supplier_status` CHECK (`status` IN ('0','1'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='供应商主数据';
+
+-- 2026-11-16：供应商编码与组织编码组合唯一；空组织按空字符串归组，函数索引要求 MySQL 8.0.13 或更新版本。
+-- 已有 uk_supplier_code 单列索引的环境，核对目标索引不存在后按需单独执行，不属于空库初始化。
+-- ALTER TABLE `supplier` DROP INDEX `uk_supplier_code`,
+--   ADD UNIQUE KEY `uk_supplier_code_org` (`supplier_code`, (COALESCE(`org_code`, ''))),
+--   MODIFY COLUMN `supplier_code` varchar(20) NOT NULL COMMENT '供应商编码，与组织编码组合唯一';
 
 -- 2026-11-16：全局计划周期，由 basic-data 服务维护；结束日期按冻结期和展望期顺序计算，不落表。
 CREATE TABLE IF NOT EXISTS `plan_period` (

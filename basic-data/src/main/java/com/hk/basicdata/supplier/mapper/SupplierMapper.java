@@ -24,11 +24,11 @@ public interface SupplierMapper extends BatchMapper<Supplier> {
     List<SupplierVO> selectSupplierList(SupplierDTO query);
 
     /**
-     * 根据供应商编码精确定位唯一记录。
+     * 根据供应商编码和组织编码精确定位唯一记录，空组织作为同一组。
      *
-     * @param query 编码查询条件
+     * @param query 供应商编码和组织编码查询条件
      * @return 已有供应商，不存在时为空
      */
-    SupplierVO selectBySupplierCode(SupplierDTO query);
+    SupplierVO selectBySupplierCodeAndOrgCode(SupplierDTO query);
 }
 

@@ -21,7 +21,7 @@ import java.util.Date;
 public class SupplierExcel {
 
     /**
-     * 供应商唯一编码。
+     * 供应商编码。
      */
     @Excel(name = "供应商编码", sort = 1)
     private String supplierCode;

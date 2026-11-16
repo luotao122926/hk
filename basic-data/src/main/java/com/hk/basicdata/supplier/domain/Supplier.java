@@ -17,7 +17,7 @@ import lombok.Setter;
 public class Supplier extends BaseEntity {
 
     /**
-     * 供应商唯一编码。
+     * 供应商编码。
      */
     private String supplierCode;
 

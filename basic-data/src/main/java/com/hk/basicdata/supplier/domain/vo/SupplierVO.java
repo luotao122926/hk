@@ -20,7 +20,7 @@ public class SupplierVO extends BaseVO {
     private Long id;
 
     /**
-     * 供应商唯一编码。
+     * 供应商编码。
      */
     private String supplierCode;
 

@@ -91,13 +91,14 @@ class SupplierExcelServiceTest {
     }
 
     /**
-     * 已有编码默认拒绝，启用覆盖后按旧主键更新并从组织表重新生成快照。
+     * 已有编码与组织组合默认拒绝，启用覆盖后按匹配主键更新并从组织表重新生成快照。
      */
     @Test
     void updatesExistingByCodeAndResolvesOrganizationSnapshot() {
         var original = new Supplier();
         original.setId(77L);
         original.setSupplierCode("S01");
+        original.setOrgCode("ORG01");
         when(persistence.list(any(Wrapper.class))).thenReturn(List.of(original));
         var organization = new Organization();
         organization.setId(11L);
@@ -113,6 +114,50 @@ class SupplierExcelServiceTest {
                 value -> value.getId().equals(77L) && value.getOrgId().equals(11L)
                         && "真实组织".equals(value.getOrgName()) && "0".equals(value.getStatus()))));
         verify(persistence, never()).saveBatch(anyCollection());
+    }
+
+    /**
+     * 跨组织同编码允许同批导入，组合相同才重复，覆盖更新匹配对应组织而不串行。
+     */
+    @Test
+    void importsAndUpdatesSuppliersWithinTheirOwnOrganizations() {
+        var firstOrg = new Organization();
+        firstOrg.setId(11L);
+        firstOrg.setOrgCode("ORG01");
+        firstOrg.setOrgName("组织一");
+        var secondOrg = new Organization();
+        secondOrg.setId(12L);
+        secondOrg.setOrgCode("ORG02");
+        secondOrg.setOrgName("组织二");
+        when(organizations.selectList(any())).thenReturn(List.of(firstOrg, secondOrg));
+        var first = row("S01");
+        first.setOrgCode("ORG01");
+        var second = row("S01");
+        second.setOrgCode("ORG02");
+        var result = excel.importData(List.of(first, second, row("S01")), false, "tester");
+        assertEquals(3, result.getSuccessCount());
+        assertEquals(0, result.getErrorCount());
+        var duplicate = row("s01 ");
+        duplicate.setOrgCode("org02 ");
+        result = excel.importData(List.of(second, duplicate), false, "tester");
+        assertEquals(1, result.getSuccessCount());
+        assertEquals(1, result.getErrorCount());
+        var storedFirst = new Supplier();
+        storedFirst.setId(77L);
+        storedFirst.setSupplierCode("S01");
+        storedFirst.setOrgCode("ORG01");
+        var storedSecond = new Supplier();
+        storedSecond.setId(88L);
+        storedSecond.setSupplierCode("S01");
+        storedSecond.setOrgCode("ORG02");
+        when(persistence.list(any(Wrapper.class))).thenReturn(List.of(storedSecond, storedFirst));
+        result = excel.importData(List.of(second, first, row("S01")), true, "tester");
+        assertEquals(3, result.getSuccessCount());
+        verify(persistence).updateBatchById(argThat(rows -> rows.size() == 2 && rows.stream().allMatch(item ->
+                "ORG01".equals(item.getOrgCode()) && Long.valueOf(77L).equals(item.getId())
+                        || "ORG02".equals(item.getOrgCode()) && Long.valueOf(88L).equals(item.getId()))));
+        verify(persistence).saveBatch(argThat(rows -> rows.size() == 1 && rows.stream().allMatch(item ->
+                item.getOrgCode() == null && item.getId() == null)));
     }
 
     /**

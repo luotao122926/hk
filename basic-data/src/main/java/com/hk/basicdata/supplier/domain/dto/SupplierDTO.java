@@ -20,10 +20,10 @@ import lombok.Setter;
 public class SupplierDTO extends BaseQueryDTO {
 
     /**
-     * 供应商唯一编码。
+     * 供应商编码。
      */
-    @NotBlank(message = "供应商唯一编码不能为空")
-    @Size(max = 20, message = "供应商唯一编码长度超出限制")
+    @NotBlank(message = "供应商编码不能为空")
+    @Size(max = 20, message = "供应商编码长度超出限制")
     private String supplierCode;
 
     /**

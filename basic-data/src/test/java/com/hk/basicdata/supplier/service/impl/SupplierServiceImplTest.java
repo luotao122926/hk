@@ -87,10 +87,12 @@ class SupplierServiceImplTest {
         when(organizations.selectOne(any())).thenReturn(org);
         var dto = request();
         dto.setId(99L);
-        dto.setOrgCode("ORG01");
+        dto.setOrgCode("org01");
         dto.setOrgId(999L);
         dto.setOrgName("虚假组织");
         assertTrue(service.insertSupplier(dto));
+        verify(mapper).selectBySupplierCodeAndOrgCode(argThat(query -> "S01".equals(query.getSupplierCode())
+                && "ORG01".equals(query.getOrgCode())));
         verify(service).save(argThat(item -> item.getId() == null && item.getOrgId().equals(11L)
                 && "真实组织".equals(item.getOrgName()) && "0".equals(item.getStatus())));
     }
@@ -108,7 +110,7 @@ class SupplierServiceImplTest {
         doReturn(original).when(service).getById(22L);
         var duplicate = new SupplierVO();
         duplicate.setId(22L);
-        when(mapper.selectBySupplierCode(any())).thenReturn(duplicate);
+        when(mapper.selectBySupplierCodeAndOrgCode(any())).thenReturn(duplicate);
         when(mapper.batchUpdate(anyList())).thenReturn(1);
         var dto = request();
         dto.setId(22L);
@@ -123,14 +125,14 @@ class SupplierServiceImplTest {
     }
 
     /**
-     * 新增和修改均拒绝其他记录占用的编码以及不存在的组织。
+     * 新增和修改均拒绝同一组织内其他记录占用的编码以及不存在的组织。
      */
     @Test
     void rejectsDuplicateCodeAndMissingOrganizationBeforeWrite() {
         var dto = request();
         var duplicate = new SupplierVO();
         duplicate.setId(33L);
-        when(mapper.selectBySupplierCode(any())).thenReturn(duplicate);
+        when(mapper.selectBySupplierCodeAndOrgCode(any())).thenReturn(duplicate);
         assertThrows(ServiceException.class, () -> service.insertSupplier(dto));
         var original = new Supplier();
         original.setId(22L);
@@ -138,11 +140,44 @@ class SupplierServiceImplTest {
         doReturn(original).when(service).getById(22L);
         dto.setId(22L);
         assertThrows(ServiceException.class, () -> service.updateSupplier(dto));
-        when(mapper.selectBySupplierCode(any())).thenReturn(null);
+        when(mapper.selectBySupplierCodeAndOrgCode(any())).thenReturn(null);
         dto.setOrgCode("MISSING");
         assertThrows(ServiceException.class, () -> service.insertSupplier(dto));
         verify(service, never()).save(any(Supplier.class));
         verify(mapper, never()).batchUpdate(anyList());
+    }
+
+    /**
+     * 新增和修改使用目标组织参与唯一校验，允许跨组织同编码，拒绝修改为已有组合。
+     */
+    @Test
+    void validatesTargetOrganizationForInsertAndUpdate() {
+        var org = new Organization();
+        org.setId(11L);
+        org.setOrgCode("ORG02");
+        org.setOrgName("组织二");
+        when(organizations.selectOne(any())).thenReturn(org);
+        var duplicate = new SupplierVO();
+        duplicate.setId(33L);
+        when(mapper.selectBySupplierCodeAndOrgCode(any())).thenAnswer(invocation -> {
+            SupplierDTO query = invocation.getArgument(0);
+            return "ORG01".equals(query.getOrgCode()) ? duplicate : null;
+        });
+        var dto = request();
+        dto.setOrgCode("ORG02");
+        assertTrue(service.insertSupplier(dto));
+        var original = new Supplier();
+        original.setId(22L);
+        original.setStatus("0");
+        doReturn(original).when(service).getById(22L);
+        dto.setId(22L);
+        when(mapper.batchUpdate(anyList())).thenReturn(1);
+        assertTrue(service.updateSupplier(dto));
+        org.setOrgCode("ORG01");
+        dto.setOrgCode("ORG01");
+        assertThrows(ServiceException.class, () -> service.insertSupplier(dto));
+        assertThrows(ServiceException.class, () -> service.updateSupplier(dto));
+        verify(mapper, times(1)).batchUpdate(anyList());
     }
 
     /**
