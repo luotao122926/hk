@@ -7,6 +7,13 @@ import com.hk.common.core.web.service.impl.CommonServiceImpl;
 import com.hk.basicdata.api.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.Item;
 import com.hk.basicdata.material.service.IItemService;
+import com.hk.basicdata.material.domain.SupplyMethod;
+import com.hk.basicdata.material.enums.SupplyMethodType;
+import com.hk.basicdata.material.mapper.SupplyMethodMapper;
+import com.hk.basicdata.inventory.domain.ItemWarehouse;
+import com.hk.basicdata.inventory.domain.Warehouse;
+import com.hk.basicdata.inventory.mapper.ItemWarehouseMapper;
+import com.hk.basicdata.inventory.mapper.WarehouseMapper;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -33,6 +40,59 @@ import static org.junit.jupiter.api.Assertions.*;
 class BasicDataBusinessRegistrationTest {
 
     /**
+     * 验证物料供应方法迁入物料目录后，真实映射、实体及业务枚举仍可正常加载。
+     *
+     * @throws Exception 资源读取或映射解析失败时抛出
+     */
+    @Test
+    void registersSupplyMethodMapperInMaterial() throws Exception {
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        BaseSql.register(configuration);
+        var resolver = new PathMatchingResourcePatternResolver();
+        String path = "classpath:mapper/basicdata/material/SupplyMethodMapper.xml";
+        try (var input = resolver.getResource(path).getInputStream()) {
+            new XMLMapperBuilder(input, configuration, path, configuration.getSqlFragments()).parse();
+        }
+        String namespace = SupplyMethodMapper.class.getName();
+        assertTrue(configuration.hasMapper(SupplyMethodMapper.class));
+        assertTrue(configuration.hasStatement(namespace + ".selectSupplyMethodList"));
+        assertTrue(configuration.hasStatement(namespace + ".executeBatchInsert"));
+        assertTrue(configuration.hasStatement(namespace + ".executeBatchUpdate"));
+        assertEquals(SupplyMethod.class, configuration.getResultMap(namespace + ".SupplyMethodResult").getType());
+        assertEquals("MK", SupplyMethodType.MANUFACTURE.getCode());
+        assertFalse(resolver.getResource("classpath:mapper/basicdata/planning/SupplyMethodMapper.xml").exists());
+    }
+
+    /**
+     * 验证仓库及物料仓库关系迁入库存目录后，真实 XML 的模型和 Mapper 仍可正确注册。
+     *
+     * @throws Exception 资源读取或映射解析失败时抛出
+     */
+    @Test
+    void registersWarehouseMappersInInventory() throws Exception {
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        BaseSql.register(configuration);
+        var resolver = new PathMatchingResourcePatternResolver();
+        for (Class<?> mapper : new Class<?>[]{WarehouseMapper.class, ItemWarehouseMapper.class}) {
+            String name = mapper.getSimpleName();
+            String path = "classpath:mapper/basicdata/inventory/" + name + ".xml";
+            var resource = resolver.getResource(path);
+            try (var input = resource.getInputStream()) {
+                new XMLMapperBuilder(input, configuration, path, configuration.getSqlFragments()).parse();
+            }
+            assertTrue(configuration.hasMapper(mapper));
+            assertTrue(configuration.hasStatement(mapper.getName() + ".executeBatchInsert"));
+            assertTrue(configuration.hasStatement(mapper.getName() + ".executeBatchUpdate"));
+        }
+        assertEquals(Warehouse.class, configuration.getResultMap(
+                WarehouseMapper.class.getName() + ".WarehouseResult").getType());
+        assertEquals(ItemWarehouse.class, configuration.getResultMap(
+                ItemWarehouseMapper.class.getName() + ".ItemWarehouseResult").getType());
+        assertFalse(resolver.getResource("classpath:mapper/basicdata/organization/WarehouseMapper.xml").exists());
+        assertFalse(resolver.getResource("classpath:mapper/basicdata/material/ItemWarehouseMapper.xml").exists());
+    }
+
+    /**
      * 加载全部真实 XML，验证新命名空间、结果映射与业务目录对应且均可注册代理。
      *
      * @throws Exception 映射解析或扫描注册失败时抛出
@@ -46,7 +106,7 @@ class BasicDataBusinessRegistrationTest {
         BaseSql.register(configuration);
         var resources = new PathMatchingResourcePatternResolver()
                 .getResources("classpath*:mapper/basicdata/**/*.xml");
-        assertEquals(34, resources.length);
+        assertEquals(32, resources.length);
         Set<String> mapperNames = new HashSet<>();
         Set<String> groups = new HashSet<>();
         for (var resource : resources) {

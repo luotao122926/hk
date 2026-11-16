@@ -173,15 +173,6 @@
         )
     </select>
 
-    <select id="countProductionLinesByOrganizationIds" resultType="java.lang.Integer">
-        select count(1)
-        from production_line
-        where org_id in
-        <foreach collection="ids" item="id" open="(" separator="," close=")">
-            #{id}
-        </foreach>
-    </select>
-
     <select id="countWarehousesByOrganizationIds" resultType="java.lang.Integer">
         select count(1)
         from warehouse

@@ -22,17 +22,14 @@ const SuppliersPage = defineAsyncComponent(() => import('../basic-data/src/pages
 const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'))
 const SalesOrdersPage = defineAsyncComponent(() => import('../basic-data/src/pages/SalesOrdersPage.vue'))
 const DemandsPage = defineAsyncComponent(() => import('../basic-data/src/pages/DemandsPage.vue'))
-const EquipmentsPage = defineAsyncComponent(() => import('../basic-data/src/pages/EquipmentsPage.vue'))
 const ItemsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemsPage.vue'))
 const ItemSpecificationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSpecificationsPage.vue'))
 const ItemSubstitutesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemSubstitutesPage.vue'))
 const OrganizationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OrganizationsPage.vue'))
-const ProductFamiliesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ProductFamiliesPage.vue'))
-const ProductGroupSpecificationsPage = defineAsyncComponent(
-    () => import('../basic-data/src/pages/ProductGroupSpecificationsPage.vue')
+const ItemFamiliesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemFamiliesPage.vue'))
+const ItemGroupSpecificationsPage = defineAsyncComponent(
+    () => import('../basic-data/src/pages/ItemGroupSpecificationsPage.vue')
 )
-const ProductionLinesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ProductionLinesPage.vue'))
-const ToolsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ToolsPage.vue'))
 const WarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WarehousesPage.vue'))
 const ItemWarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemWarehousesPage.vue'))
 const PlanLocationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanLocationsPage.vue'))
@@ -121,10 +118,6 @@ const pageComponents: Record<string, Component> = {
     'customer-information': CustomersPage,
     'basic-data/customers/index': CustomersPage,
     'basic-data/ibp/customer-information/index': CustomersPage,
-    equipments: EquipmentsPage,
-    'equipment-information': EquipmentsPage,
-    'basic-data/equipments/index': EquipmentsPage,
-    'mps/ibp/equipment-information/index': EquipmentsPage,
     item: ItemsPage,
     items: ItemsPage,
     'material-data': ItemsPage,
@@ -140,20 +133,12 @@ const pageComponents: Record<string, Component> = {
     'production-organization': OrganizationsPage,
     'basic-data/organizations/index': OrganizationsPage,
     'mps/ibp/production-organization/index': OrganizationsPage,
-    'product-families': ProductFamiliesPage,
-    'product-family': ProductFamiliesPage,
-    'basic-data/product-families/index': ProductFamiliesPage,
-    'mps/ibp/product-family/index': ProductFamiliesPage,
-    'product-group-specifications': ProductGroupSpecificationsPage,
-    'basic-data/product-group-specifications/index': ProductGroupSpecificationsPage,
-    'production-lines': ProductionLinesPage,
-    'production-line': ProductionLinesPage,
-    'basic-data/production-lines/index': ProductionLinesPage,
-    'mps/ibp/production-line/index': ProductionLinesPage,
-    tools: ToolsPage,
-    'tooling-information': ToolsPage,
-    'basic-data/tools/index': ToolsPage,
-    'mps/ibp/tooling-information/index': ToolsPage,
+    'item-families': ItemFamiliesPage,
+    'item-family': ItemFamiliesPage,
+    'basic-data/item-families/index': ItemFamiliesPage,
+    'mps/ibp/item-family/index': ItemFamiliesPage,
+    'item-group-specifications': ItemGroupSpecificationsPage,
+    'basic-data/item-group-specifications/index': ItemGroupSpecificationsPage,
     warehouses: WarehousesPage,
     'item-warehouses': ItemWarehousesPage,
     'plan-locations': PlanLocationsPage,

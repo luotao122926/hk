@@ -49,14 +49,6 @@ public interface OrganizationMapper extends BatchMapper<Organization> {
     int countChildrenByParentIds(@Param("ids") Collection<Long> ids);
 
     /**
-     * 缁熻鎸囧畾缁勭粐缁戝畾鐨勪骇绾挎暟閲忋€?     *
-     *
-     * @param ids 缁勭粐鏍囪瘑闆嗗悎
-     * @return 缁戝畾浜х嚎鏁伴噺
-     */
-    int countProductionLinesByOrganizationIds(@Param("ids") Collection<Long> ids);
-
-    /**
      * 缁熻鎸囧畾缁勭粐缁戝畾鐨勪粨搴撴暟閲忋€?     *
      *
      * @param ids 缁勭粐鏍囪瘑闆嗗悎

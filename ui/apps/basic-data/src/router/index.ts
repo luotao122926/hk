@@ -18,8 +18,7 @@ export const router = createRouter({
         {path: '/pool-capacity-buckets', component: () => import('../pages/PoolCapacityBucketsPage.vue')},
         {path: '/resource-pools', component: () => import('../pages/ResourcePoolsPage.vue')},
         {path: '/resources', component: () => import('../pages/ResourcesPage.vue')},
-        {path: '/', redirect: '/production-lines'},
-        {path: '/production-lines', component: () => import('../pages/ProductionLinesPage.vue')},
+        {path: '/', redirect: '/organizations'},
         {path: '/organizations', component: () => import('../pages/OrganizationsPage.vue')},
         {path: '/warehouses', component: () => import('../pages/WarehousesPage.vue')},
         {path: '/item-warehouses', component: () => import('../pages/ItemWarehousesPage.vue')},
@@ -31,13 +30,11 @@ export const router = createRouter({
         {path: '/wip-inventories', component: () => import('../pages/WipInventoriesPage.vue')},
         {path: '/suppliers', component: () => import('../pages/SuppliersPage.vue')},
         {path: '/customers', component: () => import('../pages/CustomersPage.vue')},
-        {path: '/product-families', component: () => import('../pages/ProductFamiliesPage.vue')},
+        {path: '/item-families', component: () => import('../pages/ItemFamiliesPage.vue')},
         {path: '/items', component: () => import('../pages/ItemsPage.vue')},
         {path: '/item-substitutes', component: () => import('../pages/ItemSubstitutesPage.vue')},
         {path: '/item-specifications', component: () => import('../pages/ItemSpecificationsPage.vue')},
-        {path: '/product-group-specifications', component: () => import('../pages/ProductGroupSpecificationsPage.vue')},
-        {path: '/equipments', component: () => import('../pages/EquipmentsPage.vue')},
-        {path: '/tools', component: () => import('../pages/ToolsPage.vue')},
+        {path: '/item-group-specifications', component: () => import('../pages/ItemGroupSpecificationsPage.vue')},
         {path: '/ibp/standard-bom-data', component: () => import('../pages/StandardBomsPage.vue')}
     ]
 })

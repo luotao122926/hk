@@ -8,8 +8,8 @@ export interface ItemRow {
     id?: number
     itemCode: string
     itemName: string
-    productFamilyId: string
-    productFamilyName?: string
+    itemFamilyId: string
+    itemFamilyName?: string
     itemCategory: MaterialCategory
     uom: string
     makeOrBuy: ItemMakeOrBuy
@@ -36,7 +36,7 @@ export type ItemQuery = { pageNum: number; pageSize: number } & Record<string, u
 
 export function createEmptyItem(): ItemRow {
     return {
-        itemCode: '', itemName: '', productFamilyId: '', itemCategory: '成品', uom: '', makeOrBuy: '自制',
+        itemCode: '', itemName: '', itemFamilyId: '', itemCategory: '成品', uom: '', makeOrBuy: '自制',
         mfgLeadTimeDays: 0, purLeadTimeDays: 0, maintainValidFrom: null, maintainValidTo: null,
         substituteFlag: '否', shelfLife: '', phantomFlag: false,
         packagingFlag: false, criticalItemFlag: false, expiryCostRate: null, unitCost: null,

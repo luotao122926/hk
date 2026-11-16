@@ -209,9 +209,6 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
         if (organizationMapper.countChildrenByParentIds(organizationIds) > 0) {
             throw new ServiceException("所选组织下存在子组织，不能删除");
         }
-        if (organizationMapper.countProductionLinesByOrganizationIds(organizationIds) > 0) {
-            throw new ServiceException("所选组织已绑定产线，不能删除");
-        }
         if (organizationMapper.countWarehousesByOrganizationIds(organizationIds) > 0) {
             throw new ServiceException("所选组织已绑定仓库，不能删除");
         }

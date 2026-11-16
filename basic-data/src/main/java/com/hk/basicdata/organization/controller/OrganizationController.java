@@ -34,6 +34,7 @@ public class OrganizationController extends BaseController {
 
     @Resource
     private IOrganizationService organizationService;
+
     @Resource
     private OrganizationConvert organizationConvert;
 

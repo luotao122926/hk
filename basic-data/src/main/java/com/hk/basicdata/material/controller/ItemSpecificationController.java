@@ -30,6 +30,7 @@ public class ItemSpecificationController extends BaseController {
 
     @Resource
     private IItemSpecificationService itemSpecificationService;
+
     @Resource
     private ItemSpecificationConvert itemSpecificationConvert;
 

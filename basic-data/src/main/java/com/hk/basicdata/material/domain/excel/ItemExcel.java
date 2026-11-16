@@ -39,22 +39,22 @@ public class ItemExcel {
     private String itemName;
 
     /**
-     * 产品组标识。
+     * 物料组标识。
      */
-    @Excel(name = "产品组标识", sort = 3)
-    private String productFamilyId;
+    @Excel(name = "物料组标识", sort = 3)
+    private String itemFamilyId;
 
     /**
-     * 产品组编码快照。
+     * 物料组编码快照。
      */
-    @Excel(name = "产品组编码")
-    private String productFamilyCode;
+    @Excel(name = "物料组编码")
+    private String itemFamilyCode;
 
     /**
-     * 产品组名称快照。
+     * 物料组名称快照。
      */
-    @Excel(name = "产品组名称")
-    private String productFamilyName;
+    @Excel(name = "物料组名称")
+    private String itemFamilyName;
 
     /**
      * 物料类别。

@@ -26,10 +26,10 @@ const hasMore = ref(false)
 const loadingOptions = ref(false)
 const optionError = ref('')
 let pageNum = 0
-const productFamilyOptions = computed(() => {
-  const selected = localModel.productFamilyId
-  return selected && localModel.productFamilyName && !groupOptions.value.some(option => option.value === selected)
-      ? [{value: selected, label: localModel.productFamilyName}, ...groupOptions.value] : groupOptions.value
+const itemFamilyOptions = computed(() => {
+  const selected = localModel.itemFamilyId
+  return selected && localModel.itemFamilyName && !groupOptions.value.some(option => option.value === selected)
+      ? [{value: selected, label: localModel.itemFamilyName}, ...groupOptions.value] : groupOptions.value
 })
 
 watch(() => props.modelValue, value => Object.assign(localModel, createEmptyItem(), {id: undefined}, value),
@@ -62,20 +62,20 @@ async function loadMoreGroups() {
   }
   loadingOptions.value = true
   try {
-    const response = await getCommonApiOptions('/basic-data/productFamily/labelValueOptions', pageNum + 1, {}, false)
+    const response = await getCommonApiOptions('/basic-data/itemFamily/labelValueOptions', pageNum + 1, {}, false)
     groupOptions.value.push(...response.rows.map(option => ({...option, value: String(option.value)})))
     pageNum = response.pageNum
     hasMore.value = response.hasMore
   } catch (error) {
-    optionError.value = error instanceof Error ? error.message : '加载产品组失败'
+    optionError.value = error instanceof Error ? error.message : '加载物料组失败'
   } finally {
     loadingOptions.value = false
   }
 }
 
-function selectProductFamily(value: string | number | Array<string | number> | null) {
-  localModel.productFamilyId = value == null || Array.isArray(value) ? '' : String(value)
-  localModel.productFamilyName = groupOptions.value.find(option => option.value === localModel.productFamilyId)?.label
+function selectItemFamily(value: string | number | Array<string | number> | null) {
+  localModel.itemFamilyId = value == null || Array.isArray(value) ? '' : String(value)
+  localModel.itemFamilyName = groupOptions.value.find(option => option.value === localModel.itemFamilyId)?.label
 }
 </script>
 
@@ -92,12 +92,12 @@ function selectProductFamily(value: string | number | Array<string | number> | n
         <span>物料名称</span>
         <input v-model.trim="localModel.itemName" maxlength="50" placeholder="请输入物料名称" required/>
       </label>
-      <label class="system-dialog-field" data-column-code="productFamilyId">
-        <span>产品组标识</span>
+      <label class="system-dialog-field" data-column-code="itemFamilyId">
+        <span>物料组标识</span>
         <SystemPagedSelectField :has-more="hasMore" :loading-more="loadingOptions"
-                                :model-value="localModel.productFamilyId" :options="productFamilyOptions"
-                                placeholder="请选择产品组"
-                                @update:model-value="selectProductFamily" @load-more="loadMoreGroups"/>
+                                :model-value="localModel.itemFamilyId" :options="itemFamilyOptions"
+                                placeholder="请选择物料组"
+                                @update:model-value="selectItemFamily" @load-more="loadMoreGroups"/>
       </label>
       <label class="system-dialog-field" data-column-code="itemCategory">
         <span>物料类别</span>

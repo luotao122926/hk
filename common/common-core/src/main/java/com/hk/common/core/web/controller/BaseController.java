@@ -30,6 +30,7 @@ import java.util.function.Function;
  * @author hk
  */
 public class BaseController {
+
     /**
      * 下拉选项固定分页条数。
      */

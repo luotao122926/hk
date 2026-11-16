@@ -30,6 +30,7 @@ public class ItemSubstituteController extends BaseController {
 
     @Resource
     private IItemSubstituteService itemSubstituteService;
+
     @Resource
     private ItemSubstituteConvert itemSubstituteConvert;
 

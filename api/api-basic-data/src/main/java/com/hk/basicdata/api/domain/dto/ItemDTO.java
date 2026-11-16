@@ -41,15 +41,15 @@ public class ItemDTO extends BaseQueryDTO {
     private String itemName;
 
     /**
-     * 产品组标识。
+     * 物料组标识。
      */
-    private String productFamilyId;
+    private String itemFamilyId;
 
     /**
-     * 产品组名称查询条件。
+     * 物料组名称查询条件。
      */
-    @Size(max = 100, message = "产品组名称不能超过100个字符")
-    private String productFamilyName;
+    @Size(max = 100, message = "物料组名称不能超过100个字符")
+    private String itemFamilyName;
 
     /**
      * 物料类别。

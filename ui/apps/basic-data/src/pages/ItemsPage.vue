@@ -65,7 +65,7 @@ onMounted(fetchItems)
           <tr>
             <th data-column-code="itemCode">物料代码</th>
             <th data-column-code="itemName">物料名称</th>
-            <th data-column-code="productFamilyName">产品组名称</th>
+            <th data-column-code="itemFamilyName">物料组名称</th>
             <th data-column-code="itemCategory">物料类别</th>
             <th data-column-code="uom">计量单位编码</th>
             <th data-column-code="makeOrBuy">获取方式</th>
@@ -89,7 +89,7 @@ onMounted(fetchItems)
           <tr v-for="row in rows" :key="row.id">
             <td>{{ row.itemCode }}</td>
             <td>{{ row.itemName }}</td>
-            <td>{{ row.productFamilyName }}</td>
+            <td>{{ row.itemFamilyName }}</td>
             <td>{{ row.itemCategory }}</td>
             <td>{{ row.uom }}</td>
             <td>{{ row.makeOrBuy }}</td>

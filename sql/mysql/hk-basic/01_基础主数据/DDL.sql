@@ -97,71 +97,6 @@ CREATE TABLE IF NOT EXISTS `bom`
 -- hk-basic.customer：客户信息表
 -- customer 已归入 02_需求管理/DDL.sql。
 
--- hk-basic.equipment：设备信息表
-CREATE TABLE IF NOT EXISTS `equipment`
-(
-    `id`
-    bigint
-    NOT
-    NULL
-    AUTO_INCREMENT
-    COMMENT
-    '数据主键',
-    `equipment_code`
-    varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '设备代码',
-    `equipment_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '设备名称',
-    `arrival_time` datetime NOT NULL COMMENT '到货时间',
-    `status` char
-(
-    1
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-    `create_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar
-(
-    500
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY
-(
-    `id`
-)
-                                                     USING BTREE,
-    UNIQUE KEY `uk_equipment_code`
-(
-    `equipment_code`
-)
-                                                     USING BTREE,
-    KEY `idx_equipment_name`
-(
-    `equipment_name`
-)
-                                                     USING BTREE,
-    KEY `idx_equipment_arrival_time`
-(
-    `arrival_time`
-)
-                                                     USING BTREE,
-    KEY `idx_equipment_status`
-(
-    `status`
-)
-                                                     USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='设备信息表';
-
 -- hk-basic.item：物料主数据表
 CREATE TABLE IF NOT EXISTS `item`
 (
@@ -181,10 +116,10 @@ CREATE TABLE IF NOT EXISTS `item`
 (
     50
 ) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
-    `product_family_id` varchar
+    `item_family_id` varchar
 (
     20
-) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组标识',
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组标识',
     `item_category` varchar
 (
     20
@@ -257,14 +192,14 @@ CREATE TABLE IF NOT EXISTS `item`
 (
     500
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    `product_family_code` varchar
+    `item_family_code` varchar
 (
     20
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组编码快照',
-    `product_family_name` varchar
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组编码快照',
+    `item_family_name` varchar
 (
     50
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组名称快照',
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组名称快照',
     PRIMARY KEY
 (
     `id`
@@ -277,7 +212,7 @@ CREATE TABLE IF NOT EXISTS `item`
                                                      USING BTREE,
     KEY `idx_item_family_id`
 (
-    `product_family_id`
+    `item_family_id`
 )
                                                      USING BTREE,
     KEY `idx_item_category`
@@ -339,7 +274,7 @@ CREATE TABLE IF NOT EXISTS `item`
     char_length (
     trim
 (
-    `product_family_id`
+    `item_family_id`
 )) > 0)),
     CONSTRAINT `chk_item_make_buy` CHECK
 (
@@ -751,8 +686,8 @@ CREATE TABLE IF NOT EXISTS `production_org`
 )))
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='生产组织';
 
--- hk-basic.product_family：产品组（大类）
-CREATE TABLE IF NOT EXISTS `product_family`
+-- hk-basic.item_family：物料组（大类）
+CREATE TABLE IF NOT EXISTS `item_family`
 (
     `id`
     bigint
@@ -760,16 +695,16 @@ CREATE TABLE IF NOT EXISTS `product_family`
     NULL
     AUTO_INCREMENT
     COMMENT
-    '产品组标识',
-    `product_family_code`
+    '物料组标识',
+    `item_family_code`
     varchar
 (
     20
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组编码',
-    `product_family_name` varchar
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组编码',
+    `item_family_name` varchar
 (
     50
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
     `agg_level` decimal
 (
     2,
@@ -798,25 +733,25 @@ CREATE TABLE IF NOT EXISTS `product_family`
     `id`
 )
                                                      USING BTREE,
-    UNIQUE KEY `uk_product_family_code`
+    UNIQUE KEY `uk_item_family_code`
 (
-    `product_family_code`
+    `item_family_code`
 )
                                                      USING BTREE,
-    KEY `idx_product_family_status`
+    KEY `idx_item_family_status`
 (
     `status`
 )
                                                      USING BTREE,
-    CONSTRAINT `chk_product_family_code` CHECK
+    CONSTRAINT `chk_item_family_code` CHECK
 (
     (
     char_length (
     trim
 (
-    `product_family_code`
+    `item_family_code`
 )) > 0)),
-    CONSTRAINT `chk_product_family_level` CHECK
+    CONSTRAINT `chk_item_family_level` CHECK
 (
 (
     `agg_level`
@@ -825,18 +760,18 @@ CREATE TABLE IF NOT EXISTS `product_family`
     and
     99
 )),
-    CONSTRAINT `chk_product_family_name` CHECK
+    CONSTRAINT `chk_item_family_name` CHECK
 (
     (
     char_length (
     trim
 (
-    `product_family_name`
+    `item_family_name`
 )) > 0))
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='产品组（大类）';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='物料组（大类）';
 
--- hk-basic.product_group_specification：产品组规格表
-CREATE TABLE IF NOT EXISTS `product_group_specification`
+-- hk-basic.item_group_specification：物料组规格表
+CREATE TABLE IF NOT EXISTS `item_group_specification`
 (
     `id`
     bigint
@@ -844,22 +779,22 @@ CREATE TABLE IF NOT EXISTS `product_group_specification`
     NULL
     AUTO_INCREMENT
     COMMENT
-    '产品组规格标识',
-    `product_group_id`
+    '物料组规格标识',
+    `item_group_id`
     bigint
     NOT
     NULL
     COMMENT
-    '产品组标识',
-    `product_group_code`
+    '物料组标识',
+    `item_group_code`
     varchar
 (
     64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组代码',
-    `product_group_name` varchar
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组代码',
+    `item_group_name` varchar
 (
     100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
     `specification` varchar
 (
     255
@@ -888,156 +823,23 @@ CREATE TABLE IF NOT EXISTS `product_group_specification`
     `id`
 )
                                                      USING BTREE,
-    UNIQUE KEY `uk_product_group_specification`
+    UNIQUE KEY `uk_item_group_specification`
 (
-    `product_group_id`,
+    `item_group_id`,
     `specification`
 )
                                                      USING BTREE,
-    KEY `idx_product_group_specification_group_id`
+    KEY `idx_item_group_specification_group_id`
 (
-    `product_group_id`
+    `item_group_id`
 )
                                                      USING BTREE,
-    KEY `idx_product_group_specification_status`
+    KEY `idx_item_group_specification_status`
 (
     `status`
 )
                                                      USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='产品组规格表';
-
--- hk-basic.production_line：产线信息表
-CREATE TABLE IF NOT EXISTS `production_line`
-(
-    `id`
-    bigint
-    NOT
-    NULL
-    AUTO_INCREMENT
-    COMMENT
-    '产线标识',
-    `line_code`
-    varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产线编码',
-    `line_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产线名称',
-    `org_id` bigint NOT NULL COMMENT '组织标识',
-    `org_code` varchar
-(
-    64
-) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '组织编码',
-    `org_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织名称',
-    `status` char
-(
-    1
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-    `create_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar
-(
-    500
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY
-(
-    `id`
-)
-                                                     USING BTREE,
-    UNIQUE KEY `uk_production_line_code_org`
-(
-    `line_code`,
-    `org_code`
-),
-    KEY `idx_production_line_org_id`
-(
-    `org_id`
-)
-                                                     USING BTREE,
-    KEY `idx_production_line_status`
-(
-    `status`
-)
-                                                     USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='产线信息表';
-
--- hk-basic.tool：工具信息表
-CREATE TABLE IF NOT EXISTS `tool`
-(
-    `id`
-    bigint
-    NOT
-    NULL
-    AUTO_INCREMENT
-    COMMENT
-    '工具标识',
-    `tool_code`
-    varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '工具代码',
-    `tool_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '工具名称',
-    `arrival_time` datetime NOT NULL COMMENT '到货时间',
-    `status` char
-(
-    1
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-    `create_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar
-(
-    500
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY
-(
-    `id`
-)
-                                                     USING BTREE,
-    UNIQUE KEY `uk_tool_code`
-(
-    `tool_code`
-)
-                                                     USING BTREE,
-    KEY `idx_tool_name`
-(
-    `tool_name`
-)
-                                                     USING BTREE,
-    KEY `idx_tool_arrival_time`
-(
-    `arrival_time`
-)
-                                                     USING BTREE,
-    KEY `idx_tool_status`
-(
-    `status`
-)
-                                                     USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='工具信息表';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='物料组规格表';
 
 -- hk-basic.warehouse：仓库信息表
 CREATE TABLE IF NOT EXISTS `warehouse`
@@ -2578,3 +2380,35 @@ CREATE TABLE IF NOT EXISTS `plan_period` (
 -- ALTER TABLE `plan_period` DROP CHECK `chk_plan_period_singleton`,
 --   ADD CONSTRAINT `chk_plan_period_singleton` CHECK (`singleton_key` = 1),
 --   MODIFY COLUMN `id` bigint NOT NULL COMMENT '雪花算法生成的主键，不使用自增';
+
+-- 2026-11-16：物料组及物料组规格重命名。仅供旧库手动迁移，不属于空库初始化。
+-- 前置条件：原表、字段及约束仍为 product 命名，目标 item 表尚不存在；部署新版前执行。
+-- ALTER TABLE `hk-basic`.`product_family`
+--   DROP CHECK `chk_product_family_name`,
+--   DROP CHECK `chk_product_family_level`,
+--   DROP CHECK `chk_product_family_code`,
+--   CHANGE COLUMN `id` `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物料组标识',
+--   CHANGE COLUMN `product_family_code` `item_family_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组编码',
+--   CHANGE COLUMN `product_family_name` `item_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
+--   RENAME INDEX `uk_product_family_code` TO `uk_item_family_code`,
+--   RENAME INDEX `idx_product_family_status` TO `idx_item_family_status`,
+--   ADD CONSTRAINT `chk_item_family_code` CHECK ((char_length(trim(`item_family_code`)) > 0)),
+--   ADD CONSTRAINT `chk_item_family_level` CHECK ((`agg_level` between 1 and 99)),
+--   ADD CONSTRAINT `chk_item_family_name` CHECK ((char_length(trim(`item_family_name`)) > 0)),
+--   COMMENT='物料组（大类）';
+-- ALTER TABLE `hk-basic`.`product_group_specification`
+--   CHANGE COLUMN `id` `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物料组规格标识',
+--   CHANGE COLUMN `product_group_id` `item_group_id` bigint NOT NULL COMMENT '物料组标识',
+--   CHANGE COLUMN `product_group_code` `item_group_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组代码',
+--   CHANGE COLUMN `product_group_name` `item_group_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
+--   RENAME INDEX `uk_product_group_specification` TO `uk_item_group_specification`,
+--   RENAME INDEX `idx_product_group_specification_group_id` TO `idx_item_group_specification_group_id`,
+--   RENAME INDEX `idx_product_group_specification_status` TO `idx_item_group_specification_status`,
+--   COMMENT='物料组规格表';
+-- ALTER TABLE `hk-basic`.`item`
+--   DROP CHECK `chk_item_family`,
+--   CHANGE COLUMN `product_family_id` `item_family_id` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组标识',
+--   CHANGE COLUMN `product_family_code` `item_family_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组编码快照',
+--   CHANGE COLUMN `product_family_name` `item_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组名称快照',
+--   ADD CONSTRAINT `chk_item_family` CHECK ((char_length(trim(`item_family_id`)) > 0));
+-- RENAME TABLE `hk-basic`.`product_family` TO `hk-basic`.`item_family`, `hk-basic`.`product_group_specification` TO `hk-basic`.`item_group_specification`;

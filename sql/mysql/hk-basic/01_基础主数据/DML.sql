@@ -13,19 +13,11 @@ UPDATE warehouse
 SET org_code='ORG_000001'
 WHERE org_id = 1
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1';
-UPDATE production_line
-SET org_code='ORG_000001'
-WHERE org_id = 1
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1';
 UPDATE production_org
 SET org_code='ORG_000002'
 WHERE id = 2
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2';
 UPDATE warehouse
-SET org_code='ORG_000002'
-WHERE org_id = 2
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2';
-UPDATE production_line
 SET org_code='ORG_000002'
 WHERE org_id = 2
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2';
@@ -37,19 +29,11 @@ UPDATE warehouse
 SET org_code='ORG_000003'
 WHERE org_id = 3
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3';
-UPDATE production_line
-SET org_code='ORG_000003'
-WHERE org_id = 3
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3';
 UPDATE production_org
 SET org_code='ORG_000004'
 WHERE id = 4
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1';
 UPDATE warehouse
-SET org_code='ORG_000004'
-WHERE org_id = 4
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1';
-UPDATE production_line
 SET org_code='ORG_000004'
 WHERE org_id = 4
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1';
@@ -61,19 +45,11 @@ UPDATE warehouse
 SET org_code='ORG_000005'
 WHERE org_id = 5
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B2';
-UPDATE production_line
-SET org_code='ORG_000005'
-WHERE org_id = 5
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B2';
 UPDATE production_org
 SET org_code='ORG_000006'
 WHERE id = 6
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3';
 UPDATE warehouse
-SET org_code='ORG_000006'
-WHERE org_id = 6
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3';
-UPDATE production_line
 SET org_code='ORG_000006'
 WHERE org_id = 6
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3';
@@ -85,19 +61,11 @@ UPDATE warehouse
 SET org_code='ORG_000007'
 WHERE org_id = 7
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B1';
-UPDATE production_line
-SET org_code='ORG_000007'
-WHERE org_id = 7
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B1';
 UPDATE production_org
 SET org_code='ORG_000008'
 WHERE id = 8
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2';
 UPDATE warehouse
-SET org_code='ORG_000008'
-WHERE org_id = 8
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2';
-UPDATE production_line
 SET org_code='ORG_000008'
 WHERE org_id = 8
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2';
@@ -109,19 +77,11 @@ UPDATE warehouse
 SET org_code='ORG_000009'
 WHERE org_id = 9
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B3';
-UPDATE production_line
-SET org_code='ORG_000009'
-WHERE org_id = 9
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B3';
 UPDATE production_org
 SET org_code='ORG_000010'
 WHERE id = 10
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1';
 UPDATE warehouse
-SET org_code='ORG_000010'
-WHERE org_id = 10
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1';
-UPDATE production_line
 SET org_code='ORG_000010'
 WHERE org_id = 10
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1';
@@ -133,19 +93,11 @@ UPDATE warehouse
 SET org_code='ORG_000011'
 WHERE org_id = 11
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B2';
-UPDATE production_line
-SET org_code='ORG_000011'
-WHERE org_id = 11
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B2';
 UPDATE production_org
 SET org_code='ORG_000012'
 WHERE id = 12
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3';
 UPDATE warehouse
-SET org_code='ORG_000012'
-WHERE org_id = 12
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3';
-UPDATE production_line
 SET org_code='ORG_000012'
 WHERE org_id = 12
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3';
@@ -157,19 +109,11 @@ UPDATE warehouse
 SET org_code='ORG_000013'
 WHERE org_id = 13
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1_L1';
-UPDATE production_line
-SET org_code='ORG_000013'
-WHERE org_id = 13
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1_L1';
 UPDATE production_org
 SET org_code='ORG_000014'
 WHERE id = 14
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1_L2';
 UPDATE warehouse
-SET org_code='ORG_000014'
-WHERE org_id = 14
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1_L2';
-UPDATE production_line
 SET org_code='ORG_000014'
 WHERE org_id = 14
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B1_L2';
@@ -181,19 +125,11 @@ UPDATE warehouse
 SET org_code='ORG_000015'
 WHERE org_id = 15
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B2_L1';
-UPDATE production_line
-SET org_code='ORG_000015'
-WHERE org_id = 15
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B2_L1';
 UPDATE production_org
 SET org_code='ORG_000016'
 WHERE id = 16
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B2_L2';
 UPDATE warehouse
-SET org_code='ORG_000016'
-WHERE org_id = 16
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B2_L2';
-UPDATE production_line
 SET org_code='ORG_000016'
 WHERE org_id = 16
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B2_L2';
@@ -205,19 +141,11 @@ UPDATE warehouse
 SET org_code='ORG_000017'
 WHERE org_id = 17
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3_L1';
-UPDATE production_line
-SET org_code='ORG_000017'
-WHERE org_id = 17
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3_L1';
 UPDATE production_org
 SET org_code='ORG_000018'
 WHERE id = 18
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3_L2';
 UPDATE warehouse
-SET org_code='ORG_000018'
-WHERE org_id = 18
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3_L2';
-UPDATE production_line
 SET org_code='ORG_000018'
 WHERE org_id = 18
   AND org_code = 'TEST_ORG_20261016_A54CA5_R1_B3_L2';
@@ -229,19 +157,11 @@ UPDATE warehouse
 SET org_code='ORG_000019'
 WHERE org_id = 19
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B1_L1';
-UPDATE production_line
-SET org_code='ORG_000019'
-WHERE org_id = 19
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B1_L1';
 UPDATE production_org
 SET org_code='ORG_000020'
 WHERE id = 20
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B1_L2';
 UPDATE warehouse
-SET org_code='ORG_000020'
-WHERE org_id = 20
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B1_L2';
-UPDATE production_line
 SET org_code='ORG_000020'
 WHERE org_id = 20
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B1_L2';
@@ -253,19 +173,11 @@ UPDATE warehouse
 SET org_code='ORG_000021'
 WHERE org_id = 21
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2_L1';
-UPDATE production_line
-SET org_code='ORG_000021'
-WHERE org_id = 21
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2_L1';
 UPDATE production_org
 SET org_code='ORG_000022'
 WHERE id = 22
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2_L2';
 UPDATE warehouse
-SET org_code='ORG_000022'
-WHERE org_id = 22
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2_L2';
-UPDATE production_line
 SET org_code='ORG_000022'
 WHERE org_id = 22
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B2_L2';
@@ -277,19 +189,11 @@ UPDATE warehouse
 SET org_code='ORG_000023'
 WHERE org_id = 23
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B3_L1';
-UPDATE production_line
-SET org_code='ORG_000023'
-WHERE org_id = 23
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B3_L1';
 UPDATE production_org
 SET org_code='ORG_000024'
 WHERE id = 24
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B3_L2';
 UPDATE warehouse
-SET org_code='ORG_000024'
-WHERE org_id = 24
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B3_L2';
-UPDATE production_line
 SET org_code='ORG_000024'
 WHERE org_id = 24
   AND org_code = 'TEST_ORG_20261016_A54CA5_R2_B3_L2';
@@ -301,19 +205,11 @@ UPDATE warehouse
 SET org_code='ORG_000025'
 WHERE org_id = 25
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1_L1';
-UPDATE production_line
-SET org_code='ORG_000025'
-WHERE org_id = 25
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1_L1';
 UPDATE production_org
 SET org_code='ORG_000026'
 WHERE id = 26
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1_L2';
 UPDATE warehouse
-SET org_code='ORG_000026'
-WHERE org_id = 26
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1_L2';
-UPDATE production_line
 SET org_code='ORG_000026'
 WHERE org_id = 26
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B1_L2';
@@ -325,19 +221,11 @@ UPDATE warehouse
 SET org_code='ORG_000027'
 WHERE org_id = 27
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B2_L1';
-UPDATE production_line
-SET org_code='ORG_000027'
-WHERE org_id = 27
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B2_L1';
 UPDATE production_org
 SET org_code='ORG_000028'
 WHERE id = 28
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B2_L2';
 UPDATE warehouse
-SET org_code='ORG_000028'
-WHERE org_id = 28
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B2_L2';
-UPDATE production_line
 SET org_code='ORG_000028'
 WHERE org_id = 28
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B2_L2';
@@ -349,19 +237,11 @@ UPDATE warehouse
 SET org_code='ORG_000029'
 WHERE org_id = 29
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3_L1';
-UPDATE production_line
-SET org_code='ORG_000029'
-WHERE org_id = 29
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3_L1';
 UPDATE production_org
 SET org_code='ORG_000030'
 WHERE id = 30
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3_L2';
 UPDATE warehouse
-SET org_code='ORG_000030'
-WHERE org_id = 30
-  AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3_L2';
-UPDATE production_line
 SET org_code='ORG_000030'
 WHERE org_id = 30
   AND org_code = 'TEST_ORG_20261016_A54CA5_R3_B3_L2';
@@ -373,8 +253,8 @@ UPDATE `bom` a JOIN `item` b
 ON CONVERT (a.`parent_material_code` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`item_code` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`parent_material_id`=b.`id`, a.`parent_material_name`=b.`item_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
-UPDATE `item` a JOIN `product_family` b
-ON CONVERT (a.`product_family_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`product_family_code`=b.`product_family_code`, a.`product_family_name`=b.`product_family_name`;
+UPDATE `item` a JOIN `item_family` b
+ON CONVERT (a.`item_family_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`item_family_code`=b.`item_family_code`, a.`item_family_name`=b.`item_family_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `item_substitute` a JOIN `item` b

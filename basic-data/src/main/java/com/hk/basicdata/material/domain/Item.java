@@ -35,19 +35,19 @@ public class Item extends BaseEntity {
     private String itemName;
 
     /**
-     * 产品组标识。
+     * 物料组标识。
      */
-    private String productFamilyId;
+    private String itemFamilyId;
 
     /**
-     * 产品组编码快照。
+     * 物料组编码快照。
      */
-    private String productFamilyCode;
+    private String itemFamilyCode;
 
     /**
-     * 产品组名称快照。
+     * 物料组名称快照。
      */
-    private String productFamilyName;
+    private String itemFamilyName;
 
     /**
      * 物料类别。

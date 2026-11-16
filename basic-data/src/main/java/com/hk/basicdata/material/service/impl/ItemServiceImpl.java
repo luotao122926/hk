@@ -2,14 +2,14 @@ package com.hk.basicdata.material.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.material.constant.ItemConstants;
-import com.hk.basicdata.material.convert.ProductFamilyConvert;
+import com.hk.basicdata.material.convert.ItemFamilyConvert;
 import com.hk.basicdata.material.domain.Item;
-import com.hk.basicdata.material.domain.ProductFamily;
+import com.hk.basicdata.material.domain.ItemFamily;
 import com.hk.basicdata.material.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.vo.ItemVO;
-import com.hk.basicdata.material.domain.vo.ProductFamilyVO;
+import com.hk.basicdata.material.domain.vo.ItemFamilyVO;
 import com.hk.basicdata.material.mapper.ItemMapper;
-import com.hk.basicdata.material.mapper.ProductFamilyMapper;
+import com.hk.basicdata.material.mapper.ItemFamilyMapper;
 import com.hk.basicdata.material.service.IItemService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.datasource.utils.BatchQueryUtils;
@@ -35,10 +35,10 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     private ItemMapper itemMapper;
 
     @Resource
-    private ProductFamilyMapper productFamilyMapper;
+    private ItemFamilyMapper itemFamilyMapper;
 
     @Resource
-    private ProductFamilyConvert productFamilyConvert;
+    private ItemFamilyConvert itemFamilyConvert;
 
     /**
      * 根据条件查询物料主数据列表。
@@ -49,13 +49,13 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     @Override
     public List<ItemVO> selectItemList(ItemDTO query) {
         List<ItemVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), ItemMapper.class, "selectItemList",
-                Item.class, "i", Map.of("productFamilyName", "pg.product_family_name"),
+                Item.class, "i", Map.of("itemFamilyName", "pg.item_family_name"),
                 () -> itemMapper.selectItemList(query));
         return invoke(rows, query == null || !query.isSkipDataPermission());
     }
 
     /**
-     * 批量组装产品组，根据参数决定关联查询是否执行当前页面的数据权限过滤。
+     * 批量组装物料组，根据参数决定关联查询是否执行当前页面的数据权限过滤。
      * 无权限或不存在的关联对象返回空，保留原集合、顺序及分页信息。
      *
      * @param rows           已经过主查询权限过滤的列表数据
@@ -69,29 +69,29 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
         }
         Set<String> ids = new LinkedHashSet<>();
         for (ItemVO row : rows) {
-            if (StringUtils.isNotBlank(row.getProductFamilyId())) {
-                ids.add(row.getProductFamilyId());
+            if (StringUtils.isNotBlank(row.getItemFamilyId())) {
+                ids.add(row.getItemFamilyId());
             }
         }
         List<String> relatedIds = new ArrayList<>(ids);
-        Map<String, ProductFamilyVO> relatedById = new HashMap<>();
-        List<ProductFamily> related = BatchQueryUtils.query(relatedIds, batch -> {
+        Map<String, ItemFamilyVO> relatedById = new HashMap<>();
+        List<ItemFamily> related = BatchQueryUtils.query(relatedIds, batch -> {
             if (dataPermission) {
-                return queryWithDataPermission(ProductFamilyMapper.class, "selectList",
-                        Map.of("productFamilyName", "product_family.product_family_name",
-                                "productFamilyId", "cast(product_family.id as char(20))"),
-                        () -> productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch)));
+                return queryWithDataPermission(ItemFamilyMapper.class, "selectList",
+                        Map.of("itemFamilyName", "item_family.item_family_name",
+                                "itemFamilyId", "cast(item_family.id as char(20))"),
+                        () -> itemFamilyMapper.selectList(Wrappers.<ItemFamily>lambdaQuery().in(ItemFamily::getId, batch)));
             } else {
-                return productFamilyMapper.selectList(Wrappers.<ProductFamily>lambdaQuery().in(ProductFamily::getId, batch));
+                return itemFamilyMapper.selectList(Wrappers.<ItemFamily>lambdaQuery().in(ItemFamily::getId, batch));
             }
         });
-        for (ProductFamily record : related) {
-            relatedById.put(String.valueOf(record.getId()), productFamilyConvert.toVo(record));
+        for (ItemFamily record : related) {
+            relatedById.put(String.valueOf(record.getId()), itemFamilyConvert.toVo(record));
         }
         for (ItemVO row : rows) {
-            ProductFamilyVO productFamily = relatedById.get(row.getProductFamilyId());
-            row.setProductFamily(productFamily);
-            row.setProductFamilyName(productFamily == null ? null : productFamily.getProductFamilyName());
+            ItemFamilyVO itemFamily = relatedById.get(row.getItemFamilyId());
+            row.setItemFamily(itemFamily);
+            row.setItemFamilyName(itemFamily == null ? null : itemFamily.getItemFamilyName());
         }
         return rows;
     }

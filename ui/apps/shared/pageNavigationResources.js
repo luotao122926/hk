@@ -1,4 +1,20 @@
 const retiredPageIdentifiers = new Set([
+    'tools',
+    'tooling-information',
+    'ibp/tooling-information',
+    'ibp-tooling-information',
+    'basic-data/tools/index',
+    'mps/ibp/tooling-information/index',
+    'production-lines',
+    'production-line',
+    'ibp/production-line',
+    'ibp-production-line',
+    'basic-data/production-lines/index',
+    'mps/ibp/production-line/index',
+    'equipments',
+    'equipment-information',
+    'basic-data/equipments/index',
+    'mps/ibp/equipment-information/index',
     'workflow-forms',
     'workflow/forms',
     'workflow/forms/index'
@@ -19,7 +35,7 @@ export function normalizePageIdentifier(value) {
 function matchesPageIdentifier(page, identifiers) {
     return [page.routeName, page.path, page.component].some(value => identifiers.has(normalizePageIdentifier(value)));
 }
-/** 旧权限缓存中的表单设计资源已没有对应页面，不能继续进入导航。 */
+/** 已删除的页面不再进入导航，兼容旧权限缓存中的资源。 */
 export function isRetiredPage(page) {
     return matchesPageIdentifier(page, retiredPageIdentifiers);
 }

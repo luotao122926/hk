@@ -98,14 +98,13 @@ test('job 偏移分页和保存 JSON 契约同步', async () => {
     assert.equal(JSON.parse(calls[1].body).id, 1)
 })
 
-test('基础数据九类下拉按需请求单页，加载模块时不预取选项', async () => {
+test('基础数据八类下拉按需请求单页，加载模块时不预取选项', async () => {
     const {calls, load} = createClient()
     const resources = [
         ['customer', 'listCustomerLabelValueOptions', 'customer'],
-        ['equipment', 'listEquipmentLabelValueOptions', 'equipment'],
         ['plan-location', 'listPlanLocationLabelValueOptions', 'planLocation'],
         ['pool-capacity-bucket', 'listPoolCapacityBucketLabelValueOptions', 'poolCapacityBucket'],
-        ['product-family', 'listProductFamilyLabelValueOptions', 'productFamily'],
+        ['item-family', 'listItemFamilyLabelValueOptions', 'itemFamily'],
         ['resource-pool', 'listResourcePoolLabelValueOptions', 'resourcePool'],
         ['resource', 'listResourceLabelValueOptions', 'resource'],
         ['sales-order', 'listSalesOrderLabelValueOptions', 'salesOrder'],
@@ -138,4 +137,18 @@ test('仓库物料映射通过 POST JSON 传递筛选条件，空条件不附带
     }
     assert.equal(calls[0].body, '{}')
     assert.deepEqual(JSON.parse(calls[1].body), {warehouseCode: 'WH-01', orgCode: 'ORG-01', status: '0'})
+})
+
+test('物料组及规格使用新接口和字段，关联保存仍提交真实标识', async () => {
+    const {calls, load} = createClient()
+    await load('item-family-api').listItemFamilies({pageNum: 1, pageSize: 10, itemFamilyCode: 'F01'})
+    assert.equal(calls[0].url.split('?')[0], '/basic-data/itemFamily/list')
+    assert.deepEqual(JSON.parse(calls[0].body), {itemFamilyCode: 'F01'})
+    await load('item-group-specification-api').createItemGroupSpecification({
+        itemGroupId: 123, itemGroupCode: 'F01', itemGroupName: '物料组', specification: '尺寸', specificationData: '10mm'
+    })
+    assert.equal(calls[1].url, '/basic-data/itemGroupSpecification/add')
+    assert.equal(JSON.parse(calls[1].body).itemGroupId, 123)
+    await load('item-api').createItem({itemCode: 'I01', itemFamilyId: '123', itemFamilyName: '物料组'})
+    assert.equal(JSON.parse(calls[2].body).itemFamilyId, '123')
 })

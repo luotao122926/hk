@@ -12,6 +12,7 @@ import com.hk.common.core.web.domain.AjaxResult;
 import com.hk.common.core.web.page.TableDataInfo;
 import com.hk.common.log.annotation.Log;
 import com.hk.common.log.enums.BusinessType;
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,7 +29,7 @@ import java.util.List;
 @RequestMapping("/resourcePool")
 public class ResourcePoolController extends BaseController {
 
-    @Autowired
+    @Resource
     private IResourcePoolService resourcePoolService;
 
 

@@ -1,7 +1,7 @@
 import { queryRequest, request } from './request';
 export function createEmptyItem() {
     return {
-        itemCode: '', itemName: '', productFamilyId: '', itemCategory: '成品', uom: '', makeOrBuy: '自制',
+        itemCode: '', itemName: '', itemFamilyId: '', itemCategory: '成品', uom: '', makeOrBuy: '自制',
         mfgLeadTimeDays: 0, purLeadTimeDays: 0, maintainValidFrom: null, maintainValidTo: null,
         substituteFlag: '否', shelfLife: '', phantomFlag: false,
         packagingFlag: false, criticalItemFlag: false, expiryCostRate: null, unitCost: null,

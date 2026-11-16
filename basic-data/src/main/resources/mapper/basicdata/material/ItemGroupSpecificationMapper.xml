@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.material.mapper.ItemGroupSpecificationMapper">
+    <resultMap id="ItemGroupSpecificationResult" type="com.hk.basicdata.material.domain.ItemGroupSpecification" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="itemGroupId" column="item_group_id"/>
+        <result property="itemGroupCode" column="item_group_code"/>
+        <result property="itemGroupName" column="item_group_name"/>
+        <result property="specification" column="specification"/>
+        <result property="specificationData" column="specification_data"/>
+    </resultMap>
+    <resultMap id="ItemGroupSpecificationVOResult" type="com.hk.basicdata.material.domain.vo.ItemGroupSpecificationVO"
+               extends="ItemGroupSpecificationResult"/>
+
+    <sql id="itemGroupSpecificationColumns">
+        id,
+        item_group_id,
+        item_group_code,
+        item_group_name,
+        specification,
+        specification_data,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <sql id="ItemGroupSpecificationVOColumns">
+        <include refid="itemGroupSpecificationColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        id,
+        item_group_id,
+        item_group_code,
+        item_group_name,
+        specification,
+        specification_data,
+        status,
+        create_by,
+        create_time,
+        remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.itemGroupId},
+            #{item.itemGroupCode},
+            #{item.itemGroupName},
+            #{item.specification},
+            #{item.specificationData},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        item_group_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.itemGroupId}
+        </foreach>
+        end,
+        item_group_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.itemGroupCode}
+        </foreach>
+        end,
+        item_group_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.itemGroupName}
+        </foreach>
+        end,
+        specification = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.specification}
+        </foreach>
+        end,
+        specification_data = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.specificationData}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectItemGroupSpecificationList"
+            parameterType="com.hk.basicdata.material.domain.dto.ItemGroupSpecificationDTO"
+            resultMap="ItemGroupSpecificationVOResult">
+        select
+        <include refid="itemGroupSpecificationColumns"/>
+        from item_group_specification
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="itemGroupId != null">
+                and item_group_id = #{itemGroupId}
+            </if>
+            <if test="itemGroupCode != null and itemGroupCode != ''">
+                and item_group_code like concat('%', #{itemGroupCode}, '%')
+            </if>
+            <if test="itemGroupName != null and itemGroupName != ''">
+                and item_group_name like concat('%', #{itemGroupName}, '%')
+            </if>
+            <if test="specification != null and specification != ''">
+                and specification like concat('%', #{specification}, '%')
+            </if>
+            <if test="specificationData != null and specificationData != ''">
+                and specification_data like concat('%', #{specificationData}, '%')
+            </if>
+
+        </where>
+    </select>
+
+    <select id="selectByItemFamilyAndSpecification" resultMap="ItemGroupSpecificationVOResult">
+        select
+        <include refid="itemGroupSpecificationColumns"/>
+        from item_group_specification
+        where item_group_id = #{itemGroupId}
+        and specification = #{specification}
+        limit 1
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into item_group_specification (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update item_group_specification set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

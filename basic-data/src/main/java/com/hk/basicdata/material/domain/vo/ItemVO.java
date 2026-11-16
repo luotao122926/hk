@@ -36,19 +36,19 @@ public class ItemVO extends BaseVO {
     private String itemName;
 
     /**
-     * 产品组标识。
+     * 物料组标识。
      */
-    private String productFamilyId;
+    private String itemFamilyId;
 
     /**
-     * 产品组编码快照。
+     * 物料组编码快照。
      */
-    private String productFamilyCode;
+    private String itemFamilyCode;
 
     /**
-     * 产品组名称。
+     * 物料组名称。
      */
-    private String productFamilyName;
+    private String itemFamilyName;
 
     /**
      * 物料类别。
@@ -130,8 +130,8 @@ public class ItemVO extends BaseVO {
     private String status;
 
     /**
-     * 所属产品组。
+     * 所属物料组。
      */
-    private ProductFamilyVO productFamily;
+    private ItemFamilyVO itemFamily;
 
 }

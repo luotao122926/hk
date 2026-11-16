@@ -30,6 +30,7 @@ public class BomController extends BaseController {
 
     @Resource
     private IBomService bomService;
+
     @Resource
     private BomConvert bomConvert;
 

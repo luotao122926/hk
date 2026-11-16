@@ -4,9 +4,9 @@
     <resultMap id="ItemResult" type="com.hk.basicdata.material.domain.Item" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="itemCode" column="item_code"/>
         <result property="itemName" column="item_name"/>
-        <result property="productFamilyId" column="product_family_id"/>
-        <result property="productFamilyCode" column="product_family_code"/>
-        <result property="productFamilyName" column="product_family_name"/>
+        <result property="itemFamilyId" column="item_family_id"/>
+        <result property="itemFamilyCode" column="item_family_code"/>
+        <result property="itemFamilyName" column="item_family_name"/>
         <result property="itemCategory" column="item_category"/>
         <result property="uom" column="uom"/>
         <result property="makeOrBuy" column="make_or_buy"/>
@@ -23,15 +23,15 @@
         <result property="unitCost" column="unit_cost"/>
     </resultMap>
     <resultMap id="ItemVOResult" type="com.hk.basicdata.material.domain.vo.ItemVO" extends="ItemResult">
-        <result property="productFamilyCode" column="product_family_code"/>
-        <result property="productFamilyName" column="product_family_name"/>
+        <result property="itemFamilyCode" column="item_family_code"/>
+        <result property="itemFamilyName" column="item_family_name"/>
     </resultMap>
 
     <sql id="itemColumns">
         id,
         item_code,
         item_name,
-        product_family_id,
+        item_family_id,
         item_category,
         uom,
         make_or_buy,
@@ -52,14 +52,14 @@
         update_by,
         update_time,
         remark,
-        product_family_code,
-        product_family_name
+        item_family_code,
+        item_family_name
     </sql>
     <sql id="itemVoColumns">
         i.id,
         i.item_code,
         i.item_name,
-        i.product_family_id,
+        i.item_family_id,
         i.item_category,
         i.uom,
         i.make_or_buy,
@@ -80,14 +80,14 @@
             i.update_by,
             i.update_time,
             i.remark,
-        pg.product_family_name as product_family_name,
-        i.product_family_code
+        pg.item_family_name as item_family_name,
+        i.item_family_code
     </sql>
     <sql id="batchInsertColumns">
         id,
         item_code,
         item_name,
-        product_family_id,
+        item_family_id,
         item_category,
         uom,
         make_or_buy,
@@ -106,14 +106,14 @@
         create_by,
         create_time,
         remark,
-        product_family_code,
-        product_family_name
+        item_family_code,
+        item_family_name
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.itemCode},
             #{item.itemName},
-            #{item.productFamilyId},
+            #{item.itemFamilyId},
             #{item.itemCategory},
             #{item.uom},
             #{item.makeOrBuy},
@@ -132,19 +132,19 @@
             #{item.createBy},
             #{item.createTime},
             #{item.remark},
-            #{item.productFamilyCode},
-            #{item.productFamilyName})
+            #{item.itemFamilyCode},
+            #{item.itemFamilyName})
         </foreach>
     </sql>
     <sql id="batchUpdateSet">
-        product_family_code = case id
+        item_family_code = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.productFamilyCode}
+            when #{item.id} then #{item.itemFamilyCode}
         </foreach>
         end,
-        product_family_name = case id
+        item_family_name = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.productFamilyName}
+            when #{item.id} then #{item.itemFamilyName}
         </foreach>
         end,
         item_code = case id
@@ -157,9 +157,9 @@
             when #{item.id} then #{item.itemName}
         </foreach>
         end,
-        product_family_id = case id
+        item_family_id = case id
         <foreach collection="list" item="item">
-            when #{item.id} then #{item.productFamilyId}
+            when #{item.id} then #{item.itemFamilyId}
         </foreach>
         end,
         item_category = case id
@@ -260,7 +260,7 @@
         select
         <include refid="itemVoColumns"/>
         from item i
-        left join product_family pg on pg.id = i.product_family_id
+        left join item_family pg on pg.id = i.item_family_id
         <where>
             <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
                 <property name="alias" value="i."/>
@@ -272,11 +272,11 @@
             <if test="itemName != null and itemName != ''">
                 and i.item_name like concat('%', #{itemName}, '%')
             </if>
-            <if test="productFamilyId != null and productFamilyId != ''">
-                and i.product_family_id = #{productFamilyId}
+            <if test="itemFamilyId != null and itemFamilyId != ''">
+                and i.item_family_id = #{itemFamilyId}
             </if>
-            <if test="productFamilyName != null and productFamilyName != ''">
-                and pg.product_family_name like concat('%', #{productFamilyName}, '%')
+            <if test="itemFamilyName != null and itemFamilyName != ''">
+                and pg.item_family_name like concat('%', #{itemFamilyName}, '%')
             </if>
             <if test="itemCategory != null">
                 and i.item_category = #{itemCategory}
@@ -333,8 +333,8 @@
             <if test="maintainValidToEnd != null">
                 and i.maintain_valid_to &lt;= #{maintainValidToEnd}
             </if>
-            <if test="productFamilyCode != null and productFamilyCode != ''">
-                and i.product_family_code like concat('%', #{productFamilyCode}, '%')
+            <if test="itemFamilyCode != null and itemFamilyCode != ''">
+                and i.item_family_code like concat('%', #{itemFamilyCode}, '%')
             </if>
         </where>
     </select>

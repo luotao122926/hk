@@ -36,9 +36,9 @@ public class ItemVO extends BaseVO {
     private String itemName;
 
     /**
-     * 产品组标识。
+     * 物料组标识。
      */
-    private String productFamilyId;
+    private String itemFamilyId;
 
     /**
      * 物料类别。

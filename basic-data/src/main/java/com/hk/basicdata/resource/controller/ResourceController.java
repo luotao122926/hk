@@ -28,9 +28,8 @@ import java.util.List;
 @RequestMapping("/resource")
 public class ResourceController extends BaseController {
 
-    @Autowired
+    @jakarta.annotation.Resource
     private IResourceService resourceService;
-
 
     /**
      * 分页查询资源。

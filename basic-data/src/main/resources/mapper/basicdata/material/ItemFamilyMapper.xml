@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.material.mapper.ItemFamilyMapper">
+    <resultMap id="ItemFamilyResult" type="com.hk.basicdata.material.domain.ItemFamily" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="itemFamilyCode" column="item_family_code"/>
+        <result property="itemFamilyName" column="item_family_name"/>
+        <result property="aggLevel" column="agg_level"/>
+    </resultMap>
+    <resultMap id="ItemFamilyVOResult" type="com.hk.basicdata.material.domain.vo.ItemFamilyVO"
+               extends="ItemFamilyResult"/>
+
+    <sql id="itemFamilyColumns">
+        id,
+        item_family_code,
+        item_family_name,
+        agg_level,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <sql id="ItemFamilyVOColumns">
+        <include refid="itemFamilyColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        id,
+        item_family_code,
+        item_family_name,
+        agg_level,
+        status,
+        create_by,
+        create_time,
+        remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.itemFamilyCode},
+            #{item.itemFamilyName},
+            #{item.aggLevel},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        item_family_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.itemFamilyCode}
+        </foreach>
+        end,
+        item_family_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.itemFamilyName}
+        </foreach>
+        end,
+        agg_level = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.aggLevel}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectItemFamilyList" parameterType="com.hk.basicdata.material.domain.dto.ItemFamilyDTO"
+            resultMap="ItemFamilyVOResult">
+        select
+        <include refid="itemFamilyColumns"/>
+        from item_family
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="itemFamilyCode != null and itemFamilyCode != ''">
+                and item_family_code like concat('%', #{itemFamilyCode}, '%')
+            </if>
+            <if test="itemFamilyName != null and itemFamilyName != ''">
+                and item_family_name like concat('%', #{itemFamilyName}, '%')
+            </if>
+            <if test="aggLevel != null">
+                and agg_level = #{aggLevel}
+            </if>
+
+        </where>
+    </select>
+
+    <select id="selectByItemFamilyCode" parameterType="java.lang.String" resultMap="ItemFamilyVOResult">
+        select
+        <include refid="itemFamilyColumns"/>
+        from item_family
+        where item_family_code = #{itemFamilyCode}
+        limit 1
+    </select>
+
+    <select id="selectItemFamilyOptions" resultMap="ItemFamilyVOResult">
+        select
+        <include refid="itemFamilyColumns"/>
+        from item_family
+        order by item_family_name asc, id asc
+    </select>
+
+    <select id="countItemsByItemFamilyIds" resultType="java.lang.Integer">
+        select count(1)
+        from item
+        where item_family_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countSpecificationsByItemFamilyIds" resultType="java.lang.Integer">
+        select count(1)
+        from item_group_specification
+        where item_group_id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into item_family (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update item_family set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

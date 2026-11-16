@@ -1,6 +1,6 @@
 {
   "organized_at": "2026-10-30",
-  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围；2026-11-11 新增班组日历实例表及页面资源已实际执行并重复执行核验；2026-11-11 班次规则资源池字段已从 hk-basic 与 hk 兼容表删除并验证无资源池读写；2026-11-11 班次规则编码名称及编码唯一索引已在 hk-basic 与 hk 兼容表执行并验证；2026-11-11 班组日历实例班次关联改名与编码名称快照已实际核验；2026-11-11 班组日历可用小时精度 decimal(12,6) 及小数持久化已实际核验；2026-11-11 资源日历实例表、唯一键、时间戳及页面资源已实际执行核验；2026-11-11 资源日历 generated_at 已改为时间段字符串并同步列资源；2026-11-11 异常日历结构化规则已在 hk-basic 与 hk 兼容表执行，并验证唯一键及资源幂等；2026-11-11 异常日历对象类型已统一 CalendarObjectType，并在 hk-basic、hk 核验约束及页面枚举元数据；2026-11-11 假日规则改为结构化日期及放假时间段，已在 hk-basic、hk 执行并同步页面资源；2026-11-13 新增供应商表及页面资源，仅完成源码及离线验证，未配置数据库连接，实际建表与资源写入待执行；2026-11-16 已使用 Nacos 公共数据源账号在 hk-basic 实际创建 supplier，核验 14 个字段、默认主键及供应商编码唯一索引；hk 供应商页面、6 个按钮、12 个列资源与菜单绑定已执行，首次写入 20 条，重复执行新增 0 条；2026-11-16 新增全局计划周期 plan_period 及工作台页面资源，完成源码与离线验证，未执行 MySQL 建表或资源写入；2026-11-16 supplier 已在 hk-basic 将供应商单编码唯一索引改为供应商编码与组织编码组合唯一，NULL 与空组织按同一组校验；MySQL 8.0.46 已验证跨组织新增、重复组合拒绝、修改冲突及验证数据回滚",
+  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围；2026-11-11 新增班组日历实例表及页面资源已实际执行并重复执行核验；2026-11-11 班次规则资源池字段已从 hk-basic 与 hk 兼容表删除并验证无资源池读写；2026-11-11 班次规则编码名称及编码唯一索引已在 hk-basic 与 hk 兼容表执行并验证；2026-11-11 班组日历实例班次关联改名与编码名称快照已实际核验；2026-11-11 班组日历可用小时精度 decimal(12,6) 及小数持久化已实际核验；2026-11-11 资源日历实例表、唯一键、时间戳及页面资源已实际执行核验；2026-11-11 资源日历 generated_at 已改为时间段字符串并同步列资源；2026-11-11 异常日历结构化规则已在 hk-basic 与 hk 兼容表执行，并验证唯一键及资源幂等；2026-11-11 异常日历对象类型已统一 CalendarObjectType，并在 hk-basic、hk 核验约束及页面枚举元数据；2026-11-11 假日规则改为结构化日期及放假时间段，已在 hk-basic、hk 执行并同步页面资源；2026-11-13 新增供应商表及页面资源，仅完成源码及离线验证，未配置数据库连接，实际建表与资源写入待执行；2026-11-16 已使用 Nacos 公共数据源账号在 hk-basic 实际创建 supplier，核验 14 个字段、默认主键及供应商编码唯一索引；hk 供应商页面、6 个按钮、12 个列资源与菜单绑定已执行，首次写入 20 条，重复执行新增 0 条；2026-11-16 新增全局计划周期 plan_period 及工作台页面资源，完成源码与离线验证，未执行 MySQL 建表或资源写入；2026-11-16 supplier 已在 hk-basic 将供应商单编码唯一索引改为供应商编码与组织编码组合唯一，NULL 与空组织按同一组校验；MySQL 8.0.46 已验证跨组织新增、重复组合拒绝、修改冲突及验证数据回滚；2026-11-16 已从源码及仓库初始化定义移除 equipment 设备管理功能和两库表定义，页面资源清理区段未执行，现有数据库表及业务数据保留；2026-11-16 两库 product_family、product_group_specification 已改名为 item_family、item_group_specification，关联字段、索引约束及页面资源已实际迁移；数据摘要、页面 ID 和关系主键保持不变，资源迁移重复执行更新 0 次；物料组重命名已补充两库实测关联查询及编码、规格唯一约束，临时数据全部回滚，编号序列恢复原值；2026-11-16 已移除 productionLine 产线功能、组织删除时的产线依赖和两库初始化表定义；页面资源清理已在 hk 执行并删除 35 条，重复执行删除 0 条，两库业务表结构及数据量保持不变；2026-11-16 已从源码及初始化定义移除 tool 工具基础资料功能和两库表定义；页面资源清理已在 hk 执行并删除 33 条，重复执行删除 0 条，两库业务表结构及数据量保持不变",
   "ddl_hash_format": "移除 SQL 注释并保留语句内格式、使用 LF，以分号和换行结尾的 CREATE TABLE 语句的 SHA-256",
   "scope": [
     "hk",
@@ -9,7 +9,7 @@
   ],
   "databases": {
     "hk": {
-      "tables": 133,
+      "tables": 130,
       "categories": [
         "01_身份与组织",
         "02_页面与资源",
@@ -29,7 +29,7 @@
       ]
     },
     "hk-basic": {
-      "tables": 38,
+      "tables": 35,
       "categories": [
         "01_基础主数据",
         "02_需求管理",
@@ -58,11 +58,11 @@
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "sha256": "91ef10c0608c0538b196bac63b02f746f5c392d958602a051dd9cddf79ccf04e"
+      "sha256": "7a046f5362b162bf1a8cf9a16462b9451211bd740a771f2df2baa7f995c1ac3d"
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DML.sql",
-      "sha256": "770b48a0b1222cc9eafc8bd8af8a519c256c07bebbe6ce105ecec194289aa152"
+      "sha256": "c71faa23b96a33072f1f368c1db32e462b882acdfbfb5412d1e7cca10a678082"
     },
     {
       "path": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
@@ -102,7 +102,7 @@
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DML.sql",
-      "sha256": "f58b28eb30ed956ba73df853623313333addd1e525da6812a492648c2b34d79e"
+      "sha256": "f7a6513f3e1bb3f00993b0d61ae1f044406b69727151bcd886477a97fe3b5b0f"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
@@ -186,11 +186,11 @@
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
-      "sha256": "d3fcc43ab70398231f3f5407ccca4140825657f169e1a47c03c6f1eb93504f4c"
+      "sha256": "be5c69a81882b2ed18f1436438ee5bf68db91834b5a643942bf5ded1ea477bbc"
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DML.sql",
-      "sha256": "cd39a821bda7db9bf9bb07deee4c31a16eaf4be590b03c67fc73f21ffa074329"
+      "sha256": "ae6828d5eba978ea945e47c24e07e99d77ba1ca24416ae0729623c478ee775f7"
     },
     {
       "path": "sql/mysql/hk/11_需求管理/DDL.sql",
@@ -293,19 +293,6 @@
     },
     {
       "database": "hk-basic",
-      "table": "equipment",
-      "category": "01_基础主数据",
-      "comment": "设备信息表",
-      "columns": 10,
-      "primary_key": [
-        "id"
-      ],
-      "ddl_sha256": "daaaa48dd792d3c7a6271c66328861ee164e89c33a75297f94b4ac0fce5c0dd6",
-      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
-    },
-    {
-      "database": "hk-basic",
       "table": "exception_calendar",
       "category": "01_基础主数据",
       "comment": "异常日历",
@@ -365,7 +352,7 @@
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "0004d26733ee44327986ef5502f4c4393afa226936b9e216135469f72ee16644",
+      "ddl_sha256": "0b65166a896d8084e40f97b5cc041b36444afaf2c2aee622122d87856f9845e7",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -501,40 +488,27 @@
     },
     {
       "database": "hk-basic",
-      "table": "product_family",
+      "table": "item_family",
       "category": "01_基础主数据",
-      "comment": "产品组（大类）",
+      "comment": "物料组（大类）",
       "columns": 10,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "b7b649246907ecf21f5a313c6407f27581fe713dd570c594a6bddc036489aa98",
+      "ddl_sha256": "7d9bb72bd81d455e30f1d233fd13af9fbbaff1e878c607f296c17d7ed35634e9",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
     {
       "database": "hk-basic",
-      "table": "product_group_specification",
+      "table": "item_group_specification",
       "category": "01_基础主数据",
-      "comment": "产品组规格表",
+      "comment": "物料组规格表",
       "columns": 12,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "e7485dc12246cf9c348710627187ccf591945c8ec6814c16e0b3d52587f22a21",
-      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
-    },
-    {
-      "database": "hk-basic",
-      "table": "production_line",
-      "category": "01_基础主数据",
-      "comment": "产线信息表",
-      "columns": 12,
-      "primary_key": [
-        "id"
-      ],
-      "ddl_sha256": "466bed8a5ad723c8093f5b53057957697aa82a7680c53b71a993542fbd104de5",
+      "ddl_sha256": "342964b5a64bae3a2487e4d61e908068fcb35da7a6dd80706ef0b00e6af48f8d",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -613,19 +587,6 @@
         "id"
       ],
       "ddl_sha256": "34564f2e0949acf125611663b4b20b75d3cebc70ea7e0a91de4343f2a7c1b7a0",
-      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
-    },
-    {
-      "database": "hk-basic",
-      "table": "tool",
-      "category": "01_基础主数据",
-      "comment": "工具信息表",
-      "columns": 10,
-      "primary_key": [
-        "id"
-      ],
-      "ddl_sha256": "7b791a10909854b0aa818ac56e8f3b52636c902892d5d8ec4c067cb820e1a753",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -1243,19 +1204,6 @@
     },
     {
       "database": "hk",
-      "table": "equipment",
-      "category": "10_基础数据兼容",
-      "comment": "设备信息表",
-      "columns": 10,
-      "primary_key": [
-        "id"
-      ],
-      "ddl_sha256": "902298274009cfde073a2edc6d1600c09bf47c80972009fe1a698f079d74158f",
-      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
-      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
-    },
-    {
-      "database": "hk",
       "table": "exception_calendar",
       "category": "10_基础数据兼容",
       "comment": "异常日历",
@@ -1341,7 +1289,7 @@
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "e8fc695a140e0c6d089bf7f92f1b401e7d1641aaeeeea98c350d048dbc1e7fba",
+      "ddl_sha256": "250667a546d639818657b2075c7353e55e33155409f8f5b0b4c2bb8e9d4f47da",
       "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
       "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
@@ -1555,40 +1503,27 @@
     },
     {
       "database": "hk",
-      "table": "product_family",
+      "table": "item_family",
       "category": "10_基础数据兼容",
-      "comment": "产品组（大类）",
+      "comment": "物料组（大类）",
       "columns": 10,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "965286c28937c508873874bc4047a8ecbcd8653aabc99009221b5b6dcc18e254",
+      "ddl_sha256": "16a0c41fa2195d78447d89701e39500f3337339a7675891ea5ef42373a164e0a",
       "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
       "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
-      "table": "product_group_specification",
+      "table": "item_group_specification",
       "category": "10_基础数据兼容",
-      "comment": "产品组规格表",
+      "comment": "物料组规格表",
       "columns": 12,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "7ebbcb2fd9116604f9bec0f9b1729adb749464901c7a42415af1b5e59c0983e7",
-      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
-      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
-    },
-    {
-      "database": "hk",
-      "table": "production_line",
-      "category": "10_基础数据兼容",
-      "comment": "产线信息表",
-      "columns": 11,
-      "primary_key": [
-        "id"
-      ],
-      "ddl_sha256": "0a1499ed24cc390f3b30981fe88d4c1e959fb605af538f68f8fffdf9936b1e43",
+      "ddl_sha256": "a3e0c7d8ffbdf99ba4c07cdc349cb3b91abba046cad93b194137069bacda4a03",
       "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
       "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
@@ -2276,19 +2211,6 @@
       "ddl_sha256": "fb005e5b85b7d2d225b20624596d65cd85f22416c8b92bf2418778df13129355",
       "ddl_file": "sql/mysql/hk/01_身份与组织/DDL.sql",
       "dml_file": "sql/mysql/hk/01_身份与组织/DML.sql"
-    },
-    {
-      "database": "hk",
-      "table": "tool",
-      "category": "10_基础数据兼容",
-      "comment": "工具信息表",
-      "columns": 10,
-      "primary_key": [
-        "id"
-      ],
-      "ddl_sha256": "7668ebd34e84157d829520b65b0a971cd3b13c4544c5e2ee9b2dbe83cfaf7966",
-      "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
-      "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
     {
       "database": "hk",
