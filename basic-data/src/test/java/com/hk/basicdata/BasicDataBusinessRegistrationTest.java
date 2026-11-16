@@ -25,7 +25,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 验证八个业务目录中的全部 Mapper 映射和启动类扫描路径，防止迁移后遗漏注册。
+ * 验证业务目录中的全部 Mapper 映射和启动类扫描路径，防止新增业务遗漏注册。
  *
  * @author hk
  * @date 2026-11-04 12:20:00
@@ -46,7 +46,7 @@ class BasicDataBusinessRegistrationTest {
         BaseSql.register(configuration);
         var resources = new PathMatchingResourcePatternResolver()
                 .getResources("classpath*:mapper/basicdata/**/*.xml");
-        assertEquals(32, resources.length);
+        assertEquals(34, resources.length);
         Set<String> mapperNames = new HashSet<>();
         Set<String> groups = new HashSet<>();
         for (var resource : resources) {
@@ -65,14 +65,14 @@ class BasicDataBusinessRegistrationTest {
             assertTrue(configuration.hasStatement(mapperName + ".executeBatchUpdate"), mapperName);
             assertNotNull(configuration.getResultMap(mapperName + "." + name.replace("Mapper", "Result")));
         }
-        assertEquals(Set.of("material", "organization", "planning", "resource", "calendar", "inventory", "demand", "customer"), groups);
+        assertEquals(Set.of("material", "organization", "planning", "resource", "calendar", "inventory", "demand", "customer", "supplier"), groups);
         SqlSessionFactory factory = new MybatisSqlSessionFactoryBuilder().build(configuration);
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean("sqlSessionFactory", SqlSessionFactory.class, () -> factory);
             var scanner = new ClassPathMapperScanner(context);
             scanner.setSqlSessionFactoryBeanName("sqlSessionFactory");
             scanner.registerFilters();
-            assertEquals(32, scanner.scan(HkBasicDataApplication.class.getAnnotation(MapperScan.class).basePackages()));
+            assertEquals(resources.length, scanner.scan(HkBasicDataApplication.class.getAnnotation(MapperScan.class).basePackages()));
             context.refresh();
             for (String mapperName : mapperNames) {
                 assertNotNull(context.getBean(Class.forName(mapperName)), mapperName);

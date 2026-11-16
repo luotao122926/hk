@@ -1,6 +1,6 @@
 {
   "organized_at": "2026-10-30",
-  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围；2026-11-11 新增班组日历实例表及页面资源已实际执行并重复执行核验；2026-11-11 班次规则资源池字段已从 hk-basic 与 hk 兼容表删除并验证无资源池读写；2026-11-11 班次规则编码名称及编码唯一索引已在 hk-basic 与 hk 兼容表执行并验证；2026-11-11 班组日历实例班次关联改名与编码名称快照已实际核验；2026-11-11 班组日历可用小时精度 decimal(12,6) 及小数持久化已实际核验；2026-11-11 资源日历实例表、唯一键、时间戳及页面资源已实际执行核验；2026-11-11 资源日历 generated_at 已改为时间段字符串并同步列资源；2026-11-11 异常日历结构化规则已在 hk-basic 与 hk 兼容表执行，并验证唯一键及资源幂等；2026-11-11 异常日历对象类型已统一 CalendarObjectType，并在 hk-basic、hk 核验约束及页面枚举元数据；2026-11-11 假日规则改为结构化日期及放假时间段，已在 hk-basic、hk 执行并同步页面资源",
+  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围；2026-11-11 新增班组日历实例表及页面资源已实际执行并重复执行核验；2026-11-11 班次规则资源池字段已从 hk-basic 与 hk 兼容表删除并验证无资源池读写；2026-11-11 班次规则编码名称及编码唯一索引已在 hk-basic 与 hk 兼容表执行并验证；2026-11-11 班组日历实例班次关联改名与编码名称快照已实际核验；2026-11-11 班组日历可用小时精度 decimal(12,6) 及小数持久化已实际核验；2026-11-11 资源日历实例表、唯一键、时间戳及页面资源已实际执行核验；2026-11-11 资源日历 generated_at 已改为时间段字符串并同步列资源；2026-11-11 异常日历结构化规则已在 hk-basic 与 hk 兼容表执行，并验证唯一键及资源幂等；2026-11-11 异常日历对象类型已统一 CalendarObjectType，并在 hk-basic、hk 核验约束及页面枚举元数据；2026-11-11 假日规则改为结构化日期及放假时间段，已在 hk-basic、hk 执行并同步页面资源；2026-11-13 新增供应商表及页面资源，仅完成源码及离线验证，未配置数据库连接，实际建表与资源写入待执行；2026-11-16 已使用 Nacos 公共数据源账号在 hk-basic 实际创建 supplier，核验 14 个字段、默认主键及供应商编码唯一索引；hk 供应商页面、6 个按钮、12 个列资源与菜单绑定已执行，首次写入 20 条，重复执行新增 0 条；2026-11-16 新增全局计划周期 plan_period 及工作台页面资源，完成源码与离线验证，未执行 MySQL 建表或资源写入",
   "ddl_hash_format": "移除 SQL 注释并保留语句内格式、使用 LF，以分号和换行结尾的 CREATE TABLE 语句的 SHA-256",
   "scope": [
     "hk",
@@ -29,7 +29,7 @@
       ]
     },
     "hk-basic": {
-      "tables": 36,
+      "tables": 38,
       "categories": [
         "01_基础主数据",
         "02_需求管理",
@@ -58,11 +58,11 @@
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "sha256": "edff37f246148a96ec361a352cb8c595e38616975d605a6a771cbc01aadc0119"
+      "sha256": "0b1fcd35610db6f2806a83cf3ec77ac114f7e319df16b2fb5378f8458e6b0e93"
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DML.sql",
-      "sha256": "81dbc53d23cda47e18b3234b62097c803b80978427c87ec455b9fea5419ee33d"
+      "sha256": "770b48a0b1222cc9eafc8bd8af8a519c256c07bebbe6ce105ecec194289aa152"
     },
     {
       "path": "sql/mysql/hk-basic/02_需求管理/DDL.sql",
@@ -102,7 +102,7 @@
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DML.sql",
-      "sha256": "753ad90e2f4f90e62766c50d4c93dc15ac203b0a1a06dca8a860177e7c1a758a"
+      "sha256": "f58b28eb30ed956ba73df853623313333addd1e525da6812a492648c2b34d79e"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
@@ -2608,6 +2608,32 @@
         "id"
       ],
       "ddl_sha256": "69db4bbef60fc500922395def41ec807843aaf2e7154ab17062a6faa544da9e0",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "supplier",
+      "category": "01_基础主数据",
+      "comment": "供应商主数据",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "844f639869ae07b4d0819b953e646ebdc2a2fbe613be2821b2b028026ae3e779",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "plan_period",
+      "category": "01_基础主数据",
+      "comment": "全局计划周期",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "9c4e95006c91a3550682e337d0bfe9f4644043f48d45c52790efe0851b81e1dd",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     }

@@ -17881,7 +17881,7 @@ SELECT 2071,
        '计划周期管理',
        1,
        'ibp/planning-cycle',
-       'mps/ibp/planning-cycle/index',
+       'basic-data/ibp/planning-cycle/index',
        '',
        'ibp-planning-cycle',
        1,
@@ -27183,3 +27183,66 @@ INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_
 UPDATE sys_column c JOIN sys_page p ON p.id=c.page_id SET c.column_name='更新时间',c.data_type='DATETIME',c.data_source=NULL,c.order_num=16,c.update_by='system',c.update_time=NOW() WHERE p.component IN ('basic-data/holiday-rules/index','hk-basic-data/holiday-rules/index') AND c.column_code='updateTime';
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT p.id,'假日规则',0,'remark','备注','STRING',NULL,17,'0','system',NOW() FROM sys_page p WHERE p.component IN ('basic-data/holiday-rules/index','hk-basic-data/holiday-rules/index') AND NOT EXISTS(SELECT 1 FROM sys_column c WHERE c.page_id=p.id AND c.column_code='remark');
 UPDATE sys_column c JOIN sys_page p ON p.id=c.page_id SET c.column_name='备注',c.data_type='STRING',c.data_source=NULL,c.order_num=17,c.update_by='system',c.update_time=NOW() WHERE p.component IN ('basic-data/holiday-rules/index','hk-basic-data/holiday-rules/index') AND c.column_code='remark';
+
+-- 2026-11-13：供应商页面、菜单绑定、按钮与列资源；不默认授予角色。
+START TRANSACTION;
+SET @supplier_parent_id=(SELECT id FROM sys_menu WHERE path='ibp-basic-data' LIMIT 1);
+INSERT INTO sys_menu(menu_name,parent_id,parent_menu_name,order_num,path,visible,status,icon,create_by,create_time) SELECT '工艺与供应',@supplier_parent_id,'基础数据管理',11,'ibp-process-supply','0','0','layers','system',NOW() WHERE @supplier_parent_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_menu WHERE path='ibp-process-supply');
+SET @supplier_menu_id=(SELECT id FROM sys_menu WHERE path='ibp-process-supply' LIMIT 1);
+INSERT INTO sys_system_menu(system_id,menu_id) SELECT sm.system_id,@supplier_menu_id FROM sys_system_menu sm WHERE sm.menu_id=@supplier_parent_id AND @supplier_menu_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_system_menu x WHERE x.system_id=sm.system_id AND x.menu_id=@supplier_menu_id);
+INSERT INTO sys_page(parent_id,page_name,order_num,path,component,route_name,visible,status,icon,create_by,create_time) SELECT 0,'供应商',35,'suppliers','basic-data/suppliers/index','Suppliers','0','0','truck','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_page WHERE component='basic-data/suppliers/index');
+SET @supplier_page_id=(SELECT id FROM sys_page WHERE component='basic-data/suppliers/index' LIMIT 1);
+INSERT INTO sys_menu_page(menu_id,page_id) SELECT @supplier_menu_id,@supplier_page_id WHERE @supplier_menu_id IS NOT NULL AND @supplier_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE menu_id=@supplier_menu_id AND page_id=@supplier_page_id);
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商','查询',1,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@supplier_page_id AND btn_name='查询');
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商','新增',2,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@supplier_page_id AND btn_name='新增');
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商','编辑',3,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@supplier_page_id AND btn_name='编辑');
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商','删除',4,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@supplier_page_id AND btn_name='删除');
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商','导入',5,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@supplier_page_id AND btn_name='导入');
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商','导出',6,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@supplier_page_id AND btn_name='导出');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'supplierCode','供应商编码','STRING',NULL,1,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='supplierCode');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'supplierName','供应商名称','STRING',NULL,2,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='supplierName');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'supplierType','供应商类别','ENUM','SupplierType',3,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='supplierType');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'supplierGrade','供应商等级','STRING',NULL,4,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='supplierGrade');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'orgCode','所属组织编码','API','/basic-data/organization/codeLabelValueOptions',5,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='orgCode');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'orgName','所属组织名称','STRING',NULL,6,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='orgName');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'status','数据状态','ENUM','CommonStatus',7,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='status');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'createBy','创建人','STRING',NULL,8,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='createBy');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'createTime','创建时间','DATETIME',NULL,9,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='createTime');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'updateBy','更新人','STRING',NULL,10,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='updateBy');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'updateTime','更新时间','DATETIME',NULL,11,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='updateTime');
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @supplier_page_id,'供应商',0,'remark','备注','STRING',NULL,12,'0','system',NOW() WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@supplier_page_id AND column_code='remark');
+COMMIT;
+
+-- 2026-11-16：计划周期工作台，复用既有页面身份及菜单关系，不默认授予角色。
+START TRANSACTION;
+INSERT INTO sys_page(parent_id,page_name,order_num,path,component,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time)
+SELECT 0,'计划周期管理',1,'ibp/planning-cycle','basic-data/ibp/planning-cycle/index','ibp-planning-cycle',1,0,'0','0','calendar-range','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_page WHERE component='basic-data/ibp/planning-cycle/index' OR path='ibp/planning-cycle');
+SET @plan_period_page_id=(SELECT id FROM sys_page WHERE component='basic-data/ibp/planning-cycle/index' OR path='ibp/planning-cycle' ORDER BY id LIMIT 1);
+UPDATE sys_page SET page_name='计划周期管理',component='basic-data/ibp/planning-cycle/index',path='ibp/planning-cycle',route_name='ibp-planning-cycle',status='0',update_by='system',update_time=NOW()
+WHERE id=@plan_period_page_id;
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time)
+SELECT @plan_period_page_id,'计划周期管理','保存调整',1,'0','system',NOW()
+WHERE @plan_period_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@plan_period_page_id AND btn_name='保存调整');
+UPDATE sys_btn SET status=IF(btn_name='保存调整','0','1'),update_by='system',update_time=NOW() WHERE page_id=@plan_period_page_id;
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
+SELECT @plan_period_page_id,'计划周期管理',0,c.code,c.label,c.kind,c.source,c.seq,'0','system',NOW()
+FROM (
+ SELECT 'startDate' code,'周期开始日期' label,'DATE' kind,NULL source,1 seq
+ UNION ALL SELECT 'frozenDuration','冻结期时长','NUMBER',NULL,2
+ UNION ALL SELECT 'frozenUnit','冻结期单位','ENUM','PlanPeriodUnit',3
+ UNION ALL SELECT 'outlookDuration','展望期时长','NUMBER',NULL,4
+ UNION ALL SELECT 'outlookUnit','展望期单位','ENUM','PlanPeriodUnit',5
+ UNION ALL SELECT 'frozenStartDate','冻结区开始日期','DATE',NULL,6
+ UNION ALL SELECT 'frozenEndDate','冻结区结束日期','DATE',NULL,7
+ UNION ALL SELECT 'outlookStartDate','展望区开始日期','DATE',NULL,8
+ UNION ALL SELECT 'endDate','周期结束日期','DATE',NULL,9
+ UNION ALL SELECT 'frozenDays','冻结区自然日数','NUMBER',NULL,10
+ UNION ALL SELECT 'outlookDays','展望区自然日数','NUMBER',NULL,11
+ UNION ALL SELECT 'totalDays','周期总自然日数','NUMBER',NULL,12
+ UNION ALL SELECT 'updateBy','最近修改人','STRING',NULL,13
+) c
+WHERE @plan_period_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@plan_period_page_id AND column_code=c.code);
+UPDATE sys_column SET status='1',update_by='system',update_time=NOW()
+WHERE page_id=@plan_period_page_id AND column_code NOT IN ('startDate','frozenDuration','frozenUnit','outlookDuration','outlookUnit','frozenStartDate','frozenEndDate','outlookStartDate','endDate','frozenDays','outlookDays','totalDays','updateBy');
+COMMIT;

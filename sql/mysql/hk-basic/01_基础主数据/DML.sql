@@ -385,3 +385,5 @@ ON CONVERT (a.`substitute_item_code` USING utf8mb4) COLLATE utf8mb4_unicode_ci= 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `production_org` a JOIN `production_org` b
 ON CONVERT (a.`parent_org_code` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`org_code` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`parent_org_id`=b.`id`, a.`parent_org_name`=b.`org_name`;
+
+-- 2026-11-16：plan_period 不预置业务日期；在计划周期页面首次保存时建立唯一记录。

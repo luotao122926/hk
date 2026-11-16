@@ -17,6 +17,8 @@ import {isRetiredPage, normalizePageIdentifier} from './pageNavigationResources'
 import '../workflow/src/assets/workflow-ui.css'
 
 const OrderExecutionsPage = defineAsyncComponent(() => import('../mps/src/pages/OrderExecutionsPage.vue'))
+const PlanPeriodPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanPeriodPage.vue'))
+const SuppliersPage = defineAsyncComponent(() => import('../basic-data/src/pages/SuppliersPage.vue'))
 const CustomersPage = defineAsyncComponent(() => import('../basic-data/src/pages/CustomersPage.vue'))
 const SalesOrdersPage = defineAsyncComponent(() => import('../basic-data/src/pages/SalesOrdersPage.vue'))
 const DemandsPage = defineAsyncComponent(() => import('../basic-data/src/pages/DemandsPage.vue'))
@@ -106,11 +108,15 @@ const pageComponents: Record<string, Component> = {
     'basic-data/resources/index': ResourcesPage,
     'order-executions': OrderExecutionsPage,
     'mps/order-executions/index': OrderExecutionsPage,
+    'ibp/planning-cycle': PlanPeriodPage,
+    'basic-data/ibp/planning-cycle/index': PlanPeriodPage,
     'sales-orders': SalesOrdersPage,
     'basic-data/sales-orders/index': SalesOrdersPage,
     'basic-data/ibp/order-information/index': SalesOrdersPage,
     'demands': DemandsPage,
     'basic-data/demands/index': DemandsPage,
+    suppliers: SuppliersPage,
+    'basic-data/suppliers/index': SuppliersPage,
     customers: CustomersPage,
     'customer-information': CustomersPage,
     'basic-data/customers/index': CustomersPage,

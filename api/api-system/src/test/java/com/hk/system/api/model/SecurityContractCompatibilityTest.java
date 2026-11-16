@@ -15,6 +15,8 @@ import com.hk.common.security.permission.model.PermissionResource;
 import com.hk.common.security.web.config.WebMvcConfig;
 import com.hk.common.security.web.handler.GlobalExceptionHandler;
 import com.hk.system.api.user.domain.vo.UserVO;
+import com.hk.system.api.organization.domain.vo.DeptVO;
+import com.hk.system.api.permission.domain.vo.RoleVO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -29,6 +31,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,6 +79,54 @@ class SecurityContractCompatibilityTest {
         assertSame(login, SecurityUtils.getLoginUser());
         assertSame(login, SecurityUtils.getLoginUser(LoginUser.class));
         assertInstanceOf(LoginIdentity.class, login);
+    }
+
+    /**
+     * 登录签发后通过真实缓存序列化器读取完整用户，覆盖日期、角色和部门字段。
+     */
+    @Test
+    void readsIssuedTokenThroughSerializedLoginCache() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(RedisConfig.class, SecurityCacheConfiguration.class))
+                .withBean(RedisConnectionFactory.class, () -> mock(RedisConnectionFactory.class))
+                .withBean(CacheManager.class, ConcurrentMapCacheManager::new)
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    var serializer = context.getBean(StringRedisTemplate.class).getValueSerializer();
+                    Map<String, byte[]> cache = new LinkedHashMap<>();
+                    RedisService redis = mock(RedisService.class);
+                    doAnswer(invocation -> {
+                        cache.put(invocation.getArgument(0), serialize(serializer, invocation.getArgument(1)));
+                        return null;
+                    }).when(redis).setCacheObject(anyString(), any(), anyLong(), eq(TimeUnit.MINUTES));
+                    when(redis.getCacheObject(anyString())).thenAnswer(invocation ->
+                            serializer.deserialize(cache.get(invocation.getArgument(0))));
+                    TokenService service = new TokenService();
+                    ReflectionTestUtils.setField(service, "redisService", redis);
+                    LoginUser original = login();
+                    original.setRoles(new LinkedHashSet<>(List.of("admin")));
+                    UserVO user = original.getSysUser();
+                    user.setCreateTime(new Date(1_700_000_000_000L));
+                    user.setUpdateTime(new Date(1_700_000_001_000L));
+                    user.setLoginDate(new Date(1_700_000_002_000L));
+                    user.setPwdUpdateDate(new Date(1_700_000_003_000L));
+                    user.setDept(new DeptVO());
+                    user.getDept().setId(7L);
+                    user.setRoles(new ArrayList<>(List.of(new RoleVO())));
+                    user.setRoleIds(new Long[]{3L});
+                    String token = (String) service.createToken(original).get("access_token");
+                    LoginUser cached = assertInstanceOf(LoginUser.class,
+                            serializer.deserialize(cache.values().iterator().next()));
+                    assertEquals(user.getCreateTime(), cached.getSysUser().getCreateTime());
+                    LoginUser restored = assertInstanceOf(LoginUser.class, service.getLoginUser(token));
+                    assertEquals(42L, restored.getUserid());
+                    assertEquals(7L, restored.getSysUser().getDept().getId());
+                    assertEquals(original.getRoles(), restored.getRoles());
+                    assertEquals(List.of(2L, 9L), restored.getTenantIds());
+                    assertNull(service.getLoginUser("invalid-token"));
+                    cache.clear();
+                    assertNull(service.getLoginUser(token));
+                });
     }
 
     /**

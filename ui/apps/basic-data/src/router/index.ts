@@ -3,6 +3,7 @@ import {createRouter, createWebHistory} from 'vue-router'
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        {path: '/ibp/planning-cycle', alias: '/plan-period', name: 'ibp-planning-cycle', component: () => import('../pages/PlanPeriodPage.vue')},
         {path: '/pool-consumables', component: () => import('../pages/PoolConsumablesPage.vue')},
         {path: '/sales-orders', alias: '/ibp/order-information', component: () => import('../pages/SalesOrdersPage.vue')},
         {path: '/demands', component: () => import('../pages/DemandsPage.vue')},
@@ -28,6 +29,7 @@ export const router = createRouter({
         {path: '/inventory-balances', component: () => import('../pages/InventoryBalancesPage.vue')},
         {path: '/in-transit-inventories', component: () => import('../pages/InTransitInventoriesPage.vue')},
         {path: '/wip-inventories', component: () => import('../pages/WipInventoriesPage.vue')},
+        {path: '/suppliers', component: () => import('../pages/SuppliersPage.vue')},
         {path: '/customers', component: () => import('../pages/CustomersPage.vue')},
         {path: '/product-families', component: () => import('../pages/ProductFamiliesPage.vue')},
         {path: '/items', component: () => import('../pages/ItemsPage.vue')},

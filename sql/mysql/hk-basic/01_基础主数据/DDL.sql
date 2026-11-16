@@ -2522,3 +2522,53 @@ CREATE TABLE IF NOT EXISTS `resource_calendar_instance` (
   CONSTRAINT `chk_rci_hours` CHECK (`effective_available_hours` >= 0),
   CONSTRAINT `chk_rci_status` CHECK (`status` IN ('0','1'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='资源日历实例';
+
+-- 2026-11-13：供应商主数据，主键沿用默认 id，不包含 enable_flag。
+CREATE TABLE IF NOT EXISTS `supplier` (
+  `id` bigint NOT NULL COMMENT '供应商标识',
+  `supplier_code` varchar(20) NOT NULL COMMENT '供应商唯一编码',
+  `supplier_name` varchar(50) NOT NULL COMMENT '供应商名称',
+  `supplier_type` varchar(20) DEFAULT NULL COMMENT '供应商类别：原材料、外协、贸易',
+  `supplier_grade` varchar(10) DEFAULT NULL COMMENT '供应商等级，仅作为管理属性',
+  `org_id` bigint DEFAULT NULL COMMENT '所属生产组织标识',
+  `org_code` varchar(20) DEFAULT NULL COMMENT '所属生产组织编码快照',
+  `org_name` varchar(100) DEFAULT NULL COMMENT '所属生产组织名称快照',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '通用数据状态：0启用，1停用',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`), UNIQUE KEY `uk_supplier_code` (`supplier_code`), KEY `idx_supplier_org` (`org_id`),
+  CONSTRAINT `chk_supplier_type` CHECK (`supplier_type` IS NULL OR `supplier_type` IN ('RAW_MATERIAL','OUTSOURCING','TRADING')),
+  CONSTRAINT `chk_supplier_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='供应商主数据';
+
+-- 2026-11-16：全局计划周期，由 basic-data 服务维护；结束日期按冻结期和展望期顺序计算，不落表。
+CREATE TABLE IF NOT EXISTS `plan_period` (
+  `id` bigint NOT NULL COMMENT '雪花算法生成的主键，不使用自增',
+  `singleton_key` tinyint NOT NULL DEFAULT 1 COMMENT '固定单例标识1',
+  `start_date` date NOT NULL COMMENT '周期开始日期，包含当天',
+  `frozen_duration` int NOT NULL COMMENT '冻结期时长，零表示不冻结',
+  `frozen_unit` varchar(8) NOT NULL COMMENT '冻结期单位：DAY、WEEK、MONTH、YEAR',
+  `outlook_duration` int NOT NULL COMMENT '展望期时长，必须大于零',
+  `outlook_unit` varchar(8) NOT NULL COMMENT '展望期单位：DAY、WEEK、MONTH、YEAR',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '公共状态，固定启用，不提供停用操作',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime(3) DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '修改人',
+  `update_time` datetime(3) NOT NULL COMMENT '修改时间，用于并发校验',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_plan_period_singleton` (`singleton_key`),
+  CONSTRAINT `chk_plan_period_singleton` CHECK (`singleton_key` = 1),
+  CONSTRAINT `chk_plan_period_duration` CHECK (`frozen_duration` >= 0 AND `outlook_duration` > 0),
+  CONSTRAINT `chk_plan_period_frozen_unit` CHECK (`frozen_unit` IN ('DAY','WEEK','MONTH','YEAR')),
+  CONSTRAINT `chk_plan_period_outlook_unit` CHECK (`outlook_unit` IN ('DAY','WEEK','MONTH','YEAR')),
+  CONSTRAINT `chk_plan_period_status` CHECK (`status` = '0')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='全局计划周期';
+
+-- 2026-11-16：仅适用于已按旧版固定主键1建表的环境，保留原记录主键；按需单独执行，不属于空库初始化。
+-- ALTER TABLE `plan_period` DROP CHECK `chk_plan_period_singleton`,
+--   ADD CONSTRAINT `chk_plan_period_singleton` CHECK (`singleton_key` = 1),
+--   MODIFY COLUMN `id` bigint NOT NULL COMMENT '雪花算法生成的主键，不使用自增';
