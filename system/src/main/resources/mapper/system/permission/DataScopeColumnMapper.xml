@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.permission.mapper.DataScopeColumnMapper">
+    <resultMap id="DataScopeColumnResult" type="com.hk.system.permission.domain.DataScopeColumn" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="dataScopeId" column="data_scope_id"/>
+        <result property="scopeName" column="scope_name"/>
+        <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
+        <result property="columnId" column="column_id"/>
+        <result property="columnLabel" column="column_label"/>
+        <result property="fieldCode" column="field_code"/>
+        <result property="dataType" column="data_type"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="operator" column="operator"/>
+        <result property="valueType" column="value_type"/>
+        <result property="valueContent" column="value_content"/>
+        <result property="valueLabels" column="value_labels"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+
+    <resultMap id="DataScopeColumnVoResult" type="com.hk.system.permission.domain.vo.DataScopeColumnVO" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
+        <result property="columnId" column="column_id"/>
+        <result property="columnLabel" column="column_label"/>
+        <result property="fieldCode" column="field_code"/>
+        <result property="dataType" column="data_type"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="operator" column="operator"/>
+        <result property="valueType" column="value_type"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="scopeName" column="scope_name"/>
+    </resultMap>
+
+    <sql id="dataScopeColumnColumns">
+        id,
+        data_scope_id,
+        page_id,
+        page_name,
+        column_id,
+        column_label,
+        field_code,
+        data_type,
+        data_source,
+        operator,
+        value_type,
+        value_content,
+        value_labels,
+        order_num,
+        status,
+        remark,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        scope_name
+    </sql>
+
+    <sql id="dataScopeColumnVoColumns">
+        <include refid="dataScopeColumnColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        id,
+        data_scope_id,
+        page_id,
+        page_name,
+        column_id,
+        column_label,
+        field_code,
+        data_type,
+        data_source,
+        operator,
+        value_type,
+        value_content,
+        value_labels,
+        order_num,
+        status,
+        remark,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        scope_name
+    </sql>
+
+    <sql id="batchInsertValues">
+        #{item.id},
+        #{item.dataScopeId},
+            #{item.pageId},
+            #{item.pageName},
+            #{item.columnId},
+            #{item.columnLabel},
+            #{item.fieldCode},
+            #{item.dataType},
+            #{item.dataSource},
+            #{item.operator},
+            #{item.valueType},
+            #{item.valueContent},
+            #{item.valueLabels},
+            #{item.orderNum},
+            #{item.status},
+            #{item.remark},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.scopeName}
+    </sql>
+
+    <sql id="batchUpdateColumns">
+        data_scope_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dataScopeId}
+        </foreach>
+        else data_scope_id end,
+        page_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.pageId}
+        </foreach>
+        else page_id end,
+        page_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.pageName}
+        </foreach>
+        else page_name end,
+        column_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.columnId}
+        </foreach>
+        else column_id end,
+        column_label = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.columnLabel}
+        </foreach>
+        else column_label end,
+        field_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.fieldCode}
+        </foreach>
+        else field_code end,
+        data_type = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dataType}
+        </foreach>
+        else data_type end,
+        data_source = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dataSource}
+        </foreach>
+        else data_source end,
+        operator = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.operator}
+        </foreach>
+        else operator end,
+        value_type = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.valueType}
+        </foreach>
+        else value_type end,
+        value_content = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.valueContent}
+        </foreach>
+        else value_content end,
+        value_labels = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.valueLabels}
+        </foreach>
+        else value_labels end,
+        order_num = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderNum}
+        </foreach>
+        else order_num end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <insert id="executeBatchInsert">
+        insert into sys_data_scope_column
+        (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_data_scope_column
+        set scope_name=case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.scopeName}
+    </foreach> else scope_name end,
+        <include refid="batchUpdateColumns"/>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+</mapper>
+

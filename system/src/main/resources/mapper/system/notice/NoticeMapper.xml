@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.notice.mapper.NoticeMapper">
+    <resultMap type="com.hk.system.notice.domain.Notice" id="SysNoticeResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="noticeTitle" column="notice_title"/>
+        <result property="noticeType" column="notice_type"/>
+        <result property="noticeContent" column="notice_content"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="receiverIdsJson" column="receiver_ids_json"/>
+        <result property="targetUrl" column="target_url"/>
+    </resultMap>
+
+    <sql id="noticeColumns">
+        id,
+        notice_title,
+        notice_type,
+        cast(notice_content as char) as notice_content,
+        status,
+        source_type,
+        source_id,
+        receiver_ids_json,
+        target_url,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+
+    <select id="selectNoticeList" parameterType="com.hk.system.notice.domain.dto.NoticeDTO" resultMap="SysNoticeResult">
+        select
+        <include refid="noticeColumns"/>
+        from sys_notice
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="noticeTitle != null and noticeTitle != ''">
+                and notice_title like concat('%', #{noticeTitle}, '%')
+            </if>
+            <if test="noticeType != null and noticeType != ''">
+                and notice_type = #{noticeType}
+            </if>
+            <if test="noticeContent != null and noticeContent != ''">
+                and cast(notice_content as char) like concat('%', #{noticeContent}, '%')
+            </if>
+
+        </where>
+    </select>
+
+    <sql id="batchInsertColumns">
+        id,
+        notice_title,
+        notice_type,
+        notice_content,
+        status,
+        source_type,
+        source_id,
+        receiver_ids_json,
+        target_url,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.id},
+        #{item.noticeTitle},
+            #{item.noticeType},
+            #{item.noticeContent},
+            #{item.status},
+            #{item.sourceType},
+            #{item.sourceId},
+            #{item.receiverIdsJson},
+            #{item.targetUrl},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark}
+    </sql>
+    <sql id="batchUpdateSet">
+        notice_title = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.noticeTitle}
+    </foreach> else notice_title end,
+        notice_type = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.noticeType}
+    </foreach> else notice_type end,
+        notice_content = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.noticeContent}
+    </foreach> else notice_content end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_notice (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_notice set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

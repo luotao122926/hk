@@ -1,0 +1,56 @@
+package com.hk.basicdata.resource.domain.vo;
+
+import com.hk.common.core.web.domain.BaseVO;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * 资源视图对象。
+ *
+ * @author hk
+ * @date 2026-10-28 10:30:00
+ */
+@Getter
+@Setter
+public class ResourceVO extends BaseVO {
+
+    /**
+     * 资源标识。
+     */
+    private Long id;
+
+    /**
+     * 资源编码。
+     */
+    private String resourceCode;
+
+    /**
+     * 资源名称。
+     */
+    private String resourceName;
+
+    /**
+     * 资源类型，人、设备、工装或产线。
+     */
+    private String resourceType;
+
+    /**
+     * 资源池标识。
+     */
+    private Long poolId;
+
+    /**
+     * 资源池编码。
+     */
+    private String poolCode;
+
+    /**
+     * 资源池名称。
+     */
+    private String poolName;
+
+    /**
+     * 数据状态，0启用、1停用。
+     */
+    private String status;
+}

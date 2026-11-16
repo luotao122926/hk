@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.permission.mapper.RoleMapper">
+    <resultMap type="com.hk.system.permission.domain.Role" id="SysRoleResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="roleName" column="role_name"/>
+        <result property="roleKey" column="role_key"/>
+        <result property="roleSort" column="role_sort"/>
+        <result property="dataScope" column="data_scope"/>
+        <result property="menuCheckStrictly" column="menu_check_strictly"/>
+        <result property="deptCheckStrictly" column="dept_check_strictly"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <resultMap id="RoleVOResult" type="com.hk.system.api.permission.domain.vo.RoleVO" extends="SysRoleResult"/>
+
+    <resultMap id="PermissionSystemResult" type="com.hk.common.security.permission.model.PermissionResource$SystemResource">
+        <id property="systemId" column="system_id"/>
+        <result property="code" column="system_code"/>
+        <result property="name" column="system_name"/>
+        <result property="systemType" column="system_type"/>
+        <result property="icon" column="icon"/>
+        <result property="path" column="path"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+    <resultMap id="PermissionContextResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" autoMapping="false">
+        <result property="systemId" column="system_id"/>
+        <result property="menuId" column="menu_id"/>
+    </resultMap>
+    <resultMap id="PermissionMenuResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="menu.menuId" column="menu_id"/>
+        <result property="menu.name" column="menu_name"/>
+        <result property="menu.parentId" column="parent_id"/>
+        <result property="menu.orderNum" column="order_num"/>
+        <result property="menu.path" column="path"/>
+        <result property="menu.icon" column="icon"/>
+    </resultMap>
+    <resultMap id="PermissionPageResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="pageId" column="page_id"/>
+        <result property="page.pageId" column="page_id"/>
+        <result property="page.name" column="page_name"/>
+        <result property="page.parentId" column="parent_id"/>
+        <result property="page.orderNum" column="order_num"/>
+        <result property="page.path" column="path"/>
+        <result property="page.component" column="component"/>
+        <result property="page.routeName" column="route_name"/>
+        <result property="page.icon" column="icon"/>
+        <result property="page.columnPermissionConfigured" column="column_permission_configured"/>
+    </resultMap>
+    <resultMap id="PermissionButtonResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="pageId" column="page_id"/>
+        <result property="btn.btnId" column="btn_id"/>
+        <result property="btn.name" column="btn_name"/>
+        <result property="btn.orderNum" column="order_num"/>
+    </resultMap>
+    <resultMap id="PermissionColumnResult" type="com.hk.system.permission.domain.vo.PermissionResourceContextVO" extends="PermissionContextResult">
+        <result property="pageId" column="page_id"/>
+        <result property="column.columnId" column="column_id"/>
+        <result property="column.parentId" column="parent_id"/>
+        <result property="column.code" column="column_code"/>
+        <result property="column.name" column="column_name"/>
+        <result property="column.dataType" column="data_type"/>
+        <result property="column.dataSource" column="data_source"/>
+        <result property="column.dataSourceParams" column="data_source_params"/>
+        <result property="column.orderNum" column="order_num"/>
+    </resultMap>
+
+    <!-- 空角色条件必须拒绝授权，避免生成空 IN 或退化为不受限查询。 -->
+    <sql id="permissionRoleCondition">
+        <choose>
+            <when test="query.roleIds != null and !query.roleIds.isEmpty()">
+                rg.role_id in
+                <foreach collection="query.roleIds" item="roleId" open="(" separator="," close=")">
+                    #{roleId}
+                </foreach>
+            </when>
+            <otherwise>1 = 0</otherwise>
+        </choose>
+    </sql>
+    <sql id="permissionSystemConditions">
+        s.status = '0' and s.system_type = #{query.systemType}
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_system rg
+                where rg.system_id = s.id and <include refid="permissionRoleCondition"/>)
+        </if>
+    </sql>
+    <!-- 上一阶段已校验的上下文由服务端分批传入，下级查询仅校验本级挂载与授权。 -->
+    <sql id="permissionContexts">
+        <choose>
+            <when test="query.contexts != null and !query.contexts.isEmpty()">
+                <foreach collection="query.contexts" item="context" separator=" union all ">
+                    select cast(#{context.systemId} as decimal(19,0)) as system_id,
+                           cast(#{context.menuId} as decimal(19,0)) as menu_id,
+                           cast(#{context.pageId,jdbcType=BIGINT} as decimal(19,0)) as page_id
+                </foreach>
+            </when>
+            <otherwise>select null as system_id, null as menu_id, null as page_id where 1 = 0</otherwise>
+        </choose>
+    </sql>
+
+    <select id="selectPermissionSystems" resultMap="PermissionSystemResult">
+        select s.id as system_id, s.system_code, s.system_name, s.system_type, s.icon, s.path, s.order_num
+        from sys_system s
+        where <include refid="permissionSystemConditions"/>
+        order by s.order_num is null, s.order_num, s.id
+    </select>
+    <select id="selectPermissionMenus" resultMap="PermissionMenuResult">
+        select sm.system_id, m.id as menu_id, m.menu_name, m.parent_id, m.order_num, m.path, m.icon
+        from sys_system_menu sm
+        join sys_menu m on m.id = sm.menu_id
+        where m.status = '0'
+        <choose>
+            <when test="query.systemIds != null and !query.systemIds.isEmpty()">
+                and sm.system_id in
+                <foreach collection="query.systemIds" item="systemId" open="(" separator="," close=")">
+                    #{systemId}
+                </foreach>
+            </when>
+            <otherwise>and 1 = 0</otherwise>
+        </choose>
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_menu rg
+                where rg.system_id = sm.system_id and rg.menu_id = m.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by sm.system_id, m.order_num is null, m.order_num, m.id
+    </select>
+    <select id="selectPermissionPages" resultMap="PermissionPageResult">
+        select ctx.system_id, ctx.menu_id, p.id as page_id, p.page_name, p.parent_id,
+               p.order_num, p.path, p.component, p.route_name, p.icon,
+               exists (select 1 from sys_column configured
+                       where configured.page_id = p.id and configured.status = '0') as column_permission_configured
+        from (<include refid="permissionContexts"/>) ctx
+        join sys_menu_page mp on mp.menu_id = ctx.menu_id
+        join sys_page p on p.id = mp.page_id
+        where p.status = '0'
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_page rg
+                where rg.system_id = ctx.system_id and rg.menu_id = ctx.menu_id and rg.page_id = p.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by ctx.system_id, ctx.menu_id, p.order_num is null, p.order_num, p.id
+    </select>
+    <select id="selectPermissionButtons" resultMap="PermissionButtonResult">
+        select ctx.system_id, ctx.menu_id, ctx.page_id, b.id as btn_id, b.btn_name, b.order_num
+        from (<include refid="permissionContexts"/>) ctx
+        join sys_btn b on b.page_id = ctx.page_id
+        where b.status = '0'
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_btn rg
+                where rg.system_id = ctx.system_id and rg.menu_id = ctx.menu_id
+                and rg.page_id = ctx.page_id and rg.btn_id = b.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by ctx.system_id, ctx.menu_id, ctx.page_id, b.order_num is null, b.order_num, b.id
+    </select>
+    <select id="selectPermissionColumns" resultMap="PermissionColumnResult">
+        select ctx.system_id, ctx.menu_id, ctx.page_id, c.id as column_id, c.parent_id,
+               c.column_code, c.column_name, c.data_type, c.data_source, c.data_source_params, c.order_num
+        from (<include refid="permissionContexts"/>) ctx
+        join sys_column c on c.page_id = ctx.page_id
+        where c.status = '0'
+        <if test="!query.allAccess">
+            and exists (select 1 from sys_role_column rg
+                where rg.system_id = ctx.system_id and rg.menu_id = ctx.menu_id
+                and rg.page_id = ctx.page_id and rg.column_id = c.id
+                and <include refid="permissionRoleCondition"/>)
+        </if>
+        order by ctx.system_id, ctx.menu_id, ctx.page_id, c.order_num is null, c.order_num, c.id
+    </select>
+
+    <sql id="roleColumns">
+        r.id,
+        r.role_name,
+        r.role_key,
+        r.role_sort,
+        r.data_scope,
+        r.menu_check_strictly,
+        r.dept_check_strictly,
+        r.status,
+        r.del_flag,
+        r.create_by,
+            r.create_time,
+            r.update_by,
+            r.update_time,
+            r.remark
+    </sql>
+    <sql id="batchInsertColumns">
+        id,
+        role_name,
+        role_key,
+        role_sort,
+        data_scope,
+        menu_check_strictly,
+        dept_check_strictly,
+        status,
+        del_flag,
+        create_by,
+        create_time,
+        remark
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.roleName},
+            #{item.roleKey},
+            #{item.roleSort},
+            #{item.dataScope},
+            #{item.menuCheckStrictly},
+            #{item.deptCheckStrictly},
+            #{item.status},
+            #{item.delFlag},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        role_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.roleName}
+        </foreach>
+        end,
+        role_key = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.roleKey}
+        </foreach>
+        end,
+        role_sort = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.roleSort}
+        </foreach>
+        end,
+        data_scope = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dataScope}
+        </foreach>
+        end,
+        menu_check_strictly = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.menuCheckStrictly}
+        </foreach>
+        end,
+        dept_check_strictly = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.deptCheckStrictly}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        del_flag = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.delFlag}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectRoleList" parameterType="com.hk.system.api.permission.domain.dto.RoleDTO" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.id
+        left join sys_user u on u.id = ur.user_id
+        left join sys_dept d on u.dept_id = d.id
+        where r.del_flag = '0'
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value="r."/>
+            </include>
+
+        <if test="roleName != null and roleName != ''">
+            AND r.role_name like concat('%', #{roleName}, '%')
+        </if>
+
+        <if test="roleKey != null and roleKey != ''">
+            AND r.role_key like concat('%', #{roleKey}, '%')
+        </if>
+        <if test="roleSort != null">
+            AND r.role_sort = #{roleSort}
+        </if>
+        <if test="dataScope != null and dataScope != ''">
+            AND r.data_scope = #{dataScope}
+        </if>
+    </select>
+
+    <select id="selectRoleListByIds" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.id
+        left join sys_user u on u.id = ur.user_id
+        left join sys_dept d on u.dept_id = d.id
+        where r.del_flag = '0'
+        and r.id in
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
+    <select id="selectRolePermissionByUserId" parameterType="java.lang.Long" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        join sys_user_role ur on ur.role_id = r.id
+        where r.del_flag = '0' and r.status = '0' and ur.user_id = #{userId}
+    </select>
+
+    <select id="selectRoleAll" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.id
+        left join sys_user u on u.id = ur.user_id
+        left join sys_dept d on u.dept_id = d.id
+    </select>
+
+    <select id="selectRoleListByUserId" parameterType="java.lang.Long" resultType="java.lang.Long">
+        select r.id
+        from sys_role r
+                 left join sys_user_role ur on ur.role_id = r.id
+                 left join sys_user u on u.id = ur.user_id
+        where u.id = #{userId}
+    </select>
+
+    <select id="selectRoleById" parameterType="java.lang.Long" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.id
+        left join sys_user u on u.id = ur.user_id
+        left join sys_dept d on u.dept_id = d.id
+        where r.id = #{roleId}
+    </select>
+
+    <select id="selectRolesByUserName" parameterType="java.lang.String" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.id
+        left join sys_user u on u.id = ur.user_id
+        left join sys_dept d on u.dept_id = d.id
+        WHERE r.del_flag = '0' and u.user_name = #{userName}
+    </select>
+
+    <select id="checkRoleNameUnique" parameterType="java.lang.String" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.id
+        left join sys_user u on u.id = ur.user_id
+        left join sys_dept d on u.dept_id = d.id
+        where r.role_name=#{roleName} and r.del_flag = '0' limit 1
+    </select>
+
+    <select id="checkRoleKeyUnique" parameterType="java.lang.String" resultMap="SysRoleResult">
+        select distinct
+        <include refid="roleColumns"/>
+        from sys_role r
+        left join sys_user_role ur on ur.role_id = r.id
+        left join sys_user u on u.id = ur.user_id
+        left join sys_dept d on u.dept_id = d.id
+        where r.role_key=#{roleKey} and r.del_flag = '0' limit 1
+    </select>
+
+    <delete id="deleteRoleById" parameterType="java.lang.Long">
+        update sys_role
+        set del_flag = '2'
+        where id = #{roleId}
+    </delete>
+
+    <delete id="deleteRoleByIds" parameterType="java.lang.Long">
+        update sys_role set del_flag = '2' where id in
+        <foreach collection="array" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </delete>
+
+    <insert id="executeBatchInsert">
+        insert into sys_role (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_role set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

@@ -8,13 +8,13 @@
 
 | 服务     | Maven 模块                        | Spring 服务名  | 部署端口 |
 |--------|---------------------------------|-------------|------|
-| 系统     | hk-system                       | system      | 8201 |
-| 认证     | hk-auth                         | auth        | 8200 |
-| 基础数据   | hk-basic-data                   | basic-data  | 8204 |
-| 需求     | hk-mps                       | mps      | 8208 |
-| 算法     | hk-algorithm                    | algorithm   | 8206 |
-| 第三方对接  | hk-integration                  | integration | 8209 |
-| 网关     | hk-gateway                      | gateway     | 9999 |
+| 系统     | system                       | system      | 8201 |
+| 认证     | auth                         | auth        | 8200 |
+| 基础数据   | basic-data                   | basic-data  | 8204 |
+| 需求     | mps                       | mps      | 8208 |
+| 算法     | algorithm                    | algorithm   | 8206 |
+| 第三方对接  | integration                  | integration | 8209 |
+| 网关     | gateway                      | gateway     | 9999 |
 
 mps、integration 的部署端口为 8208、8209。检查 Nacos 中显式 URL 和外部调用方端口配置是否需要同步；按服务名负载均衡的调用不需要改服务名。PORT 可以在宿主机的服务环境文件中覆盖；Docker 修改对应
 Compose environment.PORT。
@@ -44,7 +44,7 @@ Docker：Linux Docker Engine、Compose v2+；本方案使用 host 网络，不�
 cp deploy/.env.example deploy/.env
 # 编辑 .env，确认 Nacos 地址、namespace、group 和 profile。
 # 认证开启时设置 SPRING_CLOUD_NACOS_USERNAME / SPRING_CLOUD_NACOS_PASSWORD。
-cd hk-ui
+cd ui
 npm ci
 cd ..
 ```
@@ -111,7 +111,7 @@ Nacos 注册与业务接口。
 ./run.sh 即可启动或重启，执行 ./run.sh logs 查看日志。不需要 modules.sh 或其他模块脚本。批量入口 ./run.sh gateway 仍然调用
 gateway 自身的独立脚本。
 
-每次实际启动以及每次重启，都会在实际 JAR 同级的 backend/ 中备份当前待运行的 JAR，例如 backend/hk-gateway-2026-10-12 15:30:
+每次实际启动以及每次重启，都会在实际 JAR 同级的 backend/ 中备份当前待运行的 JAR，例如 backend/gateway-2026-10-12 15:30:
 01.jar。备份成功后才允许重启停止旧进程；备份失败则终止操作。同一秒重复运行时等待下一秒，避免覆盖同名日志和备份。start
 遇到已运行服务时保持运行，不重复备份。时间戳含空格和冒号，按 Linux 文件系统使用，操作路径时需加引号。备份的是本次待运行
 JAR，若需要保留被替换的旧版本，应在上传覆盖旧 JAR 前保留旧产物。

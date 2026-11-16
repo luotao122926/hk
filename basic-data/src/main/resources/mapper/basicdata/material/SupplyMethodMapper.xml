@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.material.mapper.SupplyMethodMapper">
+    <resultMap id="SupplyMethodResult" type="com.hk.basicdata.material.domain.SupplyMethod" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="itemId" column="item_id"/>
+        <result property="itemCode" column="item_code"/>
+        <result property="itemName" column="item_name"/>
+        <result property="bomVersion" column="bom_version"/>
+        <result property="routingId" column="routing_id"/>
+        <result property="planLocationId" column="plan_location_id"/>
+        <result property="planLocationCode" column="plan_location_code"/>
+        <result property="planLocationName" column="plan_location_name"/>
+        <result property="methodType" column="method_type"/>
+        <result property="sourceCode" column="source_code"/>
+        <result property="lotSizeMin" column="lot_size_min"/>
+        <result property="lotSizeInc" column="lot_size_inc"/>
+        <result property="lotSizeMax" column="lot_size_max"/>
+        <result property="fixedLeadTimeDays" column="fixed_lead_time_days"/>
+        <result property="yieldRate" column="yield_rate"/>
+        <result property="effectiveFrom" column="effective_from"/>
+        <result property="effectiveTo" column="effective_to"/>
+        <result property="methodPriority" column="method_priority"/>
+        <result property="defaultFlag" column="default_flag"/>
+    </resultMap>
+    <resultMap id="SupplyMethodVOResult" type="com.hk.basicdata.material.domain.vo.SupplyMethodVO" extends="SupplyMethodResult"/>
+    <sql id="supplyMethodColumns">
+        id,
+        item_id,
+        item_code,
+        item_name,
+        bom_version,
+        routing_id,
+        plan_location_id,
+        plan_location_code,
+        plan_location_name,
+        method_type,
+        source_code,
+        lot_size_min,
+        lot_size_inc,
+        lot_size_max,
+        fixed_lead_time_days,
+        yield_rate,
+        effective_from,
+        effective_to,
+        method_priority,
+        default_flag,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <select id="selectSupplyMethodList" resultMap="SupplyMethodVOResult">
+        select <include refid="supplyMethodColumns"/>
+        from supply_method
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="itemId != null">
+                and item_id = #{itemId}
+            </if>
+            <if test="itemCode != null and itemCode != ''">
+                and item_code = #{itemCode}
+            </if>
+            <if test="itemName != null and itemName != ''">
+                and item_name like concat('%', #{itemName}, '%')
+            </if>
+            <if test="bomVersion != null and bomVersion != ''">
+                and bom_version = #{bomVersion}
+            </if>
+            <if test="routingId != null and routingId != ''">
+                and routing_id = #{routingId}
+            </if>
+            <if test="planLocationId != null">
+                and plan_location_id = #{planLocationId}
+            </if>
+            <if test="planLocationCode != null and planLocationCode != ''">
+                and plan_location_code = #{planLocationCode}
+            </if>
+            <if test="planLocationName != null and planLocationName != ''">
+                and plan_location_name like concat('%', #{planLocationName}, '%')
+            </if>
+            <if test="methodType != null and methodType != ''">
+                and method_type = #{methodType}
+            </if>
+            <if test="sourceCode != null and sourceCode != ''">
+                and source_code = #{sourceCode}
+            </if>
+            <if test="lotSizeMin != null">
+                and lot_size_min = #{lotSizeMin}
+            </if>
+            <if test="lotSizeInc != null">
+                and lot_size_inc = #{lotSizeInc}
+            </if>
+            <if test="lotSizeMax != null">
+                and lot_size_max = #{lotSizeMax}
+            </if>
+            <if test="fixedLeadTimeDays != null">
+                and fixed_lead_time_days = #{fixedLeadTimeDays}
+            </if>
+            <if test="yieldRate != null">
+                and yield_rate = #{yieldRate}
+            </if>
+            <if test="effectiveFrom != null">
+                and effective_from = #{effectiveFrom}
+            </if>
+            <if test="effectiveTo != null">
+                and effective_to = #{effectiveTo}
+            </if>
+            <if test="methodPriority != null">
+                and method_priority = #{methodPriority}
+            </if>
+            <if test="defaultFlag != null and defaultFlag != ''">
+                and default_flag = #{defaultFlag}
+            </if>
+
+            <if test="effectiveFromStart != null">
+                and effective_from &gt;= #{effectiveFromStart}
+            </if>
+            <if test="effectiveFromEnd != null">
+                and effective_from &lt;= #{effectiveFromEnd}
+            </if>
+            <if test="effectiveToStart != null">
+                and effective_to &gt;= #{effectiveToStart}
+            </if>
+            <if test="effectiveToEnd != null">
+                and effective_to &lt;= #{effectiveToEnd}
+            </if>
+        </where>
+    </select>
+    <insert id="executeBatchInsert">
+        insert into supply_method (<include refid="supplyMethodColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.bomVersion}, #{item.routingId}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.methodType}, #{item.sourceCode}, #{item.lotSizeMin}, #{item.lotSizeInc}, #{item.lotSizeMax}, #{item.fixedLeadTimeDays}, #{item.yieldRate}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.methodPriority}, #{item.defaultFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update supply_method
+        <set>
+            item_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemId}
+            </foreach>
+            else item_id end,
+            item_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemCode}
+            </foreach>
+            else item_code end,
+            item_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.itemName}
+            </foreach>
+            else item_name end,
+            bom_version = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.bomVersion}
+            </foreach>
+            else bom_version end,
+            routing_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.routingId}
+            </foreach>
+            else routing_id end,
+            plan_location_id = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.planLocationId}
+            </foreach>
+            else plan_location_id end,
+            plan_location_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.planLocationCode}
+            </foreach>
+            else plan_location_code end,
+            plan_location_name = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.planLocationName}
+            </foreach>
+            else plan_location_name end,
+            method_type = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.methodType}
+            </foreach>
+            else method_type end,
+            source_code = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.sourceCode}
+            </foreach>
+            else source_code end,
+            lot_size_min = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.lotSizeMin}
+            </foreach>
+            else lot_size_min end,
+            lot_size_inc = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.lotSizeInc}
+            </foreach>
+            else lot_size_inc end,
+            lot_size_max = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.lotSizeMax}
+            </foreach>
+            else lot_size_max end,
+            fixed_lead_time_days = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.fixedLeadTimeDays}
+            </foreach>
+            else fixed_lead_time_days end,
+            yield_rate = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.yieldRate}
+            </foreach>
+            else yield_rate end,
+            effective_from = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.effectiveFrom}
+            </foreach>
+            else effective_from end,
+            effective_to = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.effectiveTo}
+            </foreach>
+            else effective_to end,
+            method_priority = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.methodPriority}
+            </foreach>
+            else method_priority end,
+            default_flag = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.defaultFlag}
+            </foreach>
+            else default_flag end,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="status"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="status"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_by"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateBy"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_time"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateTime"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="remark"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="remark"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+        </set>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
+</mapper>
+

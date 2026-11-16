@@ -1,6 +1,6 @@
 # Nginx 部署配置
 
-本文对应当前 `hk-ui` 分模块前端和 Spring Cloud Gateway 部署。配置文件为 [Nginx配置.conf](./Nginx配置.conf)，以 Linux
+本文对应当前 `ui` 分模块前端和 Spring Cloud Gateway 部署。配置文件为 [Nginx配置.conf](./Nginx配置.conf)，以 Linux
 宿主机部署为例。
 
 ## 1. 访问入口与路径
@@ -30,7 +30,7 @@
 在构建机项目根目录执行：
 
 ```bash
-cd /path/to/hk/hk-ui
+cd /path/to/hk/ui
 npm ci
 cd ..
 bash deploy/build-frontend.sh
@@ -47,7 +47,7 @@ WEB_ROOT=/opt/hk/ui bash deploy/frontend/run.sh
 ```
 
 该脚本把平台产物直接复制到 `ui/hk/`，其他模块放入 `ui/hk/<模块名>/`。Nginx 的 `root` 是 `/opt/hk/ui`，不是 `/opt/hk/ui/hk`
-，也不是源码目录 `/opt/hk/hk-ui`。
+，也不是源码目录 `/opt/hk/ui`。
 
 ```text
 /opt/hk/ui/

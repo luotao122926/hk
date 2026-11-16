@@ -1,0 +1,7 @@
+com.hk.common.core.utils.SpringUtils
+com.hk.common.core.config.JacksonAutoConfiguration
+com.hk.common.core.config.BaseSqlAutoConfiguration
+com.hk.common.core.config.CommonCoreComponentConfiguration
+com.hk.common.core.config.ImportAutoConfiguration
+com.hk.common.core.config.CommonThreadPoolAutoConfiguration
+com.hk.common.core.trace.TraceAutoConfiguration

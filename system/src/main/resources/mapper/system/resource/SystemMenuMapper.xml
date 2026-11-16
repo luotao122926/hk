@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.resource.mapper.SystemMenuMapper">
+    <resultMap type="com.hk.system.resource.domain.SystemMenu" id="SysSystemMenuResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="systemId" column="system_id"/>
+        <result property="menuId" column="menu_id"/>
+    </resultMap>
+
+    <select id="selectBySystemIds" resultMap="SysSystemMenuResult">
+        select sm.system_id, sm.menu_id
+        from sys_system_menu sm
+        left join sys_system s on s.id = sm.system_id
+        left join sys_menu m on m.id = sm.menu_id
+        where sm.system_id in
+        <foreach collection="systemIds" item="systemId" open="(" separator="," close=")">
+            #{systemId}
+        </foreach>
+        order by s.order_num is null, s.order_num, s.id, m.order_num is null, m.order_num, m.id
+    </select>
+
+    <select id="selectSystemMenuAll" resultMap="SysSystemMenuResult">
+        select sm.system_id, sm.menu_id
+        from sys_system_menu sm
+        left join sys_system s on s.id = sm.system_id
+        left join sys_menu m on m.id = sm.menu_id
+        order by s.order_num is null, s.order_num, s.id, m.order_num is null, m.order_num, m.id
+    </select>
+
+    <select id="selectMenuListBySystemId" resultType="java.lang.Long">
+        select sm.menu_id
+        from sys_system_menu sm
+        left join sys_menu m on m.id = sm.menu_id
+        where sm.system_id = #{systemId}
+        order by m.order_num is null, m.order_num, m.id
+    </select>
+
+    <select id="countSystemMenuByMenuId" resultType="java.lang.Integer">
+        select count(1)
+        from sys_system_menu
+        where menu_id = #{menuId}
+    </select>
+
+    <select id="selectExistingMenuIds" resultType="java.lang.Long">
+        select id
+        from sys_menu
+        where
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.keyCondition">
+            <property name="keyColumn" value="id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
+    </select>
+
+    <select id="selectMenuIdsBySystemAndMenuIds" resultType="java.lang.Long">
+        select sm.menu_id
+        from sys_system_menu sm
+        join sys_menu m on m.id=sm.menu_id and m.status='0'
+        where sm.system_id=#{systemId} and sm.menu_id in
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+        order by m.order_num is null, m.order_num, m.id
+    </select>
+
+    <delete id="deleteSystemMenuBySystemId">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteById">
+            <property name="tableName" value="sys_system_menu"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="keyProperty" value="systemId"/>
+        </include>
+    </delete>
+
+    <delete id="deleteSystemMenuBySystemIds">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_system_menu"/>
+            <property name="keyColumn" value="system_id"/>
+            <property name="collection" value="systemIds"/>
+        </include>
+    </delete>
+
+    <delete id="deleteByMenuIds">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_system_menu"/>
+            <property name="keyColumn" value="menu_id"/>
+            <property name="collection" value="menuIds"/>
+        </include>
+    </delete>
+
+    <delete id="deleteSystemMenuBySystemIdAndMenuId">
+        delete
+        from sys_system_menu
+        where system_id = #{systemId}
+          and menu_id = #{menuId}
+    </delete>
+
+    <insert id="batchSystemMenu">
+        insert into sys_system_menu(system_id, menu_id) values
+        <foreach collection="systemMenuList" item="item" separator=",">
+            (#{item.systemId}, #{item.menuId})
+        </foreach>
+    </insert>
+
+    <sql id="batchInsertColumns">
+        system_id,
+        menu_id
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.systemId},
+            #{item.menuId}
+    </sql>
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_system_menu (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <sql id="batchUpdateSet">
+        system_id
+        = system_id
+    </sql>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_system_menu set
+        <include refid="batchUpdateSet"/>
+        where
+        <foreach collection="list" item="item" separator=" or ">
+            (system_id = #{item.systemId} and menu_id = #{item.menuId})
+        </foreach>
+    </update>
+</mapper>

@@ -1,4 +1,4 @@
 interface:
   display_name: "HK System DB Object Codegen"
-  short_description: "按 hk-system 风格生成完整数据库对象链路"
-  default_prompt: "Use $hk-system-db-object-codegen to generate a hk-system database object from this table DDL."
+  short_description: "按 system 风格生成完整数据库对象链路"
+  default_prompt: "Use $hk-system-db-object-codegen to generate a system database object from this table DDL."

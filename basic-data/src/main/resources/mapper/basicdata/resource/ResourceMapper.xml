@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.resource.mapper.ResourceMapper">
+    <resultMap id="ResourceResult" type="com.hk.basicdata.resource.domain.Resource" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="resourceCode" column="resource_code"/>
+        <result property="resourceName" column="resource_name"/>
+        <result property="resourceType" column="resource_type"/>
+        <result property="poolId" column="pool_id"/>
+        <result property="poolCode" column="pool_code"/>
+        <result property="poolName" column="pool_name"/>
+    </resultMap>
+
+    <sql id="resourceColumns">
+        id,
+        resource_code,
+        resource_name,
+        resource_type,
+        pool_id,
+        pool_code,
+        pool_name,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+
+    <resultMap id="ResourceVOResult" type="com.hk.basicdata.resource.domain.vo.ResourceVO" extends="ResourceResult"/>
+
+    <sql id="batchInsertColumns">
+
+        <include refid="resourceColumns"/>
+    </sql>
+
+    <sql id="batchInsertValues">
+
+        #{item.id}
+        ,
+        #{item.resourceCode},
+        #{item.resourceName},
+        #{item.resourceType},
+        #{item.poolId},
+        #{item.poolCode},
+        #{item.poolName},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
+
+    <sql id="batchUpdateColumns">
+        resource_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.resourceCode}
+        </foreach>
+        else resource_code end,
+        resource_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.resourceName}
+        </foreach>
+        else resource_name end,
+        resource_type = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.resourceType}
+        </foreach>
+        else resource_type end,
+        pool_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.poolId}
+        </foreach>
+        else pool_id end,
+        pool_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.poolCode}
+        </foreach>
+        else pool_code end,
+        pool_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.poolName}
+        </foreach>
+        else pool_name end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectResourceList" resultMap="ResourceVOResult">
+        select
+        <include refid="resourceColumns"/>
+        from resource
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="resourceCode != null and resourceCode != ''">
+                and resource_code = #{resourceCode}
+            </if>
+            <if test="resourceName != null and resourceName != ''">
+                and resource_name like concat('%', #{resourceName}, '%')
+            </if>
+            <if test="resourceType != null and resourceType != ''">
+                and resource_type = #{resourceType}
+            </if>
+            <if test="poolId != null">
+                and pool_id = #{poolId}
+            </if>
+            <if test="poolCode != null and poolCode != ''">
+                and pool_code = #{poolCode}
+            </if>
+            <if test="poolName != null and poolName != ''">
+                and pool_name like concat('%', #{poolName}, '%')
+            </if>
+
+        </where>
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into resource (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update resource set
+        <include refid="batchUpdateColumns"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

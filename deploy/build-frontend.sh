@@ -5,7 +5,7 @@ ROOT="$(cd "$DEPLOY_DIR/.." && pwd)"
 source "$DEPLOY_DIR/modules.sh"
 selected=("$@")
 if (( ${#selected[@]} == 0 )); then selected=("${FRONTEND_MODULES[@]}"); fi
-cd "$ROOT/hk-ui"
+cd "$ROOT/ui"
 for name in "${selected[@]}"; do
   known=false
   for app in "${FRONTEND_MODULES[@]}"; do
@@ -13,7 +13,7 @@ for name in "${selected[@]}"; do
   done
   if [[ "$known" != true ]]; then echo "未知前端模块：$name" >&2; exit 1; fi
   if [[ -f "apps/$name/package.json" ]]; then
-    npm run build --workspace "@hk/$name" -- --mode "${UI_MODE:-prod}"
+    npm run build --workspace "$name" -- --mode "${UI_MODE:-prod}"
   elif [[ "$name" == mps && -f apps/mps/dist/index.html ]]; then
     echo "mps 无源码，使用现有预构建 dist；环境配置必须由产物提供方确认"
   else

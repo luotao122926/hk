@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.common.core.mybatis.mapper.BaseSql">
+    <!-- 仅通过业务 XML 的 include/property 传入静态别名和表名，禁止使用请求参数拼接。 -->
+    <resultMap id="baseResult" type="com.hk.common.core.web.domain.BaseEntity">
+        <id property="id" column="id"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="baseColumns">
+        ${alias}id,
+        ${alias}status,
+        ${alias}create_by,
+        ${alias}create_time,
+        ${alias}update_by,
+        ${alias}update_time,
+        ${alias}remark
+    </sql>
+
+    <sql id="baseQueryConditions">
+        <bind name="_baseQuery" value="_parameter instanceof com.hk.common.core.web.domain.BaseQueryDTO ? _parameter : (_parameter instanceof java.util.Map ? (_parameter.containsKey('query') ? _parameter.get('query') : (_parameter.containsKey('user') ? _parameter.get('user') : (_parameter.containsKey('param1') ? _parameter.get('param1') : null))) : null)"/>
+        <if test="_baseQuery instanceof com.hk.common.core.web.domain.BaseQueryDTO">
+            <if test="_baseQuery.id != null">
+                and ${alias}id = #{_baseQuery.id}
+            </if>
+            <if test="_baseQuery.ids != null and _baseQuery.ids.size() > 0">
+                and ${alias}id in
+                <foreach collection="_baseQuery.ids" item="baseQueryId" open="(" separator="," close=")">
+                    #{baseQueryId}
+                </foreach>
+            </if>
+            <if test="_baseQuery.status != null and _baseQuery.status != ''">
+                and ${alias}status = #{_baseQuery.status}
+            </if>
+            <if test="_baseQuery.createBy != null and _baseQuery.createBy != ''">
+                and ${alias}create_by like concat('%', #{_baseQuery.createBy}, '%')
+            </if>
+            <if test="_baseQuery.createTimeStart != null">
+                and ${alias}create_time &gt;= #{_baseQuery.createTimeStart}
+            </if>
+            <if test="_baseQuery.createTimeEnd != null">
+                and ${alias}create_time &lt;= #{_baseQuery.createTimeEnd}
+            </if>
+            <if test="_baseQuery.updateBy != null and _baseQuery.updateBy != ''">
+                and ${alias}update_by like concat('%', #{_baseQuery.updateBy}, '%')
+            </if>
+            <if test="_baseQuery.updateTimeStart != null">
+                and ${alias}update_time &gt;= #{_baseQuery.updateTimeStart}
+            </if>
+            <if test="_baseQuery.updateTimeEnd != null">
+                and ${alias}update_time &lt;= #{_baseQuery.updateTimeEnd}
+            </if>
+            <if test="_baseQuery.remark != null and _baseQuery.remark != ''">
+                and ${alias}remark like concat('%', #{_baseQuery.remark}, '%')
+            </if>
+        </if>
+    </sql>
+
+    <sql id="baseInsertValues">
+        #{item.id},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
+
+    <sql id="batchUpdateField">
+        ${column} = case ${idColumn}
+        <foreach collection="list" item="item">
+            when #{item.${idProperty}} then
+            <choose>
+                <when test="'${ignoreNull}' == 'true'">coalesce(#{item.${property}}, ${column})</when>
+                <otherwise>#{item.${property}}</otherwise>
+            </choose>
+        </foreach>
+        else ${column} end
+    </sql>
+
+    <sql id="baseUpdateSet">
+        status = #{status},
+        update_by = #{updateBy},
+        update_time = #{updateTime},
+        remark = #{remark}
+    </sql>
+
+    <!-- 空集合匹配零行，不能生成缺少条件的删除或更新。 -->
+    <sql id="keyCondition">
+        ${keyColumn} in (null
+        <foreach collection="${collection}" item="key" nullable="true">, #{key}</foreach>
+        )
+    </sql>
+
+    <sql id="deleteByIds">
+        delete from ${tableName} where
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.keyCondition"/>
+    </sql>
+
+    <sql id="deleteById">
+        delete from ${tableName} where ${keyColumn} = #{${keyProperty}}
+    </sql>
+</mapper>

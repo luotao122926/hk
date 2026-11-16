@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.tenant.mapper.TenantMapper">
+    <resultMap id="SysTenantResult" type="com.hk.system.tenant.domain.Tenant" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="tenantCode" column="tenant_code"/>
+        <result property="tenantName" column="tenant_name"/>
+        <result property="dataSourceKey" column="data_source_key"/>
+        <result property="dataSourceId" column="data_source_id"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+
+    <sql id="tenantColumns">
+        id,
+        tenant_code,
+        tenant_name,
+        data_source_key,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        data_source_id
+    </sql>
+
+    <select id="selectTenantList" resultMap="SysTenantResult">
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="tenantCode != null and tenantCode != ''">
+                and tenant_code like concat('%', #{tenantCode}, '%')
+            </if>
+            <if test="tenantName != null and tenantName != ''">
+                and tenant_name like concat('%', #{tenantName}, '%')
+            </if>
+            <if test="dataSourceKey != null and dataSourceKey != ''">
+                and data_source_key = #{dataSourceKey}
+            </if>
+            <if test="orderNum != null">
+                and order_num = #{orderNum}
+            </if>
+
+            <if test="dataSourceId != null">
+                and data_source_id = #{dataSourceId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByTenantCode" resultMap="SysTenantResult">
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
+        where tenant_code = #{tenantCode}
+    </select>
+
+    <select id="selectByDataSourceKey" resultMap="SysTenantResult">
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
+        where data_source_key = #{dataSourceKey}
+    </select>
+
+    <select id="selectEnabledByUserId" resultMap="SysTenantResult">
+        select distinct t.id,
+                        t.tenant_code,
+                        t.tenant_name,
+                        t.data_source_key,
+                        t.order_num,
+                        t.status,
+                        t.create_by,
+                        t.create_time,
+                        t.update_by,
+                        t.update_time,
+                        t.remark
+        from sys_user_role ur
+                 join sys_role r on r.id = ur.role_id and r.status = '0' and r.del_flag = '0'
+                 join sys_role_tenant rt on rt.role_id = r.id
+                 join sys_tenant t on t.id = rt.tenant_id and t.status = '0'
+        where ur.user_id = #{userId}
+        order by t.order_num, t.id
+    </select>
+
+    <select id="selectAllEnabled" resultMap="SysTenantResult">
+        select
+        <include refid="tenantColumns"/>
+        from sys_tenant
+        where status = '0'
+        order by order_num, id
+    </select>
+
+    <select id="countUserTenantAccess" resultType="java.lang.Integer">
+        select count(1)
+        from sys_user_role ur
+                 join sys_role r on r.id = ur.role_id and r.status = '0' and r.del_flag = '0'
+                 join sys_role_tenant rt on rt.role_id = r.id
+        where ur.user_id = #{userId}
+          and rt.tenant_id = #{tenantId}
+    </select>
+
+    <delete id="deleteRoleTenantByTenantIds">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_role_tenant"/>
+            <property name="keyColumn" value="tenant_id"/>
+            <property name="collection" value="array"/>
+        </include>
+    </delete>
+
+    <sql id="batchInsertColumns">
+        id,
+        tenant_code,
+        tenant_name,
+        data_source_key,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        data_source_id
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.id},
+        #{item.tenantCode},
+            #{item.tenantName},
+            #{item.dataSourceKey},
+            #{item.orderNum},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark},
+            #{item.dataSourceId}
+    </sql>
+    <sql id="batchUpdateSet">
+        data_source_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.dataSourceId}
+        </foreach>
+        end,
+        tenant_code = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.tenantCode}
+    </foreach> else tenant_code end,
+        tenant_name = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.tenantName}
+    </foreach> else tenant_name end,
+        data_source_key = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dataSourceKey}
+    </foreach> else data_source_key end,
+        order_num = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.orderNum}
+    </foreach> else order_num end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_tenant (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_tenant set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

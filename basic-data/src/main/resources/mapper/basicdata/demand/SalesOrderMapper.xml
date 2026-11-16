@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.demand.mapper.SalesOrderMapper">
+    <resultMap id="SalesOrderResult" type="com.hk.basicdata.demand.domain.SalesOrder" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="orderCode" column="order_code"/>
+        <result property="orderLineNo" column="order_line_no"/>
+        <result property="customerId" column="customer_id"/>
+        <result property="customerCode" column="customer_code"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="planUnitId" column="plan_unit_id"/>
+        <result property="orderQty" column="order_qty"/>
+        <result property="deliveryDate" column="delivery_date"/>
+        <result property="priority" column="priority"/>
+        <result property="acceptEarlyFlag" column="accept_early_flag"/>
+        <result property="earlyToleranceDays" column="early_tolerance_days"/>
+        <result property="lateToleranceDays" column="late_tolerance_days"/>
+        <result property="delayCostRate" column="delay_cost_rate"/>
+        <result property="customerOrderNo" column="customer_order_no"/>
+    </resultMap>
+
+    <sql id="salesOrderColumns">
+        id,
+        order_code,
+        order_line_no,
+        customer_id,
+        customer_code,
+        customer_name,
+        plan_unit_id,
+        order_qty,
+        delivery_date,
+        priority,
+        accept_early_flag,
+        early_tolerance_days,
+        late_tolerance_days,
+        delay_cost_rate,
+        customer_order_no,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+
+    <resultMap id="SalesOrderVOResult" type="com.hk.basicdata.demand.domain.vo.SalesOrderVO" extends="SalesOrderResult"/>
+
+    <sql id="batchInsertColumns">
+
+        <include refid="salesOrderColumns"/>
+    </sql>
+
+    <sql id="batchInsertValues">
+
+        #{item.id}
+        ,
+        #{item.orderCode},
+        #{item.orderLineNo},
+        #{item.customerId},
+        #{item.customerCode},
+        #{item.customerName},
+        #{item.planUnitId},
+        #{item.orderQty},
+        #{item.deliveryDate},
+        #{item.priority},
+        #{item.acceptEarlyFlag},
+        #{item.earlyToleranceDays},
+        #{item.lateToleranceDays},
+        #{item.delayCostRate},
+        #{item.customerOrderNo},
+        #{item.status},
+        #{item.createBy},
+        #{item.createTime},
+        #{item.updateBy},
+        #{item.updateTime},
+        #{item.remark}
+    </sql>
+
+    <sql id="batchUpdateColumns">
+        order_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderCode}
+        </foreach>
+        else order_code end,
+        order_line_no = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderLineNo}
+        </foreach>
+        else order_line_no end,
+        customer_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerId}
+        </foreach>
+        else customer_id end,
+        customer_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerCode}
+        </foreach>
+        else customer_code end,
+        customer_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerName}
+        </foreach>
+        else customer_name end,
+        plan_unit_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.planUnitId}
+        </foreach>
+        else plan_unit_id end,
+        order_qty = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderQty}
+        </foreach>
+        else order_qty end,
+        delivery_date = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.deliveryDate}
+        </foreach>
+        else delivery_date end,
+        priority = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.priority}
+        </foreach>
+        else priority end,
+        accept_early_flag = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.acceptEarlyFlag}
+        </foreach>
+        else accept_early_flag end,
+        early_tolerance_days = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.earlyToleranceDays}
+        </foreach>
+        else early_tolerance_days end,
+        late_tolerance_days = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.lateToleranceDays}
+        </foreach>
+        else late_tolerance_days end,
+        delay_cost_rate = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.delayCostRate}
+        </foreach>
+        else delay_cost_rate end,
+        customer_order_no = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerOrderNo}
+        </foreach>
+        else customer_order_no end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectSalesOrderList" resultMap="SalesOrderVOResult" parameterType="com.hk.basicdata.demand.domain.dto.SalesOrderDTO">
+        select
+        <include refid="salesOrderColumns"/>
+        from `Sales_order`
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+            <if test="orderCode != null and orderCode != ''">
+                and order_code = #{orderCode}
+            </if>
+            <if test="orderCodeList != null and orderCodeList.size() > 0">
+                and order_code in
+                <foreach collection="orderCodeList" item="orderCode" open="(" close=")" separator=",">
+                    #{orderCode}
+                </foreach>
+            </if>
+            <if test="orderLineNo != null and orderLineNo != ''">
+                and order_line_no = #{orderLineNo}
+            </if>
+            <if test="orderLineNoList != null and orderLineNoList.size() > 0">
+                and order_line_no in
+                <foreach collection="orderLineNoList" item="orderLineNo" open="(" close=")" separator=",">
+                    #{orderLineNo}
+                </foreach>
+            </if>
+            <if test="customerId != null">
+                and customer_id = #{customerId}
+            </if>
+            <if test="customerCode != null and customerCode != ''">
+                and customer_code = #{customerCode}
+            </if>
+            <if test="customerName != null and customerName != ''">
+                and customer_name like concat('%', #{customerName}, '%')
+            </if>
+            <if test="planUnitId != null">
+                and plan_unit_id = #{planUnitId}
+            </if>
+            <if test="orderQty != null">
+                and order_qty = #{orderQty}
+            </if>
+            <if test="deliveryDate != null">
+                and delivery_date = #{deliveryDate}
+            </if>
+            <if test="priority != null">
+                and priority = #{priority}
+            </if>
+            <if test="acceptEarlyFlag != null">
+                and accept_early_flag = #{acceptEarlyFlag}
+            </if>
+            <if test="earlyToleranceDays != null">
+                and early_tolerance_days = #{earlyToleranceDays}
+            </if>
+            <if test="lateToleranceDays != null">
+                and late_tolerance_days = #{lateToleranceDays}
+            </if>
+            <if test="delayCostRate != null">
+                and delay_cost_rate = #{delayCostRate}
+            </if>
+            <if test="customerOrderNo != null and customerOrderNo != ''">
+                and customer_order_no = #{customerOrderNo}
+            </if>
+
+            <if test="deliveryDateStart != null">
+                and delivery_date &gt;= #{deliveryDateStart}
+            </if>
+            <if test="deliveryDateEnd != null">
+                and delivery_date &lt;= #{deliveryDateEnd}
+            </if>
+
+        </where>
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into `Sales_order` (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update `Sales_order` set
+        <include refid="batchUpdateColumns"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+    <select id="selectExecutionReferences" resultType="com.hk.basicdata.api.domain.vo.SalesOrderApiVO">
+        SELECT s.id, s.order_code, s.order_line_no, s.plan_unit_id AS requested_plan_unit_id,
+               p.id AS plan_unit_id, p.item_code, p.item_name, p.plan_location_code, p.plan_location_name
+        FROM Sales_order s
+        LEFT JOIN plan_unit p ON p.id = s.plan_unit_id AND CAST(p.id AS CHAR) = CAST(s.plan_unit_id AS CHAR)
+        <where>
+            <choose>
+                <when test="ids != null and ids.size() > 0">
+                    s.id IN <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+                </when>
+                <when test="orderCodes != null and orderCodes.size() > 0">
+                    s.order_code IN <foreach collection="orderCodes" item="code" open="(" close=")" separator=",">#{code}</foreach>
+                </when>
+                <otherwise>1 = 0</otherwise>
+            </choose>
+        </where>
+    </select>
+</mapper>

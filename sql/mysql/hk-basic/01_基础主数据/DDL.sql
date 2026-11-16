@@ -97,71 +97,6 @@ CREATE TABLE IF NOT EXISTS `bom`
 -- hk-basic.customer：客户信息表
 -- customer 已归入 02_需求管理/DDL.sql。
 
--- hk-basic.equipment：设备信息表
-CREATE TABLE IF NOT EXISTS `equipment`
-(
-    `id`
-    bigint
-    NOT
-    NULL
-    AUTO_INCREMENT
-    COMMENT
-    '数据主键',
-    `equipment_code`
-    varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '设备代码',
-    `equipment_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '设备名称',
-    `arrival_time` datetime NOT NULL COMMENT '到货时间',
-    `status` char
-(
-    1
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-    `create_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar
-(
-    500
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY
-(
-    `id`
-)
-                                                     USING BTREE,
-    UNIQUE KEY `uk_equipment_code`
-(
-    `equipment_code`
-)
-                                                     USING BTREE,
-    KEY `idx_equipment_name`
-(
-    `equipment_name`
-)
-                                                     USING BTREE,
-    KEY `idx_equipment_arrival_time`
-(
-    `arrival_time`
-)
-                                                     USING BTREE,
-    KEY `idx_equipment_status`
-(
-    `status`
-)
-                                                     USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='设备信息表';
-
 -- hk-basic.item：物料主数据表
 CREATE TABLE IF NOT EXISTS `item`
 (
@@ -181,10 +116,10 @@ CREATE TABLE IF NOT EXISTS `item`
 (
     50
 ) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
-    `product_family_id` varchar
+    `item_family_id` varchar
 (
     20
-) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组标识',
+) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组标识',
     `item_category` varchar
 (
     20
@@ -257,14 +192,14 @@ CREATE TABLE IF NOT EXISTS `item`
 (
     500
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    `product_family_code` varchar
+    `item_family_code` varchar
 (
     20
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组编码快照',
-    `product_family_name` varchar
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组编码快照',
+    `item_family_name` varchar
 (
     50
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '产品组名称快照',
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组名称快照',
     PRIMARY KEY
 (
     `id`
@@ -277,7 +212,7 @@ CREATE TABLE IF NOT EXISTS `item`
                                                      USING BTREE,
     KEY `idx_item_family_id`
 (
-    `product_family_id`
+    `item_family_id`
 )
                                                      USING BTREE,
     KEY `idx_item_category`
@@ -339,7 +274,7 @@ CREATE TABLE IF NOT EXISTS `item`
     char_length (
     trim
 (
-    `product_family_id`
+    `item_family_id`
 )) > 0)),
     CONSTRAINT `chk_item_make_buy` CHECK
 (
@@ -751,8 +686,8 @@ CREATE TABLE IF NOT EXISTS `production_org`
 )))
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='生产组织';
 
--- hk-basic.product_family：产品组（大类）
-CREATE TABLE IF NOT EXISTS `product_family`
+-- hk-basic.item_family：物料组（大类）
+CREATE TABLE IF NOT EXISTS `item_family`
 (
     `id`
     bigint
@@ -760,16 +695,16 @@ CREATE TABLE IF NOT EXISTS `product_family`
     NULL
     AUTO_INCREMENT
     COMMENT
-    '产品组标识',
-    `product_family_code`
+    '物料组标识',
+    `item_family_code`
     varchar
 (
     20
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组编码',
-    `product_family_name` varchar
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组编码',
+    `item_family_name` varchar
 (
     50
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
     `agg_level` decimal
 (
     2,
@@ -798,25 +733,25 @@ CREATE TABLE IF NOT EXISTS `product_family`
     `id`
 )
                                                      USING BTREE,
-    UNIQUE KEY `uk_product_family_code`
+    UNIQUE KEY `uk_item_family_code`
 (
-    `product_family_code`
+    `item_family_code`
 )
                                                      USING BTREE,
-    KEY `idx_product_family_status`
+    KEY `idx_item_family_status`
 (
     `status`
 )
                                                      USING BTREE,
-    CONSTRAINT `chk_product_family_code` CHECK
+    CONSTRAINT `chk_item_family_code` CHECK
 (
     (
     char_length (
     trim
 (
-    `product_family_code`
+    `item_family_code`
 )) > 0)),
-    CONSTRAINT `chk_product_family_level` CHECK
+    CONSTRAINT `chk_item_family_level` CHECK
 (
 (
     `agg_level`
@@ -825,18 +760,18 @@ CREATE TABLE IF NOT EXISTS `product_family`
     and
     99
 )),
-    CONSTRAINT `chk_product_family_name` CHECK
+    CONSTRAINT `chk_item_family_name` CHECK
 (
     (
     char_length (
     trim
 (
-    `product_family_name`
+    `item_family_name`
 )) > 0))
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='产品组（大类）';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='物料组（大类）';
 
--- hk-basic.product_group_specification：产品组规格表
-CREATE TABLE IF NOT EXISTS `product_group_specification`
+-- hk-basic.item_group_specification：物料组规格表
+CREATE TABLE IF NOT EXISTS `item_group_specification`
 (
     `id`
     bigint
@@ -844,22 +779,22 @@ CREATE TABLE IF NOT EXISTS `product_group_specification`
     NULL
     AUTO_INCREMENT
     COMMENT
-    '产品组规格标识',
-    `product_group_id`
+    '物料组规格标识',
+    `item_group_id`
     bigint
     NOT
     NULL
     COMMENT
-    '产品组标识',
-    `product_group_code`
+    '物料组标识',
+    `item_group_code`
     varchar
 (
     64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组代码',
-    `product_group_name` varchar
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组代码',
+    `item_group_name` varchar
 (
     100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产品组名称',
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
     `specification` varchar
 (
     255
@@ -888,156 +823,23 @@ CREATE TABLE IF NOT EXISTS `product_group_specification`
     `id`
 )
                                                      USING BTREE,
-    UNIQUE KEY `uk_product_group_specification`
+    UNIQUE KEY `uk_item_group_specification`
 (
-    `product_group_id`,
+    `item_group_id`,
     `specification`
 )
                                                      USING BTREE,
-    KEY `idx_product_group_specification_group_id`
+    KEY `idx_item_group_specification_group_id`
 (
-    `product_group_id`
+    `item_group_id`
 )
                                                      USING BTREE,
-    KEY `idx_product_group_specification_status`
+    KEY `idx_item_group_specification_status`
 (
     `status`
 )
                                                      USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='产品组规格表';
-
--- hk-basic.production_line：产线信息表
-CREATE TABLE IF NOT EXISTS `production_line`
-(
-    `id`
-    bigint
-    NOT
-    NULL
-    AUTO_INCREMENT
-    COMMENT
-    '产线标识',
-    `line_code`
-    varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产线编码',
-    `line_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '产线名称',
-    `org_id` bigint NOT NULL COMMENT '组织标识',
-    `org_code` varchar
-(
-    64
-) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '组织编码',
-    `org_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '组织名称',
-    `status` char
-(
-    1
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-    `create_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar
-(
-    500
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY
-(
-    `id`
-)
-                                                     USING BTREE,
-    UNIQUE KEY `uk_production_line_code_org`
-(
-    `line_code`,
-    `org_code`
-),
-    KEY `idx_production_line_org_id`
-(
-    `org_id`
-)
-                                                     USING BTREE,
-    KEY `idx_production_line_status`
-(
-    `status`
-)
-                                                     USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='产线信息表';
-
--- hk-basic.tool：工具信息表
-CREATE TABLE IF NOT EXISTS `tool`
-(
-    `id`
-    bigint
-    NOT
-    NULL
-    AUTO_INCREMENT
-    COMMENT
-    '工具标识',
-    `tool_code`
-    varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '工具代码',
-    `tool_name` varchar
-(
-    100
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '工具名称',
-    `arrival_time` datetime NOT NULL COMMENT '到货时间',
-    `status` char
-(
-    1
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '0' COMMENT '状态（0启用 1停用）',
-    `create_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar
-(
-    64
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar
-(
-    500
-) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY
-(
-    `id`
-)
-                                                     USING BTREE,
-    UNIQUE KEY `uk_tool_code`
-(
-    `tool_code`
-)
-                                                     USING BTREE,
-    KEY `idx_tool_name`
-(
-    `tool_name`
-)
-                                                     USING BTREE,
-    KEY `idx_tool_arrival_time`
-(
-    `arrival_time`
-)
-                                                     USING BTREE,
-    KEY `idx_tool_status`
-(
-    `status`
-)
-                                                     USING BTREE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='工具信息表';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_unicode_ci ROW_FORMAT= DYNAMIC COMMENT='物料组规格表';
 
 -- hk-basic.warehouse：仓库信息表
 CREATE TABLE IF NOT EXISTS `warehouse`
@@ -2270,9 +2072,8 @@ CREATE TABLE IF NOT EXISTS `pool_capacity_bucket`
 
 CREATE TABLE IF NOT EXISTS `shift_rule` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
-    `pool_id` bigint NOT NULL COMMENT '资源池标识',
-    `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
-    `pool_name` varchar(100) DEFAULT NULL COMMENT '资源池名称',
+    `shift_code` varchar(20) NOT NULL COMMENT '班次编码',
+    `shift_name` varchar(100) NOT NULL COMMENT '班次名称',
     `start_date` date DEFAULT NULL COMMENT '起始日期',
     `end_date` date DEFAULT NULL COMMENT '截止日期',
     `shift_hours_per_day` decimal(9,4) NOT NULL COMMENT '每天班次时长（小时）',
@@ -2283,51 +2084,79 @@ CREATE TABLE IF NOT EXISTS `shift_rule` (
     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
     `remark` varchar(500) DEFAULT '' COMMENT '备注',
     PRIMARY KEY (`id`),
-    KEY `idx_shift_rule_pool` (`pool_id`),
+    UNIQUE KEY `uk_shift_rule_code` (`shift_code`),
     CONSTRAINT `chk_shift_rule_status` CHECK (`status` IN ('0', '1')),
     CONSTRAINT `chk_shift_rule_dates` CHECK (`start_date` IS NULL OR `end_date` IS NULL OR `end_date` >= `start_date`),
     CONSTRAINT `chk_shift_rule_hours` CHECK (`shift_hours_per_day` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='班次规则';
 
 CREATE TABLE IF NOT EXISTS `holiday_rule` (
-    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
-    `org_id` bigint NOT NULL COMMENT '组织标识',
-    `org_code` varchar(20) NOT NULL COMMENT '组织编码',
-    `org_name` varchar(100) DEFAULT NULL COMMENT '组织名称',
-    `holiday_rule` varchar(100) DEFAULT NULL COMMENT '规则',
-    `is_holiday_flag` varchar(2) NOT NULL COMMENT '是否假日',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态（0启用 1停用）',
-    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
-    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
-    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-    `remark` varchar(500) DEFAULT '' COMMENT '备注',
-    PRIMARY KEY (`id`),
-    KEY `idx_holiday_rule_org` (`org_id`),
-    CONSTRAINT `chk_holiday_rule_status` CHECK (`status` IN ('0', '1')),
-    CONSTRAINT `chk_holiday_rule_flag` CHECK (`is_holiday_flag` IN ('Y', 'N'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='假日规则';
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+  `rule_code` varchar(20) NOT NULL COMMENT '规则编码',
+  `rule_name` varchar(100) NOT NULL COMMENT '规则名称',
+  `org_id` bigint NOT NULL COMMENT '组织标识',
+  `org_code` varchar(20) NOT NULL COMMENT '组织编码',
+  `org_name` varchar(100) DEFAULT NULL COMMENT '组织名称快照',
+  `recurrence_type` varchar(20) NOT NULL COMMENT '日期模式：ONCE指定日期、WEEKLY每周、MONTHLY每月',
+  `specific_date` date DEFAULT NULL COMMENT '指定日期',
+  `week_day` int DEFAULT NULL COMMENT '星期几，1周一至7周日',
+  `month_day` int DEFAULT NULL COMMENT '每月几号，不存在该日期时跳过',
+  `effective_from` date DEFAULT NULL COMMENT '生效开始日期',
+  `effective_to` date DEFAULT NULL COMMENT '生效结束日期',
+  `time_ranges` varchar(2000) NOT NULL COMMENT '放假时间段',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_holiday_rule_code` (`rule_code`),
+  KEY `idx_holiday_rule_org` (`org_id`),
+  CONSTRAINT `chk_holiday_rule_recurrence` CHECK (
+    (`recurrence_type`='ONCE' AND `specific_date` IS NOT NULL AND `week_day` IS NULL AND `month_day` IS NULL)
+    OR (`recurrence_type`='WEEKLY' AND `specific_date` IS NULL AND `week_day` IS NOT NULL AND `week_day` BETWEEN 1 AND 7 AND `month_day` IS NULL AND `effective_from` IS NOT NULL)
+    OR (`recurrence_type`='MONTHLY' AND `specific_date` IS NULL AND `week_day` IS NULL AND `month_day` IS NOT NULL AND `month_day` BETWEEN 1 AND 31 AND `effective_from` IS NOT NULL)),
+  CONSTRAINT `chk_holiday_rule_dates` CHECK ((`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`)
+    AND (`specific_date` IS NULL OR ((`effective_from` IS NULL OR `specific_date` >= `effective_from`) AND (`effective_to` IS NULL OR `specific_date` <= `effective_to`)))),
+  CONSTRAINT `chk_holiday_rule_ranges` CHECK (CHAR_LENGTH(TRIM(`time_ranges`)) > 0),
+  CONSTRAINT `chk_holiday_rule_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='假日规则';
 
 CREATE TABLE IF NOT EXISTS `exception_calendar` (
-    `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
-    `resource_id` bigint NOT NULL COMMENT '资源标识',
-    `resource_code` varchar(20) NOT NULL COMMENT '资源编码',
-    `resource_name` varchar(100) DEFAULT NULL COMMENT '资源名称',
-    `rule` varchar(100) DEFAULT NULL COMMENT '规则',
-    `maintenance_hours` decimal(9,4) NOT NULL COMMENT '维护保养时长（小时）',
-    `source_type` varchar(20) NOT NULL COMMENT '来源',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态（0启用 1停用）',
-    `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
-    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-    `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
-    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
-    `remark` varchar(500) DEFAULT '' COMMENT '备注',
-    PRIMARY KEY (`id`),
-    KEY `idx_exception_calendar_resource` (`resource_id`),
-    CONSTRAINT `chk_exception_calendar_status` CHECK (`status` IN ('0', '1')),
-    CONSTRAINT `chk_exception_calendar_hours` CHECK (`maintenance_hours` >= 0),
-    CONSTRAINT `chk_exception_calendar_source` CHECK (`source_type` IN ('ENTERPRISE_IMPORT', 'STANDARD_MAINTENANCE'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='异常日历';
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+  `rule_code` varchar(20) NOT NULL COMMENT '规则编码',
+  `rule_name` varchar(100) NOT NULL COMMENT '规则名称',
+  `object_type` varchar(20) NOT NULL COMMENT '对象类型：CalendarObjectType，RESOURCE_POOL资源池、RESOURCE资源',
+  `object_id` bigint NOT NULL COMMENT '对象标识',
+  `object_code` varchar(20) NOT NULL COMMENT '对象编码',
+  `object_name` varchar(100) DEFAULT NULL COMMENT '对象名称快照',
+  `recurrence_type` varchar(20) NOT NULL COMMENT '日期模式：ONCE指定日期、WEEKLY每周、MONTHLY每月',
+  `specific_date` date DEFAULT NULL COMMENT '指定日期',
+  `week_day` int DEFAULT NULL COMMENT '星期几，1周一至7周日',
+  `month_day` int DEFAULT NULL COMMENT '每月几号，不存在该日期时跳过',
+  `effective_from` date DEFAULT NULL COMMENT '生效开始日期',
+  `effective_to` date DEFAULT NULL COMMENT '生效结束日期',
+  `time_ranges` varchar(2000) NOT NULL COMMENT '异常时间段',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_exception_calendar_code` (`rule_code`),
+  KEY `idx_exception_calendar_object` (`object_type`,`object_id`),
+  CONSTRAINT `chk_exception_calendar_type` CHECK (`object_type` IN ('RESOURCE_POOL','RESOURCE')),
+  CONSTRAINT `chk_exception_calendar_recurrence` CHECK (
+    (`recurrence_type`='ONCE' AND `specific_date` IS NOT NULL AND `week_day` IS NULL AND `month_day` IS NULL)
+    OR (`recurrence_type`='WEEKLY' AND `specific_date` IS NULL AND `week_day` IS NOT NULL AND `week_day` BETWEEN 1 AND 7 AND `month_day` IS NULL AND `effective_from` IS NOT NULL)
+    OR (`recurrence_type`='MONTHLY' AND `specific_date` IS NULL AND `week_day` IS NULL AND `month_day` IS NOT NULL AND `month_day` BETWEEN 1 AND 31 AND `effective_from` IS NOT NULL)),
+  CONSTRAINT `chk_exception_calendar_dates` CHECK ((`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`)
+    AND (`specific_date` IS NULL OR ((`effective_from` IS NULL OR `specific_date` >= `effective_from`) AND (`effective_to` IS NULL OR `specific_date` <= `effective_to`)))),
+  CONSTRAINT `chk_exception_calendar_ranges` CHECK (CHAR_LENGTH(TRIM(`time_ranges`)) > 0),
+  CONSTRAINT `chk_exception_calendar_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='异常日历';
 
 -- 2026-10-30 物料供应方法。
 CREATE TABLE IF NOT EXISTS `supply_method` (
@@ -2446,3 +2275,208 @@ CREATE TABLE IF NOT EXISTS `pool_consumable` (
   CONSTRAINT `chk_pool_consumable_base` CHECK (`consumption_base_type` IN ('OUTPUT', 'RUN_HOURS', 'MAINTENANCE')),
   CONSTRAINT `chk_pool_consumable_status` CHECK (`status` IN ('0','1'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='资源池耗材消耗';
+
+-- 2026-11-11 班组日历实例：默认主键，只关联班次规则；日期与班次规则唯一。
+CREATE TABLE IF NOT EXISTS `shift_group_calendar_instance` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+  `cal_date` date NOT NULL COMMENT '日期',
+  `effective_available_hours` decimal(12,6) NOT NULL COMMENT '有效可用小时数',
+  `shift_rule_id` bigint NOT NULL COMMENT '班次规则标识',
+  `shift_rule_code` varchar(20) DEFAULT NULL COMMENT '班次规则编码',
+  `shift_rule_name` varchar(100) DEFAULT NULL COMMENT '班次规则名称',
+  `generated_at` varchar(2000) DEFAULT NULL COMMENT '日期内可用时间',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_sgci_date_shift` (`cal_date`, `shift_rule_id`),
+  KEY `idx_sgci_shift` (`shift_rule_id`),
+  KEY `idx_sgci_date` (`cal_date`),
+  CONSTRAINT `fk_sgci_shift` FOREIGN KEY (`shift_rule_id`) REFERENCES `shift_rule` (`id`),
+  CONSTRAINT `chk_sgci_hours` CHECK (`effective_available_hours` >= 0),
+  CONSTRAINT `chk_sgci_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='班组日历实例';
+
+-- 2026-11-11 资源日历实例，按对象类型、业务编码和日期唯一。
+CREATE TABLE IF NOT EXISTS `resource_calendar_instance` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '记录标识',
+  `object_type` varchar(20) NOT NULL COMMENT '对象类型：RESOURCE_POOL资源池、RESOURCE资源',
+  `object_id` bigint NOT NULL COMMENT '对象标识',
+  `object_code` varchar(20) NOT NULL COMMENT '对象编码',
+  `object_name` varchar(100) DEFAULT NULL COMMENT '对象名称快照',
+  `cal_date` date NOT NULL COMMENT '日期',
+  `effective_available_hours` decimal(12,6) NOT NULL COMMENT '有效可用小时数',
+  `generated_at` varchar(2000) DEFAULT NULL COMMENT '日期内可用时间',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_rci_object_date` (`object_type`,`object_code`,`cal_date`),
+  KEY `idx_rci_object` (`object_type`,`object_id`),
+  KEY `idx_rci_date` (`cal_date`),
+  CONSTRAINT `chk_rci_type` CHECK (`object_type` IN ('RESOURCE_POOL','RESOURCE')),
+  CONSTRAINT `chk_rci_hours` CHECK (`effective_available_hours` >= 0),
+  CONSTRAINT `chk_rci_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='资源日历实例';
+
+-- 2026-11-13：供应商主数据，主键沿用默认 id，不包含 enable_flag。
+CREATE TABLE IF NOT EXISTS `supplier` (
+  `id` bigint NOT NULL COMMENT '供应商标识',
+  `supplier_code` varchar(20) NOT NULL COMMENT '供应商编码，与组织编码组合唯一',
+  `supplier_name` varchar(50) NOT NULL COMMENT '供应商名称',
+  `supplier_type` varchar(20) DEFAULT NULL COMMENT '供应商类别：原材料、外协、贸易',
+  `supplier_grade` varchar(10) DEFAULT NULL COMMENT '供应商等级，仅作为管理属性',
+  `org_id` bigint DEFAULT NULL COMMENT '所属生产组织标识',
+  `org_code` varchar(20) DEFAULT NULL COMMENT '所属生产组织编码快照',
+  `org_name` varchar(100) DEFAULT NULL COMMENT '所属生产组织名称快照',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '通用数据状态：0启用，1停用',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`id`), UNIQUE KEY `uk_supplier_code_org` (`supplier_code`, (COALESCE(`org_code`, ''))), KEY `idx_supplier_org` (`org_id`),
+  CONSTRAINT `chk_supplier_type` CHECK (`supplier_type` IS NULL OR `supplier_type` IN ('RAW_MATERIAL','OUTSOURCING','TRADING')),
+  CONSTRAINT `chk_supplier_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='供应商主数据';
+
+-- 2026-11-16：供应商编码与组织编码组合唯一；空组织按空字符串归组，函数索引要求 MySQL 8.0.13 或更新版本。
+-- 已有 uk_supplier_code 单列索引的环境，核对目标索引不存在后按需单独执行，不属于空库初始化。
+-- ALTER TABLE `supplier` DROP INDEX `uk_supplier_code`,
+--   ADD UNIQUE KEY `uk_supplier_code_org` (`supplier_code`, (COALESCE(`org_code`, ''))),
+--   MODIFY COLUMN `supplier_code` varchar(20) NOT NULL COMMENT '供应商编码，与组织编码组合唯一';
+
+-- 2026-11-16：全局计划周期，由 basic-data 服务维护；结束日期按冻结期和展望期顺序计算，不落表。
+CREATE TABLE IF NOT EXISTS `plan_period` (
+  `id` bigint NOT NULL COMMENT '雪花算法生成的主键，不使用自增',
+  `singleton_key` tinyint NOT NULL DEFAULT 1 COMMENT '固定单例标识1',
+  `start_date` date NOT NULL COMMENT '周期开始日期，包含当天',
+  `frozen_duration` int NOT NULL COMMENT '冻结期时长，零表示不冻结',
+  `frozen_unit` varchar(8) NOT NULL COMMENT '冻结期单位：DAY、WEEK、MONTH、YEAR',
+  `outlook_duration` int NOT NULL COMMENT '展望期时长，必须大于零',
+  `outlook_unit` varchar(8) NOT NULL COMMENT '展望期单位：DAY、WEEK、MONTH、YEAR',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '公共状态，固定启用，不提供停用操作',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime(3) DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '修改人',
+  `update_time` datetime(3) NOT NULL COMMENT '修改时间，用于并发校验',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_plan_period_singleton` (`singleton_key`),
+  CONSTRAINT `chk_plan_period_singleton` CHECK (`singleton_key` = 1),
+  CONSTRAINT `chk_plan_period_duration` CHECK (`frozen_duration` >= 0 AND `outlook_duration` > 0),
+  CONSTRAINT `chk_plan_period_frozen_unit` CHECK (`frozen_unit` IN ('DAY','WEEK','MONTH','YEAR')),
+  CONSTRAINT `chk_plan_period_outlook_unit` CHECK (`outlook_unit` IN ('DAY','WEEK','MONTH','YEAR')),
+  CONSTRAINT `chk_plan_period_status` CHECK (`status` = '0')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='全局计划周期';
+
+-- 2026-11-16：仅适用于已按旧版固定主键1建表的环境，保留原记录主键；按需单独执行，不属于空库初始化。
+-- ALTER TABLE `plan_period` DROP CHECK `chk_plan_period_singleton`,
+--   ADD CONSTRAINT `chk_plan_period_singleton` CHECK (`singleton_key` = 1),
+--   MODIFY COLUMN `id` bigint NOT NULL COMMENT '雪花算法生成的主键，不使用自增';
+
+-- 2026-11-16：物料组及物料组规格重命名。仅供旧库手动迁移，不属于空库初始化。
+-- 前置条件：原表、字段及约束仍为 product 命名，目标 item 表尚不存在；部署新版前执行。
+-- ALTER TABLE `hk-basic`.`product_family`
+--   DROP CHECK `chk_product_family_name`,
+--   DROP CHECK `chk_product_family_level`,
+--   DROP CHECK `chk_product_family_code`,
+--   CHANGE COLUMN `id` `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物料组标识',
+--   CHANGE COLUMN `product_family_code` `item_family_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组编码',
+--   CHANGE COLUMN `product_family_name` `item_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
+--   RENAME INDEX `uk_product_family_code` TO `uk_item_family_code`,
+--   RENAME INDEX `idx_product_family_status` TO `idx_item_family_status`,
+--   ADD CONSTRAINT `chk_item_family_code` CHECK ((char_length(trim(`item_family_code`)) > 0)),
+--   ADD CONSTRAINT `chk_item_family_level` CHECK ((`agg_level` between 1 and 99)),
+--   ADD CONSTRAINT `chk_item_family_name` CHECK ((char_length(trim(`item_family_name`)) > 0)),
+--   COMMENT='物料组（大类）';
+-- ALTER TABLE `hk-basic`.`product_group_specification`
+--   CHANGE COLUMN `id` `id` bigint NOT NULL AUTO_INCREMENT COMMENT '物料组规格标识',
+--   CHANGE COLUMN `product_group_id` `item_group_id` bigint NOT NULL COMMENT '物料组标识',
+--   CHANGE COLUMN `product_group_code` `item_group_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组代码',
+--   CHANGE COLUMN `product_group_name` `item_group_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组名称',
+--   RENAME INDEX `uk_product_group_specification` TO `uk_item_group_specification`,
+--   RENAME INDEX `idx_product_group_specification_group_id` TO `idx_item_group_specification_group_id`,
+--   RENAME INDEX `idx_product_group_specification_status` TO `idx_item_group_specification_status`,
+--   COMMENT='物料组规格表';
+-- ALTER TABLE `hk-basic`.`item`
+--   DROP CHECK `chk_item_family`,
+--   CHANGE COLUMN `product_family_id` `item_family_id` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料组标识',
+--   CHANGE COLUMN `product_family_code` `item_family_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组编码快照',
+--   CHANGE COLUMN `product_family_name` `item_family_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '物料组名称快照',
+--   ADD CONSTRAINT `chk_item_family` CHECK ((char_length(trim(`item_family_id`)) > 0));
+-- RENAME TABLE `hk-basic`.`product_family` TO `hk-basic`.`item_family`, `hk-basic`.`product_group_specification` TO `hk-basic`.`item_group_specification`;
+
+-- hk-basic.routing：工序主数据，仅维护编码与名称，不存时间或资源池关联。
+CREATE TABLE IF NOT EXISTS `routing` (
+    `id` bigint NOT NULL COMMENT '默认工序主键',
+    `routing_code` varchar(20) NOT NULL COMMENT '工序编码',
+    `routing_name` varchar(50) NOT NULL COMMENT '工序名称',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_code` (`routing_code`),
+    CONSTRAINT `chk_routing_code` CHECK (CHAR_LENGTH(TRIM(`routing_code`)) > 0),
+    CONSTRAINT `chk_routing_name` CHECK (CHAR_LENGTH(TRIM(`routing_name`)) > 0),
+    CONSTRAINT `chk_routing_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工序主数据';
+
+-- hk-basic.routing_step：同一路径编号下按顺序号排列，可在不同位置重复引用同一工序。
+CREATE TABLE IF NOT EXISTS `routing_step` (
+    `id` bigint NOT NULL COMMENT '默认路径行主键',
+    `routing_step_code` varchar(20) NOT NULL COMMENT '工艺路径编号，同编号组成一条路径',
+    `seq_no` int NOT NULL COMMENT '路径内顺序号，小号先做',
+    `routing_id` bigint NOT NULL COMMENT '工序默认主键',
+    `routing_code` varchar(20) NOT NULL COMMENT '工序编码快照',
+    `routing_name` varchar(50) NOT NULL COMMENT '工序名称快照',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_step_code_seq` (`routing_step_code`, `seq_no`),
+    KEY `idx_routing_step_routing_id` (`routing_id`),
+    CONSTRAINT `fk_routing_step_routing` FOREIGN KEY (`routing_id`) REFERENCES `routing` (`id`),
+    CONSTRAINT `chk_routing_step_code` CHECK (CHAR_LENGTH(TRIM(`routing_step_code`)) > 0),
+    CONSTRAINT `chk_routing_step_seq` CHECK (`seq_no` BETWEEN 1 AND 9999),
+    CONSTRAINT `chk_routing_step_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工艺路径步骤';
+
+-- hk-basic.routing_resource_pool：工序与备选资源池多对多关联，主备不改变池物料消耗矩阵口径。
+CREATE TABLE IF NOT EXISTS `routing_resource_pool` (
+    `id` bigint NOT NULL COMMENT '默认关联主键',
+    `routing_id` bigint NOT NULL COMMENT '工序默认主键',
+    `routing_code` varchar(20) NOT NULL COMMENT '工序编码快照',
+    `routing_name` varchar(50) NOT NULL COMMENT '工序名称快照',
+    `pool_id` bigint NOT NULL COMMENT '资源池默认主键',
+    `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar(50) NOT NULL COMMENT '资源池名称快照',
+    `priority_flag` varchar(4) NOT NULL COMMENT '主备优先级（MAIN主 BACK备）',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_resource_pool` (`routing_id`, `pool_code`),
+    KEY `idx_routing_resource_pool_pool_id` (`pool_id`),
+    KEY `idx_routing_resource_pool_pool_code` (`pool_code`),
+    CONSTRAINT `fk_routing_resource_pool_routing` FOREIGN KEY (`routing_id`) REFERENCES `routing` (`id`),
+    CONSTRAINT `fk_routing_resource_pool_pool_id` FOREIGN KEY (`pool_id`) REFERENCES `resource_pool` (`id`),
+    CONSTRAINT `fk_routing_resource_pool_pool_code` FOREIGN KEY (`pool_code`) REFERENCES `resource_pool` (`pool_code`),
+    CONSTRAINT `chk_routing_resource_pool_priority` CHECK (`priority_flag` IN ('MAIN','BACK')),
+    CONSTRAINT `chk_routing_resource_pool_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='工序资源池关联';

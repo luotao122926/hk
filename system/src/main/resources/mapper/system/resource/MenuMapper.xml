@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.resource.mapper.MenuMapper">
+    <resultMap type="com.hk.system.resource.domain.Menu" id="SysMenuResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="menuName" column="menu_name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="parentMenuName" column="parent_menu_name"/>
+        <result property="orderNum" column="order_num"/>
+        <result property="path" column="path"/>
+        <result property="isFrame" column="is_frame"/>
+        <result property="isCache" column="is_cache"/>
+        <result property="visible" column="visible"/>
+        <result property="perms" column="perms"/>
+        <result property="icon" column="icon"/>
+    </resultMap>
+
+    <resultMap id="MenuVOResult" type="com.hk.system.resource.domain.vo.MenuVO" extends="SysMenuResult"/>
+
+    <resultMap type="com.hk.system.resource.domain.vo.RouteNode" id="RouteNodeResult">
+        <id property="nodeId" column="node_id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="parentMenuName" column="parent_menu_name"/>
+        <result property="title" column="title"/>
+        <result property="path" column="path"/>
+        <result property="component" column="component"/>
+        <result property="query" column="query"/>
+        <result property="routeName" column="route_name"/>
+        <result property="visible" column="visible"/>
+        <result property="isFrame" column="is_frame"/>
+        <result property="isCache" column="is_cache"/>
+        <result property="nodeType" column="node_type"/>
+        <result property="icon" column="icon"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+
+    <sql id="menuColumns">
+        id,
+        menu_name,
+        parent_id,
+        order_num,
+        path,
+        is_frame,
+        is_cache,
+        visible,
+        status,
+        perms,
+        icon,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        parent_menu_name
+    </sql>
+    <sql id="MenuVOColumns">
+        <include refid="menuColumns"/>
+    </sql>
+    <sql id="batchInsertColumns">
+        id,
+        menu_name,
+        parent_id,
+        order_num,
+        path,
+        is_frame,
+        is_cache,
+        visible,
+        status,
+        perms,
+        icon,
+        create_by,
+        create_time,
+        remark,
+        parent_menu_name
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.menuName},
+            #{item.parentId},
+            #{item.orderNum},
+            #{item.path},
+            #{item.isFrame},
+            #{item.isCache},
+            #{item.visible},
+            #{item.status},
+            #{item.perms},
+            #{item.icon},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.parentMenuName})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        parent_menu_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.parentMenuName}
+        </foreach>
+        end,
+        menu_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.menuName}
+        </foreach>
+        end,
+        parent_id = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.parentId}
+        </foreach>
+        end,
+        order_num = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderNum}
+        </foreach>
+        end,
+        path = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.path}
+        </foreach>
+        end,
+        is_frame = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.isFrame}
+        </foreach>
+        end,
+        is_cache = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.isCache}
+        </foreach>
+        end,
+        visible = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.visible}
+        </foreach>
+        end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        perms = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.perms}
+        </foreach>
+        end,
+        icon = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.icon}
+        </foreach>
+        end,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectMenuList" parameterType="com.hk.system.resource.domain.dto.MenuDTO" resultMap="SysMenuResult">
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="parentId != null">
+                and parent_id = #{parentId}
+            </if>
+            <if test="menuName != null and menuName != ''">
+                and menu_name like concat('%', #{menuName}, '%')
+            </if>
+            <if test="orderNum != null">
+                and order_num = #{orderNum}
+            </if>
+            <if test="path != null and path != ''">
+                and path like concat('%', #{path}, '%')
+            </if>
+            <if test="isFrame != null and isFrame != ''">
+                and is_frame = #{isFrame}
+            </if>
+            <if test="isCache != null and isCache != ''">
+                and is_cache = #{isCache}
+            </if>
+            <if test="visible != null and visible != ''">
+                and visible = #{visible}
+            </if>
+
+            <if test="icon != null and icon != ''">
+                and icon = #{icon}
+            </if>
+
+            <if test="systemId != null">
+                and exists (select 1
+                from sys_system_menu scoped_relation
+                where scoped_relation.menu_id = sys_menu.id
+                and scoped_relation.system_id = #{systemId})
+            </if>
+            <if test="parentMenuName != null and parentMenuName != ''">
+                and parent_menu_name like concat('%', #{parentMenuName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectRouteTreeAll" resultMap="RouteNodeResult">
+        select routes.*
+        from (select distinct m.id   node_id,
+                              m.parent_id,
+                              m.menu_name title,
+                              m.path,
+                              null        component,
+                              null        `query`,
+                              null        route_name,
+                              m.visible,
+                              m.status,
+                              m.is_frame,
+                              m.is_cache,
+                              'M'         node_type,
+                              m.icon,
+                              m.order_num,
+                              m.create_time
+              from sys_menu m
+                       join sys_system_menu sm on sm.menu_id = m.id
+              where m.status = '0'
+                and sm.system_id = #{systemId}
+              union
+              select distinct p.id                                                      node_id,
+                              case when p.parent_id = 0 then mp.menu_id else p.parent_id end parent_id,
+                              p.page_name                                                    title,
+                              p.path,
+                              p.component,
+                              p.`query`,
+                              p.route_name,
+                              p.visible,
+                              p.status,
+                              p.is_frame,
+                              p.is_cache,
+                              'C'                                                            node_type,
+                              p.icon,
+                              p.order_num,
+                              p.create_time
+              from sys_page p
+                       join sys_menu_page mp on mp.page_id = p.id
+                       join sys_system_menu sm on sm.menu_id = mp.menu_id
+              where p.status = '0'
+                and sm.system_id = #{systemId}) routes
+        order by routes.parent_id, routes.order_num is null, routes.order_num, routes.node_id
+    </select>
+
+    <select id="selectMenuListBySystemId" resultMap="SysMenuResult">
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
+        where exists (select 1
+        from sys_system_menu sm
+        where sm.menu_id = sys_menu.id
+        and sm.system_id = #{systemId})
+        order by order_num is null, order_num, id
+    </select>
+
+    <select id="selectRouteTreeByUserId" parameterType="java.lang.Long" resultMap="RouteNodeResult">
+        select routes.*
+        from (select distinct m.id   node_id,
+                              m.parent_id,
+                              m.menu_name title,
+                              m.path,
+                              null        component,
+                              null        `query`,
+                              null        route_name,
+                              m.visible,
+                              m.status,
+                              m.is_frame,
+                              m.is_cache,
+                              'M'         node_type,
+                              m.icon,
+                              m.order_num,
+                              m.create_time
+              from sys_menu m
+                       join sys_role_menu rm on rm.menu_id = m.id and rm.system_id = #{systemId}
+                       join sys_user_role ur on ur.role_id = rm.role_id
+                       join sys_role r on r.id = rm.role_id and r.status = '0'
+              where ur.user_id = #{userId}
+                and m.status = '0'
+                and exists (select 1
+                            from sys_system_menu sm
+                            where sm.system_id = #{systemId}
+                              and sm.menu_id = m.id)
+              union
+              select distinct p.id                                                      node_id,
+                              case when p.parent_id = 0 then rp.menu_id else p.parent_id end parent_id,
+                              p.page_name                                                    title,
+                              p.path,
+                              p.component,
+                              p.`query`,
+                              p.route_name,
+                              p.visible,
+                              p.status,
+                              p.is_frame,
+                              p.is_cache,
+                              'C'                                                            node_type,
+                              p.icon,
+                              p.order_num,
+                              p.create_time
+              from sys_page p
+                       join sys_role_page rp on rp.page_id = p.id and rp.system_id = #{systemId}
+                       join sys_user_role ur on ur.role_id = rp.role_id
+                       join sys_role r on r.id = rp.role_id and r.status = '0'
+              where ur.user_id = #{userId}
+                and p.status = '0'
+                and exists (select 1
+                            from sys_menu_page mp
+                            where mp.menu_id = rp.menu_id
+                              and mp.page_id = p.id)) routes
+        order by routes.parent_id, routes.order_num is null, routes.order_num, routes.node_id
+    </select>
+
+    <select id="selectMenuListByRoleId" resultType="java.lang.Long">
+        select menu_id
+        from (select rm.menu_id
+              from sys_role_menu rm
+              where rm.role_id = #{roleId}
+              union
+              select rp.page_id
+              from sys_role_page rp
+              where rp.role_id = #{roleId}) role_routes
+    </select>
+
+    <select id="hasChildByMenuId" resultType="java.lang.Integer">
+        select count(1)
+        from sys_menu
+        where parent_id = #{menuId}
+    </select>
+
+    <select id="checkMenuNameUnique" parameterType="com.hk.system.resource.domain.Menu" resultMap="SysMenuResult">
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
+        where menu_name = #{menuName} and parent_id = #{parentId} limit 1
+    </select>
+
+    <select id="selectMenusByPath" parameterType="java.lang.String" resultMap="SysMenuResult">
+        select
+        <include refid="menuColumns"/>
+        from sys_menu
+        where path = #{path}
+    </select>
+
+    <update id="updateMenuSort" parameterType="com.hk.system.resource.domain.Menu">
+        update sys_menu
+        set order_num = #{orderNum}
+        where id = #{id}
+    </update>
+
+    <insert id="executeBatchInsert">
+        insert into sys_menu (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_menu set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

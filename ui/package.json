@@ -1,0 +1,39 @@
+{
+  "name": "ui-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test:page-identifiers": "node --test tests/page-identifiers.test.mjs",
+    "dev": "npm run dev:local",
+    "dev:local": "node scripts/dev-all.mjs local",
+    "dev:dev": "node scripts/dev-all.mjs dev",
+    "dev:test": "node scripts/dev-all.mjs test",
+    "dev:prod": "node scripts/dev-all.mjs prod",
+    "dev:platform": "node scripts/dev-all.mjs local platform auth",
+    "dev:platform-only": "npm run dev --workspace platform",
+    "dev:auth": "npm run dev --workspace auth",
+    "dev:mps": "npm run dev --workspace mps",
+    "dev:basic-data": "npm run dev --workspace basic-data",
+    "dev:system": "npm run dev --workspace system",
+    "build:platform": "npm run build --workspace platform",
+    "build:auth": "npm run build --workspace auth",
+    "build:mps": "npm run build --workspace mps",
+    "build:basic-data": "npm run build --workspace basic-data",
+    "build:system": "npm run build --workspace system",
+    "build:all": "node scripts/build-all.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.39",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "typescript": "^5.9.2",
+    "vite": "^5.4.19"
+  }
+}

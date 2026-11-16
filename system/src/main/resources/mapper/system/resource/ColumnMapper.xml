@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.resource.mapper.ColumnMapper">
+    <resultMap id="SysColumnResult" type="com.hk.system.resource.domain.Column" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="pageId" column="page_id"/>
+        <result property="pageName" column="page_name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="parentColumnCode" column="parent_column_code"/>
+        <result property="parentColumnName" column="parent_column_name"/>
+        <result property="columnCode" column="column_code"/>
+        <result property="columnName" column="column_name"/>
+        <result property="dataType" column="data_type"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="dataSourceParams" column="data_source_params"/>
+        <result property="orderNum" column="order_num"/>
+    </resultMap>
+
+    <resultMap id="ColumnVOResult" type="com.hk.system.resource.domain.vo.ColumnVO" extends="SysColumnResult"/>
+
+    <sql id="columnColumns">
+        id,
+        page_id,
+        parent_id,
+        column_code,
+        column_name,
+        data_type,
+        data_source,
+        data_source_params,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark,
+        page_name,
+        parent_column_code,
+        parent_column_name
+    </sql>
+
+    <sql id="columnVOColumns">
+        <include refid="columnColumns"/>
+    </sql>
+
+    <sql id="batchInsertColumns">
+        id,
+        page_id,
+        parent_id,
+        column_code,
+        column_name,
+        data_type,
+        data_source,
+        data_source_params,
+        order_num,
+        status,
+        create_by,
+        create_time,
+        remark,
+        page_name,
+        parent_column_code,
+        parent_column_name
+    </sql>
+
+    <sql id="batchInsertValues">
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.pageId},
+            #{item.parentId},
+            #{item.columnCode},
+            #{item.columnName},
+            #{item.dataType},
+            #{item.dataSource},
+            #{item.dataSourceParams},
+            #{item.orderNum},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.remark},
+            #{item.pageName},
+            #{item.parentColumnCode},
+            #{item.parentColumnName})
+        </foreach>
+    </sql>
+
+    <sql id="batchUpdateSet">
+        page_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.pageName}
+        </foreach>
+        end,
+        parent_column_code = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.parentColumnCode}
+        </foreach>
+        end,
+        parent_column_name = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.parentColumnName}
+        </foreach>
+        end,
+        page_id = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.pageId}
+    </foreach> end,
+        parent_id = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.parentId}
+    </foreach> end,
+        column_code = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.columnCode}
+    </foreach> end,
+        column_name = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.columnName}
+    </foreach> end,
+        data_type = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dataType}
+    </foreach> end,
+        data_source = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dataSource}
+    </foreach> end,
+        data_source_params = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.dataSourceParams}
+    </foreach> end,
+        order_num = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.orderNum}
+    </foreach> end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        update_time = current_timestamp,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <select id="selectColumnList" resultMap="SysColumnResult">
+        select
+        <include refid="columnColumns"/>
+        from sys_column
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="query.pageId != null">
+                and page_id=#{query.pageId}
+            </if>
+            <if test="query.parentId != null">
+                and parent_id=#{query.parentId}
+            </if>
+            <if test="query.columnCode != null and query.columnCode != ''">
+                and column_code like concat('%',#{query.columnCode},'%')
+            </if>
+            <if test="query.columnName != null and query.columnName != ''">
+                and column_name like concat('%',#{query.columnName},'%')
+            </if>
+            <if test="query.dataType != null and query.dataType != ''">
+                and data_type=#{query.dataType}
+            </if>
+            <if test="query.dataSource != null and query.dataSource != ''">
+                and data_source like concat('%',#{query.dataSource},'%')
+            </if>
+            <if test="query.dataSourceParams != null and query.dataSourceParams != ''">
+                and data_source_params like concat('%',#{query.dataSourceParams},'%')
+            </if>
+
+            <if test="query.orderNum != null">
+                and order_num = #{query.orderNum}
+            </if>
+
+            <if test="query.pageName != null and query.pageName != ''">
+                and page_name like concat('%', #{query.pageName}, '%')
+            </if>
+            <if test="query.parentColumnCode != null and query.parentColumnCode != ''">
+                and parent_column_code like concat('%', #{query.parentColumnCode}, '%')
+            </if>
+            <if test="query.parentColumnName != null and query.parentColumnName != ''">
+                and parent_column_name like concat('%', #{query.parentColumnName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectColumnAll" resultMap="SysColumnResult">
+        select
+        <include refid="columnColumns"/>
+        from sys_column order by order_num is null, order_num, id
+    </select>
+
+    <insert id="executeBatchInsert">
+        insert into sys_column (<include refid="batchInsertColumns"/>) values
+        <include refid="batchInsertValues"/>
+    </insert>
+
+    <update id="executeBatchUpdate">
+        update sys_column set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+
+    <update id="clearParentByColumnIds">
+        update sys_column set parent_id = 0 where parent_id in
+        <foreach collection="columnIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <delete id="deleteByPageIds">
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.deleteByIds">
+            <property name="tableName" value="sys_column"/>
+            <property name="keyColumn" value="page_id"/>
+            <property name="collection" value="pageIds"/>
+        </include>
+    </delete>
+
+    <select id="selectColumnCodes" resultType="java.lang.String">
+        select distinct c.column_code
+        from sys_column c
+        where c.page_id = #{pageId}
+        and c.status = '0'
+        <if test="!admin">
+            and exists (
+            select 1
+            from sys_role_column rc
+            join sys_user_role ur on ur.role_id = rc.role_id
+            join sys_role r on r.id = rc.role_id and r.status = '0'
+            where ur.user_id = #{userId}
+            and rc.system_id = #{systemId}
+            and rc.menu_id = #{menuId}
+            and rc.page_id = c.page_id
+            and rc.column_id = c.id
+            )
+        </if>
+        order by c.column_code
+    </select>
+</mapper>

@@ -1,6 +1,0 @@
-com.hk.common.core.utils.SpringUtils
-com.hk.common.core.config.JacksonAutoConfiguration
-com.hk.common.core.config.BaseSqlAutoConfiguration
-com.hk.common.core.config.CommonCoreComponentConfiguration
-com.hk.common.core.excel.importer.config.ImportAutoConfiguration
-com.hk.common.core.threadpool.CommonThreadPoolAutoConfiguration

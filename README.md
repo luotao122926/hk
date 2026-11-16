@@ -10,9 +10,9 @@ HK Cloud 是基于 Java 17、Spring Boot 4、Spring Cloud 和 Vue 3 的前后端
 flowchart TB
     Browser[浏览器] --> Nginx[Nginx]
     Nginx --> UI[平台入口与业务前端]
-    Nginx --> Gateway[hk-gateway]
-    Gateway --> Auth[hk-auth]
-    Gateway --> System[hk-system]
+    Nginx --> Gateway[gateway]
+    Gateway --> Auth[auth]
+    Gateway --> System[system]
     Gateway --> Business[基础数据 / 需求 / 算法 / 第三方对接]
     System --> MySQL[(MySQL)]
     Business --> MySQL
@@ -34,47 +34,47 @@ flowchart TB
 
 | Maven 模块         | 服务名           | 主要职责                                  | 源码默认端口 | 部署脚本端口 |
 |------------------|---------------|---------------------------------------|--------|--------|
-| `hk-gateway`     | `gateway`     | 统一路由、安全过滤、可信请求头处理、Sentinel 流量控制       | 9999   | 9999   |
-| `hk-auth`        | `auth`        | 验证码、登录退出、令牌刷新、登录会话                    | 8200   | 8200   |
-| `hk-system`      | `system`      | 用户、部门、角色、权限资源、租户、数据源、字典参数、计算规则及公共日志查询 | 8201   | 8201   |
-| `hk-basic-data`  | `basic-data`  | 物料、BOM、组织、客户、销售订单、需求及其他基础主数据     | 8204   | 8204   |
-| `hk-mps`      | `mps`         | 主生产计划服务基础工程，当前主要提供启动与环境配置              | 8205   | 8208   |
-| `hk-algorithm`   | `algorithm`   | 文件与 JSON 输入处理、算法进程执行、状态监控、结果解析及文件上传   | 8206   | 8206   |
-| `hk-integration` | `integration` | 第三方接口配置、认证、入站出站调用及对接日志                | 8207   | 8209   |
+| `gateway`     | `gateway`     | 统一路由、安全过滤、可信请求头处理、Sentinel 流量控制       | 9999   | 9999   |
+| `auth`        | `auth`        | 验证码、登录退出、令牌刷新、登录会话                    | 8200   | 8200   |
+| `system`      | `system`      | 用户、部门、角色、权限资源、租户、数据源、字典参数、计算规则及公共日志查询 | 8201   | 8201   |
+| `basic-data`  | `basic-data`  | 物料、BOM、组织、客户、销售订单、需求及其他基础主数据     | 8204   | 8204   |
+| `mps`      | `mps`         | 主生产计划服务基础工程，当前主要提供启动与环境配置              | 8205   | 8208   |
+| `algorithm`   | `algorithm`   | 文件与 JSON 输入处理、算法进程执行、状态监控、结果解析及文件上传   | 8206   | 8206   |
+| `integration` | `integration` | 第三方接口配置、认证、入站出站调用及对接日志                | 8207   | 8209   |
 
 端口以各服务的 `bootstrap.yml`、环境配置和部署覆盖值为准。需求与第三方对接服务的部署端口与源码默认值不同，接入方需核对实际配置。
 
-### 远程接口契约：hk-api
+### 远程接口契约：api
 
 | 子模块                  | 职责          |
 |----------------------|-------------|
-| `hk-api-common`      | 公共远程接口契约    |
-| `hk-api-system`      | 系统管理与认证相关契约 |
-| `hk-api-basic-data`  | 基础数据契约      |
-| `hk-api-algorithm`   | 算法提交与执行相关契约 |
-| `hk-api-integration` | 第三方对接契约     |
+| `api-common`      | 公共远程接口契约    |
+| `api-system`      | 系统管理与认证相关契约 |
+| `api-basic-data`  | 基础数据契约      |
+| `api-algorithm`   | 算法提交与执行相关契约 |
+| `api-integration` | 第三方对接契约     |
 
 API 模块用于定义 Feign 接口、DTO、VO 等跨服务契约，不独立启动。数据库实体及业务转换器归属具体业务模块，远程请求使用 DTO，返回使用
 VO。
 
-### 公共组件：hk-common
+### 公共组件：common
 
 | 子模块                     | 职责                                         |
 |-------------------------|--------------------------------------------|
-| `hk-common-core`        | 基础模型、泛型响应、异常、枚举、线程池、JSON、Excel 导入导出及基础业务能力 |
-| `hk-common-security`    | 登录上下文、接口安全、Feign 上下文传递、数据权限与脱敏             |
-| `hk-common-datasource`  | 租户动态数据源、连接校验与预热                            |
-| `hk-common-redis`       | Redis 访问与缓存支撑                              |
-| `hk-common-log`         | 操作日志模型、持久化与业务能力                            |
-| `hk-common-file`        | 本地、MinIO、Sandstone、远程服务器存储，单文件、批量与目录操作     |
-| `hk-common-message`     | 消息发送、订阅、模板、消费及消息日志                         |
-| `hk-common-calculation` | 计算规则缓存访问与表达式执行                             |
-| `hk-common-swagger`     | OpenAPI 接口文档配置                             |
+| `common-core`        | 基础模型、泛型响应、异常、枚举、线程池、JSON、Excel 导入导出及基础业务能力 |
+| `common-security`    | 登录上下文、接口安全、Feign 上下文传递、数据权限与脱敏             |
+| `common-datasource`  | 租户动态数据源、连接校验与预热                            |
+| `common-redis`       | Redis 访问与缓存支撑                              |
+| `common-log`         | 操作日志模型、持久化与业务能力                            |
+| `common-file`        | 本地、MinIO、Sandstone、远程服务器存储，单文件、批量与目录操作     |
+| `common-message`     | 消息发送、订阅、模板、消费及消息日志                         |
+| `common-calculation` | 计算规则缓存访问与表达式执行                             |
+| `common-swagger`     | OpenAPI 接口文档配置                             |
 
 消息组件进一步划分为 `core`、`spring`、`channel`，支持本地、Redis Pub/Sub、RocketMQ、Kafka 和第三方消息通道。公共组件通过
 Spring Boot `AutoConfiguration.imports` 注册，按需引入；组件自身的持久化能力保留在组件中，系统服务提供相应管理查询接口。
 
-### 前端：hk-ui
+### 前端：ui
 
 | 目录                | 职责                    | 开发端口 | 访问路径              |
 |-------------------|-----------------------|------|-------------------|
@@ -116,16 +116,16 @@ workspace。
 
 ```text
 hk/
-├── hk-auth/               认证服务
-├── hk-gateway/            网关服务
-├── hk-system/             系统管理服务
-├── hk-basic-data/         基础数据服务
-├── hk-mps/             主生产计划服务骨架
-├── hk-algorithm/          算法服务
-├── hk-integration/        第三方对接服务
-├── hk-api/                远程接口契约
-├── hk-common/             公共组件
-├── hk-ui/                 前端 workspace
+├── auth/               认证服务
+├── gateway/            网关服务
+├── system/             系统管理服务
+├── basic-data/         基础数据服务
+├── mps/             主生产计划服务骨架
+├── algorithm/          算法服务
+├── integration/        第三方对接服务
+├── api/                远程接口契约
+├── common/             公共组件
+├── ui/                 前端 workspace
 ├── deploy/                分模块构建、JAR 运行与 Docker 部署
 ├── sql/                   按数据库和业务类型整理的结构及初始化数据
 ├── doc/                   中文架构、业务、开发及操作文档
@@ -158,7 +158,7 @@ hk/
 mvn clean package
 
 # 只构建系统服务及其依赖
-mvn -pl hk-system -am package
+mvn -pl system -am package
 
 # 使用生产环境构建，并显式跳过测试
 mvn -Pprod clean package -DskipTests
@@ -170,7 +170,7 @@ mvn -Pprod clean package -DskipTests
 ### 4. 前端开发
 
 ```bash
-cd hk-ui
+cd ui
 npm ci
 npm run dev
 
@@ -198,10 +198,10 @@ bash deploy/build-backend.sh system auth gateway
 bash deploy/build-frontend.sh platform auth system basic-data
 ```
 
-不传服务名时构建脚本处理全部模块。后端产物收集到 `deploy/artifacts/backend/<服务>/`，文件名为 `hk-<服务>.jar`；前端收集到
+不传服务名时构建脚本处理全部模块。后端产物收集到 `deploy/artifacts/backend/<服务>/`，文件名为 `<服务>.jar`；前端收集到
 `deploy/artifacts/frontend/<应用>/`。
 
-前端也可在 `hk-ui` 下使用 `npm run build:platform`、`build:auth`、`build:system`、`build:basic-data` 分别构建。`build:all`
+前端也可在 `ui` 下使用 `npm run build:platform`、`build:auth`、`build:system`、`build:basic-data` 分别构建。`build:all`
 需要完整的 workspace 源码；当前需求应用应通过部署构建脚本检查并复用已有 `dist`。前端部署构建默认使用 `prod` 环境，可通过
 `UI_MODE` 指定环境。
 
@@ -260,3 +260,7 @@ SPA 刷新回退。
 ## 开源许可
 
 遵循 [MIT License](LICENSE)。
+
+## shugen/main 模块范围
+
+本分支同步 master 的通用与业务能力，继续排除 job、workflow 后端服务、远程契约、前端页面及部署配置。模块目录、Maven 构件与前端工作区使用去掉 hk 前缀后的名称。

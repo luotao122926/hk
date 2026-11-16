@@ -39,7 +39,7 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 ## 模块边界
 
 - 数据库实体、Service、Mapper 和 Convert 只能位于拥有持久化职责的业务模块。
-- `hk-api-*` 或 Feign 模块只承载接口、DTO、VO 和独立响应模型，不放持久化实体或 Convert；Feign 对象入参使用 DTO，返回使用 VO 或专用响应模型。
+- `api-*` 或 Feign 模块只承载接口、DTO、VO 和独立响应模型，不放持久化实体或 Convert；Feign 对象入参使用 DTO，返回使用 VO 或专用响应模型。
 - DTO 从 `BaseDTO` 继承基础 `status`、`remark`，不重复声明，不实现 `Serializable`，不声明 `serialVersionUID`，并为每个直接字段添加中文 JavaDoc。
 - VO 用于接口返回；关联字段使用对应 VO 或中立契约模型，不把实体泄漏到 API 边界。
 - 数据库实体、DTO、VO 之间必须通过业务模块内的 Convert 显式转换。Controller 接收 DTO、返回 VO；Service 的自定义查询

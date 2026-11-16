@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.calculation.mapper.CalculationRuleMapper">
+    <resultMap id="CalculationRuleResult" type="com.hk.system.calculation.domain.CalculationRule" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="ruleCode" column="rule_code"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="expression" column="expression"/>
+        <result property="resultType" column="result_type"/>
+        <result property="decimalScale" column="decimal_scale"/>
+    </resultMap>
+
+    <resultMap id="CalculationRuleVOResult" type="com.hk.system.calculation.domain.vo.CalculationRuleVO"
+               extends="CalculationRuleResult"/>
+
+    <sql id="calculationRuleColumns">
+        id,
+        rule_code,
+        rule_name,
+        expression,
+        result_type,
+        decimal_scale,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+
+    <select id="selectCalculationRuleList" parameterType="com.hk.system.calculation.domain.dto.CalculationRuleDTO"
+            resultMap="CalculationRuleVOResult">
+        select
+        <include refid="calculationRuleColumns"/>
+        from sys_calculation_rule
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="ruleCode != null and ruleCode != ''">
+                and rule_code like concat('%', #{ruleCode}, '%')
+            </if>
+            <if test="ruleName != null and ruleName != ''">
+                and rule_name like concat('%', #{ruleName}, '%')
+            </if>
+            <if test="expression != null and expression != ''">
+                and expression like concat('%', #{expression}, '%')
+            </if>
+            <if test="resultType != null and resultType != ''">
+                and result_type = #{resultType}
+            </if>
+            <if test="decimalScale != null">
+                and decimal_scale = #{decimalScale}
+            </if>
+
+        </where>
+    </select>
+
+    <select id="selectByRuleCode" parameterType="java.lang.String" resultMap="CalculationRuleVOResult">
+        select
+        <include refid="calculationRuleColumns"/>
+        from sys_calculation_rule
+        where rule_code = #{ruleCode}
+        limit 1
+    </select>
+
+    <sql id="batchInsertColumns">
+        id,
+        rule_code,
+        rule_name,
+        expression,
+        result_type,
+        decimal_scale,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.id},
+        #{item.ruleCode},
+            #{item.ruleName},
+            #{item.expression},
+            #{item.resultType},
+            #{item.decimalScale},
+            #{item.status},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark}
+    </sql>
+    <sql id="batchUpdateSet">
+        rule_code = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.ruleCode}
+    </foreach> else rule_code end,
+        rule_name = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.ruleName}
+    </foreach> else rule_name end,
+        expression = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.expression}
+    </foreach> else expression end,
+        result_type = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.resultType}
+    </foreach> else result_type end,
+        decimal_scale = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.decimalScale}
+    </foreach> else decimal_scale end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="status"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="status"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_calculation_rule (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_calculation_rule set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

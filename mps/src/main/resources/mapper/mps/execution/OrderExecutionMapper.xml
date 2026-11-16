@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.mps.execution.mapper.OrderExecutionMapper">
+    <resultMap id="OrderExecutionResult" type="com.hk.mps.execution.domain.vo.OrderExecutionVO">
+        <id property="id" column="id"/>
+        <result property="orderLineId" column="order_line_id"/>
+        <result property="orderCode" column="order_code"/>
+        <result property="orderLineNo" column="order_line_no"/>
+        <result property="planUnitId" column="plan_unit_id"/>
+        <result property="itemCode" column="item_code"/>
+        <result property="itemName" column="item_name"/>
+        <result property="planLocationCode" column="plan_location_code"/>
+        <result property="planLocationName" column="plan_location_name"/>
+        <result property="actualCompletedQty" column="actual_completed_qty"/>
+        <result property="actualStartDate" column="actual_start_date"/>
+        <result property="expectedFinishDate" column="expected_finish_date"/>
+        <result property="actualFinishDate" column="actual_finish_date"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <sql id="orderExecutionColumns">
+        id, order_line_id, order_code, order_line_no, plan_unit_id, item_code, item_name, plan_location_code, plan_location_name, actual_completed_qty, actual_start_date, expected_finish_date, actual_finish_date, data_source, status, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <select id="selectOrderExecutionList" resultMap="OrderExecutionResult">
+        SELECT <include refid="orderExecutionColumns"/> FROM order_execution
+        <where>
+            <if test="orderLineIds != null">
+                <choose>
+                    <when test="orderLineIds.size() > 0">
+                        AND order_line_id IN <foreach collection="orderLineIds" item="id" open="(" close=")" separator=",">#{id}</foreach>
+                    </when>
+                    <otherwise>AND 1 = 0</otherwise>
+                </choose>
+            </if>
+            <if test="id != null">AND id = #{id}</if>
+            <if test="orderLineId != null">AND order_line_id = #{orderLineId}</if>
+            <if test="orderCode != null and orderCode != ''">AND order_code LIKE CONCAT('%', #{orderCode}, '%')</if>
+            <if test="orderLineNo != null and orderLineNo != ''">AND order_line_no LIKE CONCAT('%', #{orderLineNo}, '%')</if>
+            <if test="planUnitId != null">AND plan_unit_id = #{planUnitId}</if>
+            <if test="itemCode != null and itemCode != ''">AND item_code LIKE CONCAT('%', #{itemCode}, '%')</if>
+            <if test="itemName != null and itemName != ''">AND item_name LIKE CONCAT('%', #{itemName}, '%')</if>
+            <if test="planLocationCode != null and planLocationCode != ''">AND plan_location_code LIKE CONCAT('%', #{planLocationCode}, '%')</if>
+            <if test="planLocationName != null and planLocationName != ''">AND plan_location_name LIKE CONCAT('%', #{planLocationName}, '%')</if>
+            <if test="actualCompletedQty != null">AND actual_completed_qty = #{actualCompletedQty}</if>
+            <if test="actualStartDate != null">AND actual_start_date = #{actualStartDate}</if>
+            <if test="expectedFinishDate != null">AND expected_finish_date = #{expectedFinishDate}</if>
+            <if test="actualFinishDate != null">AND actual_finish_date = #{actualFinishDate}</if>
+            <if test="dataSource != null and dataSource != ''">AND data_source = #{dataSource}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="createBy != null and createBy != ''">AND create_by LIKE CONCAT('%', #{createBy}, '%')</if>
+            <if test="updateBy != null and updateBy != ''">AND update_by LIKE CONCAT('%', #{updateBy}, '%')</if>
+            <if test="remark != null and remark != ''">AND remark LIKE CONCAT('%', #{remark}, '%')</if>
+            <if test="actualStartDateStart != null">AND actual_start_date &gt;= #{actualStartDateStart}</if>
+            <if test="actualStartDateEnd != null">AND actual_start_date &lt;= #{actualStartDateEnd}</if>
+            <if test="expectedFinishDateStart != null">AND expected_finish_date &gt;= #{expectedFinishDateStart}</if>
+            <if test="expectedFinishDateEnd != null">AND expected_finish_date &lt;= #{expectedFinishDateEnd}</if>
+            <if test="actualFinishDateStart != null">AND actual_finish_date &gt;= #{actualFinishDateStart}</if>
+            <if test="actualFinishDateEnd != null">AND actual_finish_date &lt;= #{actualFinishDateEnd}</if>
+            <if test="createTimeStart != null">AND create_time &gt;= #{createTimeStart}</if>
+            <if test="createTimeEnd != null">AND create_time &lt;= #{createTimeEnd}</if>
+            <if test="updateTimeStart != null">AND update_time &gt;= #{updateTimeStart}</if>
+            <if test="updateTimeEnd != null">AND update_time &lt;= #{updateTimeEnd}</if>
+        </where>
+    </select>
+    <insert id="executeBatchInsert">
+        INSERT INTO order_execution (<include refid="orderExecutionColumns"/>) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.orderLineId}, #{item.orderCode}, #{item.orderLineNo}, #{item.planUnitId}, #{item.itemCode}, #{item.itemName}, #{item.planLocationCode}, #{item.planLocationName}, #{item.actualCompletedQty}, #{item.actualStartDate}, #{item.expectedFinishDate}, #{item.actualFinishDate}, #{item.dataSource}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        UPDATE order_execution SET
+        order_line_id = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.orderLineId}</foreach> ELSE order_line_id END,
+        order_code = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.orderCode}</foreach> ELSE order_code END,
+        order_line_no = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.orderLineNo}</foreach> ELSE order_line_no END,
+        plan_unit_id = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.planUnitId}</foreach> ELSE plan_unit_id END,
+        item_code = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.itemCode}</foreach> ELSE item_code END,
+        item_name = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.itemName}</foreach> ELSE item_name END,
+        plan_location_code = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.planLocationCode}</foreach> ELSE plan_location_code END,
+        plan_location_name = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.planLocationName}</foreach> ELSE plan_location_name END,
+        actual_completed_qty = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.actualCompletedQty}</foreach> ELSE actual_completed_qty END,
+        actual_start_date = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.actualStartDate}</foreach> ELSE actual_start_date END,
+        expected_finish_date = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.expectedFinishDate}</foreach> ELSE expected_finish_date END,
+        actual_finish_date = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.actualFinishDate}</foreach> ELSE actual_finish_date END,
+        data_source = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.dataSource}</foreach> ELSE data_source END,
+        status = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.status}</foreach> ELSE status END,
+        update_by = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.updateBy}</foreach> ELSE update_by END,
+        update_time = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.updateTime}</foreach> ELSE update_time END,
+        remark = CASE id <foreach collection="list" item="item">WHEN #{item.id} THEN #{item.remark}</foreach> ELSE remark END
+        WHERE id IN <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

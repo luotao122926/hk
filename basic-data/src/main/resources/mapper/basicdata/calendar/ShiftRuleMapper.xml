@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.calendar.mapper.ShiftRuleMapper">
+    <resultMap id="ShiftRuleResult" type="com.hk.basicdata.calendar.domain.ShiftRule" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="shiftCode" column="shift_code"/>
+        <result property="shiftName" column="shift_name"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="shiftHoursPerDay" column="shift_hours_per_day"/>
+    </resultMap>
+    <resultMap id="ShiftRuleVOResult" type="com.hk.basicdata.calendar.domain.vo.ShiftRuleVO" extends="ShiftRuleResult"/>
+    <sql id="shiftRuleColumns">
+        id,
+        shift_code,
+        shift_name,
+        start_date,
+        end_date,
+        shift_hours_per_day,
+        status,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <select id="selectShiftRuleList" resultMap="ShiftRuleVOResult">
+        select <include refid="shiftRuleColumns"/>
+        from shift_rule
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions">
+                <property name="alias" value=""/>
+            </include>
+
+            <if test="shiftCode != null and shiftCode != ''">and shift_code = #{shiftCode}</if>
+            <if test="shiftName != null and shiftName != ''">and shift_name like concat('%', #{shiftName}, '%')</if>
+            <if test="startDate != null">
+                and start_date = #{startDate}
+            </if>
+            <if test="endDate != null">
+                and end_date = #{endDate}
+            </if>
+            <if test="shiftHoursPerDay != null">
+                and shift_hours_per_day = #{shiftHoursPerDay}
+            </if>
+
+            <if test="startDateStart != null">
+                and start_date &gt;= #{startDateStart}
+            </if>
+            <if test="startDateEnd != null">
+                and start_date &lt;= #{startDateEnd}
+            </if>
+            <if test="endDateStart != null">
+                and end_date &gt;= #{endDateStart}
+            </if>
+            <if test="endDateEnd != null">
+                and end_date &lt;= #{endDateEnd}
+            </if>
+
+        </where>
+    </select>
+    <select id="selectByShiftCode" resultMap="ShiftRuleVOResult">
+        select <include refid="shiftRuleColumns"/> from shift_rule
+        where shift_code = #{shiftCode} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into shift_rule (<include refid="shiftRuleColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.shiftCode}, #{item.shiftName}, #{item.startDate}, #{item.endDate}, #{item.shiftHoursPerDay}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update shift_rule
+        <set>
+            shift_code = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.shiftCode}</foreach>
+            else shift_code end,
+            shift_name = case id
+            <foreach collection="list" item="item">when #{item.id} then #{item.shiftName}</foreach>
+            else shift_name end,
+            start_date = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.startDate}
+            </foreach>
+            else start_date end,
+            end_date = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.endDate}
+            </foreach>
+            else end_date end,
+            shift_hours_per_day = case id
+            <foreach collection="list" item="item">
+                when #{item.id} then #{item.shiftHoursPerDay}
+            </foreach>
+            else shift_hours_per_day end,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="status"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="status"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_by"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateBy"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="update_time"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="updateTime"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+                <property name="column" value="remark"/>
+                <property name="idColumn" value="id"/>
+                <property name="idProperty" value="id"/>
+                <property name="property" value="remark"/>
+                <property name="ignoreNull" value="false"/>
+            </include>,
+        </set>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.id}</foreach>
+    </update>
+</mapper>

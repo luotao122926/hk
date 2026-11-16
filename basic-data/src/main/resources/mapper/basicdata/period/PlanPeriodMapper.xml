@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.period.mapper.PlanPeriodMapper">
+    <resultMap id="planPeriodResult" type="com.hk.basicdata.period.domain.PlanPeriod">
+        <id property="id" column="id"/>
+        <result property="singletonKey" column="singleton_key"/>
+        <result property="startDate" column="start_date"/>
+        <result property="frozenDuration" column="frozen_duration"/>
+        <result property="frozenUnit" column="frozen_unit"/>
+        <result property="outlookDuration" column="outlook_duration"/>
+        <result property="outlookUnit" column="outlook_unit"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <resultMap id="planPeriodVoResult" type="com.hk.basicdata.period.domain.vo.PlanPeriodVO">
+        <result property="startDate" column="start_date"/>
+        <result property="frozenDuration" column="frozen_duration"/>
+        <result property="frozenUnit" column="frozen_unit"/>
+        <result property="outlookDuration" column="outlook_duration"/>
+        <result property="outlookUnit" column="outlook_unit"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <sql id="planPeriodColumns">
+        id, singleton_key, start_date, frozen_duration, frozen_unit, outlook_duration, outlook_unit,
+        status, create_by, create_time, update_by, update_time, remark
+    </sql>
+    <select id="selectCurrentPeriod" resultMap="planPeriodVoResult">
+        select <include refid="planPeriodColumns"/> from plan_period where singleton_key = 1
+    </select>
+    <select id="lockCurrentPeriod" resultMap="planPeriodVoResult">
+        select <include refid="planPeriodColumns"/> from plan_period where singleton_key = 1 for update
+    </select>
+    <update id="updateCurrentPeriod">
+        update plan_period
+        set start_date = #{period.startDate}, frozen_duration = #{period.frozenDuration},
+            frozen_unit = #{period.frozenUnit}, outlook_duration = #{period.outlookDuration},
+            outlook_unit = #{period.outlookUnit}, update_by = #{period.updateBy},
+            update_time = #{modifiedAt}, remark = #{period.remark}
+        where singleton_key = #{period.singletonKey}
+    </update>
+</mapper>

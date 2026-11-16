@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.system.configuration.mapper.ConfigMapper">
+    <resultMap type="com.hk.system.configuration.domain.Config" id="SysConfigResult" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="configName" column="config_name"/>
+        <result property="configKey" column="config_key"/>
+        <result property="configValue" column="config_value"/>
+        <result property="configType" column="config_type"/>
+    </resultMap>
+
+    <sql id="configColumns">
+        id,
+        config_name,
+        config_key,
+        config_value,
+        config_type,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+
+    <sql id="sqlwhereSearch">
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="configKey != null and configKey != ''">
+                and config_key = #{configKey}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectConfig" parameterType="com.hk.system.configuration.domain.Config" resultMap="SysConfigResult">
+        select
+        <include refid="configColumns"/>
+        from sys_config
+        <include refid="sqlwhereSearch"/>
+    </select>
+
+    <select id="selectConfigList" parameterType="com.hk.system.configuration.domain.dto.ConfigDTO" resultMap="SysConfigResult">
+        select
+        <include refid="configColumns"/>
+        from sys_config
+        <where>
+            <!-- 非标准表仅处理实际存在的基础字段。 -->
+            <bind name="_baseQuery" value="_parameter instanceof com.hk.common.core.web.domain.BaseQueryDTO ? _parameter : (_parameter instanceof java.util.Map ? (_parameter.containsKey('query') ? _parameter.get('query') : (_parameter.containsKey('user') ? _parameter.get('user') : (_parameter.containsKey('param1') ? _parameter.get('param1') : null))) : null)"/>
+            <if test="_baseQuery instanceof com.hk.common.core.web.domain.BaseQueryDTO">
+                <if test="_baseQuery.id != null">
+                    and id = #{_baseQuery.id}
+                </if>
+                <if test="_baseQuery.createBy != null and _baseQuery.createBy != ''">
+                    and create_by like concat('%', #{_baseQuery.createBy}, '%')
+                </if>
+                <if test="_baseQuery.createTimeStart != null">
+                    and create_time &gt;= #{_baseQuery.createTimeStart}
+                </if>
+                <if test="_baseQuery.createTimeEnd != null">
+                    and create_time &lt;= #{_baseQuery.createTimeEnd}
+                </if>
+                <if test="_baseQuery.updateBy != null and _baseQuery.updateBy != ''">
+                    and update_by like concat('%', #{_baseQuery.updateBy}, '%')
+                </if>
+                <if test="_baseQuery.updateTimeStart != null">
+                    and update_time &gt;= #{_baseQuery.updateTimeStart}
+                </if>
+                <if test="_baseQuery.updateTimeEnd != null">
+                    and update_time &lt;= #{_baseQuery.updateTimeEnd}
+                </if>
+                <if test="_baseQuery.remark != null and _baseQuery.remark != ''">
+                    and remark like concat('%', #{_baseQuery.remark}, '%')
+                </if>
+            </if>
+
+            <if test="configName != null and configName != ''">
+                and config_name like concat('%', #{configName}, '%')
+            </if>
+            <if test="configType != null and configType != ''">
+                and config_type = #{configType}
+            </if>
+            <if test="configKey != null and configKey != ''">
+                and config_key like concat('%', #{configKey}, '%')
+            </if>
+            <if test="configValue != null and configValue != ''">
+                and config_value like concat('%', #{configValue}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="checkConfigKeyUnique" parameterType="java.lang.String" resultMap="SysConfigResult">
+        select
+        <include refid="configColumns"/>
+        from sys_config
+        where config_key = #{configKey} limit 1
+    </select>
+
+    <sql id="batchInsertColumns">
+        id,
+        config_name,
+        config_key,
+        config_value,
+        config_type,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        remark
+    </sql>
+    <sql id="batchInsertValues">
+        #{item.id},
+        #{item.configName},
+            #{item.configKey},
+            #{item.configValue},
+            #{item.configType},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.remark}
+    </sql>
+    <sql id="batchUpdateSet">
+        config_name = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configName}
+    </foreach> else config_name end,
+        config_key = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configKey}
+    </foreach> else config_key end,
+        config_value = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configValue}
+    </foreach> else config_value end,
+        config_type = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.configType}
+    </foreach> else config_type end,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_by"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateBy"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="update_time"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="updateTime"/>
+            <property name="ignoreNull" value="false"/>
+        </include>,
+        <include refid="com.hk.common.core.mybatis.mapper.BaseSql.batchUpdateField">
+            <property name="column" value="remark"/>
+            <property name="idColumn" value="id"/>
+            <property name="idProperty" value="id"/>
+            <property name="property" value="remark"/>
+            <property name="ignoreNull" value="false"/>
+        </include>
+    </sql>
+
+    <insert id="executeBatchInsert" parameterType="java.util.List">
+        insert into sys_config (<include refid="batchInsertColumns"/>) values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="batchInsertValues"/>)
+        </foreach>
+    </insert>
+    <update id="executeBatchUpdate" parameterType="java.util.List">
+        update sys_config set
+        <include refid="batchUpdateSet"/>
+        where id in (null
+        <foreach collection="list" item="item">, #{item.id}</foreach>
+        )
+    </update>
+</mapper>

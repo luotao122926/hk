@@ -3,14 +3,14 @@
 BACKEND_MODULES=(system auth basic-data mps algorithm integration gateway)
 backend_jar_name() {
   case "$1" in
-    system|auth|basic-data|mps|algorithm|integration|gateway) printf 'hk-%s.jar' "$1" ;;
+    system|auth|basic-data|mps|algorithm|integration|gateway) printf '%s.jar' "$1" ;;
     *) echo "未知后端模块：$1" >&2; return 1 ;;
   esac
 }
 FRONTEND_MODULES=(platform auth system basic-data mps)
 backend_module() {
   case "$1" in
-    system|auth|basic-data|mps|algorithm|integration|gateway) printf 'hk-%s' "$1" ;;
+    system|auth|basic-data|mps|algorithm|integration|gateway) printf '%s' "$1" ;;
     *) echo "未知后端模块：$1" >&2; return 1 ;;
   esac
 }

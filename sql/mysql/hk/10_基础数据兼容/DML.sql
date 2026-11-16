@@ -14,8 +14,8 @@ UPDATE `bom` a JOIN `item` b
 ON CONVERT (a.`parent_material_code` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`item_code` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`parent_material_id`=b.`id`, a.`parent_material_name`=b.`item_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
-UPDATE `item` a JOIN `product_family` b
-ON CONVERT (a.`product_family_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`product_family_code`=b.`product_family_code`, a.`product_family_name`=b.`product_family_name`;
+UPDATE `item` a JOIN `item_family` b
+ON CONVERT (a.`item_family_id` USING utf8mb4) COLLATE utf8mb4_unicode_ci= CONVERT (b.`id` USING utf8mb4) COLLATE utf8mb4_unicode_ci SET a.`item_family_code`=b.`item_family_code`, a.`item_family_name`=b.`item_family_name`;
 
 -- 2026-10-27：补齐业务关联标识、编码、名称快照。
 UPDATE `item_substitute` a JOIN `item` b
