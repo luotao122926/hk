@@ -79,6 +79,30 @@ public class ExceptionCalendarController extends BaseController {
     }
 
     /**
+     * 批量新增异常日历，每批仅提交一个刷新任务。
+     *
+     * @param rows 新增数据
+     * @return 操作结果
+     */
+    @PostMapping("/addBatch")
+    @Log(title = "异常日历", businessType = BusinessType.INSERT)
+    public AjaxResult<Integer> addBatch(@RequestBody List<ExceptionCalendarDTO> rows) {
+        return toAjax(service.insertExceptionCalendarBatch(rows));
+    }
+
+    /**
+     * 批量修改异常日历，合并修改前后范围进行刷新。
+     *
+     * @param rows 修改数据
+     * @return 操作结果
+     */
+    @PutMapping("/editBatch")
+    @Log(title = "异常日历", businessType = BusinessType.UPDATE)
+    public AjaxResult<Integer> editBatch(@RequestBody List<ExceptionCalendarDTO> rows) {
+        return toAjax(service.updateExceptionCalendarBatch(rows));
+    }
+
+    /**
      * 删除指定异常日历。
      *
      * @param ids 记录标识数组
@@ -87,6 +111,6 @@ public class ExceptionCalendarController extends BaseController {
     @DeleteMapping("/remove/{ids}")
     @Log(title = "异常日历", businessType = BusinessType.DELETE)
     public AjaxResult<Integer> remove(@PathVariable Long[] ids) {
-        return toAjax(service.removeBatchByIds(Arrays.asList(ids)));
+        return toAjax(service.deleteExceptionCalendarByIds(Arrays.asList(ids)));
     }
 }

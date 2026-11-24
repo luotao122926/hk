@@ -1,12 +1,13 @@
 import {computed, reactive, ref, shallowRef} from 'vue'
 import {
     createEmptyResourceCalendarInstance, deleteResourceCalendarInstance, getResourceCalendarInstance, listResourceCalendarInstances, saveResourceCalendarInstance,
-    type ResourceCalendarInstanceRow, showError
+    refreshAllResourceCalendarInstances, type ResourceCalendarInstanceRow, showError, showWarn, showNotice
 } from 'core'
 
 export function useResourceCalendarInstances() {
     const loading = shallowRef(false)
     const saving = shallowRef(false)
+    const refreshing = shallowRef(false)
     const detailLoading = shallowRef(false)
     const dialogError = shallowRef('')
     const rows = ref<ResourceCalendarInstanceRow[]>([])
@@ -91,6 +92,21 @@ export function useResourceCalendarInstances() {
         }
     }
 
+    async function refreshAll() {
+        if (refreshing.value) return
+        refreshing.value = true
+        try {
+            if (!await showNotice('确认按当前计划周期重新生成全部资源池日历吗？已有可用时间将按异常日历重新计算。')) return
+            const response = await refreshAllResourceCalendarInstances()
+            if (response.data) await fetchRows()
+            void showWarn(response.msg, {title: response.data ? '刷新完成' : '已排队'})
+        } catch (error) {
+            void showError(error instanceof Error ? error.message : '全量刷新失败')
+        } finally {
+            refreshing.value = false
+        }
+    }
+
     async function resetQuery() {
         Object.keys(query).forEach(key => Reflect.deleteProperty(query, key))
         Object.assign(query, {pageNum: 1, pageSize: 10})
@@ -98,7 +114,7 @@ export function useResourceCalendarInstances() {
     }
 
     return {
-        loading, saving, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
-        fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery
+        loading, saving, refreshing, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
+        fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery, refreshAll
     }
 }

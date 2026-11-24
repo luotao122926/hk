@@ -2128,9 +2128,9 @@ CREATE TABLE IF NOT EXISTS `exception_calendar` (
   `rule_code` varchar(20) NOT NULL COMMENT '规则编码',
   `rule_name` varchar(100) NOT NULL COMMENT '规则名称',
   `object_type` varchar(20) NOT NULL COMMENT '对象类型：CalendarObjectType，RESOURCE_POOL资源池、RESOURCE资源',
-  `object_id` bigint NOT NULL COMMENT '对象标识',
-  `object_code` varchar(20) NOT NULL COMMENT '对象编码',
-  `object_name` varchar(100) DEFAULT NULL COMMENT '对象名称快照',
+  `object_id` varchar(2000) NOT NULL COMMENT '对象标识',
+  `object_code` varchar(2000) NOT NULL COMMENT '对象编码',
+  `object_name` text DEFAULT NULL COMMENT '对象名称快照',
   `recurrence_type` varchar(20) NOT NULL COMMENT '日期模式：ONCE指定日期、WEEKLY每周、MONTHLY每月',
   `specific_date` date DEFAULT NULL COMMENT '指定日期',
   `week_day` int DEFAULT NULL COMMENT '星期几，1周一至7周日',
@@ -2146,7 +2146,7 @@ CREATE TABLE IF NOT EXISTS `exception_calendar` (
   `remark` varchar(500) DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_exception_calendar_code` (`rule_code`),
-  KEY `idx_exception_calendar_object` (`object_type`,`object_id`),
+  KEY `idx_exception_calendar_object` (`object_type`,`object_id`(191)),
   CONSTRAINT `chk_exception_calendar_type` CHECK (`object_type` IN ('RESOURCE_POOL','RESOURCE')),
   CONSTRAINT `chk_exception_calendar_recurrence` CHECK (
     (`recurrence_type`='ONCE' AND `specific_date` IS NOT NULL AND `week_day` IS NULL AND `month_day` IS NULL)
@@ -2480,3 +2480,10 @@ CREATE TABLE IF NOT EXISTS `routing_resource_pool` (
     CONSTRAINT `chk_routing_resource_pool_priority` CHECK (`priority_flag` IN ('MAIN','BACK')),
     CONSTRAINT `chk_routing_resource_pool_status` CHECK (`status` IN ('0','1'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='工序资源池关联';
+
+
+-- 2026-11-19：异常日历对象标识支持具体 ID 或全部对象 *，可重复执行。
+
+
+-- 2026-11-23：异常日历支持逗号分隔的多选对象，保留单独通配符。
+ALTER TABLE exception_calendar DROP INDEX idx_exception_calendar_object, MODIFY COLUMN object_id varchar(2000) NOT NULL COMMENT '对象ID列表，逗号分隔或*', MODIFY COLUMN object_code varchar(2000) NOT NULL COMMENT '对象编码列表，逗号分隔或*', MODIFY COLUMN object_name text DEFAULT NULL COMMENT '对象名称列表，逗号分隔', ADD INDEX idx_exception_calendar_object (object_type, object_id(191));

@@ -42,22 +42,23 @@ public class ExceptionCalendarDTO extends BaseQueryDTO {
     private String objectType;
 
     /**
-     * 对象标识。
+     * 对象标识，英文逗号分隔的对象 ID，* 表示该类型全部对象。
      */
-    @NotNull(message = "对象标识不能为空")
-    private Long objectId;
+    @NotBlank(message = "对象标识不能为空")
+    @Size(max = 2000, message = "对象标识列表不能超过2000个字符")
+    private String objectId;
 
     /**
-     * 对象编码。
+     * 英文逗号分隔的对象编码，与对象标识顺序一致。
      */
     @NotBlank(message = "对象编码不能为空")
-    @Size(max = 20, message = "对象编码不能超过20个字符")
+    @Size(max = 2000, message = "对象编码列表不能超过2000个字符")
     private String objectCode;
 
     /**
-     * 对象名称。
+     * 英文逗号分隔的对象名称，与对象标识顺序一致。
      */
-    @Size(max = 100, message = "对象名称不能超过100个字符")
+    @Size(max = 10000, message = "对象名称列表不能超过10000个字符")
     private String objectName;
 
     /**

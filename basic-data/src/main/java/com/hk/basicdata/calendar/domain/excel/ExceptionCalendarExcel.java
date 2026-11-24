@@ -38,7 +38,7 @@ public class ExceptionCalendarExcel {
     private String objectType;
 
     /**
-     * 对象编码。
+     * 对象编码，填写 * 表示所选类型的全部对象。
      */
     @Excel(name = "对象编码", sort = 4)
     private String objectCode;

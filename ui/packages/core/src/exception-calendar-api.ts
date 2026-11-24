@@ -5,7 +5,7 @@ export interface ExceptionCalendarRow {
     ruleCode: string
     ruleName: string
     objectType: string
-    objectId: number | null
+    objectId: string | null
     objectCode: string
     objectName: string
     recurrenceType: string

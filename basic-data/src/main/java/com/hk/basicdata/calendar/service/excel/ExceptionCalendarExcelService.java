@@ -10,6 +10,9 @@ import com.hk.basicdata.resource.mapper.ResourcePoolMapper;
 import com.hk.basicdata.resource.mapper.ResourceMapper;
 import com.hk.basicdata.calendar.enums.CalendarObjectType;
 import com.hk.basicdata.calendar.utils.TimeRangeUtils;
+import com.hk.basicdata.calendar.utils.CalendarObjectSelectionUtils;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 import com.hk.basicdata.calendar.domain.excel.ExceptionCalendarExcel;
 import com.hk.basicdata.calendar.mapper.ExceptionCalendarMapper;
@@ -81,11 +84,9 @@ public class ExceptionCalendarExcelService extends AbstractExcelService<Exceptio
      */
     @Override
     protected void prepareValidation(ImportValidationContext<ExceptionCalendar> context) {
-        if (context.updateSupport()) {
-            throw new ServiceException("异常日历仅支持新增导入");
-        }
         var codes = context.dataList().stream().map(ExceptionCalendar::getObjectCode)
-                .filter(Objects::nonNull).distinct().toList();
+                .filter(Objects::nonNull).flatMap(value -> Arrays.stream(value.split(",")))
+                .map(String::trim).filter(code -> !code.isEmpty() && !"*".equals(code)).distinct().toList();
         Map<String, ResourcePool> poolCache = context.getCache("pools", ResourcePool.class);
         Map<String, Resource> resourceCache = context.getCache("resources", Resource.class);
         if (!codes.isEmpty()) {
@@ -100,20 +101,37 @@ public class ExceptionCalendarExcelService extends AbstractExcelService<Exceptio
         BatchQueryUtils.query(ruleCodes, batch -> mapper.selectList(Wrappers.<ExceptionCalendar>lambdaQuery().in(ExceptionCalendar::getRuleCode, batch)))
                 .forEach(row -> existing.put(normalize(row.getRuleCode()), row.getId().toString()));
         context.dataList().forEach(row -> {
-            if (CalendarObjectType.RESOURCE_POOL.getCode().equals(row.getObjectType())) {
-                var source = poolCache.get(normalize(row.getObjectCode()));
-                if (source != null) {
-                    row.setObjectId(source.getId());
-                    row.setObjectName(source.getPoolName());
-                    row.setObjectCode(source.getPoolCode());
+            if ("*".equals(row.getObjectCode())) {
+                row.setObjectId("*");
+                row.setObjectName(CalendarObjectType.RESOURCE_POOL.getCode().equals(row.getObjectType())
+                        ? "全部资源池" : "全部资源");
+                return;
+            }
+            try {
+                var selectedCodes = CalendarObjectSelectionUtils.split(row.getObjectCode());
+                var ids = new ArrayList<String>();
+                var names = new ArrayList<String>();
+                var canonicalCodes = new ArrayList<String>();
+                for (String code : selectedCodes) {
+                    if (CalendarObjectType.RESOURCE_POOL.getCode().equals(row.getObjectType())) {
+                        var source = poolCache.get(normalize(code));
+                        if (source == null) { row.setObjectId(null); return; }
+                        ids.add(source.getId().toString());
+                        names.add(source.getPoolName());
+                        canonicalCodes.add(source.getPoolCode());
+                    } else {
+                        var source = resourceCache.get(normalize(code));
+                        if (source == null) { row.setObjectId(null); return; }
+                        ids.add(source.getId().toString());
+                        names.add(source.getResourceName());
+                        canonicalCodes.add(source.getResourceCode());
+                    }
                 }
-            } else if (CalendarObjectType.RESOURCE.getCode().equals(row.getObjectType())) {
-                var source = resourceCache.get(normalize(row.getObjectCode()));
-                if (source != null) {
-                    row.setObjectId(source.getId());
-                    row.setObjectName(source.getResourceName());
-                    row.setObjectCode(source.getResourceCode());
-                }
+                row.setObjectId(String.join(",", ids));
+                row.setObjectCode(String.join(",", canonicalCodes));
+                row.setObjectName(String.join(",", names));
+            } catch (ServiceException exception) {
+                row.setObjectId(null);
             }
         });
     }
