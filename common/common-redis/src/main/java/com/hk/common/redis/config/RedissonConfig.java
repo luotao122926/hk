@@ -1,4 +1,4 @@
-package com.hk.basicdata.calendar.config;
+package com.hk.common.redis.config;
 
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
@@ -7,7 +7,11 @@ import org.redisson.config.BaseConfig;
 import org.redisson.config.Config;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration;
+import org.springframework.context.annotation.Lazy;
+import com.hk.common.redis.utils.RedissonUtils;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.connection.RedisConfiguration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
@@ -16,10 +20,10 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
  * 复用现有 Redis 连接配置接入 Redisson 分布式锁，由组件管理锁生命周期。
  *
  * @author hk
- * @date 2026-11-19 16:00:00
+ * @date 2026-11-24 12:00:00
  */
-@Configuration(proxyBeanMethods = false)
-public class CalendarDistributedLockConfiguration {
+@AutoConfiguration(after = DataRedisAutoConfiguration.class)
+public class RedissonConfig {
 
     /**
      * 适配单机、哨兵及集群 Redis，不引入另一套地址或密码配置。
@@ -27,11 +31,12 @@ public class CalendarDistributedLockConfiguration {
      * @param connectionFactory 已配置的 Redis 连接工厂
      * @return 分布式锁客户端
      */
+    @Lazy
     @Bean(destroyMethod = "shutdown")
     @ConditionalOnMissingBean(RedissonClient.class)
-    public RedissonClient calendarRedissonClient(RedisConnectionFactory connectionFactory) {
+    public RedissonClient redissonClient(RedisConnectionFactory connectionFactory) {
         if (!(connectionFactory instanceof LettuceConnectionFactory lettuce)) {
-            throw new IllegalStateException("日历分布式锁需要 Lettuce 连接工厂或已有 RedissonClient");
+            throw new IllegalStateException("Redisson 公共客户端需要 Lettuce 连接工厂或已有 RedissonClient");
         }
         Config config = new Config();
         config.setCodec(StringCodec.INSTANCE);
@@ -61,6 +66,18 @@ public class CalendarDistributedLockConfiguration {
             configureAuthentication(servers, standalone);
         }
         return Redisson.create(config);
+    }
+
+    /**
+     * 注册公共工具入口，延迟获取客户端，允许业务提供自己的客户端实例。
+     *
+     * @param clients 客户端提供器
+     * @return Redisson 公共工具
+     */
+    @Bean
+    @ConditionalOnMissingBean(RedissonUtils.class)
+    public RedissonUtils redissonUtils(ObjectProvider<RedissonClient> clients) {
+        return new RedissonUtils(clients);
     }
 
     /**

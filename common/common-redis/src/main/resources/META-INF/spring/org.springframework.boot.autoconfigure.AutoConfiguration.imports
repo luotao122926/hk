@@ -1,2 +1,3 @@
 com.hk.common.redis.config.RedisConfig
 com.hk.common.redis.service.RedisService
+com.hk.common.redis.config.RedissonConfig

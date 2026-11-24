@@ -10,13 +10,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.Limit;
 import org.springframework.data.redis.connection.stream.MapRecord;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.data.domain.Range;
-import org.redisson.api.RedissonClient;
+import com.hk.common.redis.utils.RedissonUtils;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
@@ -26,13 +25,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Semaphore;
 
 /**
  * 通过单一 Redis Stream 顺序消费全量及变更任务，失败记录后继续下一条。
  * Redisson 分布式锁保证多实例串行消费及租户内刷新互斥，业务代码不维护租约。
  *
  * @author hk
- * @date 2026-11-19 10:00:00
+ * @date 2026-11-24 14:00:00
  */
 @Component
 public class ResourceCalendarRefreshQueue implements SmartLifecycle {
@@ -90,7 +90,7 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
             "return 1"), Long.class);
 
     private final StringRedisTemplate redis;
-    private final RedissonClient locks;
+    private final RedissonUtils locks;
     private final ObjectMapper json;
     private final ObjectProvider<IResourceCalendarInstanceService> services;
 
@@ -115,29 +115,19 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
     private volatile boolean running;
 
     /**
-     * 协调入队通知与消费者退出，避免队列刚被判空时丢失新的唤醒。
+     * 入队和页面任务完成后通知消费者，空闲线程阻塞等待，不查询或轮询 Redis。
      */
-    private final Object consumptionMonitor = new Object();
-
-    /**
-     * 是否已有消费线程正在执行或等待执行，保证本实例最多只有一个消费链。
-     */
-    private boolean consumptionScheduled;
-
-    /**
-     * 消费期间是否收到新的入队通知，用于退出前再次检查队列。
-     */
-    private boolean consumptionRequested;
+    private final Semaphore notifications = new Semaphore(0);
 
     /**
      * 装配纯字符串 Redis 模板，避免公共模板的 JSON 值序列化影响 Stream 和脚本协议。
      *
      * @param connectionFactory Redis 连接工厂
-     * @param locks 分布式锁客户端
+     * @param locks 公共分布式锁工具
      * @param json JSON 转换器
      * @param services 延迟获取的日历业务服务，避免循环依赖
      */
-    public ResourceCalendarRefreshQueue(RedisConnectionFactory connectionFactory, RedissonClient locks, ObjectMapper json,
+    public ResourceCalendarRefreshQueue(RedisConnectionFactory connectionFactory, RedissonUtils locks, ObjectMapper json,
             ObjectProvider<IResourceCalendarInstanceService> services) {
         this.redis = new StringRedisTemplate(connectionFactory);
         this.locks = locks;
@@ -152,6 +142,7 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
     public synchronized void start() {
         if (enabled && !running) {
             running = true;
+            executor.execute(this::consumeAvailable);
             notifyConsumer();
         }
     }
@@ -170,12 +161,12 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
             LOG.error("业务已保存，资源日历刷新任务入队失败，请操作人员手动全量刷新", exception);
             throw new ServiceException("业务已保存，但资源日历刷新任务入队失败，请手动执行全量刷新");
         }
-        wakeNextIfIdle();
+        notifyConsumer();
     }
 
     /**
      * 空闲时直接执行页面刷新，当前租户已有任务或执行锁时追加到队尾等待。
-     * 当前任务完成后释放锁并通知下一条任务，不由繁忙时的入队操作启动消费者。
+     * 当前任务完成后释放锁并通知消费者，繁忙时的任务在消费线程等待执行权。
      *
      * @param task 页面全量刷新参数
      * @return 直接执行完成返回 true，已入队等待返回 false
@@ -202,7 +193,7 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
             try {
                 lock.unlock();
             } finally {
-                wakeNextIfIdle();
+                notifyConsumer();
             }
         }
     }
@@ -220,72 +211,34 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
     }
 
     /**
-     * 仅在队首没有执行者时启动消费链；繁忙时由上一任务结束后衔接。
-     * 完成方释放锁后也调用本方法，覆盖队列判空与新任务入队的交接边界。
-     */
-    private void wakeNextIfIdle() {
-        if (!running || locks.getLock(CONSUMER_LOCK).isLocked()) {
-            return;
-        }
-        var records = redis.opsForStream().range(STREAM, Range.unbounded(), Limit.limit().count(1));
-        if (records == null || records.isEmpty()) {
-            return;
-        }
-        ResourceCalendarRefreshTask head;
-        try {
-            head = json.readValue(records.get(0).getValue().get("payload").toString(), ResourceCalendarRefreshTask.class);
-        } catch (RuntimeException exception) {
-            notifyConsumer();
-            return;
-        }
-        if (head == null || !locks.getLock(executionLockKey(head.dataSourceKey())).isLocked()) {
-            notifyConsumer();
-        }
-    }
-
-    /**
-     * 入队或启动后直接唤醒消费者，正在执行时仅记录通知，不额外创建消费线程。
+     * 仅发送本地消费通知，实际领取及执行统一在消费线程和分布式锁内完成。
      */
     private void notifyConsumer() {
-        synchronized (consumptionMonitor) {
-            if (!running) {
-                return;
-            }
-            consumptionRequested = true;
-            if (!consumptionScheduled) {
-                consumptionScheduled = true;
-                executor.execute(this::consumeAvailable);
-            }
+        if (running) {
+            notifications.release();
         }
     }
 
     /**
-     * 上一条任务执行结束后立即继续下一条，队列为空即退出，不使用周期轮询或递归调用。
-     * 判空到退出期间收到入队通知时继续消费，防止遗漏最后一次唤醒。
+     * 等待通知后串行消费至队列为空，业务失败由单条消费记录后继续。
+     * 消费期间收到的通知在下一轮统一处理，避免退出边界丢失唤醒。
      */
     private void consumeAvailable() {
         while (running) {
-            synchronized (consumptionMonitor) {
-                consumptionRequested = false;
-            }
             try {
-                while (running && consumeNext()) {
-                    /**
-                     * 只有上一条完成或记录失败后才领取下一条，避免异步批次交叉执行。
-                     */
+                notifications.acquire();
+                notifications.drainPermits();
+                while (running) {
+                    if (!consumeNext()) {
+                        break;
+                    }
                 }
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                return;
             } catch (RuntimeException exception) {
-                LOG.error("资源日历队列暂时无法消费，未确认任务保留，等待后续入队或服务重启唤醒", exception);
+                LOG.error("资源日历队列暂时无法消费，未确认任务保留，等待后续通知或服务重启", exception);
             }
-            synchronized (consumptionMonitor) {
-                if (!running || !consumptionRequested) {
-                    consumptionScheduled = false;
-                    return;
-                }
-            }
-        }
-        synchronized (consumptionMonitor) {
-            consumptionScheduled = false;
         }
     }
 
@@ -315,9 +268,7 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
                 return true;
             }
             var executionLock = locks.getLock(executionLockKey(task.dataSourceKey()));
-            if (!executionLock.tryLock()) {
-                return false;
-            }
+            executionLock.lock();
             try {
                 String failure = "";
                 boolean pushed = false;
@@ -342,11 +293,7 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
                 executionLock.unlock();
             }
         } finally {
-            try {
-                consumerLock.unlock();
-            } finally {
-                wakeNextIfIdle();
-            }
+            consumerLock.unlock();
         }
     }
 
@@ -378,10 +325,9 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
      */
     @Override
     public void stop() {
-        synchronized (consumptionMonitor) {
-            running = false;
-            executor.shutdown();
-        }
+        running = false;
+        notifications.release();
+        executor.shutdown();
     }
 
     /**

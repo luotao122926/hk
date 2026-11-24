@@ -17,13 +17,6 @@
 
     <dependencies>
 
-        <!-- 使用现成分布式锁，日历业务不自行维护执行租约 -->
-        <dependency>
-            <groupId>org.redisson</groupId>
-            <artifactId>redisson</artifactId>
-            <version>3.51.0</version>
-        </dependency>
-
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
