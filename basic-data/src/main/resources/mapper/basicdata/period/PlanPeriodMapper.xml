@@ -33,15 +33,12 @@
     <select id="selectCurrentPeriod" resultMap="planPeriodVoResult">
         select <include refid="planPeriodColumns"/> from plan_period where singleton_key = 1
     </select>
-    <select id="lockCurrentPeriod" resultMap="planPeriodVoResult">
-        select <include refid="planPeriodColumns"/> from plan_period where singleton_key = 1 for update
-    </select>
     <update id="updateCurrentPeriod">
         update plan_period
         set start_date = #{period.startDate}, frozen_duration = #{period.frozenDuration},
             frozen_unit = #{period.frozenUnit}, outlook_duration = #{period.outlookDuration},
             outlook_unit = #{period.outlookUnit}, update_by = #{period.updateBy},
             update_time = #{modifiedAt}, remark = #{period.remark}
-        where singleton_key = #{period.singletonKey}
+        where singleton_key = #{period.singletonKey} and update_time = #{expectedUpdateTime}
     </update>
 </mapper>

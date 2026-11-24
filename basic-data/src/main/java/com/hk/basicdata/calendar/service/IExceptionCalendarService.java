@@ -41,4 +41,28 @@ public interface IExceptionCalendarService extends IService<ExceptionCalendar> {
      * @throws ServiceException 记录不存在或校验失败时抛出
      */
     boolean updateExceptionCalendar(ExceptionCalendarDTO dto);
+
+    /**
+     * 批量新增并提交本批规则涉及的日历刷新任务。
+     *
+     * @param rows 新增数据
+     * @return 是否保存成功
+     */
+    boolean insertExceptionCalendarBatch(List<ExceptionCalendarDTO> rows);
+
+    /**
+     * 批量修改并提交修改前后规则涉及的日历刷新任务。
+     *
+     * @param rows 修改数据
+     * @return 是否保存成功
+     */
+    boolean updateExceptionCalendarBatch(List<ExceptionCalendarDTO> rows);
+
+    /**
+     * 删除异常日历，成功删除后提交受影响日期的局部刷新请求。
+     *
+     * @param ids 异常日历标识集合
+     * @return 是否删除成功
+     */
+    boolean deleteExceptionCalendarByIds(List<Long> ids);
 }

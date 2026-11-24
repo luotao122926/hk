@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {reactive, ref, shallowRef, watch} from 'vue'
+import {computed, reactive, ref, shallowRef, watch} from 'vue'
 import {createEmptyExceptionCalendar, getCommonEnumOptions, listResourcePools, listResources, type LabelValue, type ExceptionCalendarRow} from 'core'
 import {runtimeEnv} from 'config/runtime'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
@@ -11,11 +11,15 @@ import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 const props = defineProps<{open: boolean; loading: boolean; title: string; errorMessage: string; modelValue: ExceptionCalendarRow}>()
 const emit = defineEmits<{close: []; submit: [payload: ExceptionCalendarRow]}>()
 const model = reactive(createEmptyExceptionCalendar())
+const selectedObjects = computed({
+  get: () => model.objectId ? String(model.objectId).split(',') : [],
+  set: (values: Array<string | number>) => { selectObject(values) }
+})
 const types = ref<LabelValue<string>[]>([])
 const recurrences = ref<LabelValue<string>[]>([])
 const optionError = shallowRef('')
-const options = ref<LabelValue<number>[]>([])
-const sources = new Map<number, {code: string; name: string}>()
+const options = ref<LabelValue<string>[]>([])
+const sources = new Map<string, {code: string; name: string}>()
 const page = shallowRef(0)
 const more = shallowRef(true)
 const loadingOptions = shallowRef(false)
@@ -31,7 +35,7 @@ async function loadOptions() {
     if (current !== revision) return
     for (const row of result.rows || []) {
       const item = row as unknown as {id: number; poolCode?: string; poolName?: string; resourceCode?: string; resourceName?: string}
-      sources.set(item.id, {code: item.resourceCode || item.poolCode || '', name: item.resourceName || item.poolName || ''})
+      sources.set(String(item.id), {code: item.resourceCode || item.poolCode || '', name: item.resourceName || item.poolName || ''})
     }
     options.value = [...sources].map(([value, item]) => ({value, label: `${item.name}（${item.code}）`}))
     page.value++
@@ -48,7 +52,8 @@ function resetOptions() {
   page.value = 0
   more.value = true
   sources.clear()
-  options.value = []
+  sources.set("*", {code: "*", name: model.objectType === "RESOURCE_POOL" ? "全部资源池" : "全部资源"})
+  options.value = [...sources].map(([value, item]) => ({value, label: `${item.name}（${item.code}）`}))
 }
 function changeType() {
   model.objectId = null
@@ -58,16 +63,24 @@ function changeType() {
   void loadOptions()
 }
 function selectObject(value: unknown) {
-  const source = sources.get(Number(value))
-  model.objectCode = source?.code || ''
-  model.objectName = source?.name || ''
+  let ids = Array.isArray(value) ? value.map(String) : []
+  if (ids.includes('*')) {
+    ids = ids[ids.length - 1] === '*' ? ['*'] : ids.filter(id => id !== '*')
+  }
+  model.objectId = ids.length ? ids.join(',') : null
+  model.objectCode = ids.map(id => sources.get(id)?.code || '').join(',')
+  model.objectName = ids.map(id => sources.get(id)?.name || '').join(',')
 }
 watch(() => props.modelValue, value => {
   Object.assign(model, createEmptyExceptionCalendar(), value)
   resetOptions()
   if (value.objectId && value.objectCode) {
-    sources.set(value.objectId, {code: value.objectCode, name: value.objectName})
-    options.value = [{value: value.objectId, label: `${value.objectName}（${value.objectCode}）`}]
+    model.objectId = String(value.objectId)
+    const ids = String(value.objectId).split(',')
+    const codes = value.objectCode.split(',')
+    const names = (value.objectName || '').split(',')
+    ids.forEach((id, index) => sources.set(id, {code: codes[index] || '', name: names[index] || ''}))
+    options.value = [...sources].map(([value, item]) => ({value, label: `${item.name}（${item.code}）`}))
   }
   if (props.open) void loadOptions()
 }, {immediate: true, deep: true})
@@ -96,7 +109,7 @@ function changeRecurrence() {
       <label class="system-dialog-field" data-column-code="ruleCode"><span>规则编码</span><input v-model.trim="model.ruleCode" maxlength="20"/></label>
       <label class="system-dialog-field" data-column-code="ruleName"><span>规则名称</span><input v-model.trim="model.ruleName" maxlength="100"/></label>
       <label class="system-dialog-field" data-column-code="objectType"><span>对象类型</span><SystemSelectField v-model="model.objectType" :options="types" @change="changeType"/></label>
-      <label class="system-dialog-field" data-column-code="objectCode"><span>对象</span><SystemPagedSelectField v-model="model.objectId" :options="options" :has-more="more" :loading-more="loadingOptions" @change="selectObject" @load-more="loadOptions"/></label>
+      <label class="system-dialog-field" data-column-code="objectCode"><span>对象</span><SystemPagedSelectField v-model="selectedObjects" multiple :options="options" :has-more="more" :loading-more="loadingOptions" @load-more="loadOptions"/></label>
       <label class="system-dialog-field" data-column-code="objectCode"><span>对象编码</span><input v-model="model.objectCode" readonly/></label>
       <label class="system-dialog-field" data-column-code="objectName"><span>对象名称</span><input v-model="model.objectName" readonly/></label>
       <label class="system-dialog-field" data-column-code="recurrenceType"><span>日期模式</span><SystemSelectField v-model="model.recurrenceType" :options="recurrences" @change="changeRecurrence"/></label>

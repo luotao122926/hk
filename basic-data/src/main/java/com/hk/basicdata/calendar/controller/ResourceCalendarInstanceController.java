@@ -28,6 +28,18 @@ public class ResourceCalendarInstanceController extends BaseController {
     private IResourceCalendarInstanceService service;
 
     /**
+     * 空闲时按当前计划周期直接全量刷新，繁忙时入队等待前序任务完成。
+     *
+     * @return 是否直接完成及对应提示
+     */
+    @PostMapping("/refreshAll")
+    @Log(title = "资源日历全量刷新", businessType = BusinessType.UPDATE)
+    public AjaxResult<Boolean> refreshAll() {
+        boolean completed = service.refreshAll();
+        return AjaxResult.success(completed ? "资源日历全量刷新完成" : "全量刷新已排队，将在前序任务完成后执行", completed);
+    }
+
+    /**
      * 分页查询资源日历实例。
      *
      * @param query 查询条件

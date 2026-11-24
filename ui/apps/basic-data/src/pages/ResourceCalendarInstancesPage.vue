@@ -12,8 +12,8 @@ import {useResourceCalendarInstances} from '../composables/useResourceCalendarIn
 
 const props = withDefaults(defineProps<{embedded?: boolean}>(), {embedded: false})
 const {
-  loading, saving, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
-  fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery
+  loading, saving, refreshing, detailLoading, dialogError, rows, total, query, formOpen, formTitle, formModel, hasRows,
+  fetchRows, openCreate, openEdit, submitForm, removeRow, resetQuery, refreshAll
 } = useResourceCalendarInstances()
 const enums = ref<Record<string, LabelValue<string>[]>>({})
 
@@ -55,6 +55,7 @@ onMounted(async () => {
           <SystemButton data-button-name="新增" variant="primary" @click="openCreate">新增</SystemButton>
         </template>
         <template #moreActions>
+          <SystemButton data-button-name="全量刷新" :disabled="refreshing" :aria-busy="refreshing" @click="refreshAll">{{ refreshing ? '刷新中…' : '全量刷新' }}</SystemButton>
           <SystemExcelActions :has-rows="hasRows" :query="query" business-type="resourceCalendarInstance" embedded
                               filename="资源日历实例.xlsx" service-name="basic-data" @imported="fetchRows"/>
         </template>

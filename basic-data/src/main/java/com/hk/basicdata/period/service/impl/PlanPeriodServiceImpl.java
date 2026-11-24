@@ -12,10 +12,10 @@ import com.hk.basicdata.period.domain.vo.PlanPeriodVO;
 import com.hk.basicdata.period.enums.PlanPeriodUnit;
 import com.hk.basicdata.period.mapper.PlanPeriodMapper;
 import com.hk.basicdata.period.service.IPlanPeriodService;
+import com.hk.basicdata.calendar.service.IResourceCalendarInstanceService;
 import jakarta.annotation.Resource;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -36,6 +36,9 @@ public class PlanPeriodServiceImpl extends BaseServiceImpl<PlanPeriodMapper, Pla
 
     @Resource
     private PlanPeriodConvert convert;
+
+    @Resource
+    private IResourceCalendarInstanceService resourceCalendarService;
 
     /**
      * 读取当前配置并计算派生边界。
@@ -72,16 +75,15 @@ public class PlanPeriodServiceImpl extends BaseServiceImpl<PlanPeriodMapper, Pla
     }
 
     /**
-     * 在同一事务内检查旧配置并保存单例，首次保存使用雪花主键，唯一约束保护单例。
+     * 通过条件更新检查旧配置并保存单例，首次保存使用雪花主键，唯一约束保护单例。
      *
      * @param dto 周期配置
      * @return 保存后的周期
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public PlanPeriodVO savePeriod(PlanPeriodDTO dto) {
         previewPeriod(dto);
-        PlanPeriodVO original = baseMapper.lockCurrentPeriod();
+        PlanPeriodVO original = baseMapper.selectCurrentPeriod();
         if (!Objects.equals(original == null ? null : original.getUpdateTime(), dto.getExpectedUpdateTime())) {
             throw new ServiceException("计划周期已被其他用户调整，请重新加载后再保存");
         }
@@ -103,11 +105,17 @@ public class PlanPeriodServiceImpl extends BaseServiceImpl<PlanPeriodMapper, Pla
         } else {
             Date modifiedAt = new Date(Math.max(System.currentTimeMillis(),
                     Timestamp.valueOf(original.getUpdateTime()).getTime() + 1));
-            if (baseMapper.updateCurrentPeriod(entity, modifiedAt) != 1) {
+            if (baseMapper.updateCurrentPeriod(entity, modifiedAt, dto.getExpectedUpdateTime()) != 1) {
                 throw new ServiceException("保存计划周期失败");
             }
         }
-        return getCurrentPeriod();
+        PlanPeriodVO current = getCurrentPeriod();
+        PlanPeriodVO previous = original == null ? null : calculatePeriod(convert.toEntityFromVo(original));
+        if (previous == null || !Objects.equals(previous.getStartDate(), current.getStartDate())
+                || !Objects.equals(previous.getEndDate(), current.getEndDate())) {
+            resourceCalendarService.refreshAllAsync();
+        }
+        return current;
     }
 
     /**

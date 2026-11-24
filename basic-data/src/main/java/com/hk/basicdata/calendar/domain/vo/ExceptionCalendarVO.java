@@ -43,17 +43,17 @@ public class ExceptionCalendarVO extends BaseVO {
     private String objectType;
 
     /**
-     * 对象标识。
+     * 对象标识，英文逗号分隔的对象 ID，* 表示该类型全部对象。
      */
-    private Long objectId;
+    private String objectId;
 
     /**
-     * 对象编码。
+     * 英文逗号分隔的对象编码，与对象标识顺序一致。
      */
     private String objectCode;
 
     /**
-     * 对象名称。
+     * 英文逗号分隔的对象名称，与对象标识顺序一致。
      */
     private String objectName;
 

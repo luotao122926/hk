@@ -23,18 +23,13 @@ public interface PlanPeriodMapper extends BatchMapper<PlanPeriod> {
     PlanPeriodVO selectCurrentPeriod();
 
     /**
-     * 在保存事务中锁定唯一的配置行。
-     *
-     * @return 当前配置，首次配置时为空
-     */
-    PlanPeriodVO lockCurrentPeriod();
-
-    /**
      * 修改唯一配置并写入严格递增的审计时间，避免同毫秒保存绕过并发检查。
      *
      * @param period 内部持久化配置
      * @param modifiedAt 服务计算的修改时间
+     * @param expectedUpdateTime 客户端读取配置时的版本时间
      * @return 更新行数
      */
-    int updateCurrentPeriod(@Param("period") PlanPeriod period, @Param("modifiedAt") Date modifiedAt);
+    int updateCurrentPeriod(@Param("period") PlanPeriod period, @Param("modifiedAt") Date modifiedAt,
+                            @Param("expectedUpdateTime") String expectedUpdateTime);
 }

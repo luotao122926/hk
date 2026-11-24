@@ -26171,3 +26171,10 @@ INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_
 SELECT @routing_pool_page_id,'工序资源池',0,'remark','备注','STRING',NULL,11,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='remark');
 COMMIT;
+
+-- 2026-11-19 资源池日历增加全量刷新入口，不自动授予角色权限。
+INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
+SELECT p.id, p.page_name, '全量刷新', 9, '0', 'system', NOW()
+FROM sys_page p
+WHERE p.component = 'basic-data/resource-calendar-instances/index'
+  AND NOT EXISTS (SELECT 1 FROM sys_btn b WHERE b.page_id = p.id AND b.btn_name = '全量刷新');

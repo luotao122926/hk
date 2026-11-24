@@ -49,3 +49,7 @@ export function saveResourceCalendarInstance(row: ResourceCalendarInstanceRow) {
 export function deleteResourceCalendarInstance(id: number) {
     return request({path: `/basic-data/resourceCalendarInstance/remove/${id}`, method: 'DELETE', showError: false})
 }
+
+export function refreshAllResourceCalendarInstances() {
+    return request<{data: boolean; msg: string}>({path: '/basic-data/resourceCalendarInstance/refreshAll', method: 'POST', showError: false})
+}
