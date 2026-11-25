@@ -12,6 +12,7 @@ import PoolCapacityBucketsPage from '../basic-data/src/pages/PoolCapacityBuckets
 import ResourcesPage from '../basic-data/src/pages/ResourcesPage.vue'
 import { defineAsyncComponent } from 'vue';
 import { isRetiredPage, normalizePageIdentifier } from './pageNavigationResources';
+const OutsourcingQuotasPage = defineAsyncComponent(() => import('../mps/src/pages/OutsourcingQuotasPage.vue'))
 const ToolsPage = defineAsyncComponent(() => import('../mps/src/pages/ToolsPage.vue'))
 const OrderExecutionsPage = defineAsyncComponent(() => import('../mps/src/pages/OrderExecutionsPage.vue'))
 const PlanPeriodPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanPeriodPage.vue'))
@@ -88,6 +89,8 @@ const pageComponents = {
     'basic-data/resource-pools/index': ResourcePoolsPage,
     'resources': ResourcesPage,
     'basic-data/resources/index': ResourcesPage,
+    'outsourcing-quotas': OutsourcingQuotasPage,
+    'mps/outsourcing-quotas/index': OutsourcingQuotasPage,
     tools: ToolsPage,
     'mps/tools/index': ToolsPage,
     'order-executions': OrderExecutionsPage,

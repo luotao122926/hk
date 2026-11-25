@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.mps.outsourcing.mapper.OutsourcingQuotaMapper">
+    <resultMap id="OutsourcingQuotaResult" type="com.hk.mps.outsourcing.domain.OutsourcingQuota" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="companyCode" column="company_code"/>
+        <result property="companyName" column="company_name"/>
+        <result property="monthlyLimit" column="monthly_limit"/>
+        <result property="unit" column="unit"/>
+    </resultMap>
+    <resultMap id="OutsourcingQuotaVOResult" type="com.hk.mps.outsourcing.domain.vo.OutsourcingQuotaVO" extends="OutsourcingQuotaResult"/>
+    <sql id="outsourcingQuotaColumns">id, company_code, company_name, monthly_limit, unit, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectOutsourcingQuotaList" resultMap="OutsourcingQuotaVOResult">
+        select <include refid="outsourcingQuotaColumns"/> from outsourcing_quota
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="companyCode != null and companyCode != ''">and company_code = #{companyCode}</if>
+            <if test="companyName != null and companyName != ''">and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="monthlyLimit != null">and monthly_limit = #{monthlyLimit}</if>
+            <if test="unit != null and unit != ''">and unit = #{unit}</if>
+        </where>
+    </select>
+    <select id="selectByCompanyCode" resultMap="OutsourcingQuotaVOResult">
+        select <include refid="outsourcingQuotaColumns"/> from outsourcing_quota where company_code = #{companyCode} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into outsourcing_quota (<include refid="outsourcingQuotaColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.companyCode}, #{item.companyName}, #{item.monthlyLimit}, #{item.unit}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update outsourcing_quota set
+            company_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.companyCode}</foreach> else company_code end,
+            company_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.companyName}</foreach> else company_name end,
+            monthly_limit = case id <foreach collection="list" item="item">when #{item.id} then #{item.monthlyLimit}</foreach> else monthly_limit end,
+            unit = case id <foreach collection="list" item="item">when #{item.id} then #{item.unit}</foreach> else unit end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

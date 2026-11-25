@@ -29,7 +29,7 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
 4. 按批量规范处理多行新增、修改、复制和同步；公共批量接口负责分片，XML 只负责当前分片的一条多值 INSERT 或一条 CASE UPDATE。
 5. SQL 统一维护在 `sql/mysql/<数据库>/<功能>/DDL.sql`、`DML.sql`：结构维护 DDL，页面资源与历史数据修正维护 DML 的带日期幂等区段；不再新增日期、升级、临时或独立业务 SQL 文件。只有表结构变更时不虚构页面资源。
 6. 必须遵守 `code-documentation-rules` skill 的中文 JavaDoc 规则；业务类中的注册 Bean 不添加无意义注释。
-7. 完成 [backend-validation.md](references/backend-validation.md) 的逐项检查，并说明编译或测试命令及结果。
+7. 完成 [backend-validation.md](references/backend-validation.md) 的逐项检查，并说明编译或测试命令及结果。 验证结束后，按该清单删除本次生成的临时测试代码，仅保留验证结果。
 8. 进行既有代码批量迁移时，先同步 Mapper、Service、ServiceImpl、Controller 和 XML 的方法签名，再处理 Convert 和 Excel
    服务，禁止只修改单层接口造成编译期或运行期类型不一致。
 9. 禁止为单个查询、单个远程方法或同一领域的轻量适配创建平行薄层，例如已有 `UserMapper`、`UserService`、

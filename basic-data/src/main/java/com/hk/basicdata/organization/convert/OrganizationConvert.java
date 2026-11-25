@@ -1,6 +1,7 @@
 package com.hk.basicdata.organization.convert;
 
 import com.hk.basicdata.organization.domain.Organization;
+import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
 import com.hk.basicdata.organization.domain.dto.OrganizationDTO;
 import com.hk.basicdata.organization.domain.vo.OrganizationVO;
 import com.hk.common.core.utils.bean.BaseConvert;
@@ -15,4 +16,12 @@ import org.mapstruct.Mapper;
  */
 @Mapper(config = BaseMapperStruct.class)
 public interface OrganizationConvert extends BaseConvert<Organization, OrganizationDTO, OrganizationVO> {
+
+    /**
+     * 将组织转换为跨服务公司快照。
+     *
+     * @param source 生产组织
+     * @return 公司编码及名称快照
+     */
+    OrganizationApiVO toApiVo(Organization source);
 }

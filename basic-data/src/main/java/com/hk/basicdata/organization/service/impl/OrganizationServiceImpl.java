@@ -3,6 +3,8 @@ package com.hk.basicdata.organization.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.organization.convert.OrganizationConvert;
 import com.hk.basicdata.organization.domain.Organization;
+import com.hk.basicdata.api.domain.dto.OrganizationQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
 import com.hk.basicdata.organization.domain.dto.OrganizationDTO;
 import com.hk.basicdata.organization.domain.vo.OrganizationVO;
 import com.hk.basicdata.organization.mapper.OrganizationMapper;
@@ -216,4 +218,18 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
     }
 
 
+    /**
+     * 批量读取当前租户内明确指定的组织，不将空条件扩展为全量。
+     *
+     * @param query 组织编码集合
+     * @return 公司快照集合
+     */
+    @Override
+    public List<OrganizationApiVO> selectCompanySnapshots(OrganizationQueryApiDTO query) {
+        if (query == null || query.getOrgCodes() == null || query.getOrgCodes().isEmpty()) {
+            return List.of();
+        }
+        return list(Wrappers.<Organization>lambdaQuery().in(Organization::getOrgCode, query.getOrgCodes()))
+                .stream().map(organizationConvert::toApiVo).toList();
+    }
 }

@@ -2,6 +2,8 @@ package com.hk.basicdata.organization.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.organization.domain.Organization;
+import com.hk.basicdata.api.domain.dto.OrganizationQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
 import com.hk.basicdata.organization.domain.dto.OrganizationDTO;
 import com.hk.basicdata.organization.domain.vo.OrganizationVO;
 
@@ -62,4 +64,11 @@ public interface IOrganizationService extends IService<Organization> {
      * @throws com.hk.common.core.exception.ServiceException 存在子组织或已绑定产线时抛出
      */
     int deleteOrganizationByIds(Long[] ids);
+    /**
+     * 按指定编码批量查询生产组织快照，用于跨服务关联校验。
+     *
+     * @param query 有限的组织编码集合
+     * @return 组织编码与名称快照，空请求返回空集合
+     */
+    List<OrganizationApiVO> selectCompanySnapshots(OrganizationQueryApiDTO query);
 }

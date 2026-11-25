@@ -76,3 +76,5 @@ export * from './standard-routing-api';
 export * from './standard-routing-step-api';
 
 export * from './standard-routing-resource-pool-api';
+
+export * from './outsourcing-quota-api'

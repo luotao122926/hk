@@ -2540,3 +2540,25 @@ ALTER TABLE standard_routing COMMENT='标准工序主数据';
 ALTER TABLE standard_routing_step COMMENT='标准工艺路径步骤';
 ALTER TABLE standard_routing_resource_pool COMMENT='标准工序资源池关联';
 */
+
+-- 2026-11-25：MPS 外协限额，每个公司维护一条单月上限，单位使用枚举。
+CREATE TABLE IF NOT EXISTS `outsourcing_quota` (
+    `id` bigint NOT NULL COMMENT '默认雪花主键',
+    `company_code` varchar(20) NOT NULL COMMENT '公司编码，来源生产组织编码',
+    `company_name` varchar(50) NOT NULL COMMENT '公司名称，生产组织名称快照',
+    `monthly_limit` decimal(20,6) NOT NULL DEFAULT '0.000000' COMMENT '单月外协数量上限',
+    `unit` varchar(20) NOT NULL DEFAULT 'PIECE' COMMENT '计量单位枚举编码',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '默认状态：0启用，1停用',
+    `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT NULL COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_outsourcing_quota_company` (`company_code`),
+    CONSTRAINT `chk_outsourcing_quota_code` CHECK (CHAR_LENGTH(TRIM(`company_code`)) > 0),
+    CONSTRAINT `chk_outsourcing_quota_name` CHECK (CHAR_LENGTH(TRIM(`company_name`)) > 0),
+    CONSTRAINT `chk_outsourcing_quota_limit` CHECK (`monthly_limit` >= 0),
+    CONSTRAINT `chk_outsourcing_quota_unit` CHECK (`unit` IN ('PIECE','UNIT','SET','MACHINE','KILOGRAM','TON','METER','SQUARE_METER','CUBIC_METER','LITER')),
+    CONSTRAINT `chk_outsourcing_quota_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='外协限额';

@@ -1,6 +1,8 @@
 package com.hk.basicdata.organization.controller;
 
 import com.hk.basicdata.organization.convert.OrganizationConvert;
+import com.hk.basicdata.api.domain.dto.OrganizationQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
 import com.hk.basicdata.organization.domain.Organization;
 import com.hk.basicdata.organization.domain.dto.OrganizationDTO;
 import com.hk.basicdata.organization.domain.vo.OrganizationVO;
@@ -162,5 +164,15 @@ public class OrganizationController extends BaseController {
     @DeleteMapping("/remove/{ids}")
     public AjaxResult<?> remove(@PathVariable Long[] ids) {
         return toAjax(organizationService.deleteOrganizationByIds(ids));
+    }
+    /**
+     * 按明确的编码集合提供跨服务公司快照。
+     *
+     * @param query 组织编码集合
+     * @return 公司编码及名称快照
+     */
+    @PostMapping("/companySnapshots")
+    public AjaxResult<List<OrganizationApiVO>> companySnapshots(@Validated @RequestBody OrganizationQueryApiDTO query) {
+        return success(organizationService.selectCompanySnapshots(query));
     }
 }

@@ -3,6 +3,7 @@ import {createRouter, createWebHistory} from 'vue-router'
 export const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        {path: '/outsourcing-quotas', name: 'OutsourcingQuotas', component: () => import('../pages/OutsourcingQuotasPage.vue')},
         {path: '/tools', name: 'Tools', component: () => import('../pages/ToolsPage.vue')},
         {path: '/', redirect: '/sales-orders'},
         {path: '/order-executions', name: 'OrderExecutions', component: () => import('../pages/OrderExecutionsPage.vue')},

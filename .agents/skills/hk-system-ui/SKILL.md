@@ -26,7 +26,7 @@ description: 按 HK 管理控制台约定生成或改造 Vue 3 系统管理页�
 3. 使用 `<script setup lang="ts">` 组织页面，把请求状态和变更操作放入聚焦的组合式函数，页面保持布局组合职责。
 4. 使用统一外壳、工具栏、结果面板和分页器。筛选项来自权限过滤后的列元数据，对象查询使用 POST JSON（如 `/list`），分页、排序保留 URL 参数并在数据库阶段分页。
 5. 在 `sql/mysql/hk/02_页面与资源/DML.sql` 内按日期追加可重复执行的资源变更，绑定全局页面、菜单、按钮和列资源；不要默认授予角色，不新增日期或升级 SQL 文件。
-6. 完成 [frontend-validation.md](references/frontend-validation.md) 的逐项检查，并在交付说明中给出功能 DML 文件路径、变更区段和执行状态。
+6. 完成 [frontend-validation.md](references/frontend-validation.md) 的逐项检查，并在交付说明中给出功能 DML 文件路径、变更区段和执行状态。 验证结束后，按该清单删除本次生成的临时测试代码，仅保留验证结果。
 
 ## 范围边界
 
