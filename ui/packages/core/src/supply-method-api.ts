@@ -6,7 +6,7 @@ export interface SupplyMethodRow {
     itemCode: string
     itemName: string
     bomVersion: string
-    routingId: string
+    standardRoutingId: string
     planLocationId: number | null
     planLocationCode: string
     planLocationName: string
@@ -35,7 +35,7 @@ export function createEmptySupplyMethod(): SupplyMethodRow {
         itemCode: '',
         itemName: '',
         bomVersion: '',
-        routingId: '',
+        standardRoutingId: '',
         planLocationId: null,
         planLocationCode: '',
         planLocationName: '',

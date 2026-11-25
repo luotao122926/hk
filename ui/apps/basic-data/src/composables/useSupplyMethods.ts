@@ -73,13 +73,13 @@ export function useSupplyMethods() {
                 throw new Error('请选择方法类型')
             }
             if (payload.methodType === 'MK') {
-                if (!payload.bomVersion?.trim() || !payload.routingId?.trim() || payload.sourceCode?.trim()) {
-                    throw new Error('制造类型必须填写BOM版本和工艺路线且来源编码为空')
+                if (!payload.bomVersion?.trim() || !payload.standardRoutingId?.trim() || payload.sourceCode?.trim()) {
+                    throw new Error('制造类型必须填写BOM版本和标准工艺路线且来源编码为空')
                 }
             } else if (!payload.sourceCode?.trim()) {
                 throw new Error('采购或调拨类型必须填写来源编码')
             }
-            for (const name of ['bomVersion', 'routingId', 'planLocationCode', 'sourceCode'] as const) {
+            for (const name of ['bomVersion', 'standardRoutingId', 'planLocationCode', 'sourceCode'] as const) {
                 if (payload[name]?.length > 20) {
                     throw new Error('BOM版本、路线、地点和来源编码最多20个字符')
                 }

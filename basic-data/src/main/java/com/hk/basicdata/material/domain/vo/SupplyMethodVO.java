@@ -48,9 +48,9 @@ public class SupplyMethodVO extends BaseVO {
     private String bomVersion;
 
     /**
-     * 工艺路线编码。
+     * 标准工艺路线编码。
      */
-    private String routingId;
+    private String standardRoutingId;
 
     /**
      * 计划地点标识。

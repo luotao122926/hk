@@ -68,7 +68,7 @@ onMounted(async () => {
             <th data-column-code="itemCode">物料编码</th>
             <th data-column-code="itemName">物料名称</th>
             <th data-column-code="bomVersion">BOM版本</th>
-            <th data-column-code="routingId">工艺路线编码</th>
+            <th data-column-code="standardRoutingId">标准工艺路线编码</th>
             <th data-column-code="planLocationCode">计划地点编码</th>
             <th data-column-code="planLocationName">计划地点名称</th>
             <th data-column-code="methodType">方法类型</th>
@@ -96,7 +96,7 @@ onMounted(async () => {
             <td>{{ row.itemCode ?? '-' }}</td>
             <td>{{ row.itemName ?? '-' }}</td>
             <td>{{ row.bomVersion ?? '-' }}</td>
-            <td>{{ row.routingId ?? '-' }}</td>
+            <td>{{ row.standardRoutingId ?? '-' }}</td>
             <td>{{ row.planLocationCode ?? '-' }}</td>
             <td>{{ row.planLocationName ?? '-' }}</td>
             <td>{{ enumLabel('SupplyMethodType', row.methodType) }}</td>
