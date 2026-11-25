@@ -23886,3 +23886,76 @@ SELECT p.id, p.page_name, '全量刷新', 9, '0', 'system', NOW()
 FROM sys_page p
 WHERE p.component = 'basic-data/resource-calendar-instances/index'
   AND NOT EXISTS (SELECT 1 FROM sys_btn b WHERE b.page_id = p.id AND b.btn_name = '全量刷新');
+
+-- 2026-11-25：模具工装统一改为 tool 命名，原位保留页面、菜单、按钮、列及角色授权。
+UPDATE sys_page SET path='tools',component='mps/tools/index',route_name='Tools',perms='mps:tool:list',update_by='system',update_time=NOW()
+WHERE component='mps/toolings/index';
+UPDATE sys_menu SET path='mps-tools',update_by='system',update_time=NOW() WHERE path='mps-toolings';
+UPDATE sys_column c JOIN sys_page p ON p.id=c.page_id
+SET c.column_code=CASE c.column_code WHEN 'toolingType' THEN 'toolType' WHEN 'toolingCode' THEN 'toolCode' WHEN 'toolingName' THEN 'toolName' ELSE c.column_code END,
+    c.data_source=CASE WHEN c.data_source='ToolingType' THEN 'ToolType' ELSE c.data_source END,c.update_by='system',c.update_time=NOW()
+WHERE p.component='mps/tools/index' AND (c.column_code IN ('toolingType','toolingCode','toolingName') OR c.data_source='ToolingType');
+
+-- 2026-11-24：MPS 模具工装页面、菜单、按钮和列，不默认授予角色。
+USE `hk`;
+START TRANSACTION;
+SET @tool_parent_id = (SELECT MIN(id) FROM sys_menu WHERE path='ibp-basic-data');
+INSERT INTO sys_menu(menu_name,parent_id,parent_menu_name,order_num,path,visible,status,icon,create_by,create_time)
+SELECT '模具工装',COALESCE(@tool_parent_id,0),IF(@tool_parent_id IS NULL,NULL,'基础数据管理'),30,'mps-tools','0','0','box','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_menu WHERE path='mps-tools');
+SET @tool_menu_id = (SELECT MIN(id) FROM sys_menu WHERE path='mps-tools');
+INSERT INTO sys_page(parent_id,page_name,order_num,path,component,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,remark)
+SELECT 0,'模具工装',30,'tools','mps/tools/index','Tools',1,0,'0','0','mps:tool:list','box','system',NOW(),'模具与工装统一维护'
+WHERE NOT EXISTS(SELECT 1 FROM sys_page WHERE component='mps/tools/index');
+SET @tool_page_id = (SELECT MIN(id) FROM sys_page WHERE component='mps/tools/index');
+INSERT INTO sys_system_menu(system_id,menu_id)
+SELECT s.id,m.id FROM sys_system s JOIN sys_menu m ON m.id IN (@tool_menu_id,@tool_parent_id)
+WHERE s.system_code='MPS' AND NOT EXISTS(SELECT 1 FROM sys_system_menu x WHERE x.system_id=s.id AND x.menu_id=m.id);
+INSERT INTO sys_menu_page(menu_id,page_id)
+SELECT @tool_menu_id,@tool_page_id WHERE @tool_menu_id IS NOT NULL AND @tool_page_id IS NOT NULL
+AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE menu_id=@tool_menu_id AND page_id=@tool_page_id);
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time)
+SELECT @tool_page_id,'模具工装',b.btn_name,b.order_num,'0','system',NOW()
+FROM (SELECT '查询' AS btn_name,1 AS order_num
+UNION ALL
+SELECT '重置' AS btn_name,2 AS order_num
+UNION ALL
+SELECT '新增' AS btn_name,3 AS order_num
+UNION ALL
+SELECT '编辑' AS btn_name,4 AS order_num
+UNION ALL
+SELECT '删除' AS btn_name,5 AS order_num
+UNION ALL
+SELECT '导入' AS btn_name,6 AS order_num
+UNION ALL
+SELECT '导出当前' AS btn_name,7 AS order_num
+UNION ALL
+SELECT '导出全部' AS btn_name,8 AS order_num
+UNION ALL
+SELECT '导出模板' AS btn_name,9 AS order_num) b
+WHERE @tool_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_btn x WHERE x.page_id=@tool_page_id AND x.btn_name=b.btn_name);
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
+SELECT @tool_page_id,'模具工装',0,c.column_code,c.column_name,c.data_type,c.data_source,c.order_num,'0','system',NOW()
+FROM (SELECT 'toolType' AS column_code,'类型' AS column_name,'ENUM' AS data_type,'ToolType' AS data_source,1 AS order_num
+UNION ALL
+SELECT 'toolCode' AS column_code,'编码' AS column_name,'STRING' AS data_type,NULL AS data_source,2 AS order_num
+UNION ALL
+SELECT 'toolName' AS column_code,'名称' AS column_name,'STRING' AS data_type,NULL AS data_source,3 AS order_num
+UNION ALL
+SELECT 'availableQty' AS column_code,'可用数量' AS column_name,'NUMBER' AS data_type,NULL AS data_source,4 AS order_num
+UNION ALL
+SELECT 'productionRatio' AS column_code,'投产比' AS column_name,'NUMBER' AS data_type,NULL AS data_source,5 AS order_num
+UNION ALL
+SELECT 'status' AS column_code,'数据状态' AS column_name,'ENUM' AS data_type,'CommonStatus' AS data_source,6 AS order_num
+UNION ALL
+SELECT 'createBy' AS column_code,'创建人' AS column_name,'STRING' AS data_type,NULL AS data_source,7 AS order_num
+UNION ALL
+SELECT 'createTime' AS column_code,'创建时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,8 AS order_num
+UNION ALL
+SELECT 'updateBy' AS column_code,'更新人' AS column_name,'STRING' AS data_type,NULL AS data_source,9 AS order_num
+UNION ALL
+SELECT 'updateTime' AS column_code,'更新时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,10 AS order_num
+UNION ALL
+SELECT 'remark' AS column_code,'备注' AS column_name,'STRING' AS data_type,NULL AS data_source,11 AS order_num) c
+WHERE @tool_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column x WHERE x.page_id=@tool_page_id AND x.column_code=c.column_code);
+COMMIT;

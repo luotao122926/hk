@@ -178,3 +178,33 @@ CREATE TABLE `demand`
 
 -- 2026-11-09：删除订单行执行当前工序字段；仅在旧表仍有该列时手动执行。
 -- ALTER TABLE `order_execution` DROP COLUMN `current_stage`;
+
+-- 2026-11-24：MPS 模具工装主数据。
+CREATE TABLE IF NOT EXISTS `tool` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '默认主键',
+  `tool_type` varchar(20) NOT NULL COMMENT '类型：MOLD模具、FIXTURE工装',
+  `tool_code` varchar(20) NOT NULL COMMENT '编码',
+  `tool_name` varchar(100) NOT NULL COMMENT '名称',
+  `available_qty` int NOT NULL COMMENT '可用数量',
+  `production_ratio` decimal(20,6) DEFAULT NULL COMMENT '投产比，可空',
+  `status` char(1) NOT NULL DEFAULT '0' COMMENT '启停状态',
+  `create_by` varchar(64) NOT NULL DEFAULT '' COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) NOT NULL DEFAULT '' COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_tool_code` (`tool_code`),
+  CONSTRAINT `chk_tool_type` CHECK (`tool_type` IN ('MOLD','FIXTURE')),
+  CONSTRAINT `chk_tool_qty` CHECK (`available_qty` >= 0),
+  CONSTRAINT `chk_tool_ratio` CHECK (`production_ratio` IS NULL OR `production_ratio` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='模具工装';
+
+-- 2026-11-25：已有 tooling 环境的手工迁移参考（非初始化执行语句）。
+-- 前置条件：确认 tool 为已停用旧表且无业务数据，tool_legacy_20261125 不存在。
+-- RENAME TABLE tool TO tool_legacy_20261125, tooling TO tool;
+-- ALTER TABLE tool DROP CHECK chk_tooling_type, DROP CHECK chk_tooling_qty, DROP CHECK chk_tooling_ratio;
+-- ALTER TABLE tool RENAME COLUMN tooling_type TO tool_type, RENAME COLUMN tooling_code TO tool_code, RENAME COLUMN tooling_name TO tool_name, RENAME INDEX uk_tooling_code TO uk_tool_code;
+-- ALTER TABLE tool ADD CONSTRAINT chk_tool_type CHECK (tool_type IN ('MOLD','FIXTURE')),
+--   ADD CONSTRAINT chk_tool_qty CHECK (available_qty >= 0),
+--   ADD CONSTRAINT chk_tool_ratio CHECK (production_ratio IS NULL OR production_ratio > 0);

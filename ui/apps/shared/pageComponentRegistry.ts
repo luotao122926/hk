@@ -14,6 +14,7 @@ import {type Component, defineAsyncComponent} from 'vue'
 import type {PermissionPage} from 'core'
 import {isRetiredPage, normalizePageIdentifier} from './pageNavigationResources'
 
+const ToolsPage = defineAsyncComponent(() => import('../mps/src/pages/ToolsPage.vue'))
 const OrderExecutionsPage = defineAsyncComponent(() => import('../mps/src/pages/OrderExecutionsPage.vue'))
 const PlanPeriodPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanPeriodPage.vue'))
 const SuppliersPage = defineAsyncComponent(() => import('../basic-data/src/pages/SuppliersPage.vue'))
@@ -94,6 +95,8 @@ const pageComponents: Record<string, Component> = {
     'basic-data/resource-pools/index': ResourcePoolsPage,
     'resources': ResourcesPage,
     'basic-data/resources/index': ResourcesPage,
+    tools: ToolsPage,
+    'mps/tools/index': ToolsPage,
     'order-executions': OrderExecutionsPage,
     'mps/order-executions/index': OrderExecutionsPage,
     'ibp/planning-cycle': PlanPeriodPage,

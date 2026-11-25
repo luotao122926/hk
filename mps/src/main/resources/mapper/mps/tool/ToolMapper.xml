@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.mps.tool.mapper.ToolMapper">
+    <resultMap id="ToolResult" type="com.hk.mps.tool.domain.Tool" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="toolType" column="tool_type"/>
+        <result property="availableQty" column="available_qty"/>
+        <result property="productionRatio" column="production_ratio"/>
+        <result property="toolCode" column="tool_code"/>
+        <result property="toolName" column="tool_name"/>
+    </resultMap>
+    <resultMap id="ToolVOResult" type="com.hk.mps.tool.domain.vo.ToolVO" extends="ToolResult"/>
+    <sql id="toolColumns">id, tool_type, tool_code, tool_name, available_qty, production_ratio, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectToolList" resultMap="ToolVOResult">
+        select <include refid="toolColumns"/> from tool
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="toolType != null and toolType != ''">and tool_type = #{toolType}</if>
+            <if test="availableQty != null">and available_qty = #{availableQty}</if>
+            <if test="productionRatio != null">and production_ratio = #{productionRatio}</if>
+            <if test="toolCode != null and toolCode != ''">and tool_code = #{toolCode}</if>
+            <if test="toolName != null and toolName != ''">and tool_name like concat('%', #{toolName}, '%')</if>
+        </where>
+    </select>
+    <select id="selectByToolCode" resultMap="ToolVOResult">
+        select <include refid="toolColumns"/> from tool where tool_code = #{toolCode} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into tool (<include refid="toolColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.toolType}, #{item.toolCode}, #{item.toolName}, #{item.availableQty}, #{item.productionRatio}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update tool set
+            production_ratio = case id <foreach collection="list" item="item">when #{item.id} then #{item.productionRatio}</foreach> else production_ratio end,
+            available_qty = case id <foreach collection="list" item="item">when #{item.id} then #{item.availableQty}</foreach> else available_qty end,
+            tool_type = case id <foreach collection="list" item="item">when #{item.id} then #{item.toolType}</foreach> else tool_type end,
+            tool_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.toolCode}</foreach> else tool_code end,
+            tool_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.toolName}</foreach> else tool_name end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

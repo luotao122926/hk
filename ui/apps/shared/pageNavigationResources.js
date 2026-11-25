@@ -37,6 +37,9 @@ function matchesPageIdentifier(page, identifiers) {
 }
 /** 已删除的页面不再进入导航，兼容旧权限缓存中的资源。 */
 export function isRetiredPage(page) {
+    if (normalizePageIdentifier(page.component) === 'mps/tools/index') {
+        return false
+    }
     return matchesPageIdentifier(page, retiredPageIdentifiers);
 }
 function filterPages(pages) {

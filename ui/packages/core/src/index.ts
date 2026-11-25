@@ -78,3 +78,5 @@ export * from './routing-api'
 export * from './routing-step-api'
 
 export * from './routing-resource-pool-api'
+
+export * from './tool-api'
