@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.routing.mapper.StandardRoutingMapper">
+    <resultMap id="StandardRoutingResult" type="com.hk.basicdata.routing.domain.StandardRouting" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="standardRoutingCode" column="standard_routing_code"/>
+        <result property="standardRoutingName" column="standard_routing_name"/>
+    </resultMap>
+    <resultMap id="StandardRoutingVOResult" type="com.hk.basicdata.routing.domain.vo.StandardRoutingVO" extends="StandardRoutingResult"/>
+    <sql id="standardRoutingColumns">id, standard_routing_code, standard_routing_name, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectStandardRoutingList" resultMap="StandardRoutingVOResult">
+        select <include refid="standardRoutingColumns"/> from standard_routing
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="standardRoutingCode != null and standardRoutingCode != ''">and standard_routing_code = #{standardRoutingCode}</if>
+            <if test="standardRoutingName != null and standardRoutingName != ''">and standard_routing_name like concat('%', #{standardRoutingName}, '%')</if>
+        </where>
+    </select>
+    <select id="selectByStandardRoutingCode" resultMap="StandardRoutingVOResult">
+        select <include refid="standardRoutingColumns"/> from standard_routing where standard_routing_code = #{standardRoutingCode} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into standard_routing (<include refid="standardRoutingColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.standardRoutingCode}, #{item.standardRoutingName}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update standard_routing set
+            standard_routing_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.standardRoutingCode}</foreach> else standard_routing_code end,
+            standard_routing_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.standardRoutingName}</foreach> else standard_routing_name end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

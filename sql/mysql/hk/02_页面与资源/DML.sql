@@ -14283,7 +14283,7 @@ INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `co
                         `update_by`, `update_time`, `remark`)
 SELECT 2073,
        0,
-       '工序信息',
+       '标准工序信息',
        3,
        'ibp/process-information',
        'mps/ibp/process-information/index',
@@ -14299,14 +14299,14 @@ SELECT 2073,
        '2026-08-20 17:41:37',
        '',
        NULL,
-       'IBP 工序信息页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2073);
+       'IBP 标准工序信息页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2073);
 
 INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
                         `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
                         `update_by`, `update_time`, `remark`)
 SELECT 2074,
        0,
-       '工艺路径',
+       '标准工艺路径',
        2,
        'ibp/process-route',
        'mps/ibp/process-route/index',
@@ -14322,7 +14322,7 @@ SELECT 2074,
        '2026-08-20 17:41:37',
        '',
        NULL,
-       'IBP 工艺路径页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2074);
+       'IBP 标准工艺路径页面' WHERE NOT EXISTS (SELECT 1 FROM `sys_page` WHERE `id` <=> 2074);
 
 INSERT INTO `sys_page` (`id`, `parent_id`, `page_name`, `order_num`, `path`, `component`, `query`, `route_name`,
                         `is_frame`, `is_cache`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`,
@@ -21214,8 +21214,8 @@ SELECT @supply_page_id, '物料供应方法', 0, 'bomVersion', 'BOM版本', 'STR
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'bomVersion');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @supply_page_id, '物料供应方法', 0, 'routingId', '工艺路线编码', 'STRING', NULL, 4, '0', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'routingId');
+SELECT @supply_page_id, '物料供应方法', 0, 'standardRoutingId', '标准工艺路线编码', 'STRING', NULL, 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'standardRoutingId');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @supply_page_id, '物料供应方法', 0, 'planLocationCode', '计划地点编码', 'API', '/basic-data/planLocation/labelValueOptions', 5, '0', 'system', NOW()
@@ -21979,7 +21979,7 @@ DELETE c FROM sys_column c JOIN sys_page p ON p.id = c.page_id
 WHERE p.component = 'mps/order-executions/index' AND c.column_code = 'statusUpdateTime';
 COMMIT;
 
--- 2026-11-09：删除订单行执行当前工序字段及对应列授权。
+-- 2026-11-09：删除订单行执行当前标准工序字段及对应列授权。
 START TRANSACTION;
 DELETE r FROM sys_role_column r
 JOIN sys_column c ON c.id = r.column_id
@@ -22460,8 +22460,8 @@ SELECT @supply_page_id, '物料供应方法', 0, 'bomVersion', 'BOM版本', 'STR
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'bomVersion');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @supply_page_id, '物料供应方法', 0, 'routingId', '工艺路线编码', 'STRING', NULL, 4, '0', 'system', NOW()
-WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'routingId');
+SELECT @supply_page_id, '物料供应方法', 0, 'standardRoutingId', '标准工艺路线编码', 'STRING', NULL, 4, '0', 'system', NOW()
+WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @supply_page_id AND column_code = 'standardRoutingId');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
 SELECT @supply_page_id, '物料供应方法', 0, 'planLocationCode', '计划地点编码', 'API', '/basic-data/planLocation/labelValueOptions', 5, '0', 'system', NOW()
@@ -23161,7 +23161,7 @@ DELETE c FROM sys_column c JOIN sys_page p ON p.id = c.page_id
 WHERE p.component = 'mps/order-executions/index' AND c.column_code = 'statusUpdateTime';
 COMMIT;
 
--- 2026-11-09：删除订单行执行当前工序字段及对应列授权。
+-- 2026-11-09：删除订单行执行当前标准工序字段及对应列授权。
 START TRANSACTION;
 DELETE r FROM sys_role_column r
 JOIN sys_column c ON c.id = r.column_id
@@ -23663,220 +23663,250 @@ DELETE page FROM sys_page page JOIN retired_tool_page_ids p ON p.id = page.id;
 COMMIT;
 DROP TEMPORARY TABLE retired_tool_page_ids;
 
--- 2026-11-16：工序 routing 主数据及页面资源，复用既有工序页面和授权关系。
+-- 2026-11-25：工序、工艺路径和工序资源池统一 standard 前缀，保留资源 ID 与原授权关系。
+UPDATE sys_page SET page_name='标准工序信息',path='standard-routings',component='basic-data/standard-routings/index',route_name='standard-routings',update_by='system',update_time=NOW()
+WHERE component IN ('basic-data/routings/index','mps/ibp/process-information/index','hk-mps/ibp/process-information/index') OR TRIM(BOTH '/' FROM path)='routings';
+UPDATE sys_page SET page_name='标准工艺路径',path='standard-routing-steps',component='basic-data/standard-routing-steps/index',route_name='standard-routing-steps',update_by='system',update_time=NOW()
+WHERE component IN ('basic-data/routing-steps/index','mps/ibp/process-route/index','hk-mps/ibp/process-route/index') OR TRIM(BOTH '/' FROM path)='routing-steps';
+UPDATE sys_page SET page_name='标准工序资源池',path='standard-routing-resource-pools',component='basic-data/standard-routing-resource-pools/index',route_name='standard-routing-resource-pools',update_by='system',update_time=NOW()
+WHERE component='basic-data/routing-resource-pools/index' OR TRIM(BOTH '/' FROM path)='routing-resource-pools';
+UPDATE sys_menu SET path=CONCAT('standard-',path),menu_name=CASE WHEN menu_name LIKE '标准%' THEN menu_name ELSE CONCAT('标准',menu_name) END,update_by='system',update_time=NOW()
+WHERE path IN ('routings','routing-steps','routing-resource-pools');
+UPDATE sys_btn b JOIN sys_page p ON p.id=b.page_id SET b.page_name=p.page_name,b.update_by='system',b.update_time=NOW()
+WHERE p.component IN ('basic-data/standard-routings/index','basic-data/standard-routing-steps/index','basic-data/standard-routing-resource-pools/index') AND NOT (b.page_name <=> p.page_name);
+UPDATE sys_column c JOIN sys_page p ON p.id=c.page_id SET
+ c.column_code=CASE c.column_code WHEN 'routingId' THEN 'standardRoutingId' WHEN 'routingCode' THEN 'standardRoutingCode' WHEN 'routingName' THEN 'standardRoutingName' WHEN 'routingStepCode' THEN 'standardRoutingStepCode' ELSE c.column_code END,
+ c.column_name=CASE WHEN c.column_name LIKE '工序%' OR c.column_name LIKE '工艺路径%' OR c.column_name LIKE '工艺路线%' THEN CONCAT('标准',c.column_name) ELSE c.column_name END,
+ c.page_name=p.page_name,c.update_by='system',c.update_time=NOW()
+WHERE p.component IN ('basic-data/standard-routings/index','basic-data/standard-routing-steps/index','basic-data/standard-routing-resource-pools/index','basic-data/supply-methods/index')
+ AND (c.column_code IN ('routingId','routingCode','routingName','routingStepCode') OR c.column_name LIKE '工序%' OR c.column_name LIKE '工艺路径%' OR c.column_name LIKE '工艺路线%' OR NOT(c.page_name <=> p.page_name));
+UPDATE sys_column SET data_source=REPLACE(REPLACE(data_source,'/basic-data/routing','/basic-data/standardRouting'),'/routingOptions','/standardRoutingOptions'),update_by='system',update_time=NOW()
+WHERE data_source LIKE '%/basic-data/routing%' OR data_source LIKE '%/routingOptions%';
+UPDATE sys_column SET data_source='StandardRoutingPoolPriority',update_by='system',update_time=NOW() WHERE data_source='RoutingPoolPriority';
+UPDATE sys_page SET perms=REPLACE(REPLACE(REPLACE(perms,':routingResourcePool:',':standardRoutingResourcePool:'),':routingStep:',':standardRoutingStep:'),':routing:',':standardRouting:'),update_by='system',update_time=NOW()
+WHERE perms LIKE '%:routing:%' OR perms LIKE '%:routingStep:%' OR perms LIKE '%:routingResourcePool:%';
+
+UPDATE sys_data_scope_column d JOIN sys_column c ON c.id=d.column_id JOIN sys_page p ON p.id=d.page_id
+SET d.field_code=c.column_code,d.column_label=c.column_name,d.page_name=p.page_name,d.data_source=c.data_source,d.update_by='system',d.update_time=NOW()
+WHERE p.component IN ('basic-data/standard-routings/index','basic-data/standard-routing-steps/index','basic-data/standard-routing-resource-pools/index','basic-data/supply-methods/index')
+ AND (NOT(d.field_code <=> c.column_code) OR NOT(d.column_label <=> c.column_name) OR NOT(d.page_name <=> p.page_name) OR NOT(d.data_source <=> c.data_source));
+UPDATE sys_page child JOIN sys_page parent ON parent.id=child.parent_id
+SET child.parent_page_name=parent.page_name,child.update_by='system',child.update_time=NOW()
+WHERE parent.component IN ('basic-data/standard-routings/index','basic-data/standard-routing-steps/index','basic-data/standard-routing-resource-pools/index') AND NOT(child.parent_page_name <=> parent.page_name);
+-- 2026-11-16：标准工序 standard_routing 主数据及页面资源，复用既有标准工序页面和授权关系。
 START TRANSACTION;
 SET @routing_page_id = (
-    SELECT id FROM sys_page WHERE component IN ('basic-data/routings/index', 'mps/ibp/process-information/index', 'hk-mps/ibp/process-information/index')
-       OR TRIM(BOTH '/' FROM path) IN ('routings', 'ibp/process-information') ORDER BY id LIMIT 1
+    SELECT id FROM sys_page WHERE component IN ('basic-data/standard-routings/index', 'mps/ibp/process-information/index', 'hk-mps/ibp/process-information/index')
+       OR TRIM(BOTH '/' FROM path) IN ('standard-routings', 'ibp/process-information') ORDER BY id LIMIT 1
 );
 INSERT INTO sys_page (parent_id,page_name,order_num,path,component,query,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time,remark)
-SELECT 0,'工序信息',3,'routings','basic-data/routings/index','','routings',1,0,'0','0','workflow','system',NOW(),'工序主数据管理'
+SELECT 0,'标准工序信息',3,'standard-routings','basic-data/standard-routings/index','','standard-routings',1,0,'0','0','workflow','system',NOW(),'标准工序主数据管理'
 WHERE @routing_page_id IS NULL;
-SET @routing_page_id = (SELECT id FROM sys_page WHERE component IN ('basic-data/routings/index','mps/ibp/process-information/index','hk-mps/ibp/process-information/index') OR TRIM(BOTH '/' FROM path) IN ('routings','ibp/process-information') ORDER BY id LIMIT 1);
-UPDATE sys_page SET page_name='工序信息',path='routings',component='basic-data/routings/index',route_name='routings'
-WHERE id=@routing_page_id AND (page_name<>'工序信息' OR path<>'routings' OR component<>'basic-data/routings/index' OR route_name<>'routings');
+SET @routing_page_id = (SELECT id FROM sys_page WHERE component IN ('basic-data/standard-routings/index','mps/ibp/process-information/index','hk-mps/ibp/process-information/index') OR TRIM(BOTH '/' FROM path) IN ('standard-routings','ibp/process-information') ORDER BY id LIMIT 1);
+UPDATE sys_page SET page_name='标准工序信息',path='standard-routings',component='basic-data/standard-routings/index',route_name='standard-routings'
+WHERE id=@routing_page_id AND (page_name<>'标准工序信息' OR path<>'standard-routings' OR component<>'basic-data/standard-routings/index' OR route_name<>'standard-routings');
 SET @routing_menu_id=(SELECT id FROM sys_menu WHERE menu_name='工艺与供应' ORDER BY id LIMIT 1);
 INSERT INTO sys_menu_page(menu_id,page_id)
 SELECT @routing_menu_id,@routing_page_id WHERE @routing_menu_id IS NOT NULL
 AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE page_id=@routing_page_id);
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','新增',1,'0','system',NOW(),'工序新增'
+SELECT @routing_page_id,'标准工序信息','新增',1,'0','system',NOW(),'标准工序新增'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='新增');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','查询',2,'0','system',NOW(),'工序查询'
+SELECT @routing_page_id,'标准工序信息','查询',2,'0','system',NOW(),'标准工序查询'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='查询');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','重置',3,'0','system',NOW(),'工序重置'
+SELECT @routing_page_id,'标准工序信息','重置',3,'0','system',NOW(),'标准工序重置'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='重置');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','编辑',4,'0','system',NOW(),'工序编辑'
+SELECT @routing_page_id,'标准工序信息','编辑',4,'0','system',NOW(),'标准工序编辑'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='编辑');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','删除',5,'0','system',NOW(),'工序删除'
+SELECT @routing_page_id,'标准工序信息','删除',5,'0','system',NOW(),'标准工序删除'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='删除');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','导入',6,'0','system',NOW(),'工序导入'
+SELECT @routing_page_id,'标准工序信息','导入',6,'0','system',NOW(),'标准工序导入'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='导入');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','导出当前',7,'0','system',NOW(),'工序导出当前'
+SELECT @routing_page_id,'标准工序信息','导出当前',7,'0','system',NOW(),'标准工序导出当前'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='导出当前');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','导出全部',8,'0','system',NOW(),'工序导出全部'
+SELECT @routing_page_id,'标准工序信息','导出全部',8,'0','system',NOW(),'标准工序导出全部'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='导出全部');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_page_id,'工序信息','导出模板',9,'0','system',NOW(),'工序导出模板'
+SELECT @routing_page_id,'标准工序信息','导出模板',9,'0','system',NOW(),'标准工序导出模板'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_page_id AND btn_name='导出模板');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'routingCode','工序编码','STRING',NULL,1,'0','system',NOW()
-WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='routingCode');
+SELECT @routing_page_id,'标准工序信息',0,'standardRoutingCode','标准工序编码','STRING',NULL,1,'0','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='standardRoutingCode');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'routingName','工序名称','STRING',NULL,2,'0','system',NOW()
-WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='routingName');
+SELECT @routing_page_id,'标准工序信息',0,'standardRoutingName','标准工序名称','STRING',NULL,2,'0','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='standardRoutingName');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'status','数据状态','ENUM','CommonStatus',3,'0','system',NOW()
+SELECT @routing_page_id,'标准工序信息',0,'status','数据状态','ENUM','CommonStatus',3,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='status');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'createBy','创建人','STRING',NULL,4,'0','system',NOW()
+SELECT @routing_page_id,'标准工序信息',0,'createBy','创建人','STRING',NULL,4,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='createBy');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'createTime','创建时间','DATETIME',NULL,5,'0','system',NOW()
+SELECT @routing_page_id,'标准工序信息',0,'createTime','创建时间','DATETIME',NULL,5,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='createTime');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'updateBy','更新人','STRING',NULL,6,'0','system',NOW()
+SELECT @routing_page_id,'标准工序信息',0,'updateBy','更新人','STRING',NULL,6,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='updateBy');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'updateTime','更新时间','DATETIME',NULL,7,'0','system',NOW()
+SELECT @routing_page_id,'标准工序信息',0,'updateTime','更新时间','DATETIME',NULL,7,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='updateTime');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_page_id,'工序信息',0,'remark','备注','STRING',NULL,8,'0','system',NOW()
+SELECT @routing_page_id,'标准工序信息',0,'remark','备注','STRING',NULL,8,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_page_id AND column_code='remark');
 COMMIT;
 
--- 2026-11-16：工艺路径 routing_step 页面资源，复用既有工艺路径页面及授权关系。
+-- 2026-11-16：标准工艺路径 standard_routing_step 页面资源，复用既有标准工艺路径页面及授权关系。
 START TRANSACTION;
 SET @routing_step_page_id=(
-    SELECT id FROM sys_page WHERE component IN ('basic-data/routing-steps/index','mps/ibp/process-route/index','hk-mps/ibp/process-route/index')
-    OR TRIM(BOTH '/' FROM path) IN ('routing-steps','ibp/process-route') ORDER BY id LIMIT 1
+    SELECT id FROM sys_page WHERE component IN ('basic-data/standard-routing-steps/index','mps/ibp/process-route/index','hk-mps/ibp/process-route/index')
+    OR TRIM(BOTH '/' FROM path) IN ('standard-routing-steps','ibp/process-route') ORDER BY id LIMIT 1
 );
 INSERT INTO sys_page(parent_id,page_name,order_num,path,component,query,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time,remark)
-SELECT 0,'工艺路径',4,'routing-steps','basic-data/routing-steps/index','','routing-steps',1,0,'0','0','route','system',NOW(),'工艺路径有序步骤管理'
+SELECT 0,'标准工艺路径',4,'standard-routing-steps','basic-data/standard-routing-steps/index','','standard-routing-steps',1,0,'0','0','route','system',NOW(),'标准工艺路径有序步骤管理'
 WHERE @routing_step_page_id IS NULL;
-SET @routing_step_page_id=(SELECT id FROM sys_page WHERE component IN ('basic-data/routing-steps/index','mps/ibp/process-route/index','hk-mps/ibp/process-route/index') OR TRIM(BOTH '/' FROM path) IN ('routing-steps','ibp/process-route') ORDER BY id LIMIT 1);
-UPDATE sys_page SET page_name='工艺路径',path='routing-steps',component='basic-data/routing-steps/index',route_name='routing-steps'
-WHERE id=@routing_step_page_id AND (page_name<>'工艺路径' OR path<>'routing-steps' OR component<>'basic-data/routing-steps/index' OR route_name<>'routing-steps');
+SET @routing_step_page_id=(SELECT id FROM sys_page WHERE component IN ('basic-data/standard-routing-steps/index','mps/ibp/process-route/index','hk-mps/ibp/process-route/index') OR TRIM(BOTH '/' FROM path) IN ('standard-routing-steps','ibp/process-route') ORDER BY id LIMIT 1);
+UPDATE sys_page SET page_name='标准工艺路径',path='standard-routing-steps',component='basic-data/standard-routing-steps/index',route_name='standard-routing-steps'
+WHERE id=@routing_step_page_id AND (page_name<>'标准工艺路径' OR path<>'standard-routing-steps' OR component<>'basic-data/standard-routing-steps/index' OR route_name<>'standard-routing-steps');
 SET @routing_step_menu_id=(SELECT id FROM sys_menu WHERE menu_name='工艺与供应' ORDER BY id LIMIT 1);
 INSERT INTO sys_menu_page(menu_id,page_id)
 SELECT @routing_step_menu_id,@routing_step_page_id WHERE @routing_step_menu_id IS NOT NULL
 AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE page_id=@routing_step_page_id);
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','新增',1,'0','system',NOW(),'工艺路径新增'
+SELECT @routing_step_page_id,'标准工艺路径','新增',1,'0','system',NOW(),'标准工艺路径新增'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='新增');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','查询',2,'0','system',NOW(),'工艺路径查询'
+SELECT @routing_step_page_id,'标准工艺路径','查询',2,'0','system',NOW(),'标准工艺路径查询'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='查询');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','重置',3,'0','system',NOW(),'工艺路径重置'
+SELECT @routing_step_page_id,'标准工艺路径','重置',3,'0','system',NOW(),'标准工艺路径重置'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='重置');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','编辑',4,'0','system',NOW(),'工艺路径编辑'
+SELECT @routing_step_page_id,'标准工艺路径','编辑',4,'0','system',NOW(),'标准工艺路径编辑'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='编辑');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','删除',5,'0','system',NOW(),'工艺路径删除'
+SELECT @routing_step_page_id,'标准工艺路径','删除',5,'0','system',NOW(),'标准工艺路径删除'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='删除');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','导入',6,'0','system',NOW(),'工艺路径导入'
+SELECT @routing_step_page_id,'标准工艺路径','导入',6,'0','system',NOW(),'标准工艺路径导入'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='导入');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','导出当前',7,'0','system',NOW(),'工艺路径导出当前'
+SELECT @routing_step_page_id,'标准工艺路径','导出当前',7,'0','system',NOW(),'标准工艺路径导出当前'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='导出当前');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','导出全部',8,'0','system',NOW(),'工艺路径导出全部'
+SELECT @routing_step_page_id,'标准工艺路径','导出全部',8,'0','system',NOW(),'标准工艺路径导出全部'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='导出全部');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_step_page_id,'工艺路径','导出模板',9,'0','system',NOW(),'工艺路径导出模板'
+SELECT @routing_step_page_id,'标准工艺路径','导出模板',9,'0','system',NOW(),'标准工艺路径导出模板'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_step_page_id AND btn_name='导出模板');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'routingStepCode','工艺路径编号','STRING',NULL,1,'0','system',NOW()
-WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='routingStepCode');
+SELECT @routing_step_page_id,'标准工艺路径',0,'standardRoutingStepCode','标准工艺路径编号','STRING',NULL,1,'0','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='standardRoutingStepCode');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'seqNo','顺序号','NUMBER',NULL,2,'0','system',NOW()
+SELECT @routing_step_page_id,'标准工艺路径',0,'seqNo','顺序号','NUMBER',NULL,2,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='seqNo');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'routingCode','工序编码','STRING',NULL,3,'0','system',NOW()
-WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='routingCode');
+SELECT @routing_step_page_id,'标准工艺路径',0,'standardRoutingCode','标准工序编码','STRING',NULL,3,'0','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='standardRoutingCode');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'routingName','工序名称','STRING',NULL,4,'0','system',NOW()
-WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='routingName');
+SELECT @routing_step_page_id,'标准工艺路径',0,'standardRoutingName','标准工序名称','STRING',NULL,4,'0','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='standardRoutingName');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'status','数据状态','ENUM','CommonStatus',5,'0','system',NOW()
+SELECT @routing_step_page_id,'标准工艺路径',0,'status','数据状态','ENUM','CommonStatus',5,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='status');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'createBy','创建人','STRING',NULL,6,'0','system',NOW()
+SELECT @routing_step_page_id,'标准工艺路径',0,'createBy','创建人','STRING',NULL,6,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='createBy');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'createTime','创建时间','DATETIME',NULL,7,'0','system',NOW()
+SELECT @routing_step_page_id,'标准工艺路径',0,'createTime','创建时间','DATETIME',NULL,7,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='createTime');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'updateBy','更新人','STRING',NULL,8,'0','system',NOW()
+SELECT @routing_step_page_id,'标准工艺路径',0,'updateBy','更新人','STRING',NULL,8,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='updateBy');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'updateTime','更新时间','DATETIME',NULL,9,'0','system',NOW()
+SELECT @routing_step_page_id,'标准工艺路径',0,'updateTime','更新时间','DATETIME',NULL,9,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='updateTime');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_step_page_id,'工艺路径',0,'remark','备注','STRING',NULL,10,'0','system',NOW()
+SELECT @routing_step_page_id,'标准工艺路径',0,'remark','备注','STRING',NULL,10,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_step_page_id AND column_code='remark');
 COMMIT;
 
--- 2026-11-16：工序资源池 routing_resource_pool 页面、按钮、列与菜单关系。
+-- 2026-11-16：标准工序资源池 standard_routing_resource_pool 页面、按钮、列与菜单关系。
 START TRANSACTION;
-SET @routing_pool_page_id=(SELECT id FROM sys_page WHERE component='basic-data/routing-resource-pools/index' OR TRIM(BOTH '/' FROM path)='routing-resource-pools' ORDER BY id LIMIT 1);
+SET @routing_pool_page_id=(SELECT id FROM sys_page WHERE component='basic-data/standard-routing-resource-pools/index' OR TRIM(BOTH '/' FROM path)='standard-routing-resource-pools' ORDER BY id LIMIT 1);
 INSERT INTO sys_page(parent_id,page_name,order_num,path,component,query,route_name,is_frame,is_cache,visible,status,icon,create_by,create_time,remark)
-SELECT 0,'工序资源池',5,'routing-resource-pools','basic-data/routing-resource-pools/index','','routing-resource-pools',1,0,'0','0','connection','system',NOW(),'工序与资源池主备关联管理'
+SELECT 0,'标准工序资源池',5,'standard-routing-resource-pools','basic-data/standard-routing-resource-pools/index','','standard-routing-resource-pools',1,0,'0','0','connection','system',NOW(),'标准工序与资源池主备关联管理'
 WHERE @routing_pool_page_id IS NULL;
-SET @routing_pool_page_id=(SELECT id FROM sys_page WHERE component='basic-data/routing-resource-pools/index' OR TRIM(BOTH '/' FROM path)='routing-resource-pools' ORDER BY id LIMIT 1);
+SET @routing_pool_page_id=(SELECT id FROM sys_page WHERE component='basic-data/standard-routing-resource-pools/index' OR TRIM(BOTH '/' FROM path)='standard-routing-resource-pools' ORDER BY id LIMIT 1);
 SET @routing_pool_menu_id=(SELECT id FROM sys_menu WHERE menu_name='工艺与供应' ORDER BY id LIMIT 1);
 INSERT INTO sys_menu_page(menu_id,page_id)
 SELECT @routing_pool_menu_id,@routing_pool_page_id WHERE @routing_pool_menu_id IS NOT NULL
 AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE menu_id=@routing_pool_menu_id AND page_id=@routing_pool_page_id);
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','新增',1,'0','system',NOW(),'工序资源池新增'
+SELECT @routing_pool_page_id,'标准工序资源池','新增',1,'0','system',NOW(),'标准工序资源池新增'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='新增');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','查询',2,'0','system',NOW(),'工序资源池查询'
+SELECT @routing_pool_page_id,'标准工序资源池','查询',2,'0','system',NOW(),'标准工序资源池查询'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='查询');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','重置',3,'0','system',NOW(),'工序资源池重置'
+SELECT @routing_pool_page_id,'标准工序资源池','重置',3,'0','system',NOW(),'标准工序资源池重置'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='重置');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','编辑',4,'0','system',NOW(),'工序资源池编辑'
+SELECT @routing_pool_page_id,'标准工序资源池','编辑',4,'0','system',NOW(),'标准工序资源池编辑'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='编辑');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','删除',5,'0','system',NOW(),'工序资源池删除'
+SELECT @routing_pool_page_id,'标准工序资源池','删除',5,'0','system',NOW(),'标准工序资源池删除'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='删除');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','导入',6,'0','system',NOW(),'工序资源池导入'
+SELECT @routing_pool_page_id,'标准工序资源池','导入',6,'0','system',NOW(),'标准工序资源池导入'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='导入');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','导出当前',7,'0','system',NOW(),'工序资源池导出当前'
+SELECT @routing_pool_page_id,'标准工序资源池','导出当前',7,'0','system',NOW(),'标准工序资源池导出当前'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='导出当前');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','导出全部',8,'0','system',NOW(),'工序资源池导出全部'
+SELECT @routing_pool_page_id,'标准工序资源池','导出全部',8,'0','system',NOW(),'标准工序资源池导出全部'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='导出全部');
 INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time,remark)
-SELECT @routing_pool_page_id,'工序资源池','导出模板',9,'0','system',NOW(),'工序资源池导出模板'
+SELECT @routing_pool_page_id,'标准工序资源池','导出模板',9,'0','system',NOW(),'标准工序资源池导出模板'
 WHERE NOT EXISTS(SELECT 1 FROM sys_btn WHERE page_id=@routing_pool_page_id AND btn_name='导出模板');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'routingCode','工序编码','STRING',NULL,1,'0','system',NOW()
-WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='routingCode');
+SELECT @routing_pool_page_id,'标准工序资源池',0,'standardRoutingCode','标准工序编码','STRING',NULL,1,'0','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='standardRoutingCode');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'routingName','工序名称','STRING',NULL,2,'0','system',NOW()
-WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='routingName');
+SELECT @routing_pool_page_id,'标准工序资源池',0,'standardRoutingName','标准工序名称','STRING',NULL,2,'0','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='standardRoutingName');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'poolCode','资源池编码','STRING',NULL,3,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'poolCode','资源池编码','STRING',NULL,3,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='poolCode');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'poolName','资源池名称','STRING',NULL,4,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'poolName','资源池名称','STRING',NULL,4,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='poolName');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'priorityFlag','优先级','ENUM','RoutingPoolPriority',5,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'priorityFlag','优先级','ENUM','StandardRoutingPoolPriority',5,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='priorityFlag');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'status','数据状态','ENUM','CommonStatus',6,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'status','数据状态','ENUM','CommonStatus',6,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='status');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'createBy','创建人','STRING',NULL,7,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'createBy','创建人','STRING',NULL,7,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='createBy');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'createTime','创建时间','DATETIME',NULL,8,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'createTime','创建时间','DATETIME',NULL,8,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='createTime');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'updateBy','更新人','STRING',NULL,9,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'updateBy','更新人','STRING',NULL,9,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='updateBy');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'updateTime','更新时间','DATETIME',NULL,10,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'updateTime','更新时间','DATETIME',NULL,10,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='updateTime');
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
-SELECT @routing_pool_page_id,'工序资源池',0,'remark','备注','STRING',NULL,11,'0','system',NOW()
+SELECT @routing_pool_page_id,'标准工序资源池',0,'remark','备注','STRING',NULL,11,'0','system',NOW()
 WHERE NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@routing_pool_page_id AND column_code='remark');
 COMMIT;
 
