@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import com.hk.basicdata.api.domain.dto.SupplierQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.SupplierApiVO;
 
 /**
  * 供应商管理接口。
@@ -110,5 +112,34 @@ public class SupplierController extends BaseController {
                 .eq(Supplier::getStatus, CommonStatus.ENABLED.getCode()));
         return success(getLabelValuePage(rows, currentPage,
                 row -> new LabelValue<>(row.getSupplierName() + "（" + row.getSupplierCode() + "）", row.getSupplierCode())));
+    }
+
+    /**
+     * 批量读取厂家及组织快照，供跨服务保存和导入校验使用。
+     *
+     * @param query 厂家标识或编码集合
+     * @return 厂家来源快照
+     */
+    @PostMapping("/snapshots")
+    public AjaxResult<List<SupplierApiVO>> snapshots(@Validated @RequestBody SupplierQueryApiDTO query) {
+        return success(supplierService.selectSupplierSnapshots(query));
+    }
+
+    /**
+     * 按页提供以供应商主键为值的厂家选项，标签包含所属组织以区分重码。
+     *
+     * @param pageNum 页码
+     * @return 厂家名称、编码及组织标签
+     */
+    @GetMapping("/capacityOptions")
+    public AjaxResult<LabelValuePage<String>> capacityOptions(@RequestParam(defaultValue = "1") Integer pageNum) {
+        int currentPage = startOptionPage(pageNum);
+        List<Supplier> rows = supplierService.list(Wrappers.<Supplier>lambdaQuery()
+                .eq(Supplier::getStatus, CommonStatus.ENABLED.getCode()));
+        return success(getLabelValuePage(rows, currentPage, row -> {
+            String organization = row.getOrgCode() == null || row.getOrgCode().isBlank()
+                    ? "未关联组织" : (row.getOrgName() == null ? "" : row.getOrgName()) + "（" + row.getOrgCode() + "）";
+            return new LabelValue<>(row.getSupplierName() + "（" + row.getSupplierCode() + "） / " + organization, row.getId().toString());
+        }));
     }
 }

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.mps.routing.mapper.ItemRoutingStageMapper">
+    <resultMap id="ItemRoutingStageResult" type="com.hk.mps.routing.domain.ItemRoutingStage" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="itemId" column="item_id"/>
+        <result property="itemCode" column="item_code"/>
+        <result property="itemName" column="item_name"/>
+        <result property="routingVersion" column="routing_version"/>
+        <result property="processSegmentId" column="process_segment_id"/>
+        <result property="processSegmentCode" column="process_segment_code"/>
+        <result property="processSegmentName" column="process_segment_name"/>
+        <result property="cycleDays" column="cycle_days"/>
+    </resultMap>
+    <resultMap id="ItemRoutingStageVOResult" type="com.hk.mps.routing.domain.vo.ItemRoutingStageVO" extends="ItemRoutingStageResult"/>
+    <sql id="itemRoutingStageColumns">id, item_id, item_code, item_name, routing_version, process_segment_id, process_segment_code, process_segment_name, cycle_days, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectItemRoutingStageList" resultMap="ItemRoutingStageVOResult">
+        select <include refid="itemRoutingStageColumns"/> from item_routing_stage
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="itemId != null">and item_id = #{itemId}</if>
+            <if test="itemCode != null and itemCode != ''">and item_code = #{itemCode}</if>
+            <if test="itemName != null and itemName != ''">and item_name like concat('%', #{itemName}, '%')</if>
+            <if test="routingVersion != null and routingVersion != ''">and routing_version = #{routingVersion}</if>
+            <if test="processSegmentId != null">and process_segment_id = #{processSegmentId}</if>
+            <if test="processSegmentCode != null and processSegmentCode != ''">and process_segment_code = #{processSegmentCode}</if>
+            <if test="processSegmentName != null and processSegmentName != ''">and process_segment_name like concat('%', #{processSegmentName}, '%')</if>
+            <if test="cycleDays != null">and cycle_days = #{cycleDays}</if>
+        </where>
+    </select>
+    <select id="selectByBusinessKey" resultMap="ItemRoutingStageVOResult">
+        select <include refid="itemRoutingStageColumns"/> from item_routing_stage
+        where item_code = #{itemCode} and routing_version = #{routingVersion} and process_segment_code = #{processSegmentCode} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into item_routing_stage (<include refid="itemRoutingStageColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.routingVersion}, #{item.processSegmentId}, #{item.processSegmentCode}, #{item.processSegmentName}, #{item.cycleDays}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update item_routing_stage set
+            item_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.itemId}</foreach> else item_id end,
+            item_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.itemCode}</foreach> else item_code end,
+            item_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.itemName}</foreach> else item_name end,
+            routing_version = case id <foreach collection="list" item="item">when #{item.id} then #{item.routingVersion}</foreach> else routing_version end,
+            process_segment_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.processSegmentId}</foreach> else process_segment_id end,
+            process_segment_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.processSegmentCode}</foreach> else process_segment_code end,
+            process_segment_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.processSegmentName}</foreach> else process_segment_name end,
+            cycle_days = case id <foreach collection="list" item="item">when #{item.id} then #{item.cycleDays}</foreach> else cycle_days end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

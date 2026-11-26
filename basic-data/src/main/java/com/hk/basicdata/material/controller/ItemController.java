@@ -5,6 +5,8 @@ import com.hk.basicdata.api.enums.ItemMakeOrBuy;
 import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.basicdata.material.convert.ItemConvert;
 import com.hk.basicdata.material.domain.Item;
+import com.hk.basicdata.api.domain.dto.ItemSnapshotQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.ItemSnapshotApiVO;
 import com.hk.basicdata.material.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.vo.ItemVO;
 import com.hk.basicdata.material.service.IItemService;
@@ -165,5 +167,16 @@ public class ItemController extends BaseController {
     @DeleteMapping("/remove/{ids}")
     public AjaxResult<?> remove(@PathVariable Long[] ids) {
         return toAjax(itemService.deleteItemByIds(ids));
+    }
+
+    /**
+     * 提供批量物料关联快照，空请求禁止查询全量。
+     *
+     * @param query 物料编码集合
+     * @return 物料标识、编码及名称
+     */
+    @PostMapping("/snapshots")
+    public AjaxResult<List<ItemSnapshotApiVO>> snapshots(@Validated @RequestBody ItemSnapshotQueryApiDTO query) {
+        return success(itemService.selectItemSnapshots(query));
     }
 }

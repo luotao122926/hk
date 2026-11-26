@@ -1,6 +1,7 @@
 package com.hk.basicdata.material.convert;
 
 import com.hk.basicdata.material.domain.Item;
+import com.hk.basicdata.api.domain.vo.ItemSnapshotApiVO;
 import com.hk.basicdata.material.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.vo.ItemVO;
 import com.hk.common.core.utils.bean.BaseConvert;
@@ -15,4 +16,12 @@ import org.mapstruct.Mapper;
  */
 @Mapper(config = BaseMapperStruct.class)
 public interface ItemConvert extends BaseConvert<Item, ItemDTO, ItemVO> {
+
+    /**
+     * 转换物料跨服务关联快照。
+     *
+     * @param source 物料实体
+     * @return 物料标识、编码及名称
+     */
+    ItemSnapshotApiVO toSnapshot(Item source);
 }

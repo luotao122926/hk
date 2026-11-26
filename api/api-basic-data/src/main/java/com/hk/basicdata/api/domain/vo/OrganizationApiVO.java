@@ -14,6 +14,11 @@ import lombok.Setter;
 public class OrganizationApiVO {
 
     /**
+     * 生产组织的默认技术主键，用于关联快照持久化。
+     */
+    private Long id;
+
+    /**
      * 组织编码。
      */
     private String orgCode;

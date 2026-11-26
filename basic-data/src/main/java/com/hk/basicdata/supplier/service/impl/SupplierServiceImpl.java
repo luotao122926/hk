@@ -20,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.List;
+import com.hk.basicdata.api.domain.dto.SupplierQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.SupplierApiVO;
 
 /**
  * 供应商业务实现。
@@ -122,5 +124,31 @@ public class SupplierServiceImpl extends BaseServiceImpl<SupplierMapper, Supplie
         if (duplicate != null && !Objects.equals(duplicate.getId(), entity.getId())) {
             throw new ServiceException("同一组织下供应商编码已存在");
         }
+    }
+
+    /**
+     * 在当前租户内批量查询指定厂家，编码重码时返回各组织的来源记录。
+     *
+     * @param query 厂家标识或编码集合
+     * @return 来源快照集合
+     */
+    @Override
+    public List<SupplierApiVO> selectSupplierSnapshots(SupplierQueryApiDTO query) {
+        if (query == null || !query.isSelectionProvided()) {
+            return List.of();
+        }
+        boolean hasIds = query.getIds() != null && !query.getIds().isEmpty();
+        boolean hasCodes = query.getSupplierCodes() != null && !query.getSupplierCodes().isEmpty();
+        return list(Wrappers.<Supplier>lambdaQuery().and(wrapper -> {
+            if (hasIds) {
+                wrapper.in(Supplier::getId, query.getIds());
+            }
+            if (hasCodes) {
+                if (hasIds) {
+                    wrapper.or();
+                }
+                wrapper.in(Supplier::getSupplierCode, query.getSupplierCodes());
+            }
+        })).stream().map(supplierConvert::toApiVo).toList();
     }
 }

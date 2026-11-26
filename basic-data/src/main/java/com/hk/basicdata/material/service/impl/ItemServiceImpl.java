@@ -4,6 +4,9 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.material.constant.ItemConstants;
 import com.hk.basicdata.material.convert.ItemFamilyConvert;
 import com.hk.basicdata.material.domain.Item;
+import com.hk.basicdata.material.convert.ItemConvert;
+import com.hk.basicdata.api.domain.dto.ItemSnapshotQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.ItemSnapshotApiVO;
 import com.hk.basicdata.material.domain.ItemFamily;
 import com.hk.basicdata.material.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.vo.ItemVO;
@@ -30,6 +33,9 @@ import java.util.*;
  */
 @Service
 public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> implements IItemService {
+
+    @Resource
+    private ItemConvert itemConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -149,4 +155,19 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
     }
 
 
+
+    /**
+     * 在当前租户内批量读取指定物料，避免空条件查询全量。
+     *
+     * @param query 物料编码集合
+     * @return 物料快照集合
+     */
+    @Override
+    public List<ItemSnapshotApiVO> selectItemSnapshots(ItemSnapshotQueryApiDTO query) {
+        if (query == null || query.getItemCodes() == null || query.getItemCodes().isEmpty()) {
+            return List.of();
+        }
+        return list(Wrappers.<Item>lambdaQuery().in(Item::getItemCode, query.getItemCodes()))
+                .stream().map(itemConvert::toSnapshot).toList();
+    }
 }

@@ -14,6 +14,9 @@ import {type Component, defineAsyncComponent} from 'vue'
 import type {PermissionPage} from 'core'
 import {isRetiredPage, normalizePageIdentifier} from './pageNavigationResources'
 
+const ItemRoutingStagesPage = defineAsyncComponent(() => import('../mps/src/pages/ItemRoutingStagesPage.vue'))
+const ProcessSegmentsPage = defineAsyncComponent(() => import('../mps/src/pages/ProcessSegmentsPage.vue'))
+const OutsourcingCapacitiesPage = defineAsyncComponent(() => import('../mps/src/pages/OutsourcingCapacitiesPage.vue'))
 const OutsourcingQuotasPage = defineAsyncComponent(() => import('../mps/src/pages/OutsourcingQuotasPage.vue'))
 const ToolsPage = defineAsyncComponent(() => import('../mps/src/pages/ToolsPage.vue'))
 const OrderExecutionsPage = defineAsyncComponent(() => import('../mps/src/pages/OrderExecutionsPage.vue'))
@@ -96,6 +99,12 @@ const pageComponents: Record<string, Component> = {
     'basic-data/resource-pools/index': ResourcePoolsPage,
     'resources': ResourcesPage,
     'basic-data/resources/index': ResourcesPage,
+    'item-routing-stages': ItemRoutingStagesPage,
+    'mps/item-routing-stages/index': ItemRoutingStagesPage,
+    'process-segments': ProcessSegmentsPage,
+    'mps/process-segments/index': ProcessSegmentsPage,
+    'outsourcing-capacities': OutsourcingCapacitiesPage,
+    'mps/outsourcing-capacities/index': OutsourcingCapacitiesPage,
     'outsourcing-quotas': OutsourcingQuotasPage,
     'mps/outsourcing-quotas/index': OutsourcingQuotasPage,
     tools: ToolsPage,

@@ -1,6 +1,10 @@
 package com.hk.basicdata.api;
 
 import com.hk.api.common.CommonServiceApi;
+import com.hk.basicdata.api.domain.dto.ItemSnapshotQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.ItemSnapshotApiVO;
+import com.hk.basicdata.api.domain.dto.SupplierQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.SupplierApiVO;
 import com.hk.basicdata.api.domain.dto.OrganizationQueryApiDTO;
 import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
 import com.hk.basicdata.api.domain.dto.SalesOrderQueryApiDTO;
@@ -37,4 +41,22 @@ public interface BasicDataFeign extends CommonServiceApi {
      */
     @PostMapping("/organization/companySnapshots")
     AjaxResult<List<OrganizationApiVO>> selectCompanySnapshots(@RequestBody OrganizationQueryApiDTO query);
+
+    /**
+     * 批量读取厂家及组织快照，空集合禁止查询全量数据。
+     *
+     * @param query 供应商标识或编码集合
+     * @return 供应商来源快照
+     */
+    @PostMapping("/supplier/snapshots")
+    AjaxResult<List<SupplierApiVO>> selectSupplierSnapshots(@RequestBody SupplierQueryApiDTO query);
+
+    /**
+     * 按明确编码批量读取物料快照，不返回全量物料。
+     *
+     * @param query 物料编码集合
+     * @return 物料标识、编码及名称快照
+     */
+    @PostMapping("/item/snapshots")
+    AjaxResult<List<ItemSnapshotApiVO>> selectItemSnapshots(@RequestBody ItemSnapshotQueryApiDTO query);
 }

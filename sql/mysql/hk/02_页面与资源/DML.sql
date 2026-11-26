@@ -24051,3 +24051,210 @@ UNION ALL
 SELECT 'remark' AS column_code,'备注' AS column_name,'STRING' AS data_type,NULL AS data_source,10 AS order_num) c
 WHERE @outsourcing_quota_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column x WHERE x.page_id=@outsourcing_quota_page_id AND x.column_code=c.column_code);
 COMMIT;
+
+-- 2026-11-25：MPS 工艺段页面、菜单、按钮和列，不默认授予角色。
+USE `hk`;
+START TRANSACTION;
+SET @process_segment_parent_id = (SELECT MIN(id) FROM sys_menu WHERE path='ibp-basic-data');
+INSERT INTO sys_menu(menu_name,parent_id,parent_menu_name,order_num,path,visible,status,icon,create_by,create_time)
+SELECT '工艺段',COALESCE(@process_segment_parent_id,0),IF(@process_segment_parent_id IS NULL,NULL,'基础数据管理'),30,'mps-process-segments','0','0','box','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_menu WHERE path='mps-process-segments');
+SET @process_segment_menu_id = (SELECT MIN(id) FROM sys_menu WHERE path='mps-process-segments');
+INSERT INTO sys_page(parent_id,page_name,order_num,path,component,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,remark)
+SELECT 0,'工艺段',30,'process-segments','mps/process-segments/index','ProcessSegments',1,0,'0','0','mps:processSegment:list','box','system',NOW(),'按组织维护工艺段，工艺段编码全局唯一'
+WHERE NOT EXISTS(SELECT 1 FROM sys_page WHERE component='mps/process-segments/index');
+SET @process_segment_page_id = (SELECT MIN(id) FROM sys_page WHERE component='mps/process-segments/index');
+INSERT INTO sys_system_menu(system_id,menu_id)
+SELECT s.id,m.id FROM sys_system s JOIN sys_menu m ON m.id IN (@process_segment_menu_id,@process_segment_parent_id)
+WHERE s.system_code='MPS' AND NOT EXISTS(SELECT 1 FROM sys_system_menu x WHERE x.system_id=s.id AND x.menu_id=m.id);
+INSERT INTO sys_menu_page(menu_id,page_id)
+SELECT @process_segment_menu_id,@process_segment_page_id WHERE @process_segment_menu_id IS NOT NULL AND @process_segment_page_id IS NOT NULL
+AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE menu_id=@process_segment_menu_id AND page_id=@process_segment_page_id);
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time)
+SELECT @process_segment_page_id,'工艺段',b.btn_name,b.order_num,'0','system',NOW()
+FROM (SELECT '查询' AS btn_name,1 AS order_num
+UNION ALL
+SELECT '重置' AS btn_name,2 AS order_num
+UNION ALL
+SELECT '新增' AS btn_name,3 AS order_num
+UNION ALL
+SELECT '编辑' AS btn_name,4 AS order_num
+UNION ALL
+SELECT '删除' AS btn_name,5 AS order_num
+UNION ALL
+SELECT '导入' AS btn_name,6 AS order_num
+UNION ALL
+SELECT '导出当前' AS btn_name,7 AS order_num
+UNION ALL
+SELECT '导出全部' AS btn_name,8 AS order_num
+UNION ALL
+SELECT '导出模板' AS btn_name,9 AS order_num) b
+WHERE @process_segment_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_btn x WHERE x.page_id=@process_segment_page_id AND x.btn_name=b.btn_name);
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
+SELECT @process_segment_page_id,'工艺段',0,c.column_code,c.column_name,c.data_type,c.data_source,c.order_num,'0','system',NOW()
+FROM (SELECT 'orgCode' AS column_code,'组织编码' AS column_name,'STRING' AS data_type,NULL AS data_source,1 AS order_num
+UNION ALL
+SELECT 'orgName' AS column_code,'组织名称' AS column_name,'STRING' AS data_type,NULL AS data_source,2 AS order_num
+UNION ALL
+SELECT 'processSegmentCode' AS column_code,'工艺段编码' AS column_name,'STRING' AS data_type,NULL AS data_source,3 AS order_num
+UNION ALL
+SELECT 'processSegmentName' AS column_code,'工艺段名称' AS column_name,'STRING' AS data_type,NULL AS data_source,4 AS order_num
+UNION ALL
+SELECT 'status' AS column_code,'状态' AS column_name,'ENUM' AS data_type,'CommonStatus' AS data_source,5 AS order_num
+UNION ALL
+SELECT 'createBy' AS column_code,'创建人' AS column_name,'STRING' AS data_type,NULL AS data_source,6 AS order_num
+UNION ALL
+SELECT 'createTime' AS column_code,'创建时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,7 AS order_num
+UNION ALL
+SELECT 'updateBy' AS column_code,'更新人' AS column_name,'STRING' AS data_type,NULL AS data_source,8 AS order_num
+UNION ALL
+SELECT 'updateTime' AS column_code,'更新时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,9 AS order_num
+UNION ALL
+SELECT 'remark' AS column_code,'备注' AS column_name,'STRING' AS data_type,NULL AS data_source,10 AS order_num) c
+WHERE @process_segment_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column x WHERE x.page_id=@process_segment_page_id AND x.column_code=c.column_code);
+COMMIT;
+
+-- 2026-11-25：MPS 外协产能页面、菜单、按钮和列，不默认授予角色。
+USE `hk`;
+START TRANSACTION;
+SET @outsourcing_capacity_parent_id = (SELECT MIN(id) FROM sys_menu WHERE path='ibp-basic-data');
+INSERT INTO sys_menu(menu_name,parent_id,parent_menu_name,order_num,path,visible,status,icon,create_by,create_time)
+SELECT '外协产能',COALESCE(@outsourcing_capacity_parent_id,0),IF(@outsourcing_capacity_parent_id IS NULL,NULL,'基础数据管理'),30,'mps-outsourcing-capacities','0','0','box','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_menu WHERE path='mps-outsourcing-capacities');
+SET @outsourcing_capacity_menu_id = (SELECT MIN(id) FROM sys_menu WHERE path='mps-outsourcing-capacities');
+INSERT INTO sys_page(parent_id,page_name,order_num,path,component,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,remark)
+SELECT 0,'外协产能',30,'outsourcing-capacities','mps/outsourcing-capacities/index','OutsourcingCapacities',1,0,'0','0','mps:outsourcingCapacity:list','box','system',NOW(),'按厂家供应商维护每日产能及交付周期'
+WHERE NOT EXISTS(SELECT 1 FROM sys_page WHERE component='mps/outsourcing-capacities/index');
+SET @outsourcing_capacity_page_id = (SELECT MIN(id) FROM sys_page WHERE component='mps/outsourcing-capacities/index');
+INSERT INTO sys_system_menu(system_id,menu_id)
+SELECT s.id,m.id FROM sys_system s JOIN sys_menu m ON m.id IN (@outsourcing_capacity_menu_id,@outsourcing_capacity_parent_id)
+WHERE s.system_code='MPS' AND NOT EXISTS(SELECT 1 FROM sys_system_menu x WHERE x.system_id=s.id AND x.menu_id=m.id);
+INSERT INTO sys_menu_page(menu_id,page_id)
+SELECT @outsourcing_capacity_menu_id,@outsourcing_capacity_page_id WHERE @outsourcing_capacity_menu_id IS NOT NULL AND @outsourcing_capacity_page_id IS NOT NULL
+AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE menu_id=@outsourcing_capacity_menu_id AND page_id=@outsourcing_capacity_page_id);
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time)
+SELECT @outsourcing_capacity_page_id,'外协产能',b.btn_name,b.order_num,'0','system',NOW()
+FROM (SELECT '查询' AS btn_name,1 AS order_num
+UNION ALL
+SELECT '重置' AS btn_name,2 AS order_num
+UNION ALL
+SELECT '新增' AS btn_name,3 AS order_num
+UNION ALL
+SELECT '编辑' AS btn_name,4 AS order_num
+UNION ALL
+SELECT '删除' AS btn_name,5 AS order_num
+UNION ALL
+SELECT '导入' AS btn_name,6 AS order_num
+UNION ALL
+SELECT '导出当前' AS btn_name,7 AS order_num
+UNION ALL
+SELECT '导出全部' AS btn_name,8 AS order_num
+UNION ALL
+SELECT '导出模板' AS btn_name,9 AS order_num) b
+WHERE @outsourcing_capacity_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_btn x WHERE x.page_id=@outsourcing_capacity_page_id AND x.btn_name=b.btn_name);
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
+SELECT @outsourcing_capacity_page_id,'外协产能',0,c.column_code,c.column_name,c.data_type,c.data_source,c.order_num,'0','system',NOW()
+FROM (SELECT 'supplierCode' AS column_code,'厂家编码' AS column_name,'STRING' AS data_type,NULL AS data_source,1 AS order_num
+UNION ALL
+SELECT 'supplierName' AS column_code,'厂家名称' AS column_name,'STRING' AS data_type,NULL AS data_source,2 AS order_num
+UNION ALL
+SELECT 'supplierOrgCode' AS column_code,'厂家组织编码' AS column_name,'STRING' AS data_type,NULL AS data_source,3 AS order_num
+UNION ALL
+SELECT 'supplierOrgName' AS column_code,'厂家组织名称' AS column_name,'STRING' AS data_type,NULL AS data_source,4 AS order_num
+UNION ALL
+SELECT 'capacityType' AS column_code,'产能类型' AS column_name,'ENUM' AS data_type,'OutsourcingCapacityType' AS data_source,5 AS order_num
+UNION ALL
+SELECT 'capacityValue' AS column_code,'产能值（天）' AS column_name,'NUMBER' AS data_type,NULL AS data_source,6 AS order_num
+UNION ALL
+SELECT 'unit' AS column_code,'单位' AS column_name,'ENUM' AS data_type,'OutsourcingQuotaUnit' AS data_source,7 AS order_num
+UNION ALL
+SELECT 'leadTimeDays' AS column_code,'周期（天）' AS column_name,'NUMBER' AS data_type,NULL AS data_source,8 AS order_num
+UNION ALL
+SELECT 'status' AS column_code,'状态' AS column_name,'ENUM' AS data_type,'CommonStatus' AS data_source,9 AS order_num
+UNION ALL
+SELECT 'createBy' AS column_code,'创建人' AS column_name,'STRING' AS data_type,NULL AS data_source,10 AS order_num
+UNION ALL
+SELECT 'createTime' AS column_code,'创建时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,11 AS order_num
+UNION ALL
+SELECT 'updateBy' AS column_code,'更新人' AS column_name,'STRING' AS data_type,NULL AS data_source,12 AS order_num
+UNION ALL
+SELECT 'updateTime' AS column_code,'更新时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,13 AS order_num
+UNION ALL
+SELECT 'remark' AS column_code,'备注' AS column_name,'STRING' AS data_type,NULL AS data_source,14 AS order_num) c
+WHERE @outsourcing_capacity_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column x WHERE x.page_id=@outsourcing_capacity_page_id AND x.column_code=c.column_code);
+COMMIT;
+
+-- 2026-11-26：物料工艺路线统一 item_routing_stage 命名，原位更新页面及菜单，保留 ID、按钮、列及授权关系。
+USE `hk`;
+START TRANSACTION;
+UPDATE sys_page SET path='item-routing-stages',component='mps/item-routing-stages/index',route_name='ItemRoutingStages',perms='mps:itemRoutingStage:list',update_by='system',update_time=NOW()
+WHERE component='mps/item-routings/index';
+UPDATE sys_menu SET path='mps-item-routing-stages',update_by='system',update_time=NOW()
+WHERE path='mps-item-routings';
+COMMIT;
+
+-- 2026-11-25：MPS 物料工艺路线页面、菜单、按钮和列，不默认授予角色。
+USE `hk`;
+START TRANSACTION;
+SET @item_routing_stage_parent_id = (SELECT MIN(id) FROM sys_menu WHERE path='ibp-basic-data');
+INSERT INTO sys_menu(menu_name,parent_id,parent_menu_name,order_num,path,visible,status,icon,create_by,create_time)
+SELECT '物料工艺路线',COALESCE(@item_routing_stage_parent_id,0),IF(@item_routing_stage_parent_id IS NULL,NULL,'基础数据管理'),30,'mps-item-routing-stages','0','0','box','system',NOW()
+WHERE NOT EXISTS(SELECT 1 FROM sys_menu WHERE path='mps-item-routing-stages');
+SET @item_routing_stage_menu_id = (SELECT MIN(id) FROM sys_menu WHERE path='mps-item-routing-stages');
+INSERT INTO sys_page(parent_id,page_name,order_num,path,component,route_name,is_frame,is_cache,visible,status,perms,icon,create_by,create_time,remark)
+SELECT 0,'物料工艺路线',30,'item-routing-stages','mps/item-routing-stages/index','ItemRoutingStages',1,0,'0','0','mps:itemRoutingStage:list','box','system',NOW(),'按物料、路线版本和工艺段维护小数周期'
+WHERE NOT EXISTS(SELECT 1 FROM sys_page WHERE component='mps/item-routing-stages/index');
+SET @item_routing_stage_page_id = (SELECT MIN(id) FROM sys_page WHERE component='mps/item-routing-stages/index');
+INSERT INTO sys_system_menu(system_id,menu_id)
+SELECT s.id,m.id FROM sys_system s JOIN sys_menu m ON m.id IN (@item_routing_stage_menu_id,@item_routing_stage_parent_id)
+WHERE s.system_code='MPS' AND NOT EXISTS(SELECT 1 FROM sys_system_menu x WHERE x.system_id=s.id AND x.menu_id=m.id);
+INSERT INTO sys_menu_page(menu_id,page_id)
+SELECT @item_routing_stage_menu_id,@item_routing_stage_page_id WHERE @item_routing_stage_menu_id IS NOT NULL AND @item_routing_stage_page_id IS NOT NULL
+AND NOT EXISTS(SELECT 1 FROM sys_menu_page WHERE menu_id=@item_routing_stage_menu_id AND page_id=@item_routing_stage_page_id);
+INSERT INTO sys_btn(page_id,page_name,btn_name,order_num,status,create_by,create_time)
+SELECT @item_routing_stage_page_id,'物料工艺路线',b.btn_name,b.order_num,'0','system',NOW()
+FROM (SELECT '查询' AS btn_name,1 AS order_num
+UNION ALL
+SELECT '重置' AS btn_name,2 AS order_num
+UNION ALL
+SELECT '新增' AS btn_name,3 AS order_num
+UNION ALL
+SELECT '编辑' AS btn_name,4 AS order_num
+UNION ALL
+SELECT '删除' AS btn_name,5 AS order_num
+UNION ALL
+SELECT '导入' AS btn_name,6 AS order_num
+UNION ALL
+SELECT '导出当前' AS btn_name,7 AS order_num
+UNION ALL
+SELECT '导出全部' AS btn_name,8 AS order_num
+UNION ALL
+SELECT '导出模板' AS btn_name,9 AS order_num) b
+WHERE @item_routing_stage_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_btn x WHERE x.page_id=@item_routing_stage_page_id AND x.btn_name=b.btn_name);
+INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time)
+SELECT @item_routing_stage_page_id,'物料工艺路线',0,c.column_code,c.column_name,c.data_type,c.data_source,c.order_num,'0','system',NOW()
+FROM (SELECT 'itemCode' AS column_code,'物料编码' AS column_name,'STRING' AS data_type,NULL AS data_source,1 AS order_num
+UNION ALL
+SELECT 'itemName' AS column_code,'物料名称' AS column_name,'STRING' AS data_type,NULL AS data_source,2 AS order_num
+UNION ALL
+SELECT 'routingVersion' AS column_code,'工艺路线版本' AS column_name,'STRING' AS data_type,NULL AS data_source,3 AS order_num
+UNION ALL
+SELECT 'processSegmentCode' AS column_code,'工艺段编码' AS column_name,'STRING' AS data_type,NULL AS data_source,4 AS order_num
+UNION ALL
+SELECT 'processSegmentName' AS column_code,'工艺段名称' AS column_name,'STRING' AS data_type,NULL AS data_source,5 AS order_num
+UNION ALL
+SELECT 'cycleDays' AS column_code,'周期（天）' AS column_name,'NUMBER' AS data_type,NULL AS data_source,6 AS order_num
+UNION ALL
+SELECT 'status' AS column_code,'状态' AS column_name,'ENUM' AS data_type,'CommonStatus' AS data_source,7 AS order_num
+UNION ALL
+SELECT 'createBy' AS column_code,'创建人' AS column_name,'STRING' AS data_type,NULL AS data_source,8 AS order_num
+UNION ALL
+SELECT 'createTime' AS column_code,'创建时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,9 AS order_num
+UNION ALL
+SELECT 'updateBy' AS column_code,'更新人' AS column_name,'STRING' AS data_type,NULL AS data_source,10 AS order_num
+UNION ALL
+SELECT 'updateTime' AS column_code,'更新时间' AS column_name,'DATETIME' AS data_type,NULL AS data_source,11 AS order_num
+UNION ALL
+SELECT 'remark' AS column_code,'备注' AS column_name,'STRING' AS data_type,NULL AS data_source,12 AS order_num) c
+WHERE @item_routing_stage_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column x WHERE x.page_id=@item_routing_stage_page_id AND x.column_code=c.column_code);
+COMMIT;

@@ -6,6 +6,8 @@ import com.hk.basicdata.material.domain.dto.ItemDTO;
 import com.hk.basicdata.material.domain.vo.ItemVO;
 
 import java.util.List;
+import com.hk.basicdata.api.domain.dto.ItemSnapshotQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.ItemSnapshotApiVO;
 
 /**
  * 物料主数据服务。
@@ -52,4 +54,12 @@ public interface IItemService extends IService<Item> {
      * @return 删除的数据量
      */
     int deleteItemByIds(Long[] ids);
+
+    /**
+     * 批量读取明确指定的物料快照，空请求返回空集合。
+     *
+     * @param query 有限的物料编码集合
+     * @return 关联快照集合
+     */
+    List<ItemSnapshotApiVO> selectItemSnapshots(ItemSnapshotQueryApiDTO query);
 }

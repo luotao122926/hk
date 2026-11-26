@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.mps.outsourcing.mapper.OutsourcingCapacityMapper">
+    <resultMap id="OutsourcingCapacityResult" type="com.hk.mps.outsourcing.domain.OutsourcingCapacity" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="supplierId" column="supplier_id"/>
+        <result property="supplierCode" column="supplier_code"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="supplierOrgId" column="supplier_org_id"/>
+        <result property="supplierOrgCode" column="supplier_org_code"/>
+        <result property="supplierOrgName" column="supplier_org_name"/>
+        <result property="capacityType" column="capacity_type"/>
+        <result property="capacityValue" column="capacity_value"/>
+        <result property="unit" column="unit"/>
+        <result property="leadTimeDays" column="lead_time_days"/>
+    </resultMap>
+    <resultMap id="OutsourcingCapacityVOResult" type="com.hk.mps.outsourcing.domain.vo.OutsourcingCapacityVO" extends="OutsourcingCapacityResult"/>
+    <sql id="outsourcingCapacityColumns">id, supplier_id, supplier_code, supplier_name, supplier_org_id, supplier_org_code, supplier_org_name, capacity_type, capacity_value, unit, lead_time_days, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectOutsourcingCapacityList" resultMap="OutsourcingCapacityVOResult">
+        select <include refid="outsourcingCapacityColumns"/> from outsourcing_capacity
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="supplierId != null">and supplier_id = #{supplierId}</if>
+            <if test="supplierCode != null and supplierCode != ''">and supplier_code = #{supplierCode}</if>
+            <if test="supplierName != null and supplierName != ''">and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="supplierOrgId != null">and supplier_org_id = #{supplierOrgId}</if>
+            <if test="supplierOrgCode != null and supplierOrgCode != ''">and supplier_org_code = #{supplierOrgCode}</if>
+            <if test="supplierOrgName != null and supplierOrgName != ''">and supplier_org_name like concat('%', #{supplierOrgName}, '%')</if>
+            <if test="capacityType != null and capacityType != ''">and capacity_type = #{capacityType}</if>
+            <if test="capacityValue != null">and capacity_value = #{capacityValue}</if>
+            <if test="unit != null and unit != ''">and unit = #{unit}</if>
+            <if test="leadTimeDays != null">and lead_time_days = #{leadTimeDays}</if>
+        </where>
+    </select>
+    <select id="selectBySupplierId" resultMap="OutsourcingCapacityVOResult">
+        select <include refid="outsourcingCapacityColumns"/> from outsourcing_capacity where supplier_id = #{supplierId} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into outsourcing_capacity (<include refid="outsourcingCapacityColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.supplierId}, #{item.supplierCode}, #{item.supplierName}, #{item.supplierOrgId}, #{item.supplierOrgCode}, #{item.supplierOrgName}, #{item.capacityType}, #{item.capacityValue}, #{item.unit}, #{item.leadTimeDays}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update outsourcing_capacity set
+            supplier_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.supplierId}</foreach> else supplier_id end,
+            supplier_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.supplierCode}</foreach> else supplier_code end,
+            supplier_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.supplierName}</foreach> else supplier_name end,
+            supplier_org_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.supplierOrgId}</foreach> else supplier_org_id end,
+            supplier_org_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.supplierOrgCode}</foreach> else supplier_org_code end,
+            supplier_org_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.supplierOrgName}</foreach> else supplier_org_name end,
+            capacity_type = case id <foreach collection="list" item="item">when #{item.id} then #{item.capacityType}</foreach> else capacity_type end,
+            capacity_value = case id <foreach collection="list" item="item">when #{item.id} then #{item.capacityValue}</foreach> else capacity_value end,
+            unit = case id <foreach collection="list" item="item">when #{item.id} then #{item.unit}</foreach> else unit end,
+            lead_time_days = case id <foreach collection="list" item="item">when #{item.id} then #{item.leadTimeDays}</foreach> else lead_time_days end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

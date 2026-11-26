@@ -7,6 +7,8 @@ import com.hk.basicdata.supplier.domain.dto.SupplierDTO;
 import com.hk.basicdata.supplier.domain.vo.SupplierVO;
 
 import java.util.List;
+import com.hk.basicdata.api.domain.dto.SupplierQueryApiDTO;
+import com.hk.basicdata.api.domain.vo.SupplierApiVO;
 
 /**
  * 供应商业务接口。
@@ -41,4 +43,12 @@ public interface ISupplierService extends IService<Supplier> {
      * @throws ServiceException 记录不存在或校验失败时抛出
      */
     boolean updateSupplier(SupplierDTO dto);
+
+    /**
+     * 读取明确指定的厂家及组织快照，不将空条件扩展为全量查询。
+     *
+     * @param query 标识或编码集合
+     * @return 厂家来源快照
+     */
+    List<SupplierApiVO> selectSupplierSnapshots(SupplierQueryApiDTO query);
 }

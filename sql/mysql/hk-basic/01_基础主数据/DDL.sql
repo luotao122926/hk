@@ -2562,3 +2562,124 @@ CREATE TABLE IF NOT EXISTS `outsourcing_quota` (
     CONSTRAINT `chk_outsourcing_quota_unit` CHECK (`unit` IN ('PIECE','UNIT','SET','MACHINE','KILOGRAM','TON','METER','SQUARE_METER','CUBIC_METER','LITER')),
     CONSTRAINT `chk_outsourcing_quota_status` CHECK (`status` IN ('0','1'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='外协限额';
+
+-- 2026-11-25：MPS 工艺段，编码全局唯一，组织快照来源生产组织。
+CREATE TABLE IF NOT EXISTS `process_segment` (
+    `id` bigint NOT NULL COMMENT '默认雪花主键',
+    `org_id` bigint NOT NULL COMMENT '所属生产组织默认主键快照',
+    `org_code` varchar(20) NOT NULL COMMENT '所属生产组织编码',
+    `org_name` varchar(50) NOT NULL COMMENT '所属生产组织名称快照',
+    `process_segment_code` varchar(20) NOT NULL COMMENT '全局唯一工艺段编码',
+    `process_segment_name` varchar(50) NOT NULL COMMENT '工艺段名称',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '默认状态：0启用，1停用',
+    `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT NULL COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_process_segment_code` (`process_segment_code`),
+    KEY `idx_process_segment_org_id` (`org_id`),
+    KEY `idx_process_segment_org_code` (`org_code`),
+    CONSTRAINT `chk_process_segment_org_id` CHECK (`org_id` > 0),
+    CONSTRAINT `chk_process_segment_org_code` CHECK (CHAR_LENGTH(TRIM(`org_code`)) > 0),
+    CONSTRAINT `chk_process_segment_org_name` CHECK (CHAR_LENGTH(TRIM(`org_name`)) > 0),
+    CONSTRAINT `chk_process_segment_code` CHECK (CHAR_LENGTH(TRIM(`process_segment_code`)) > 0),
+    CONSTRAINT `chk_process_segment_name` CHECK (CHAR_LENGTH(TRIM(`process_segment_name`)) > 0),
+    CONSTRAINT `chk_process_segment_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工艺段';
+
+-- 2026-11-25：MPS 外协产能，按供应商标识唯一，周期按天。
+CREATE TABLE IF NOT EXISTS `outsourcing_capacity` (
+    `id` bigint NOT NULL COMMENT '默认雪花主键',
+    `supplier_id` bigint NOT NULL COMMENT '厂家供应商主键，唯一',
+    `supplier_code` varchar(20) NOT NULL COMMENT '厂家编码快照',
+    `supplier_name` varchar(50) NOT NULL COMMENT '厂家名称快照',
+    `supplier_org_id` bigint DEFAULT NULL COMMENT '厂家所属组织标识快照',
+    `supplier_org_code` varchar(20) DEFAULT NULL COMMENT '厂家所属组织编码快照',
+    `supplier_org_name` varchar(100) DEFAULT NULL COMMENT '厂家所属组织名称快照',
+    `capacity_type` varchar(20) NOT NULL COMMENT '产能类型：FINITE有限，INFINITE无限',
+    `capacity_value` decimal(20,6) DEFAULT NULL COMMENT '每日产能数量，无限产能为空',
+    `unit` varchar(20) DEFAULT NULL COMMENT '数量单位枚举，无限产能为空',
+    `lead_time_days` int NOT NULL DEFAULT '3' COMMENT '交付周期天数，零表示当天',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '默认状态：0启用，1停用',
+    `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT NULL COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_outsourcing_capacity_supplier` (`supplier_id`),
+    KEY `idx_outsourcing_capacity_supplier_code_org` (`supplier_code`,`supplier_org_code`),
+    CONSTRAINT `chk_outsourcing_capacity_supplier_id` CHECK (`supplier_id` > 0),
+    CONSTRAINT `chk_outsourcing_capacity_supplier_code` CHECK (CHAR_LENGTH(TRIM(`supplier_code`)) > 0),
+    CONSTRAINT `chk_outsourcing_capacity_supplier_name` CHECK (CHAR_LENGTH(TRIM(`supplier_name`)) > 0),
+    CONSTRAINT `chk_outsourcing_capacity_type` CHECK (`capacity_type` IN ('FINITE','INFINITE')),
+    CONSTRAINT `chk_outsourcing_capacity_values` CHECK (
+        (`capacity_type`='FINITE' AND `capacity_value` IS NOT NULL AND `capacity_value` >= 0 AND `unit` IS NOT NULL AND `unit` IN ('PIECE','UNIT','SET','MACHINE','KILOGRAM','TON','METER','SQUARE_METER','CUBIC_METER','LITER'))
+        OR (`capacity_type`='INFINITE' AND `capacity_value` IS NULL AND `unit` IS NULL)
+    ),
+    CONSTRAINT `chk_outsourcing_capacity_period` CHECK (`lead_time_days` >= 0),
+    CONSTRAINT `chk_outsourcing_capacity_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='外协产能';
+
+-- 2026-11-25：MPS 物料工艺路线，物料编码、版本及工艺段编码组合唯一。
+CREATE TABLE IF NOT EXISTS `item_routing_stage` (
+    `id` bigint NOT NULL COMMENT '默认雪花主键',
+    `item_id` bigint NOT NULL COMMENT '关联物料默认主键快照',
+    `item_code` varchar(20) NOT NULL COMMENT '物料编码',
+    `item_name` varchar(50) NOT NULL COMMENT '物料名称快照',
+    `routing_version` varchar(20) NOT NULL COMMENT '工艺路线版本',
+    `process_segment_id` bigint NOT NULL COMMENT '关联工艺段默认主键快照',
+    `process_segment_code` varchar(20) NOT NULL COMMENT '工艺段编码',
+    `process_segment_name` varchar(50) NOT NULL COMMENT '工艺段名称快照',
+    `cycle_days` decimal(12,6) NOT NULL DEFAULT '0.000000' COMMENT '周期天数，支持小数',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '默认状态：0启用，1停用',
+    `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT NULL COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_item_routing_stage_item_version_segment` (`item_code`,`routing_version`,`process_segment_code`),
+    KEY `idx_item_routing_stage_item_id` (`item_id`),
+    KEY `idx_item_routing_stage_segment_id` (`process_segment_id`),
+    CONSTRAINT `chk_item_routing_stage_item_id` CHECK (`item_id` > 0),
+    CONSTRAINT `chk_item_routing_stage_segment_id` CHECK (`process_segment_id` > 0),
+    CONSTRAINT `chk_item_routing_stage_item_code` CHECK (CHAR_LENGTH(TRIM(`item_code`)) > 0),
+    CONSTRAINT `chk_item_routing_stage_item_name` CHECK (CHAR_LENGTH(TRIM(`item_name`)) > 0),
+    CONSTRAINT `chk_item_routing_stage_version` CHECK (CHAR_LENGTH(TRIM(`routing_version`)) > 0),
+    CONSTRAINT `chk_item_routing_stage_segment_code` CHECK (CHAR_LENGTH(TRIM(`process_segment_code`)) > 0),
+    CONSTRAINT `chk_item_routing_stage_segment_name` CHECK (CHAR_LENGTH(TRIM(`process_segment_name`)) > 0),
+    CONSTRAINT `chk_item_routing_stage_cycle` CHECK (`cycle_days` >= 0),
+    CONSTRAINT `chk_item_routing_stage_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='物料工艺路线';
+
+/*
+2026-11-26：物料工艺路线统一命名为 item_routing_stage。
+仅适用于已存在 item_routing、尚无 item_routing_stage 的旧库；确认表名及以下旧索引、检查约束存在后手动执行。
+整段仅执行一次，数据、字段及主键保持不变；空库直接使用上方最终建表定义。
+RENAME TABLE `item_routing` TO `item_routing_stage`;
+ALTER TABLE `item_routing_stage`
+    RENAME INDEX `idx_item_routing_item_id` TO `idx_item_routing_stage_item_id`,
+    RENAME INDEX `idx_item_routing_segment_id` TO `idx_item_routing_stage_segment_id`,
+    RENAME INDEX `uk_item_routing_item_version_segment` TO `uk_item_routing_stage_item_version_segment`,
+    DROP CHECK `chk_item_routing_cycle`,
+    ADD CONSTRAINT `chk_item_routing_stage_cycle` CHECK (`cycle_days` >= 0),
+    DROP CHECK `chk_item_routing_item_code`,
+    ADD CONSTRAINT `chk_item_routing_stage_item_code` CHECK (char_length(trim(`item_code`)) > 0),
+    DROP CHECK `chk_item_routing_item_id`,
+    ADD CONSTRAINT `chk_item_routing_stage_item_id` CHECK (`item_id` > 0),
+    DROP CHECK `chk_item_routing_item_name`,
+    ADD CONSTRAINT `chk_item_routing_stage_item_name` CHECK (char_length(trim(`item_name`)) > 0),
+    DROP CHECK `chk_item_routing_segment_code`,
+    ADD CONSTRAINT `chk_item_routing_stage_segment_code` CHECK (char_length(trim(`process_segment_code`)) > 0),
+    DROP CHECK `chk_item_routing_segment_id`,
+    ADD CONSTRAINT `chk_item_routing_stage_segment_id` CHECK (`process_segment_id` > 0),
+    DROP CHECK `chk_item_routing_segment_name`,
+    ADD CONSTRAINT `chk_item_routing_stage_segment_name` CHECK (char_length(trim(`process_segment_name`)) > 0),
+    DROP CHECK `chk_item_routing_status`,
+    ADD CONSTRAINT `chk_item_routing_stage_status` CHECK (`status` in (_utf8mb4'0',_utf8mb4'1')),
+    DROP CHECK `chk_item_routing_version`,
+    ADD CONSTRAINT `chk_item_routing_stage_version` CHECK (char_length(trim(`routing_version`)) > 0);
+*/
