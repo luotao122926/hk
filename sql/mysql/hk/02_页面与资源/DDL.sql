@@ -247,6 +247,10 @@ CREATE TABLE IF NOT EXISTS `sys_menu_page`
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE =utf8mb4_0900_ai_ci COMMENT='菜单和页面关联表';
 
 -- hk.sys_page：页面信息表
+-- 2026-11-26：既有库先执行以下三个字段的 ADD COLUMN（已存在时跳过），再执行 DML 拼音回填。
+-- ALTER TABLE sys_page ADD COLUMN search_pinyin varchar(600) DEFAULT NULL COMMENT '页面名称完整拼音';
+-- ALTER TABLE sys_page ADD COLUMN search_initials varchar(200) DEFAULT NULL COMMENT '页面名称拼音首字母';
+-- ALTER TABLE sys_page ADD COLUMN search_aliases varchar(1000) DEFAULT NULL COMMENT '自定义搜索别名';
 CREATE TABLE IF NOT EXISTS `sys_page`
 (
     `id`
@@ -269,6 +273,9 @@ CREATE TABLE IF NOT EXISTS `sys_page`
 (
     50
 ) NOT NULL COMMENT '页面名称',
+    `search_pinyin` varchar(600) DEFAULT NULL COMMENT '页面名称完整拼音',
+    `search_initials` varchar(200) DEFAULT NULL COMMENT '页面名称拼音首字母',
+    `search_aliases` varchar(1000) DEFAULT NULL COMMENT '自定义搜索别名',
     `order_num` int NOT NULL DEFAULT '0' COMMENT '显示顺序',
     `path` varchar
 (

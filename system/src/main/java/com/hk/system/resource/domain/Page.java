@@ -38,6 +38,21 @@ public class Page extends BaseEntity {
     private String pageName;
 
     /**
+     * 页面名称完整拼音，由服务端生成。
+     */
+    private String searchPinyin;
+
+    /**
+     * 页面名称拼音首字母，由服务端生成。
+     */
+    private String searchInitials;
+
+    /**
+     * 自定义搜索别名，以空格或逗号分隔。
+     */
+    private String searchAliases;
+
+    /**
      * 显示顺序。
      */
     private Integer orderNum;

@@ -16,6 +16,7 @@ import com.hk.system.permission.mapper.RolePageMapper;
 import com.hk.system.resource.mapper.SystemMenuMapper;
 import com.hk.system.permission.service.IDataScopeService;
 import com.hk.system.resource.service.IPageService;
+import com.hk.system.resource.utils.PageSearchUtils;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,12 +87,14 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
 
     @Override
     public int insertPage(Page page) {
+        PageSearchUtils.populate(page);
         return pageMapper.insert(page);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertPageWithMenu(Page page, Long menuId) {
+        PageSearchUtils.populate(page);
         validatePageRelation(page, menuId);
         int rows = pageMapper.insert(page);
         savePageRelation(page.getId(), menuId);
@@ -101,12 +104,16 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int batchInsert(List<Page> list) {
+        if (list != null) {
+            list.forEach(PageSearchUtils::populate);
+        }
         return list == null || list.isEmpty() ? 0 : pageMapper.batchInsert(list);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updatePage(Page page) {
+        PageSearchUtils.populate(page);
         int rows = pageMapper.updateById(page);
         dataScopeService.synchronizeMetadata(Set.of(page.getId()), Set.of());
         return rows;
@@ -115,6 +122,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updatePageWithMenu(Page page, Long menuId) {
+        PageSearchUtils.populate(page);
         validatePageRelation(page, menuId);
         int rows = pageMapper.updateById(page);
         dataScopeService.synchronizeMetadata(Set.of(page.getId()), Set.of());
@@ -128,6 +136,7 @@ public class PageServiceImpl extends BaseServiceImpl<PageMapper, Page, PageVO> i
         if (list == null || list.isEmpty()) {
             return 0;
         }
+        list.forEach(PageSearchUtils::populate);
         int rows = pageMapper.batchUpdate(list);
         dataScopeService.synchronizeMetadata(list.stream().map(Page::getId).collect(Collectors.toSet()), Set.of());
         return rows;

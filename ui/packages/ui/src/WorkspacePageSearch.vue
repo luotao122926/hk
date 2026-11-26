@@ -91,7 +91,7 @@ watch(() => props.system?.systemId, () => {
           <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
           <input ref="input" v-model="keyword" :aria-activedescendant="visibleResults.length ? `${listId}-${activeIndex}` : undefined"
                  :aria-controls="listId" :aria-expanded="true" aria-autocomplete="list" aria-label="搜索页面名称"
-                 autocomplete="off" placeholder="输入页面名称..." role="combobox" type="text"/>
+                 autocomplete="off" placeholder="输入页面名称、拼音或首字母..." role="combobox" type="text"/>
         </div>
         <div :id="listId" aria-label="页面搜索结果" class="hk-page-search__results" role="listbox">
           <button v-for="(item, index) in visibleResults" :id="`${listId}-${index}`"

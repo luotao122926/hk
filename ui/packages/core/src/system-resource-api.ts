@@ -4,6 +4,9 @@ import type {SystemAuditFields} from './system-api-model'
 import {getAllCommonApiOptions, getCommonApiOptions, type LabelValue} from './common-option-api'
 
 export interface PageRow extends SystemAuditFields {
+    searchPinyin?: string
+    searchInitials?: string
+    searchAliases?: string
     id?: string | number
     systemId?: string | number
     menuId?: string | number

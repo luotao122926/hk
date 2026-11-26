@@ -135,6 +135,21 @@ public class PermissionResource implements Serializable {
     public static class PageResource implements Serializable {
 
         /**
+         * 页面名称完整拼音。
+         */
+        private String searchPinyin;
+
+        /**
+         * 页面名称拼音首字母。
+         */
+        private String searchInitials;
+
+        /**
+         * 页面自定义搜索别名。
+         */
+        private String searchAliases;
+
+        /**
          * 页面标识。
          */
         private Long pageId;
