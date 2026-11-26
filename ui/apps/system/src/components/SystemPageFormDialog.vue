@@ -34,6 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<PageRow>({
+  searchAliases: '',
   pageName: '',
   systemId: undefined,
   menuId: undefined,
@@ -106,6 +107,7 @@ watch(
     () => props.modelValue,
     (value) => {
       Object.assign(form, {
+        searchAliases: '',
         pageName: '',
         systemId: undefined,
         menuId: undefined,
@@ -169,6 +171,10 @@ function handleSubmit() {
       <label class="system-dialog-field">
         <span>页面名称</span>
         <input v-model="form.pageName" placeholder="请输入页面名称"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="searchAliases">
+        <span>搜索别名</span>
+        <input v-model="form.searchAliases" maxlength="1000" placeholder="业务简称或多音字拼音，用空格分隔"/>
       </label>
       <label class="system-dialog-field">
         <span>显示顺序</span>

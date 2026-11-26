@@ -25,6 +25,9 @@ export interface PermissionColumn {
 }
 
 export interface PermissionPage {
+    searchPinyin?: string
+    searchInitials?: string
+    searchAliases?: string
     pageId: string | number
     name: string
     parentId?: string | number

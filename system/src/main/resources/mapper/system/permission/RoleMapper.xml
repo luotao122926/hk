@@ -40,6 +40,9 @@
         <result property="pageId" column="page_id"/>
         <result property="page.pageId" column="page_id"/>
         <result property="page.name" column="page_name"/>
+        <result property="page.searchPinyin" column="search_pinyin"/>
+        <result property="page.searchInitials" column="search_initials"/>
+        <result property="page.searchAliases" column="search_aliases"/>
         <result property="page.parentId" column="parent_id"/>
         <result property="page.orderNum" column="order_num"/>
         <result property="page.path" column="path"/>
@@ -128,6 +131,7 @@
     </select>
     <select id="selectPermissionPages" resultMap="PermissionPageResult">
         select ctx.system_id, ctx.menu_id, p.id as page_id, p.page_name, p.parent_id,
+               p.search_pinyin, p.search_initials, p.search_aliases,
                p.order_num, p.path, p.component, p.route_name, p.icon,
                exists (select 1 from sys_column configured
                        where configured.page_id = p.id and configured.status = '0') as column_permission_configured

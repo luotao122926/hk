@@ -204,7 +204,8 @@ export function usePermissionSidebarSearch(
                     menuAncestorIds: menuAncestors.map((item) => String(item.menuId)),
                     ancestorIds,
                     breadcrumb,
-                    searchText: [page.name, page.path, page.routeName, ...breadcrumb]
+                    searchText: [page.name, page.path, page.routeName, page.searchPinyin, page.searchInitials,
+                        page.searchAliases, ...breadcrumb]
                         .filter(Boolean)
                         .join(' ')
                         .toLocaleLowerCase()
@@ -213,8 +214,8 @@ export function usePermissionSidebarSearch(
         })
     })
     const results = computed(() => {
-        const normalized = keyword.value.trim().toLocaleLowerCase()
-        return normalized ? pageIndex.value.filter((item) => item.searchText.includes(normalized)) : []
+        const keywords = keyword.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
+        return keywords.length ? pageIndex.value.filter((item) => keywords.every(word => item.searchText.includes(word))) : []
     })
 
     watch(() => toValue(systemSource)?.systemId, () => {

@@ -5,6 +5,9 @@
         <result property="parentId" column="parent_id"/>
         <result property="parentPageName" column="parent_page_name"/>
         <result property="pageName" column="page_name"/>
+        <result property="searchPinyin" column="search_pinyin"/>
+        <result property="searchInitials" column="search_initials"/>
+        <result property="searchAliases" column="search_aliases"/>
         <result property="orderNum" column="order_num"/>
         <result property="path" column="path"/>
         <result property="component" column="component"/>
@@ -22,6 +25,7 @@
     </resultMap>
 
     <sql id="pageColumns">
+        search_pinyin, search_initials, search_aliases,
         id,
         parent_id,
         page_name,
@@ -49,6 +53,7 @@
     </sql>
 
     <sql id="batchInsertColumns">
+        search_pinyin, search_initials, search_aliases,
         id,
         parent_id,
         page_name,
@@ -71,7 +76,7 @@
 
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.parentId},
+            (#{item.searchPinyin}, #{item.searchInitials}, #{item.searchAliases}, #{item.id}, #{item.parentId},
             #{item.pageName},
             #{item.orderNum},
             #{item.path},
@@ -92,6 +97,12 @@
     </sql>
 
     <sql id="batchUpdateSet">
+        search_pinyin = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.searchPinyin}</foreach> else search_pinyin end,
+        search_initials = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.searchInitials}</foreach> else search_initials end,
+        search_aliases = case id <foreach collection="list" item="item">
+        when #{item.id} then #{item.searchAliases}</foreach> else search_aliases end,
         parent_page_name = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.parentPageName}
@@ -170,6 +181,9 @@
             </if>
             <if test="query.pageName != null and query.pageName != ''">
                 and page_name like concat('%',#{query.pageName},'%')
+            </if>
+            <if test="query.searchAliases != null and query.searchAliases != ''">
+                and search_aliases like concat('%',#{query.searchAliases},'%')
             </if>
             <if test="query.orderNum != null">
                 and order_num = #{query.orderNum}

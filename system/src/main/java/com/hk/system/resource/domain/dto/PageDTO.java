@@ -44,6 +44,12 @@ public class PageDTO extends BaseQueryDTO {
     private String pageName;
 
     /**
+     * 自定义搜索别名，用于补充业务简称和多音字读音。
+     */
+    @jakarta.validation.constraints.Size(max = 1000, message = "搜索别名不能超过1000个字符")
+    private String searchAliases;
+
+    /**
      * 显示顺序。
      */
     private Integer orderNum;
