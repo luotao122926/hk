@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.hk.basicdata.material.domain.Bom;
 import com.hk.basicdata.material.domain.dto.BomDTO;
 import com.hk.basicdata.material.domain.vo.BomVO;
+import com.hk.basicdata.material.domain.vo.BomStructureVO;
+import com.hk.common.core.exception.ServiceException;
 
 import java.util.List;
 
@@ -22,6 +24,16 @@ public interface IBomService extends IService<Bom> {
      * @return 标准BOM数据列表
      */
     List<BomVO> selectBomList(BomDTO query);
+
+    /**
+     * 按物料编码查询直接父件和全部层级下级BOM结构，未指定版本时按各子件实际版本分别嵌套。
+     *
+     * @param materialCode 物料编码，不能为空且最长64字符
+     * @param version 可选的精确版本号，最长64字符
+     * @return 直接父件列表和嵌套全部层级的下级BOM结构，无关系时返回空集合
+     * @throws ServiceException 编码或版本不合法、下级结构存在循环引用时抛出
+     */
+    BomStructureVO selectBomStructureByMaterialCode(String materialCode, String version);
 
     /**
      * 仅根据父件编码、物料编码、版本号校验唯一性，不排除当前记录。

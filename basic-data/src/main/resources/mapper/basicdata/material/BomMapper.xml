@@ -190,6 +190,37 @@
         </where>
     </select>
 
+    <!-- 直接父件只反查一层，条件全部为精确匹配。 -->
+    <select id="selectBomParentRelations" resultMap="BomVOResult">
+        select <include refid="BomVOColumns"/> from bom
+        where material_code = #{materialCode}
+        <if test="version != null and version != ''">and version = #{version}</if>
+    </select>
+
+    <!-- 递归一次取回全部层级：只沿相同版本向下展开，不跨版本拼接；
+         bom_level 只用于限制递归深度，避免异常循环数据在数据库侧无限展开，
+         真正的循环引用仍由业务按分支路径判定后返回中文错误。 -->
+    <select id="selectBomDescendantRelations" resultMap="BomVOResult">
+        with recursive bom_tree (id, material_code, material_name, parent_material_code, parent_material_name, quantity,
+        version, status, create_by, create_time, update_by, update_time, remark, material_id, parent_material_id,
+        bom_level) as (
+        select b.id, b.material_code, b.material_name, b.parent_material_code, b.parent_material_name, b.quantity,
+        b.version, b.status, b.create_by, b.create_time, b.update_by, b.update_time, b.remark, b.material_id,
+        b.parent_material_id, 1
+        from bom b
+        where b.parent_material_code = #{materialCode}
+        <if test="version != null and version != ''">and b.version = #{version}</if>
+        union all
+        select c.id, c.material_code, c.material_name, c.parent_material_code, c.parent_material_name, c.quantity,
+        c.version, c.status, c.create_by, c.create_time, c.update_by, c.update_time, c.remark, c.material_id,
+        c.parent_material_id, t.bom_level + 1
+        from bom c
+        inner join bom_tree t on c.parent_material_code = t.material_code and c.version = t.version
+        where t.bom_level &lt; 64
+        )
+        select <include refid="BomVOColumns"/> from bom_tree
+    </select>
+
     <select id="selectByBusinessKey" resultMap="BomVOResult">
         select
         <include refid="bomColumns"/>

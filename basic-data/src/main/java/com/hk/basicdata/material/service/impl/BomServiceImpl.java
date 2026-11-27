@@ -2,6 +2,9 @@ package com.hk.basicdata.material.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.material.convert.ItemConvert;
+import com.hk.basicdata.material.domain.vo.BomStructureVO;
+import com.hk.common.core.exception.ServiceException;
+import java.text.Normalizer;
 import com.hk.basicdata.material.domain.Bom;
 import com.hk.basicdata.material.domain.Item;
 import com.hk.basicdata.material.domain.dto.BomDTO;
@@ -89,6 +92,112 @@ public class BomServiceImpl extends BaseServiceImpl<BomMapper, Bom, BomVO> imple
             row.setParentMaterial(materials.get(row.getParentMaterialCode()));
         }
         return rows;
+    }
+
+    /**
+     * 查询物料的直接父件和全部层级下级BOM结构。
+     * 父件只反查一层并按列表返回；下级关系由一条递归SQL一次取回全部层级，
+     * 再按版本独立嵌套为 BomVO.children，不按行或按层循环访问数据库。
+     * 子件节点只保留自身物料详情，父件详情由嵌套关系表达，不再回填。
+     *
+     * @param materialCode 当前物料编码
+     * @param version 可选精确版本
+     * @return 直接父件列表和嵌套全部层级的下级BOM结构
+     * @throws ServiceException 参数不合法或存在循环引用时抛出
+     */
+    @Override
+    public BomStructureVO selectBomStructureByMaterialCode(String materialCode, String version) {
+        if (StringUtils.isBlank(materialCode) || materialCode.trim().length() > 64) {
+            throw new ServiceException("物料编码不能为空且不能超过64个字符");
+        }
+        String code = materialCode.trim();
+        String selectedVersion = StringUtils.isBlank(version) ? null : version.trim();
+        if (selectedVersion != null && selectedVersion.length() > 64) {
+            throw new ServiceException("BOM版本不能超过64个字符");
+        }
+        List<BomVO> parents = queryWithDataPermission("selectBomParentRelations",
+                () -> bomMapper.selectBomParentRelations(code, selectedVersion));
+        List<BomVO> relations = bomMapper.selectBomDescendantRelations(code, selectedVersion);
+        List<BomVO> rows = new ArrayList<>(relations.size() + parents.size());
+        rows.addAll(relations);
+        rows.addAll(parents);
+        invoke(rows, true);
+        relations.forEach(row -> row.setParentMaterial(null));
+        List<BomVO> parentBomList = new ArrayList<>(parents);
+        parentBomList.sort(Comparator.comparing(BomVO::getParentMaterialCode,
+                        Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
+                .thenComparing(BomVO::getVersion, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)));
+        BomStructureVO result = new BomStructureVO();
+        result.setMaterialCode(code);
+        result.setVersion(selectedVersion);
+        result.setParentBomList(parentBomList);
+        result.setBomList(buildBomStructure(code, relations));
+        return result;
+    }
+
+    /**
+     * 按版本索引已取回的下级关系，并为每个版本独立展开子件树。
+     * 递归SQL保证同一版本关系完整，同一子装配在不同父件下分别构建节点。
+     *
+     * @param materialCode 树根物料编码
+     * @param relations 一次取回的全部层级下级关系
+     * @return 按版本升序、同版本按子件编码排序的子件BOM结构
+     * @throws ServiceException 任一版本存在循环引用时抛出
+     */
+    private List<BomVO> buildBomStructure(String materialCode, List<BomVO> relations) {
+        Map<String, List<BomVO>> relationsByVersion = new TreeMap<>();
+        for (BomVO row : relations) {
+            relationsByVersion.computeIfAbsent(structureKey(row.getVersion()), key -> new ArrayList<>()).add(row);
+        }
+        List<BomVO> bomList = new ArrayList<>();
+        for (List<BomVO> versionRelations : relationsByVersion.values()) {
+            Map<String, List<BomVO>> childrenByParent = new HashMap<>();
+            for (BomVO row : versionRelations) {
+                childrenByParent.computeIfAbsent(structureKey(row.getParentMaterialCode()),
+                        key -> new ArrayList<>()).add(row);
+            }
+            Set<String> path = new LinkedHashSet<>();
+            path.add(structureKey(materialCode));
+            bomList.addAll(buildBomChildren(versionRelations.get(0).getVersion(), materialCode,
+                    childrenByParent, path));
+        }
+        return bomList;
+    }
+
+    /**
+     * 独立展开当前分支，同一子装配可在不同分支出现，当前路径内重复物料判定为循环。
+     *
+     * @param parentCode 当前父物料编码
+     * @param version 当前独立展开的版本
+     * @param childrenByParent 当前版本按父物料索引的BOM关系
+     * @param path 当前分支已访问的物料编码
+     * @return 当前父物料的子件列表，叶子返回空列表
+     * @throws ServiceException 当前分支存在循环引用时抛出
+     */
+    private List<BomVO> buildBomChildren(String parentCode, String version,
+            Map<String, List<BomVO>> childrenByParent, Set<String> path) {
+        List<BomVO> rows = new ArrayList<>(childrenByParent.getOrDefault(structureKey(parentCode), List.of()));
+        rows.sort(Comparator.comparing(BomVO::getMaterialCode, String.CASE_INSENSITIVE_ORDER));
+        for (BomVO row : rows) {
+            String childKey = structureKey(row.getMaterialCode());
+            if (!path.add(childKey)) {
+                throw new ServiceException("BOM版本" + version + "存在循环引用：" + String.join(" → ", path) + " → " + row.getMaterialCode());
+            }
+            row.setChildren(buildBomChildren(row.getMaterialCode(), version, childrenByParent, path));
+            path.remove(childKey);
+        }
+        return rows;
+    }
+
+    /**
+     * 按项目编码约定规范化结构索引，忽略大小写、重音及尾部空格。
+     *
+     * @param value 物料编码或版本号
+     * @return 规范化索引键
+     */
+    private String structureKey(String value) {
+        return value == null ? "" : Normalizer.normalize(value.stripTrailing(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     /**

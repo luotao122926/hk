@@ -4,6 +4,7 @@ import com.hk.basicdata.material.convert.BomConvert;
 import com.hk.basicdata.material.domain.Bom;
 import com.hk.basicdata.material.domain.dto.BomDTO;
 import com.hk.basicdata.material.domain.vo.BomVO;
+import com.hk.basicdata.material.domain.vo.BomStructureVO;
 import com.hk.basicdata.material.service.IBomService;
 import com.hk.common.core.web.controller.BaseController;
 import com.hk.common.core.web.domain.AjaxResult;
@@ -56,6 +57,19 @@ public class BomController extends BaseController {
     @GetMapping("/getInfo/{id}")
     public AjaxResult<?> getInfo(@PathVariable Long id) {
         return success(bomConvert.toVo(bomService.getById(id)));
+    }
+
+    /**
+     * 按物料编码查询多层BOM结构及直接父物料，版本可选。
+     *
+     * @param materialCode 当前物料编码
+     * @param version 可选BOM版本
+     * @return 嵌套全部层级的下级结构和直接父件列表
+     */
+    @GetMapping("/getStructure/{materialCode}")
+    public AjaxResult<BomStructureVO> getStructure(@PathVariable String materialCode,
+            @RequestParam(required = false) String version) {
+        return success(bomService.selectBomStructureByMaterialCode(materialCode, version));
     }
 
     /**
