@@ -1,0 +1,9 @@
+# Spring 业务 Bean 注入
+
+业务实现使用@Service、@Component等适用注解注册，依赖通过@Resource或@Autowired字段注入。业务Bean不再使用final依赖字段、依赖注入构造器、@RequiredArgsConstructor或@AllArgsConstructor。
+
+39个Excel策略已统一迁移。AbstractExcelService的无参构造方法仅解析模型泛型，IService<P>由Spring按实体泛型注入；具体策略在@PostConstruct方法中调用initialize注册业务编码、工作表及DTO校验转换。ExcelStrategyRegistry仍从Spring提供的完整策略集合注册，保持原有业务编码。
+
+ResourceCalendarRefreshQueue、DataSourceConfigServiceImpl、WorkspaceThemePreferenceCodec同步改为字段注入。日历队列在依赖注入后使用原有连接工厂创建纯字符串模板，保留延迟ObjectProvider、SmartLifecycle启动顺序与队列串行消费行为。
+
+验证：mvn -o -pl basic-data,mps,system -am compile -DskipTests通过。临时回归使用真实AnnotationConfigApplicationContext加载39策略和3业务组件，验证泛型IService与对应业务服务实例一致、@PostConstruct元数据初始化、导入导出注册、DTO校验与默认状态、纯字符串Redis序列化及延迟服务引用。持久化、Feign、Redis连接等外围依赖使用测试替身，未连接真实Redis或数据库。临时验证源码和脚本已清理，未提交、推送或部署。

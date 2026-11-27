@@ -13,6 +13,7 @@ import com.hk.common.core.excel.annotation.UseExcelProcessor;
 import com.hk.common.core.utils.StringUtils;
 import com.hk.common.datasource.utils.BatchQueryUtils;
 import com.hk.system.api.dictionary.utils.DictUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -32,18 +33,15 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item> {
     @Resource
     private IItemService itemService;
 
-    private final ItemConvert itemConvert;
+    @Resource
+    private ItemConvert itemConvert;
 
     /**
-     * 注册物料主数据导入导出业务。
-     *
-     * @param itemService 业务持久化服务
-     * @param itemConvert 业务对象转换器
+     * 依赖注入完成后注册物料主数据导入导出策略。
      */
-    public ItemExcelService(IItemService itemService, ItemConvert itemConvert) {
-        super(itemService, "item", "物料主数据", itemConvert::toDto);
-        this.itemService = itemService;
-        this.itemConvert = itemConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("item", "物料主数据", itemConvert::toDto);
     }
 
     /**

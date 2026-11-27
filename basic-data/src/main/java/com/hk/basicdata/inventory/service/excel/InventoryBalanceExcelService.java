@@ -12,6 +12,7 @@ import com.hk.basicdata.inventory.service.IInventoryBalanceService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,8 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
     @Resource
     private IInventoryBalanceService inventoryBalanceService;
 
-    private final InventoryBalanceConvert inventoryBalanceConvert;
+    @Resource
+    private InventoryBalanceConvert inventoryBalanceConvert;
 
     @Resource
     private PlanUnitMapper planUnitMapper;
@@ -41,15 +43,11 @@ public class InventoryBalanceExcelService extends AbstractExcelService<Inventory
     private WarehouseMapper warehouseMapper;
 
     /**
-     * 注册库存余额导入导出业务。
-     *
-     * @param inventoryBalanceService 业务持久化服务
-     * @param inventoryBalanceConvert 业务对象转换器
+     * 依赖注入完成后注册库存余额导入导出策略。
      */
-    public InventoryBalanceExcelService(IInventoryBalanceService inventoryBalanceService, InventoryBalanceConvert inventoryBalanceConvert) {
-        super(inventoryBalanceService, "inventoryBalance", "库存余额", inventoryBalanceConvert::toDto);
-        this.inventoryBalanceService = inventoryBalanceService;
-        this.inventoryBalanceConvert = inventoryBalanceConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("inventoryBalance", "库存余额", inventoryBalanceConvert::toDto);
     }
 
     /**

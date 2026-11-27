@@ -1,5 +1,7 @@
 package com.hk.mps.execution.service.excel;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import com.hk.basicdata.api.BasicDataFeign;
 import com.hk.basicdata.api.domain.dto.SalesOrderQueryApiDTO;
 import com.hk.basicdata.api.domain.vo.SalesOrderApiVO;
@@ -24,23 +26,19 @@ import java.util.*;
 @Service
 public class OrderExecutionExcelService extends AbstractExcelService<OrderExecutionExcel, OrderExecution> {
 
-    private final IOrderExecutionService executionService;
-    private final OrderExecutionConvert convert;
-    private final BasicDataFeign basicDataService;
+    @Resource
+    private IOrderExecutionService executionService;
+    @Resource
+    private OrderExecutionConvert convert;
+    @Resource
+    private BasicDataFeign basicDataService;
 
     /**
-     * 注册导入导出策略与业务协作对象。
-     *
-     * @param executionService 执行服务
-     * @param convert 模型转换器
-     * @param basicDataService 基础数据远程服务
+     * 依赖注入完成后注册订单行执行导入导出策略。
      */
-    public OrderExecutionExcelService(IOrderExecutionService executionService, OrderExecutionConvert convert,
-                                      BasicDataFeign basicDataService) {
-        super(executionService, "orderExecution", "订单行执行");
-        this.executionService = executionService;
-        this.convert = convert;
-        this.basicDataService = basicDataService;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("orderExecution", "订单行执行");
     }
 
     /**

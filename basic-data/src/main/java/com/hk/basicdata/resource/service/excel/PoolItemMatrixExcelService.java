@@ -12,6 +12,7 @@ import com.hk.basicdata.resource.service.IPoolItemMatrixService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,8 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
     @Resource
     private IPoolItemMatrixService poolItemMatrixService;
 
-    private final PoolItemMatrixConvert poolItemMatrixConvert;
+    @Resource
+    private PoolItemMatrixConvert poolItemMatrixConvert;
 
     @Resource
     private ResourcePoolMapper resourcePoolMapper;
@@ -41,15 +43,11 @@ public class PoolItemMatrixExcelService extends AbstractExcelService<PoolItemMat
     private ItemMapper itemMapper;
 
     /**
-     * 注册消耗矩阵导入导出业务。
-     *
-     * @param poolItemMatrixService 业务持久化服务
-     * @param poolItemMatrixConvert 业务对象转换器
+     * 依赖注入完成后注册消耗矩阵导入导出策略。
      */
-    public PoolItemMatrixExcelService(IPoolItemMatrixService poolItemMatrixService, PoolItemMatrixConvert poolItemMatrixConvert) {
-        super(poolItemMatrixService, "poolItemMatrix", "消耗矩阵", poolItemMatrixConvert::toDto);
-        this.poolItemMatrixService = poolItemMatrixService;
-        this.poolItemMatrixConvert = poolItemMatrixConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("poolItemMatrix", "消耗矩阵", poolItemMatrixConvert::toDto);
     }
 
     /**

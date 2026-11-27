@@ -11,6 +11,7 @@ import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -29,21 +30,18 @@ public class WipInventoryExcelService extends AbstractExcelService<WipInventoryE
     @Resource
     private IWipInventoryService wipInventoryService;
 
-    private final WipInventoryConvert wipInventoryConvert;
+    @Resource
+    private WipInventoryConvert wipInventoryConvert;
 
     @Resource
     private PlanUnitMapper planUnitMapper;
 
     /**
-     * 注册在制库存导入导出业务。
-     *
-     * @param wipInventoryService 业务持久化服务
-     * @param wipInventoryConvert 业务对象转换器
+     * 依赖注入完成后注册在制库存导入导出策略。
      */
-    public WipInventoryExcelService(IWipInventoryService wipInventoryService, WipInventoryConvert wipInventoryConvert) {
-        super(wipInventoryService, "wipInventory", "在制库存", wipInventoryConvert::toDto);
-        this.wipInventoryService = wipInventoryService;
-        this.wipInventoryConvert = wipInventoryConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("wipInventory", "在制库存", wipInventoryConvert::toDto);
     }
 
     /**

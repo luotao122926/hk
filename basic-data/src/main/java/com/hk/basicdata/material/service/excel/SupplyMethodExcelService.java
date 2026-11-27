@@ -17,6 +17,7 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -70,15 +71,11 @@ public class SupplyMethodExcelService extends AbstractExcelService<SupplyMethodE
     private BomMapper bomMapper;
 
     /**
-     * 注册导入导出模型和字段校验。
-     *
-     * @param businessService 业务服务
-     * @param converter 模型转换器
+     * 依赖注入完成后注册物料供应方法导入导出策略。
      */
-    public SupplyMethodExcelService(ISupplyMethodService businessService, SupplyMethodConvert converter) {
-        super(businessService, "supplyMethod", "物料供应方法", converter::toDto);
-        this.businessService = businessService;
-        this.converter = converter;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("supplyMethod", "物料供应方法", converter::toDto);
     }
 
     /**

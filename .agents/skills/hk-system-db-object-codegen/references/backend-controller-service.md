@@ -1,5 +1,13 @@
 # Controller 与 Service 规范
 
+## Spring Bean 注册与依赖注入
+
+- 业务实现类通过 `@Service`、`@Component` 等适用注解注册 Spring Bean；Controller、Mapper、Convert 继续使用各自约定的注册注解或扫描机制。
+- 业务类的 Spring 依赖统一使用非 `final` 字段，通过 `@Resource` 注入；已有场景需要 `@Autowired` 时可沿用。不得生成以依赖注入为目的的构造器、`@RequiredArgsConstructor` 或 `@AllArgsConstructor`。
+- 本规则同样适用于 Excel 导入导出策略、监听器和其他业务组件。公共基类目前要求构造器传入 Bean 依赖时，应先统一调整其初始化契约，在字段注入完成后初始化业务元数据，不再沿用构造器注入模板。
+- Excel 策略继承 `AbstractExcelService`，通过字段注入业务 Service、Convert 等依赖；使用 `@PostConstruct` 无参方法调用 `initialize(业务编码, 工作表名称, convert::toDto)`，无 DTO 转换时使用两参数重载。公共基类通过 `@Autowired IService<P>` 按实体泛型定位持久化服务。
+- `final` 仍可用于业务常量和不可变数据模型；上述约束针对 Spring Bean 依赖字段。
+
 ## Controller
 
 - Controller 放在约定的 `controller` 包中，继承 `BaseController`，使用 `@RestController` 和 `@RequestMapping`。

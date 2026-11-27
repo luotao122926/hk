@@ -82,8 +82,8 @@ watch(() => props.open, async open => {
       <label class="system-dialog-field" data-column-code="bomVersion">
         <span>BOM版本（制造必填）</span><input v-model.trim="model.bomVersion" maxlength="20"/>
       </label>
-      <label class="system-dialog-field" data-column-code="standardRoutingId">
-        <span>标准工艺路线编码（制造必填）</span><input v-model.trim="model.standardRoutingId" maxlength="20"/>
+      <label class="system-dialog-field" data-column-code="routingCode">
+        <span>工艺路径编码（制造必填）</span><input v-model.trim="model.routingCode" maxlength="20"/>
       </label>
       <label class="system-dialog-field" data-column-code="planLocationCode">
         <span>计划地点（空为全地点）</span>

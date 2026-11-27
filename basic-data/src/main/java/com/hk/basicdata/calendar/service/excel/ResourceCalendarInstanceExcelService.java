@@ -1,5 +1,7 @@
 package com.hk.basicdata.calendar.service.excel;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.calendar.convert.ResourceCalendarInstanceConvert;
 import com.hk.basicdata.calendar.domain.ResourceCalendarInstance;
@@ -33,33 +35,27 @@ import java.util.Objects;
 @Service
 public class ResourceCalendarInstanceExcelService extends AbstractExcelService<ResourceCalendarInstanceExcel, ResourceCalendarInstance> {
 
-    private final IResourceCalendarInstanceService businessService;
+    @Resource
+    private IResourceCalendarInstanceService businessService;
 
-    private final ResourceCalendarInstanceConvert converter;
+    @Resource
+    private ResourceCalendarInstanceConvert converter;
 
-    private final ResourcePoolMapper pools;
+    @Resource
+    private ResourcePoolMapper pools;
 
-    private final ResourceMapper resources;
+    @Resource
+    private ResourceMapper resources;
 
-    private final ResourceCalendarInstanceMapper mapper;
+    @Resource
+    private ResourceCalendarInstanceMapper mapper;
 
     /**
-     * 注册日历实例导入导出策略。
-     *
-     * @param service 日历服务
-     * @param converter 模型转换器
-     * @param pools 资源池映射器
-     * @param resources 资源映射器
-     * @param mapper 日历实例映射器
+     * 依赖注入完成后注册资源日历实例导入导出策略。
      */
-    public ResourceCalendarInstanceExcelService(IResourceCalendarInstanceService service, ResourceCalendarInstanceConvert converter,
-            ResourcePoolMapper pools, ResourceMapper resources, ResourceCalendarInstanceMapper mapper) {
-        super(service, "resourceCalendarInstance", "资源日历实例", converter::toDto);
-        this.businessService = service;
-        this.converter = converter;
-        this.pools = pools;
-        this.resources = resources;
-        this.mapper = mapper;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("resourceCalendarInstance", "资源日历实例", converter::toDto);
     }
 
     /**

@@ -47,6 +47,7 @@ description: 根据数据库表或领域对象，按 HK 后端约定生成或改
   `BatchMapper<Xxx>` 以及内部新增、修改、删除等持久化流程可以使用数据库实体。
 - ServiceImpl 在唯一性校验、关联校验或其他需要实体属性的内部逻辑中，必须将 DTO/VO 转换为实体后再处理，不能把实体重新暴露
   到 Controller、Feign 或查询契约。Excel 导入导出服务也必须通过 Convert 在 Excel 模型、DTO/VO 与实体之间转换。
+- 业务类使用注解注册 Spring Bean，依赖采用 `@Resource` 或 `@Autowired` 非 `final` 字段注入，不生成构造器注入或 Lombok 构造器注解；详细要求见 Controller 与 Service 规范。
 - 新增或修改的 Spring 依赖注入字段（`@Resource`、`@Autowired`、`@Inject`）不添加 JavaDoc；其他业务字段、常量和模型属性仍
   必须遵守中文注释规范。
 

@@ -11,6 +11,7 @@ import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -30,21 +31,18 @@ public class ResourcePoolExcelService extends AbstractExcelService<ResourcePoolE
     @Resource
     private IResourcePoolService resourcePoolService;
 
-    private final ResourcePoolConvert resourcePoolConvert;
+    @Resource
+    private ResourcePoolConvert resourcePoolConvert;
 
     @Resource
     private PlanLocationMapper planLocationMapper;
 
     /**
-     * 注册资源池导入导出业务。
-     *
-     * @param resourcePoolService 业务持久化服务
-     * @param resourcePoolConvert 业务对象转换器
+     * 依赖注入完成后注册资源池导入导出策略。
      */
-    public ResourcePoolExcelService(IResourcePoolService resourcePoolService, ResourcePoolConvert resourcePoolConvert) {
-        super(resourcePoolService, "resourcePool", "资源池", resourcePoolConvert::toDto);
-        this.resourcePoolService = resourcePoolService;
-        this.resourcePoolConvert = resourcePoolConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("resourcePool", "资源池", resourcePoolConvert::toDto);
     }
 
     /**

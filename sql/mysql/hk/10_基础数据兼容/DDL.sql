@@ -2135,7 +2135,7 @@ CREATE TABLE IF NOT EXISTS `supply_method` (
     `item_code` varchar(20) NOT NULL COMMENT '物料编码',
     `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
     `bom_version` varchar(20) DEFAULT NULL COMMENT 'BOM版本',
-    `standard_routing_id` varchar(20) DEFAULT NULL COMMENT '标准工艺路线编码',
+    `routing_code` varchar(20) DEFAULT NULL COMMENT '工艺路径编码',
     `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
     `plan_location_code` varchar(20) DEFAULT NULL COMMENT '计划地点编码',
     `plan_location_name` varchar(100) DEFAULT NULL COMMENT '计划地点名称',
@@ -2171,7 +2171,7 @@ CREATE TABLE IF NOT EXISTS `supply_method` (
     CONSTRAINT `chk_supply_method_dates` CHECK (`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`),
     CONSTRAINT `chk_supply_method_configuration` CHECK (
         (`method_type` = 'MK' AND `bom_version` IS NOT NULL AND LENGTH(TRIM(`bom_version`)) > 0
-          AND `standard_routing_id` IS NOT NULL AND LENGTH(TRIM(`standard_routing_id`)) > 0
+          AND `routing_code` IS NOT NULL AND LENGTH(TRIM(`routing_code`)) > 0
           AND (`source_code` IS NULL OR LENGTH(TRIM(`source_code`)) = 0))
         OR (`method_type` IN ('PU', 'TR') AND `source_code` IS NOT NULL AND LENGTH(TRIM(`source_code`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='物料供应方法';
@@ -2282,6 +2282,6 @@ CREATE TABLE IF NOT EXISTS `pool_consumable` (
 2026-11-25：物料供应标准工艺路线引用旧库手动迁移，不属于空库初始化。
 仅适用于确实保留 supply_method 旧兼容表且列仍名为 routing_id 的环境。当前 hk 无该兼容表，未执行。
 ALTER TABLE `supply_method` DROP CHECK `chk_supply_method_configuration`;
-ALTER TABLE `supply_method` CHANGE COLUMN `routing_id` `standard_routing_id` varchar(20) DEFAULT NULL COMMENT '标准工艺路线编码';
+ALTER TABLE `supply_method` CHANGE COLUMN `routing_id` `routing_code` varchar(20) DEFAULT NULL COMMENT '工艺路径编码';
 ALTER TABLE `supply_method` ADD CONSTRAINT `chk_supply_method_configuration` CHECK ((((`method_type` = _utf8mb4'MK') and (`bom_version` is not null) and (length(trim(`bom_version`)) > 0) and (`standard_routing_id` is not null) and (length(trim(`standard_routing_id`)) > 0) and ((`source_code` is null) or (length(trim(`source_code`)) = 0))) or ((`method_type` in (_utf8mb4'PU',_utf8mb4'TR')) and (`source_code` is not null) and (length(trim(`source_code`)) > 0))));
 */

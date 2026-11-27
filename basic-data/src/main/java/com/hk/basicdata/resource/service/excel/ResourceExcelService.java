@@ -10,6 +10,7 @@ import com.hk.basicdata.resource.service.IResourceService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -35,15 +36,11 @@ public class ResourceExcelService extends AbstractExcelService<ResourceExcel, Re
     private ResourcePoolMapper poolMapper;
 
     /**
-     * 注册资源导入导出业务。
-     *
-     * @param resourceService 业务持久化服务
-     * @param resourceConvert 业务对象转换器
+     * 依赖注入完成后注册资源导入导出策略。
      */
-    public ResourceExcelService(IResourceService resourceService, ResourceConvert resourceConvert) {
-        super(resourceService, "resource", "资源", resourceConvert::toDto);
-        this.resourceService = resourceService;
-        this.resourceConvert = resourceConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("resource", "资源", resourceConvert::toDto);
     }
 
     /**

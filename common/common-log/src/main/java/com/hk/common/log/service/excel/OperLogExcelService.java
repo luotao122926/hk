@@ -5,6 +5,7 @@ import com.hk.common.log.convert.OperLogConvert;
 import com.hk.common.log.domain.OperLog;
 import com.hk.common.log.domain.excel.OperLogExcel;
 import com.hk.common.log.service.IOperLogService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -18,19 +19,18 @@ import java.util.List;
 @Service
 public class OperLogExcelService extends AbstractExcelService<OperLogExcel, OperLog> {
 
-    private final IOperLogService operLogService;
+    @Resource
+    private IOperLogService operLogService;
 
     @Resource
     private OperLogConvert operLogConvert;
 
     /**
-     * 注册操作日志导入导出业务。
-     *
-     * @param operLogService 业务持久化服务
+     * 依赖注入完成后注册操作日志导入导出策略。
      */
-    public OperLogExcelService(IOperLogService operLogService) {
-        super(operLogService, "operLog", "操作日志");
-        this.operLogService = operLogService;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("operLog", "操作日志");
     }
 
     /**

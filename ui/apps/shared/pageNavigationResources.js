@@ -1,4 +1,9 @@
 const retiredPageIdentifiers = new Set([
+    'standard-routings',
+    'basic-data/standard-routings/index',
+    'ibp/process-information',
+    'ibp-process-information',
+    'mps/ibp/process-information/index',
     'tools',
     'tooling-information',
     'ibp/tooling-information',

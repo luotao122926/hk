@@ -8,6 +8,7 @@ import com.hk.basicdata.material.service.IBomService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -29,18 +30,15 @@ public class BomExcelService extends AbstractExcelService<BomExcel, Bom> {
     @Resource
     private IBomService bomService;
 
-    private final BomConvert bomConvert;
+    @Resource
+    private BomConvert bomConvert;
 
     /**
-     * 注册标准BOM数据导入导出业务。
-     *
-     * @param bomService 业务持久化服务
-     * @param bomConvert 业务对象转换器
+     * 依赖注入完成后注册标准BOM数据导入导出策略。
      */
-    public BomExcelService(IBomService bomService, BomConvert bomConvert) {
-        super(bomService, "bom", "标准BOM数据", bomConvert::toDto);
-        this.bomService = bomService;
-        this.bomConvert = bomConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("bom", "标准BOM数据", bomConvert::toDto);
     }
 
     /**

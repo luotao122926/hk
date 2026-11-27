@@ -6,6 +6,7 @@ import com.hk.basicdata.organization.domain.excel.OrganizationExcel;
 import com.hk.basicdata.organization.service.IOrganizationService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -25,18 +26,15 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     @Resource
     private IOrganizationService organizationService;
 
-    private final OrganizationConvert organizationConvert;
+    @Resource
+    private OrganizationConvert organizationConvert;
 
     /**
-     * 注册组织数据导入导出业务。
-     *
-     * @param organizationService 业务持久化服务
-     * @param organizationConvert 业务对象转换器
+     * 依赖注入完成后注册组织数据导入导出策略。
      */
-    public OrganizationExcelService(IOrganizationService organizationService, OrganizationConvert organizationConvert) {
-        super(organizationService, "organization", "组织数据", organizationConvert::toDto);
-        this.organizationService = organizationService;
-        this.organizationConvert = organizationConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("organization", "组织数据", organizationConvert::toDto);
     }
 
     /**

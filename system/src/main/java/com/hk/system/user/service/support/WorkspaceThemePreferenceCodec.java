@@ -5,6 +5,7 @@ import com.hk.common.core.utils.StringUtils;
 import com.hk.system.user.domain.dto.WorkspaceThemePreferenceDTO;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
@@ -20,20 +21,11 @@ import java.util.Set;
 @Component
 public class WorkspaceThemePreferenceCodec {
 
-    private final ObjectMapper objectMapper;
+    @Resource
+    private ObjectMapper objectMapper;
 
-    private final Validator validator;
-
-    /**
-     * 创建工作台主题配置 JSON 转换器。
-     *
-     * @param objectMapper 公共 JSON 对象转换器
-     * @param validator    参数校验器
-     */
-    public WorkspaceThemePreferenceCodec(ObjectMapper objectMapper, Validator validator) {
-        this.objectMapper = objectMapper;
-        this.validator = validator;
-    }
+    @Resource
+    private Validator validator;
 
     /**
      * 将主题配置序列化为数据库配置值。

@@ -13,6 +13,7 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -33,9 +34,11 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
 @Service
 public class PoolConsumableExcelService extends AbstractExcelService<PoolConsumableExcel, PoolConsumable> {
 
-    private final IPoolConsumableService businessService;
+    @Resource
+    private IPoolConsumableService businessService;
 
-    private final PoolConsumableConvert converter;
+    @Resource
+    private PoolConsumableConvert converter;
 
     @Resource
     private ItemMapper itemMapper;
@@ -44,15 +47,11 @@ public class PoolConsumableExcelService extends AbstractExcelService<PoolConsuma
     private ResourcePoolMapper resourcePoolMapper;
 
     /**
-     * 注册独立导入导出模型及 DTO 字段校验。
-     *
-     * @param businessService 业务持久化服务
-     * @param converter 业务转换器
+     * 依赖注入完成后注册资源池耗材消耗导入导出策略。
      */
-    public PoolConsumableExcelService(IPoolConsumableService businessService, PoolConsumableConvert converter) {
-        super(businessService, "poolConsumable", "资源池耗材消耗", converter::toDto);
-        this.businessService = businessService;
-        this.converter = converter;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("poolConsumable", "资源池耗材消耗", converter::toDto);
     }
 
     /**

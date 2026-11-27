@@ -1,5 +1,7 @@
 package com.hk.basicdata.calendar.service.excel;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.calendar.convert.ShiftGroupCalendarInstanceConvert;
 import com.hk.basicdata.calendar.domain.ShiftGroupCalendarInstance;
@@ -30,29 +32,24 @@ import java.util.Objects;
 @Service
 public class ShiftGroupCalendarInstanceExcelService extends AbstractExcelService<ShiftGroupCalendarInstanceExcel, ShiftGroupCalendarInstance> {
 
-    private final IShiftGroupCalendarInstanceService businessService;
+    @Resource
+    private IShiftGroupCalendarInstanceService businessService;
 
-    private final ShiftGroupCalendarInstanceConvert converter;
+    @Resource
+    private ShiftGroupCalendarInstanceConvert converter;
 
-    private final IShiftRuleService shiftRules;
+    @Resource
+    private IShiftRuleService shiftRules;
 
-    private final ShiftGroupCalendarInstanceMapper mapper;
+    @Resource
+    private ShiftGroupCalendarInstanceMapper mapper;
 
     /**
-     * 注册日历实例导入导出策略。
-     *
-     * @param service 日历服务
-     * @param converter 模型转换器
-     * @param shiftRules 班次规则服务
-     * @param mapper 日历实例映射器
+     * 依赖注入完成后注册班组日历实例导入导出策略。
      */
-    public ShiftGroupCalendarInstanceExcelService(IShiftGroupCalendarInstanceService service, ShiftGroupCalendarInstanceConvert converter,
-            IShiftRuleService shiftRules, ShiftGroupCalendarInstanceMapper mapper) {
-        super(service, "shiftGroupCalendarInstance", "班组日历实例", converter::toDto);
-        this.businessService = service;
-        this.converter = converter;
-        this.shiftRules = shiftRules;
-        this.mapper = mapper;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("shiftGroupCalendarInstance", "班组日历实例", converter::toDto);
     }
 
     /**

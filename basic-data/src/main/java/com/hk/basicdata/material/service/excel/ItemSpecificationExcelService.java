@@ -9,6 +9,7 @@ import com.hk.basicdata.material.service.IItemService;
 import com.hk.basicdata.material.service.IItemSpecificationService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -29,21 +30,18 @@ public class ItemSpecificationExcelService
     @Resource
     private IItemSpecificationService itemSpecificationService;
 
-    private final ItemSpecificationConvert itemSpecificationConvert;
+    @Resource
+    private ItemSpecificationConvert itemSpecificationConvert;
 
     @Resource
     private IItemService itemService;
 
     /**
-     * 注册物料规格导入导出业务。
-     *
-     * @param itemSpecificationService 业务持久化服务
-     * @param itemSpecificationConvert 业务对象转换器
+     * 依赖注入完成后注册物料规格导入导出策略。
      */
-    public ItemSpecificationExcelService(IItemSpecificationService itemSpecificationService, ItemSpecificationConvert itemSpecificationConvert) {
-        super(itemSpecificationService, "itemSpecification", "物料规格", itemSpecificationConvert::toDto);
-        this.itemSpecificationService = itemSpecificationService;
-        this.itemSpecificationConvert = itemSpecificationConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("itemSpecification", "物料规格", itemSpecificationConvert::toDto);
     }
 
     /**

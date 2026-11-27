@@ -40,9 +40,9 @@ public class SupplyMethod extends BaseEntity {
     private String bomVersion;
 
     /**
-     * 标准工艺路线编码。
+     * 工艺路径编码。
      */
-    private String standardRoutingId;
+    private String routingCode;
 
     /**
      * 计划地点标识。

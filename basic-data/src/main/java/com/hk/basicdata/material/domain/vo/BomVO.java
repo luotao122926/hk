@@ -1,10 +1,13 @@
 package com.hk.basicdata.material.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 标准BOM数据响应对象。
@@ -75,5 +78,11 @@ public class BomVO extends BaseVO {
      * 启用状态，0表示启用，1表示停用。
      */
     private String status;
+
+    /**
+     * 相同版本下的子件BOM结构，仅在结构查询中按父子关系嵌套填充，叶子物料和列表数据不返回该字段。
+     */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private List<BomVO> children = new ArrayList<>();
 
 }

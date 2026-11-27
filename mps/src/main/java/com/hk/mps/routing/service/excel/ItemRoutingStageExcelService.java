@@ -12,6 +12,8 @@ import com.hk.mps.routing.domain.ItemRoutingStage;
 import com.hk.mps.routing.domain.dto.ItemRoutingStageDTO;
 import com.hk.mps.routing.domain.excel.ItemRoutingStageExcel;
 import com.hk.mps.routing.service.IItemRoutingStageService;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.text.Normalizer;
 import java.util.List;
@@ -28,24 +30,21 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
 @Service
 public class ItemRoutingStageExcelService extends AbstractExcelService<ItemRoutingStageExcel, ItemRoutingStage> {
 
-    private final IItemRoutingStageService service;
+    @Resource
+    private IItemRoutingStageService service;
 
-    private final ItemRoutingStageConvert convert;
+    @Resource
+    private ItemRoutingStageConvert convert;
 
-    private final ProcessSegmentMapper segmentMapper;
+    @Resource
+    private ProcessSegmentMapper segmentMapper;
 
     /**
-     * 注册物料工艺路线导入导出策略。
-     *
-     * @param service 业务持久化服务
-     * @param convert 模型转换器
-     * @param segmentMapper 工艺段查询接口
+     * 依赖注入完成后注册物料工艺路线导入导出策略。
      */
-    public ItemRoutingStageExcelService(IItemRoutingStageService service, ItemRoutingStageConvert convert, ProcessSegmentMapper segmentMapper) {
-        super(service, "itemRoutingStage", "物料工艺路线", convert::toDto);
-        this.service = service;
-        this.convert = convert;
-        this.segmentMapper = segmentMapper;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("itemRoutingStage", "物料工艺路线", convert::toDto);
     }
 
     /**

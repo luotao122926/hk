@@ -9,6 +9,8 @@ import com.hk.mps.process.service.IProcessSegmentService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.text.Normalizer;
 import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
@@ -26,20 +28,18 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
 @Service
 public class ProcessSegmentExcelService extends AbstractExcelService<ProcessSegmentExcel, ProcessSegment> {
 
-    private final IProcessSegmentService processSegmentService;
+    @Resource
+    private IProcessSegmentService processSegmentService;
 
-    private final ProcessSegmentConvert processSegmentConvert;
+    @Resource
+    private ProcessSegmentConvert processSegmentConvert;
 
     /**
-     * 注册工艺段导入导出策略。
-     *
-     * @param processSegmentService 工艺段业务服务
-     * @param processSegmentConvert 模型转换器
+     * 依赖注入完成后注册工艺段导入导出策略。
      */
-    public ProcessSegmentExcelService(IProcessSegmentService processSegmentService, ProcessSegmentConvert processSegmentConvert) {
-        super(processSegmentService, "processSegment", "工艺段", processSegmentConvert::toDto);
-        this.processSegmentService = processSegmentService;
-        this.processSegmentConvert = processSegmentConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("processSegment", "工艺段", processSegmentConvert::toDto);
     }
 
     /**

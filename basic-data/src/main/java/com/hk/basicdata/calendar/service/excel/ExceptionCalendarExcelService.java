@@ -22,6 +22,7 @@ import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -37,33 +38,27 @@ import java.util.Objects;
 @Service
 public class ExceptionCalendarExcelService extends AbstractExcelService<ExceptionCalendarExcel, ExceptionCalendar> {
 
-    private final IExceptionCalendarService businessService;
+    @jakarta.annotation.Resource
+    private IExceptionCalendarService businessService;
 
-    private final ExceptionCalendarConvert converter;
+    @jakarta.annotation.Resource
+    private ExceptionCalendarConvert converter;
 
-    private final ResourcePoolMapper pools;
+    @jakarta.annotation.Resource
+    private ResourcePoolMapper pools;
 
-    private final ResourceMapper resources;
+    @jakarta.annotation.Resource
+    private ResourceMapper resources;
 
-    private final ExceptionCalendarMapper mapper;
+    @jakarta.annotation.Resource
+    private ExceptionCalendarMapper mapper;
 
     /**
-     * 注册日历实例导入导出策略。
-     *
-     * @param service 日历服务
-     * @param converter 模型转换器
-     * @param pools 资源池映射器
-     * @param resources 资源映射器
-     * @param mapper 异常规则映射器
+     * 依赖注入完成后注册异常日历导入导出策略。
      */
-    public ExceptionCalendarExcelService(IExceptionCalendarService service, ExceptionCalendarConvert converter,
-            ResourcePoolMapper pools, ResourceMapper resources, ExceptionCalendarMapper mapper) {
-        super(service, "exceptionCalendar", "异常日历", converter::toDto);
-        this.businessService = service;
-        this.converter = converter;
-        this.pools = pools;
-        this.resources = resources;
-        this.mapper = mapper;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("exceptionCalendar", "异常日历", converter::toDto);
     }
 
     /**

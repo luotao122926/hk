@@ -10,6 +10,7 @@ import com.hk.basicdata.planning.service.IPlanParameterService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -33,21 +34,18 @@ public class PlanParameterExcelService extends AbstractExcelService<PlanParamete
     @Resource
     private IPlanParameterService planParameterService;
 
-    private final PlanParameterConvert planParameterConvert;
+    @Resource
+    private PlanParameterConvert planParameterConvert;
 
     @Resource
     private PlanUnitMapper planUnitMapper;
 
     /**
-     * 注册计划参数导入导出业务。
-     *
-     * @param planParameterService 业务持久化服务
-     * @param planParameterConvert 业务对象转换器
+     * 依赖注入完成后注册计划参数导入导出策略。
      */
-    public PlanParameterExcelService(IPlanParameterService planParameterService, PlanParameterConvert planParameterConvert) {
-        super(planParameterService, "planParameter", "计划参数", planParameterConvert::toDto);
-        this.planParameterService = planParameterService;
-        this.planParameterConvert = planParameterConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("planParameter", "计划参数", planParameterConvert::toDto);
     }
 
     /**

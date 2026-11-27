@@ -51,7 +51,7 @@ public class DateUtils {
     /**
      * 日期时间格式。
      */
-    public static String YYYY_MM_DD_HH_MM_SS = "yyyy-MM-dd HH:mm:ss";
+    public static final String YYYY_MM_DD_HH_MM_SS = "yyyy-MM-dd HH:mm:ss";
     /**
      * 支持自动识别的日期格式。
      */

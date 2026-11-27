@@ -9,6 +9,8 @@ import com.hk.mps.tool.service.IToolService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.text.Normalizer;
 import java.util.List;
@@ -25,20 +27,18 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
 @Service
 public class ToolExcelService extends AbstractExcelService<ToolExcel, Tool> {
 
-    private final IToolService toolService;
+    @Resource
+    private IToolService toolService;
 
-    private final ToolConvert toolConvert;
+    @Resource
+    private ToolConvert toolConvert;
 
     /**
-     * 注册模具工装导入导出策略。
-     *
-     * @param toolService 模具工装业务服务
-     * @param toolConvert 模型转换器
+     * 依赖注入完成后注册模具工装导入导出策略。
      */
-    public ToolExcelService(IToolService toolService, ToolConvert toolConvert) {
-        super(toolService, "tool", "模具工装", toolConvert::toDto);
-        this.toolService = toolService;
-        this.toolConvert = toolConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("tool", "模具工装", toolConvert::toDto);
     }
 
     /**

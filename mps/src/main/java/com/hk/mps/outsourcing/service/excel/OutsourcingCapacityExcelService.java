@@ -11,6 +11,8 @@ import com.hk.mps.outsourcing.domain.OutsourcingCapacity;
 import com.hk.mps.outsourcing.domain.dto.OutsourcingCapacityDTO;
 import com.hk.mps.outsourcing.domain.excel.OutsourcingCapacityExcel;
 import com.hk.mps.outsourcing.service.IOutsourcingCapacityService;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.text.Normalizer;
 import java.util.*;
@@ -26,20 +28,18 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
 @Service
 public class OutsourcingCapacityExcelService extends AbstractExcelService<OutsourcingCapacityExcel, OutsourcingCapacity> {
 
-    private final IOutsourcingCapacityService capacityService;
+    @Resource
+    private IOutsourcingCapacityService capacityService;
 
-    private final OutsourcingCapacityConvert convert;
+    @Resource
+    private OutsourcingCapacityConvert convert;
 
     /**
-     * 注册外协产能导入导出策略。
-     *
-     * @param capacityService 产能持久化服务
-     * @param convert 业务模型转换器
+     * 依赖注入完成后注册外协产能导入导出策略。
      */
-    public OutsourcingCapacityExcelService(IOutsourcingCapacityService capacityService, OutsourcingCapacityConvert convert) {
-        super(capacityService, "outsourcingCapacity", "外协产能", convert::toDto);
-        this.capacityService = capacityService;
-        this.convert = convert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("outsourcingCapacity", "外协产能", convert::toDto);
     }
 
     /**

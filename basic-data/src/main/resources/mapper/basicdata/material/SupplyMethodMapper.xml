@@ -6,7 +6,7 @@
         <result property="itemCode" column="item_code"/>
         <result property="itemName" column="item_name"/>
         <result property="bomVersion" column="bom_version"/>
-        <result property="standardRoutingId" column="standard_routing_id"/>
+        <result property="routingCode" column="routing_code"/>
         <result property="planLocationId" column="plan_location_id"/>
         <result property="planLocationCode" column="plan_location_code"/>
         <result property="planLocationName" column="plan_location_name"/>
@@ -29,7 +29,7 @@
         item_code,
         item_name,
         bom_version,
-        standard_routing_id,
+        routing_code,
         plan_location_id,
         plan_location_code,
         plan_location_name,
@@ -71,8 +71,8 @@
             <if test="bomVersion != null and bomVersion != ''">
                 and bom_version = #{bomVersion}
             </if>
-            <if test="standardRoutingId != null and standardRoutingId != ''">
-                and standard_routing_id = #{standardRoutingId}
+            <if test="routingCode != null and routingCode != ''">
+                and routing_code = #{routingCode}
             </if>
             <if test="planLocationId != null">
                 and plan_location_id = #{planLocationId}
@@ -134,7 +134,7 @@
     <insert id="executeBatchInsert">
         insert into supply_method (<include refid="supplyMethodColumns"/>) values
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.bomVersion}, #{item.standardRoutingId}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.methodType}, #{item.sourceCode}, #{item.lotSizeMin}, #{item.lotSizeInc}, #{item.lotSizeMax}, #{item.fixedLeadTimeDays}, #{item.yieldRate}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.methodPriority}, #{item.defaultFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
+            (#{item.id}, #{item.itemId}, #{item.itemCode}, #{item.itemName}, #{item.bomVersion}, #{item.routingCode}, #{item.planLocationId}, #{item.planLocationCode}, #{item.planLocationName}, #{item.methodType}, #{item.sourceCode}, #{item.lotSizeMin}, #{item.lotSizeInc}, #{item.lotSizeMax}, #{item.fixedLeadTimeDays}, #{item.yieldRate}, #{item.effectiveFrom}, #{item.effectiveTo}, #{item.methodPriority}, #{item.defaultFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})
         </foreach>
     </insert>
     <update id="executeBatchUpdate">
@@ -160,11 +160,11 @@
                 when #{item.id} then #{item.bomVersion}
             </foreach>
             else bom_version end,
-            standard_routing_id = case id
+            routing_code = case id
             <foreach collection="list" item="item">
-                when #{item.id} then #{item.standardRoutingId}
+                when #{item.id} then #{item.routingCode}
             </foreach>
-            else standard_routing_id end,
+            else routing_code end,
             plan_location_id = case id
             <foreach collection="list" item="item">
                 when #{item.id} then #{item.planLocationId}

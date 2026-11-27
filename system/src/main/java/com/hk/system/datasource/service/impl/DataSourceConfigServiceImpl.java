@@ -13,6 +13,7 @@ import com.hk.system.datasource.domain.vo.DataSourceConfigVO;
 import com.hk.system.datasource.mapper.DataSourceConfigMapper;
 import com.hk.system.datasource.service.IDataSourceConfigService;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -33,19 +34,8 @@ public class DataSourceConfigServiceImpl
         extends BaseServiceImpl<DataSourceConfigMapper, DataSourceConfig, DataSourceConfigVO>
         implements IDataSourceConfigService {
 
-    /**
-     * 租户运行时数据源管理器提供者。
-     */
-    private final ObjectProvider<TenantRuntimeDataSourceManager> dataSourceManagerProvider;
-
-    /**
-     * 创建业务数据源配置服务。
-     *
-     * @param dataSourceManagerProvider 租户运行时数据源管理器提供者
-     */
-    public DataSourceConfigServiceImpl(ObjectProvider<TenantRuntimeDataSourceManager> dataSourceManagerProvider) {
-        this.dataSourceManagerProvider = dataSourceManagerProvider;
-    }
+    @Autowired
+    private ObjectProvider<TenantRuntimeDataSourceManager> dataSourceManagerProvider;
 
     /**
      * 查询业务数据源配置列表。

@@ -9,6 +9,8 @@ import com.hk.mps.outsourcing.service.IOutsourcingQuotaService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import java.text.Normalizer;
 import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
@@ -26,20 +28,18 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
 @Service
 public class OutsourcingQuotaExcelService extends AbstractExcelService<OutsourcingQuotaExcel, OutsourcingQuota> {
 
-    private final IOutsourcingQuotaService outsourcingQuotaService;
+    @Resource
+    private IOutsourcingQuotaService outsourcingQuotaService;
 
-    private final OutsourcingQuotaConvert outsourcingQuotaConvert;
+    @Resource
+    private OutsourcingQuotaConvert outsourcingQuotaConvert;
 
     /**
-     * 注册外协限额导入导出策略。
-     *
-     * @param outsourcingQuotaService 外协限额业务服务
-     * @param outsourcingQuotaConvert 模型转换器
+     * 依赖注入完成后注册外协限额导入导出策略。
      */
-    public OutsourcingQuotaExcelService(IOutsourcingQuotaService outsourcingQuotaService, OutsourcingQuotaConvert outsourcingQuotaConvert) {
-        super(outsourcingQuotaService, "outsourcingQuota", "外协限额", outsourcingQuotaConvert::toDto);
-        this.outsourcingQuotaService = outsourcingQuotaService;
-        this.outsourcingQuotaConvert = outsourcingQuotaConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("outsourcingQuota", "外协限额", outsourcingQuotaConvert::toDto);
     }
 
     /**

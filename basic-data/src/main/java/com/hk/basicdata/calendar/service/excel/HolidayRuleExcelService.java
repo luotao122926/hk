@@ -11,6 +11,7 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,9 +34,11 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
 @Service
 public class HolidayRuleExcelService extends AbstractExcelService<HolidayRuleExcel, HolidayRule> {
 
-    private final IHolidayRuleService businessService;
+    @Resource
+    private IHolidayRuleService businessService;
 
-    private final HolidayRuleConvert converter;
+    @Resource
+    private HolidayRuleConvert converter;
 
     @Resource
     private OrganizationMapper relatedMapper;
@@ -44,15 +47,11 @@ public class HolidayRuleExcelService extends AbstractExcelService<HolidayRuleExc
     private HolidayRuleMapper mapper;
 
     /**
-     * 注册导入导出模型和字段校验转换。
-     *
-     * @param businessService 业务持久化服务
-     * @param converter 业务对象转换器
+     * 依赖注入完成后注册假日规则导入导出策略。
      */
-    public HolidayRuleExcelService(IHolidayRuleService businessService, HolidayRuleConvert converter) {
-        super(businessService, "holidayRule", "假日规则", converter::toDto);
-        this.businessService = businessService;
-        this.converter = converter;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("holidayRule", "假日规则", converter::toDto);
     }
 
     /**
