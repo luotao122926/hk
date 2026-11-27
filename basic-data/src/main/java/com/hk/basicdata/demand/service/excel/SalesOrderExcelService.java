@@ -11,6 +11,7 @@ import com.hk.basicdata.demand.domain.SalesOrder;
 import com.hk.basicdata.demand.domain.excel.SalesOrderExcel;
 import com.hk.basicdata.customer.mapper.CustomerMapper;
 import com.hk.basicdata.demand.service.ISalesOrderService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -59,18 +60,15 @@ public class SalesOrderExcelService extends AbstractExcelService<SalesOrderExcel
     @Resource
     private ISalesOrderService salesOrderService;
 
-    private final SalesOrderConvert salesOrderConvert;
+    @Resource
+    private SalesOrderConvert salesOrderConvert;
 
     /**
-     * 注册客户订单行导入导出业务。
-     *
-     * @param salesOrderService 业务持久化服务
-     * @param salesOrderConvert 业务对象转换器
+     * 依赖注入完成后注册客户订单行导入导出策略。
      */
-    public SalesOrderExcelService(ISalesOrderService salesOrderService, SalesOrderConvert salesOrderConvert) {
-        super(salesOrderService, "salesOrder", "客户订单行", salesOrderConvert::toDto);
-        this.salesOrderService = salesOrderService;
-        this.salesOrderConvert = salesOrderConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("salesOrder", "客户订单行", salesOrderConvert::toDto);
     }
 
     /**

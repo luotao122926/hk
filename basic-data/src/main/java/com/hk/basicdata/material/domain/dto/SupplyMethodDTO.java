@@ -47,10 +47,10 @@ public class SupplyMethodDTO extends BaseQueryDTO {
     private String bomVersion;
 
     /**
-     * 标准工艺路线编码。
+     * 工艺路径编码。
      */
-    @Size(max = 20, message = "标准工艺路线编码不能超过20个字符")
-    private String standardRoutingId;
+    @Size(max = 20, message = "工艺路径编码不能超过20个字符")
+    private String routingCode;
 
     /**
      * 计划地点标识。
@@ -192,7 +192,7 @@ public class SupplyMethodDTO extends BaseQueryDTO {
     public boolean isMethodConfigurationValid() {
         if (SupplyMethodType.MANUFACTURE.getCode().equals(methodType)) {
             return bomVersion != null && !bomVersion.isBlank()
-                    && standardRoutingId != null && !standardRoutingId.isBlank()
+                    && routingCode != null && !routingCode.isBlank()
                     && (sourceCode == null || sourceCode.isBlank());
         }
         return !SupplyMethodType.PURCHASE.getCode().equals(methodType)

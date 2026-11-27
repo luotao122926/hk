@@ -41,10 +41,10 @@ public class SupplyMethodExcel {
     private String bomVersion;
 
     /**
-     * 标准工艺路线编码。
+     * 工艺路径编码。
      */
-    @Excel(name = "标准工艺路线编码", sort = 4)
-    private String standardRoutingId;
+    @Excel(name = "工艺路径编码", sort = 4)
+    private String routingCode;
 
     /**
      * 计划地点编码。

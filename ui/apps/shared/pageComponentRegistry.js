@@ -26,9 +26,9 @@ const ItemSubstitutesPage = defineAsyncComponent(() => import('../basic-data/src
 const OrganizationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OrganizationsPage.vue'));
 const ItemFamiliesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemFamiliesPage.vue'));
 const ItemGroupSpecificationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemGroupSpecificationsPage.vue'));
-const StandardRoutingResourcePoolsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardRoutingResourcePoolsPage.vue'))
-const StandardRoutingStepsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardRoutingStepsPage.vue'))
-const StandardRoutingsPage = defineAsyncComponent(() => import('../basic-data/src/pages/StandardRoutingsPage.vue'))
+const OperationResourcePoolsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OperationResourcePoolsPage.vue'))
+const OperationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OperationsPage.vue'))
+const RoutingsPage = defineAsyncComponent(() => import('../basic-data/src/pages/RoutingsPage.vue'))
 const WarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WarehousesPage.vue'));
 const ItemWarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemWarehousesPage.vue'));
 const PlanLocationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanLocationsPage.vue'));
@@ -135,18 +135,12 @@ const pageComponents = {
     'mps/ibp/item-family/index': ItemFamiliesPage,
     'item-group-specifications': ItemGroupSpecificationsPage,
     'basic-data/item-group-specifications/index': ItemGroupSpecificationsPage,
-    'standard-routing-resource-pools': StandardRoutingResourcePoolsPage,
-    'basic-data/standard-routing-resource-pools/index': StandardRoutingResourcePoolsPage,
-    'standard-routing-steps': StandardRoutingStepsPage,
-    'basic-data/standard-routing-steps/index': StandardRoutingStepsPage,
-    'ibp/process-route': StandardRoutingStepsPage,
-    'ibp-process-route': StandardRoutingStepsPage,
-    'mps/ibp/process-route/index': StandardRoutingStepsPage,
-    'standard-routings': StandardRoutingsPage,
-    'basic-data/standard-routings/index': StandardRoutingsPage,
-    'ibp/process-information': StandardRoutingsPage,
-    'ibp-process-information': StandardRoutingsPage,
-    'mps/ibp/process-information/index': StandardRoutingsPage,
+    'operation-resource-pools': OperationResourcePoolsPage,
+    'basic-data/operation-resource-pools/index': OperationResourcePoolsPage,
+    'operations': OperationsPage,
+    'basic-data/operations/index': OperationsPage,
+    'routings': RoutingsPage,
+    'basic-data/routings/index': RoutingsPage,
     warehouses: WarehousesPage,
     'item-warehouses': ItemWarehousesPage,
     'plan-locations': PlanLocationsPage,

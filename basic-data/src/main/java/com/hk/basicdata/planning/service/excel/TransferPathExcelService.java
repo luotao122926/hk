@@ -13,6 +13,7 @@ import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -34,9 +35,11 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.SO
 @Service
 public class TransferPathExcelService extends AbstractExcelService<TransferPathExcel, TransferPath> {
 
-    private final ITransferPathService businessService;
+    @Resource
+    private ITransferPathService businessService;
 
-    private final TransferPathConvert converter;
+    @Resource
+    private TransferPathConvert converter;
 
     @Resource
     private ItemMapper itemMapper;
@@ -45,15 +48,11 @@ public class TransferPathExcelService extends AbstractExcelService<TransferPathE
     private PlanLocationMapper locationMapper;
 
     /**
-     * 注册独立导入导出模型及 DTO 字段校验。
-     *
-     * @param businessService 业务持久化服务
-     * @param converter 业务转换器
+     * 依赖注入完成后注册转运路径导入导出策略。
      */
-    public TransferPathExcelService(ITransferPathService businessService, TransferPathConvert converter) {
-        super(businessService, "transferPath", "转运路径", converter::toDto);
-        this.businessService = businessService;
-        this.converter = converter;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("transferPath", "转运路径", converter::toDto);
     }
 
     /**

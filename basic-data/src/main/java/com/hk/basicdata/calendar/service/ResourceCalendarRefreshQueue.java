@@ -1,5 +1,8 @@
 package com.hk.basicdata.calendar.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Resource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.hk.basicdata.calendar.domain.dto.ResourceCalendarRefreshTask;
 import com.hk.common.core.exception.ServiceException;
@@ -89,10 +92,19 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
             "redis.call('XDEL', KEYS[1], ARGV[1])",
             "return 1"), Long.class);
 
-    private final StringRedisTemplate redis;
-    private final RedissonUtils locks;
-    private final ObjectMapper json;
-    private final ObjectProvider<IResourceCalendarInstanceService> services;
+    private StringRedisTemplate redis;
+
+    @Resource
+    private RedisConnectionFactory connectionFactory;
+
+    @Resource
+    private RedissonUtils locks;
+
+    @Resource
+    private ObjectMapper json;
+
+    @Autowired
+    private ObjectProvider<IResourceCalendarInstanceService> services;
 
     /**
      * 消费线程只执行队列任务，锁维护交给 Redisson。
@@ -120,19 +132,11 @@ public class ResourceCalendarRefreshQueue implements SmartLifecycle {
     private final Semaphore notifications = new Semaphore(0);
 
     /**
-     * 装配纯字符串 Redis 模板，避免公共模板的 JSON 值序列化影响 Stream 和脚本协议。
-     *
-     * @param connectionFactory Redis 连接工厂
-     * @param locks 公共分布式锁工具
-     * @param json JSON 转换器
-     * @param services 延迟获取的日历业务服务，避免循环依赖
+     * 连接工厂注入完成后创建纯字符串模板，保持队列协议的字符串序列化。
      */
-    public ResourceCalendarRefreshQueue(RedisConnectionFactory connectionFactory, RedissonUtils locks, ObjectMapper json,
-            ObjectProvider<IResourceCalendarInstanceService> services) {
-        this.redis = new StringRedisTemplate(connectionFactory);
-        this.locks = locks;
-        this.json = json;
-        this.services = services;
+    @PostConstruct
+    protected void initializeRedis() {
+        redis = new StringRedisTemplate(connectionFactory);
     }
 
     /**

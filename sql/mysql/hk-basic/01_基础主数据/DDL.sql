@@ -2165,7 +2165,7 @@ CREATE TABLE IF NOT EXISTS `supply_method` (
     `item_code` varchar(20) NOT NULL COMMENT '物料编码',
     `item_name` varchar(100) DEFAULT NULL COMMENT '物料名称',
     `bom_version` varchar(20) DEFAULT NULL COMMENT 'BOM版本',
-    `standard_routing_id` varchar(20) DEFAULT NULL COMMENT '标准工艺路线编码',
+    `routing_code` varchar(20) DEFAULT NULL COMMENT '工艺路径编码',
     `plan_location_id` bigint DEFAULT NULL COMMENT '计划地点标识',
     `plan_location_code` varchar(20) DEFAULT NULL COMMENT '计划地点编码',
     `plan_location_name` varchar(100) DEFAULT NULL COMMENT '计划地点名称',
@@ -2201,7 +2201,7 @@ CREATE TABLE IF NOT EXISTS `supply_method` (
     CONSTRAINT `chk_supply_method_dates` CHECK (`effective_from` IS NULL OR `effective_to` IS NULL OR `effective_to` >= `effective_from`),
     CONSTRAINT `chk_supply_method_configuration` CHECK (
         (`method_type` = 'MK' AND `bom_version` IS NOT NULL AND LENGTH(TRIM(`bom_version`)) > 0
-          AND `standard_routing_id` IS NOT NULL AND LENGTH(TRIM(`standard_routing_id`)) > 0
+          AND `routing_code` IS NOT NULL AND LENGTH(TRIM(`routing_code`)) > 0
           AND (`source_code` IS NULL OR LENGTH(TRIM(`source_code`)) = 0))
         OR (`method_type` IN ('PU', 'TR') AND `source_code` IS NOT NULL AND LENGTH(TRIM(`source_code`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='物料供应方法';
@@ -2413,73 +2413,8 @@ CREATE TABLE IF NOT EXISTS `plan_period` (
 --   ADD CONSTRAINT `chk_item_family` CHECK ((char_length(trim(`item_family_id`)) > 0));
 -- RENAME TABLE `hk-basic`.`product_family` TO `hk-basic`.`item_family`, `hk-basic`.`product_group_specification` TO `hk-basic`.`item_group_specification`;
 
--- hk-basic.standard_routing：标准工序主数据，仅维护编码与名称，不存时间或资源池关联。
-CREATE TABLE IF NOT EXISTS `standard_routing` (
-    `id` bigint NOT NULL COMMENT '默认标准工序主键',
-    `standard_routing_code` varchar(20) NOT NULL COMMENT '标准工序编码',
-    `standard_routing_name` varchar(50) NOT NULL COMMENT '标准工序名称',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
-    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_standard_routing_code` (`standard_routing_code`),
-    CONSTRAINT `chk_standard_routing_code` CHECK (CHAR_LENGTH(TRIM(`standard_routing_code`)) > 0),
-    CONSTRAINT `chk_standard_routing_name` CHECK (CHAR_LENGTH(TRIM(`standard_routing_name`)) > 0),
-    CONSTRAINT `chk_standard_routing_status` CHECK (`status` IN ('0','1'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='标准工序主数据';
 
--- hk-basic.standard_routing_step：同一路径编号下按顺序号排列，可在不同位置重复引用同一标准工序。
-CREATE TABLE IF NOT EXISTS `standard_routing_step` (
-    `id` bigint NOT NULL COMMENT '默认路径行主键',
-    `standard_routing_step_code` varchar(20) NOT NULL COMMENT '标准工艺路径编号，同编号组成一条路径',
-    `seq_no` int NOT NULL COMMENT '路径内顺序号，小号先做',
-    `standard_routing_id` bigint NOT NULL COMMENT '标准工序默认主键',
-    `standard_routing_code` varchar(20) NOT NULL COMMENT '标准工序编码快照',
-    `standard_routing_name` varchar(50) NOT NULL COMMENT '标准工序名称快照',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
-    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_standard_routing_step_code_seq` (`standard_routing_step_code`, `seq_no`),
-    KEY `idx_standard_routing_step_standard_routing_id` (`standard_routing_id`),
-    CONSTRAINT `fk_standard_routing_step_standard_routing` FOREIGN KEY (`standard_routing_id`) REFERENCES `standard_routing` (`id`),
-    CONSTRAINT `chk_standard_routing_step_code` CHECK (CHAR_LENGTH(TRIM(`standard_routing_step_code`)) > 0),
-    CONSTRAINT `chk_standard_routing_step_seq` CHECK (`seq_no` BETWEEN 1 AND 9999),
-    CONSTRAINT `chk_standard_routing_step_status` CHECK (`status` IN ('0','1'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='标准工艺路径步骤';
 
--- hk-basic.standard_routing_resource_pool：标准工序与备选资源池多对多关联，主备不改变池物料消耗矩阵口径。
-CREATE TABLE IF NOT EXISTS `standard_routing_resource_pool` (
-    `id` bigint NOT NULL COMMENT '默认关联主键',
-    `standard_routing_id` bigint NOT NULL COMMENT '标准工序默认主键',
-    `standard_routing_code` varchar(20) NOT NULL COMMENT '标准工序编码快照',
-    `standard_routing_name` varchar(50) NOT NULL COMMENT '标准工序名称快照',
-    `pool_id` bigint NOT NULL COMMENT '资源池默认主键',
-    `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
-    `pool_name` varchar(50) NOT NULL COMMENT '资源池名称快照',
-    `priority_flag` varchar(4) NOT NULL COMMENT '主备优先级（MAIN主 BACK备）',
-    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
-    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
-    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
-    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_standard_routing_resource_pool` (`standard_routing_id`, `pool_code`),
-    KEY `idx_standard_routing_resource_pool_pool_id` (`pool_id`),
-    KEY `idx_standard_routing_resource_pool_pool_code` (`pool_code`),
-    CONSTRAINT `fk_standard_routing_resource_pool_standard_routing` FOREIGN KEY (`standard_routing_id`) REFERENCES `standard_routing` (`id`),
-    CONSTRAINT `fk_standard_routing_resource_pool_pool_id` FOREIGN KEY (`pool_id`) REFERENCES `resource_pool` (`id`),
-    CONSTRAINT `fk_standard_routing_resource_pool_pool_code` FOREIGN KEY (`pool_code`) REFERENCES `resource_pool` (`pool_code`),
-    CONSTRAINT `chk_standard_routing_resource_pool_priority` CHECK (`priority_flag` IN ('MAIN','BACK')),
-    CONSTRAINT `chk_standard_routing_resource_pool_status` CHECK (`status` IN ('0','1'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='标准工序资源池关联';
 
 
 -- 2026-11-19：异常日历对象标识支持具体 ID 或全部对象 *，可重复执行。
@@ -2521,7 +2456,7 @@ ALTER TABLE `routing_resource_pool` CHANGE COLUMN `routing_name` `standard_routi
 ALTER TABLE `routing_resource_pool` RENAME INDEX `uk_routing_resource_pool` TO `uk_standard_routing_resource_pool`;
 ALTER TABLE `routing_resource_pool` RENAME INDEX `idx_routing_resource_pool_pool_id` TO `idx_standard_routing_resource_pool_pool_id`;
 ALTER TABLE `routing_resource_pool` RENAME INDEX `idx_routing_resource_pool_pool_code` TO `idx_standard_routing_resource_pool_pool_code`;
-ALTER TABLE `supply_method` CHANGE COLUMN `routing_id` `standard_routing_id` varchar(20) DEFAULT NULL COMMENT '标准工艺路线编码';
+ALTER TABLE `supply_method` CHANGE COLUMN `routing_id` `routing_code` varchar(20) DEFAULT NULL COMMENT '工艺路径编码';
 RENAME TABLE routing TO standard_routing, routing_step TO standard_routing_step, routing_resource_pool TO standard_routing_resource_pool;
 ALTER TABLE `standard_routing` ADD CONSTRAINT `chk_standard_routing_code` CHECK ((char_length(trim(`standard_routing_code`)) > 0));
 ALTER TABLE `standard_routing` ADD CONSTRAINT `chk_standard_routing_name` CHECK ((char_length(trim(`standard_routing_name`)) > 0));
@@ -2539,4 +2474,129 @@ ALTER TABLE `supply_method` ADD CONSTRAINT `chk_supply_method_configuration` CHE
 ALTER TABLE standard_routing COMMENT='标准工序主数据';
 ALTER TABLE standard_routing_step COMMENT='标准工艺路径步骤';
 ALTER TABLE standard_routing_resource_pool COMMENT='标准工序资源池关联';
+*/
+
+-- 2026-11-27：工艺路径头，默认主键，路径编码全局唯一。
+CREATE TABLE IF NOT EXISTS `routing` (
+    `id` bigint NOT NULL COMMENT '默认雪花主键',
+    `routing_code` varchar(20) NOT NULL COMMENT '工艺路径编码，业务唯一键',
+    `routing_name` varchar(50) NOT NULL COMMENT '工艺路径名称',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态：0启用，1停用',
+    `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT NULL COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_code` (`routing_code`),
+    CONSTRAINT `chk_routing_code` CHECK (CHAR_LENGTH(TRIM(`routing_code`)) > 0),
+    CONSTRAINT `chk_routing_name` CHECK (CHAR_LENGTH(TRIM(`routing_name`)) > 0),
+    CONSTRAINT `chk_routing_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工艺路径头';
+
+-- 2026-11-27：工艺路径步骤，路径及顺序号组合唯一，引用路径头及标准工序。
+
+/*
+2026-11-27：routing_step标准工序关联字段命名调整。
+仅适用于已有operation_id、operation_code、operation_name及对应旧索引、约束的旧库。
+空库使用上方最终建表定义；确认旧字段存在且新字段尚不存在后，手动执行以下语句一次。
+外键仍引用standard_routing.id，保留数据与默认主键，不改变路径位置唯一规则。
+ALTER TABLE routing_step DROP FOREIGN KEY fk_routing_step_operation, DROP CHECK chk_routing_step_operation_code, DROP CHECK chk_routing_step_operation_name, RENAME COLUMN operation_id TO standard_routing_step_id, RENAME COLUMN operation_code TO standard_routing_step_code, RENAME COLUMN operation_name TO standard_routing_step_name, RENAME INDEX idx_routing_step_operation_id TO idx_routing_step_standard_routing_step_id, ADD CONSTRAINT fk_routing_step_standard_routing_step FOREIGN KEY (standard_routing_step_id) REFERENCES standard_routing(id), ADD CONSTRAINT chk_routing_step_standard_routing_step_code CHECK (CHAR_LENGTH(TRIM(standard_routing_step_code)) > 0), ADD CONSTRAINT chk_routing_step_standard_routing_step_name CHECK (CHAR_LENGTH(TRIM(standard_routing_step_name)) > 0);
+*/
+
+-- 2026-11-27：Operation工序主数据及资源池关联，替代旧标准工艺路径业务。
+CREATE TABLE IF NOT EXISTS `operation` (
+    `id` bigint NOT NULL COMMENT '默认雪花主键',
+    `operation_code` varchar(20) NOT NULL COMMENT '工序编码，业务唯一键',
+    `operation_name` varchar(50) NOT NULL COMMENT '工序名称',
+    `seq_no` int DEFAULT NULL COMMENT '工序序号，可空正整数',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态：0启用，1停用',
+    `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT NULL COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_operation_code` (`operation_code`),
+    CONSTRAINT `chk_operation_code` CHECK (CHAR_LENGTH(TRIM(`operation_code`)) > 0),
+    CONSTRAINT `chk_operation_name` CHECK (CHAR_LENGTH(TRIM(`operation_name`)) > 0),
+    CONSTRAINT `chk_operation_seq` CHECK (`seq_no` > 0),
+    CONSTRAINT `chk_operation_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工序主数据';
+CREATE TABLE IF NOT EXISTS `operation_resource_pool` (
+    `id` bigint NOT NULL COMMENT '默认关联主键',
+    `operation_id` bigint NOT NULL COMMENT '工序默认主键',
+    `operation_code` varchar(20) NOT NULL COMMENT '工序编码快照',
+    `operation_name` varchar(50) NOT NULL COMMENT '工序名称快照',
+    `pool_id` bigint NOT NULL COMMENT '资源池默认主键',
+    `pool_code` varchar(20) NOT NULL COMMENT '资源池编码',
+    `pool_name` varchar(50) NOT NULL COMMENT '资源池名称快照',
+    `priority_flag` varchar(4) NOT NULL COMMENT '主备优先级（MAIN主 BACK备）',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态（0启用 1停用）',
+    `create_by` varchar(64) DEFAULT '' COMMENT '创建人',
+    `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT '' COMMENT '更新人',
+    `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_operation_resource_pool` (`operation_id`, `pool_code`),
+    KEY `idx_operation_resource_pool_pool_id` (`pool_id`),
+    KEY `idx_operation_resource_pool_pool_code` (`pool_code`),
+    CONSTRAINT `fk_operation_resource_pool_operation` FOREIGN KEY (`operation_id`) REFERENCES `operation` (`id`),
+    CONSTRAINT `fk_operation_resource_pool_pool_id` FOREIGN KEY (`pool_id`) REFERENCES `resource_pool` (`id`),
+    CONSTRAINT `fk_operation_resource_pool_pool_code` FOREIGN KEY (`pool_code`) REFERENCES `resource_pool` (`pool_code`),
+    CONSTRAINT `chk_operation_resource_pool_priority` CHECK (`priority_flag` IN ('MAIN','BACK')),
+    CONSTRAINT `chk_operation_resource_pool_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='工序资源池关联';
+-- 2026-11-27：路径步骤关联Operation工序主数据。
+CREATE TABLE IF NOT EXISTS `routing_step` (
+    `id` bigint NOT NULL COMMENT '默认雪花主键',
+    `routing_id` bigint NOT NULL COMMENT '工艺路径主键，引用routing.id',
+    `routing_code` varchar(20) NOT NULL COMMENT '工艺路径编码快照',
+    `routing_name` varchar(50) NOT NULL COMMENT '工艺路径名称快照',
+    `operation_id` bigint NOT NULL COMMENT '工序主键，引用operation.id',
+    `operation_code` varchar(20) NOT NULL COMMENT '工序编码快照',
+    `operation_name` varchar(50) NOT NULL COMMENT '工序名称快照',
+    `seq_no` smallint unsigned NOT NULL COMMENT '路径内顺序号，1至9999',
+    `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态：0启用，1停用',
+    `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
+    `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+    `update_by` varchar(64) DEFAULT NULL COMMENT '更新人',
+    `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+    `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_routing_step_path_seq` (`routing_id`,`seq_no`),
+    UNIQUE KEY `uk_routing_step_path_operation` (`routing_id`,`operation_id`),
+    KEY `idx_routing_step_operation` (`operation_id`),
+    CONSTRAINT `fk_routing_step_operation` FOREIGN KEY (`operation_id`) REFERENCES `operation` (`id`),
+    CONSTRAINT `chk_routing_step_operation_code` CHECK (CHAR_LENGTH(TRIM(`operation_code`)) > 0),
+    CONSTRAINT `chk_routing_step_operation_name` CHECK (CHAR_LENGTH(TRIM(`operation_name`)) > 0),
+    CONSTRAINT `fk_routing_step_routing` FOREIGN KEY (`routing_id`) REFERENCES `routing` (`id`),
+    CONSTRAINT `chk_routing_step_seq` CHECK (`seq_no` BETWEEN 1 AND 9999),
+    CONSTRAINT `chk_routing_step_routing_code` CHECK (CHAR_LENGTH(TRIM(`routing_code`)) > 0),
+    CONSTRAINT `chk_routing_step_routing_name` CHECK (CHAR_LENGTH(TRIM(`routing_name`)) > 0),
+    CONSTRAINT `chk_routing_step_status` CHECK (`status` IN ('0','1'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工艺路径步骤';
+
+/*
+2026-11-27：删除StandardRouting维护，旧StandardRoutingStep转为Operation主数据。
+以下语句仅适用于旧结构：standard_routing_step、standard_routing_resource_pool及routing_step三个工序字段仍存在。
+执行前备份数据并检查旧路径编码是否重复；非空旧表需先确定路径编号到独立工序的映射，不能直接套用本次空表迁移。
+本次目标库三表均为空，已核验后执行。原standard_routing物理表及数据保留，不在初始化定义中重新创建。
+ALTER TABLE routing_step DROP FOREIGN KEY fk_routing_step_standard_routing_step, DROP CHECK chk_routing_step_standard_routing_step_code, DROP CHECK chk_routing_step_standard_routing_step_name, DROP COLUMN standard_routing_step_id, DROP COLUMN standard_routing_step_code, DROP COLUMN standard_routing_step_name;
+ALTER TABLE standard_routing_step DROP FOREIGN KEY fk_standard_routing_step_standard_routing, DROP CHECK chk_standard_routing_step_code, DROP CHECK chk_standard_routing_step_seq, DROP CHECK chk_standard_routing_step_status, DROP INDEX uk_standard_routing_step_code_seq, DROP INDEX idx_standard_routing_step_standard_routing_id, DROP COLUMN seq_no, DROP COLUMN standard_routing_id, DROP COLUMN standard_routing_code, RENAME COLUMN standard_routing_step_code TO operation_code, RENAME COLUMN standard_routing_name TO operation_name, ADD UNIQUE KEY uk_operation_code(operation_code), ADD CONSTRAINT chk_operation_code CHECK(CHAR_LENGTH(TRIM(operation_code))>0), ADD CONSTRAINT chk_operation_name CHECK(CHAR_LENGTH(TRIM(operation_name))>0), ADD CONSTRAINT chk_operation_status CHECK(status IN('0','1'));
+RENAME TABLE standard_routing_step TO operation;
+ALTER TABLE operation COMMENT='工序主数据';
+ALTER TABLE standard_routing_resource_pool DROP FOREIGN KEY fk_standard_routing_resource_pool_standard_routing, RENAME COLUMN standard_routing_id TO operation_id, RENAME COLUMN standard_routing_code TO operation_code, RENAME COLUMN standard_routing_name TO operation_name, RENAME INDEX uk_standard_routing_resource_pool TO uk_operation_resource_pool, RENAME INDEX idx_standard_routing_resource_pool_pool_id TO idx_operation_resource_pool_pool_id, RENAME INDEX idx_standard_routing_resource_pool_pool_code TO idx_operation_resource_pool_pool_code, DROP FOREIGN KEY fk_standard_routing_resource_pool_pool_code, DROP FOREIGN KEY fk_standard_routing_resource_pool_pool_id, DROP CHECK chk_standard_routing_resource_pool_priority, DROP CHECK chk_standard_routing_resource_pool_status, ADD CONSTRAINT fk_operation_resource_pool_operation FOREIGN KEY(operation_id) REFERENCES operation(id), ADD CONSTRAINT fk_operation_resource_pool_pool_code FOREIGN KEY(pool_code) REFERENCES resource_pool(pool_code), ADD CONSTRAINT fk_operation_resource_pool_pool_id FOREIGN KEY(pool_id) REFERENCES resource_pool(id), ADD CONSTRAINT chk_operation_resource_pool_priority CHECK(priority_flag IN('MAIN','BACK')), ADD CONSTRAINT chk_operation_resource_pool_status CHECK(status IN('0','1'));
+RENAME TABLE standard_routing_resource_pool TO operation_resource_pool;
+ALTER TABLE operation_resource_pool COMMENT='工序资源池关联';
+ALTER TABLE supply_method DROP CHECK chk_supply_method_configuration, CHANGE COLUMN standard_routing_id routing_code varchar(20) DEFAULT NULL COMMENT 'Routing code', ADD CONSTRAINT `chk_supply_method_configuration` CHECK ((((`method_type` = _utf8mb4'MK') and (`bom_version` is not null) and (length(trim(`bom_version`)) > 0) and (`routing_code` is not null) and (length(trim(`routing_code`)) > 0) and ((`source_code` is null) or (length(trim(`source_code`)) = 0))) or ((`method_type` in (_utf8mb4'PU',_utf8mb4'TR')) and (`source_code` is not null) and (length(trim(`source_code`)) > 0))));
+*/
+
+/*
+2026-11-27：RoutingStep关联Operation并增加路径工序唯一性，Operation增加可空正整数序号。
+以下旧库升级仅适用于routing_step为空且尚未包含operation三字段的环境。
+非空旧表必须先明确每行来源工序，回填后再启用非空及唯一约束，禁止猜测关联。
+ALTER TABLE operation ADD COLUMN seq_no int DEFAULT NULL COMMENT '工序序号，可空正整数' AFTER operation_name, ADD CONSTRAINT chk_operation_seq CHECK (seq_no > 0);
+ALTER TABLE routing_step ADD COLUMN operation_id bigint NOT NULL COMMENT '工序主键，引用operation.id' AFTER routing_name, ADD COLUMN operation_code varchar(20) NOT NULL COMMENT '工序编码快照' AFTER operation_id, ADD COLUMN operation_name varchar(50) NOT NULL COMMENT '工序名称快照' AFTER operation_code, ADD UNIQUE KEY uk_routing_step_path_operation (routing_id,operation_id), ADD KEY idx_routing_step_operation (operation_id), ADD CONSTRAINT fk_routing_step_operation FOREIGN KEY (operation_id) REFERENCES operation(id), ADD CONSTRAINT chk_routing_step_operation_code CHECK (CHAR_LENGTH(TRIM(operation_code)) > 0), ADD CONSTRAINT chk_routing_step_operation_name CHECK (CHAR_LENGTH(TRIM(operation_name)) > 0);
 */

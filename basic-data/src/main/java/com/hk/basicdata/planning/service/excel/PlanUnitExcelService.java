@@ -12,6 +12,7 @@ import com.hk.basicdata.planning.service.IPlanUnitService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,8 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
     @Resource
     private IPlanUnitService planUnitService;
 
-    private final PlanUnitConvert planUnitConvert;
+    @Resource
+    private PlanUnitConvert planUnitConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -41,15 +43,11 @@ public class PlanUnitExcelService extends AbstractExcelService<PlanUnitExcel, Pl
     private PlanLocationMapper planLocationMapper;
 
     /**
-     * 注册计划单元导入导出业务。
-     *
-     * @param planUnitService 业务持久化服务
-     * @param planUnitConvert 业务对象转换器
+     * 依赖注入完成后注册计划单元导入导出策略。
      */
-    public PlanUnitExcelService(IPlanUnitService planUnitService, PlanUnitConvert planUnitConvert) {
-        super(planUnitService, "planUnit", "计划单元", planUnitConvert::toDto);
-        this.planUnitService = planUnitService;
-        this.planUnitConvert = planUnitConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("planUnit", "计划单元", planUnitConvert::toDto);
     }
 
     /**

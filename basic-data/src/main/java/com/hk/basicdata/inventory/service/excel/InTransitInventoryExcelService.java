@@ -11,6 +11,7 @@ import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -29,21 +30,18 @@ public class InTransitInventoryExcelService extends AbstractExcelService<InTrans
     @Resource
     private IInTransitInventoryService inTransitInventoryService;
 
-    private final InTransitInventoryConvert inTransitInventoryConvert;
+    @Resource
+    private InTransitInventoryConvert inTransitInventoryConvert;
 
     @Resource
     private PlanUnitMapper planUnitMapper;
 
     /**
-     * 注册在途库存导入导出业务。
-     *
-     * @param inTransitInventoryService 业务持久化服务
-     * @param inTransitInventoryConvert 业务对象转换器
+     * 依赖注入完成后注册在途库存导入导出策略。
      */
-    public InTransitInventoryExcelService(IInTransitInventoryService inTransitInventoryService, InTransitInventoryConvert inTransitInventoryConvert) {
-        super(inTransitInventoryService, "inTransitInventory", "在途库存", inTransitInventoryConvert::toDto);
-        this.inTransitInventoryService = inTransitInventoryService;
-        this.inTransitInventoryConvert = inTransitInventoryConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("inTransitInventory", "在途库存", inTransitInventoryConvert::toDto);
     }
 
     /**

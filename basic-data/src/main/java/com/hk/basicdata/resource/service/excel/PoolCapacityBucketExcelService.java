@@ -10,6 +10,7 @@ import com.hk.basicdata.resource.service.IPoolCapacityBucketService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -29,21 +30,18 @@ public class PoolCapacityBucketExcelService extends AbstractExcelService<PoolCap
     @Resource
     private IPoolCapacityBucketService poolCapacityBucketService;
 
-    private final PoolCapacityBucketConvert poolCapacityBucketConvert;
+    @Resource
+    private PoolCapacityBucketConvert poolCapacityBucketConvert;
 
     @Resource
     private ResourcePoolMapper resourcePoolMapper;
 
     /**
-     * 注册池产能桶导入导出业务。
-     *
-     * @param poolCapacityBucketService 业务持久化服务
-     * @param poolCapacityBucketConvert 业务对象转换器
+     * 依赖注入完成后注册池产能桶导入导出策略。
      */
-    public PoolCapacityBucketExcelService(IPoolCapacityBucketService poolCapacityBucketService, PoolCapacityBucketConvert poolCapacityBucketConvert) {
-        super(poolCapacityBucketService, "poolCapacityBucket", "池产能桶", poolCapacityBucketConvert::toDto);
-        this.poolCapacityBucketService = poolCapacityBucketService;
-        this.poolCapacityBucketConvert = poolCapacityBucketConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("poolCapacityBucket", "池产能桶", poolCapacityBucketConvert::toDto);
     }
 
     /**

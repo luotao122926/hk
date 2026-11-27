@@ -10,6 +10,7 @@ import com.hk.basicdata.material.service.IItemSubstituteService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.core.utils.StringUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -30,21 +31,18 @@ public class ItemSubstituteExcelService
     @Resource
     private IItemSubstituteService itemSubstituteService;
 
-    private final ItemSubstituteConvert itemSubstituteConvert;
+    @Resource
+    private ItemSubstituteConvert itemSubstituteConvert;
 
     @Resource
     private IItemService itemService;
 
     /**
-     * 注册物料替代料导入导出业务。
-     *
-     * @param itemSubstituteService 业务持久化服务
-     * @param itemSubstituteConvert 业务对象转换器
+     * 依赖注入完成后注册物料替代料导入导出策略。
      */
-    public ItemSubstituteExcelService(IItemSubstituteService itemSubstituteService, ItemSubstituteConvert itemSubstituteConvert) {
-        super(itemSubstituteService, "itemSubstitute", "物料替代料", itemSubstituteConvert::toDto);
-        this.itemSubstituteService = itemSubstituteService;
-        this.itemSubstituteConvert = itemSubstituteConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("itemSubstitute", "物料替代料", itemSubstituteConvert::toDto);
     }
 
     /**

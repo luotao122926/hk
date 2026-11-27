@@ -12,6 +12,7 @@ import com.hk.basicdata.inventory.service.IItemWarehouseService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
 import com.hk.common.datasource.utils.BatchQueryUtils;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +34,8 @@ public class ItemWarehouseExcelService
     @Resource
     private IItemWarehouseService itemWarehouseService;
 
-    private final ItemWarehouseConvert itemWarehouseConvert;
+    @Resource
+    private ItemWarehouseConvert itemWarehouseConvert;
 
     @Resource
     private ItemMapper itemMapper;
@@ -42,15 +44,11 @@ public class ItemWarehouseExcelService
     private WarehouseMapper warehouseMapper;
 
     /**
-     * 注册物料仓库关系导入导出业务。
-     *
-     * @param itemWarehouseService 业务持久化服务
-     * @param itemWarehouseConvert 业务对象转换器
+     * 依赖注入完成后注册物料仓库关系导入导出策略。
      */
-    public ItemWarehouseExcelService(IItemWarehouseService itemWarehouseService, ItemWarehouseConvert itemWarehouseConvert) {
-        super(itemWarehouseService, "itemWarehouse", "物料仓库关系", itemWarehouseConvert::toDto);
-        this.itemWarehouseService = itemWarehouseService;
-        this.itemWarehouseConvert = itemWarehouseConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("itemWarehouse", "物料仓库关系", itemWarehouseConvert::toDto);
     }
 
     /**

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.routing.mapper.OperationResourcePoolMapper">
+    <resultMap id="OperationResourcePoolResult" type="com.hk.basicdata.routing.domain.OperationResourcePool" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="operationId" column="operation_id"/>
+        <result property="operationCode" column="operation_code"/>
+        <result property="operationName" column="operation_name"/>
+        <result property="poolId" column="pool_id"/>
+        <result property="poolCode" column="pool_code"/>
+        <result property="poolName" column="pool_name"/>
+        <result property="priorityFlag" column="priority_flag"/>
+    </resultMap>
+    <resultMap id="OperationResourcePoolVOResult" type="com.hk.basicdata.routing.domain.vo.OperationResourcePoolVO" extends="OperationResourcePoolResult"/>
+    <sql id="operationResourcePoolColumns">id, operation_id, operation_code, operation_name, pool_id, pool_code, pool_name, priority_flag, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectOperationResourcePoolList" resultMap="OperationResourcePoolVOResult">
+        select <include refid="operationResourcePoolColumns"/> from operation_resource_pool
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="operationId != null">and operation_id = #{operationId}</if>
+            <if test="operationIds != null">
+                <choose>
+                    <when test="operationIds.size() > 0">
+                        and operation_id in <foreach collection="operationIds" item="operationIdValue" open="(" close=")" separator=",">#{operationIdValue}</foreach>
+                    </when>
+                    <otherwise>and 1 = 0</otherwise>
+                </choose>
+            </if>
+            <if test="operationCode != null and operationCode != ''">and operation_code = #{operationCode}</if>
+            <if test="operationName != null and operationName != ''">and operation_name like concat('%', #{operationName}, '%')</if>
+            <if test="poolId != null">and pool_id = #{poolId}</if>
+            <if test="poolCode != null and poolCode != ''">and pool_code = #{poolCode}</if>
+            <if test="poolName != null and poolName != ''">and pool_name like concat('%', #{poolName}, '%')</if>
+            <if test="priorityFlag != null and priorityFlag != ''">and priority_flag = #{priorityFlag}</if>
+        </where>
+    </select>
+    <select id="selectByOperationAndPool" resultMap="OperationResourcePoolVOResult">
+        select <include refid="operationResourcePoolColumns"/> from operation_resource_pool
+        where operation_id = #{operationId} and pool_code = #{poolCode} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into operation_resource_pool (<include refid="operationResourcePoolColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.operationId}, #{item.operationCode}, #{item.operationName}, #{item.poolId}, #{item.poolCode}, #{item.poolName}, #{item.priorityFlag}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update operation_resource_pool set
+            operation_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.operationId}</foreach> else operation_id end,
+            operation_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.operationCode}</foreach> else operation_code end,
+            operation_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.operationName}</foreach> else operation_name end,
+            pool_id = case id <foreach collection="list" item="item">when #{item.id} then #{item.poolId}</foreach> else pool_id end,
+            pool_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.poolCode}</foreach> else pool_code end,
+            pool_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.poolName}</foreach> else pool_name end,
+            priority_flag = case id <foreach collection="list" item="item">when #{item.id} then #{item.priorityFlag}</foreach> else priority_flag end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

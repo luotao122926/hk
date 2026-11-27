@@ -8,6 +8,7 @@ import com.hk.basicdata.supplier.convert.SupplierConvert;
 import com.hk.basicdata.supplier.domain.Supplier;
 import com.hk.basicdata.supplier.domain.excel.SupplierExcel;
 import com.hk.basicdata.supplier.service.ISupplierService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import com.hk.basicdata.organization.mapper.OrganizationMapper;
 import com.hk.basicdata.organization.domain.Organization;
@@ -26,23 +27,21 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
 @Service
 public class SupplierExcelService extends AbstractExcelService<SupplierExcel, Supplier> {
 
-    private final ISupplierService supplierService;
+    @Resource
+    private ISupplierService supplierService;
 
-    private final SupplierConvert supplierConvert;
+    @Resource
+    private SupplierConvert supplierConvert;
 
     @Resource
     private OrganizationMapper organizationMapper;
 
     /**
-     * 注册供应商导入导出业务。
-     *
-     * @param supplierService 业务持久化服务
-     * @param supplierConvert 业务对象转换器
+     * 依赖注入完成后注册供应商导入导出策略。
      */
-    public SupplierExcelService(ISupplierService supplierService, SupplierConvert supplierConvert) {
-        super(supplierService, "supplier", "供应商", supplierConvert::toDto);
-        this.supplierService = supplierService;
-        this.supplierConvert = supplierConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("supplier", "供应商", supplierConvert::toDto);
     }
 
     /**

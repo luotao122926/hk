@@ -76,8 +76,9 @@ export * from './resource-calendar-instance-api'
 export * from './supplier-api'
 export * from './plan-period-api'
 
-export * from './standard-routing-api'
 
-export * from './standard-routing-step-api'
+export * from './operation-api'
 
-export * from './standard-routing-resource-pool-api'
+export * from './operation-resource-pool-api'
+
+export * from './routing-api'

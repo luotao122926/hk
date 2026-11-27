@@ -5,6 +5,7 @@ import com.hk.system.user.convert.UserConvert;
 import com.hk.system.user.domain.User;
 import com.hk.system.user.domain.excel.UserExcel;
 import com.hk.system.user.service.IUserService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -18,19 +19,18 @@ import java.util.List;
 @Service
 public class UserExcelService extends AbstractExcelService<UserExcel, User> {
 
-    private final IUserService userService;
+    @Resource
+    private IUserService userService;
 
     @Resource
     private UserConvert userConvert;
 
     /**
-     * 注册用户数据导入导出业务。
-     *
-     * @param userService 业务持久化服务
+     * 依赖注入完成后注册用户数据导入导出策略。
      */
-    public UserExcelService(IUserService userService) {
-        super(userService, "user", "用户数据");
-        this.userService = userService;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("user", "用户数据");
     }
 
     /**

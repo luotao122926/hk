@@ -8,6 +8,7 @@ import com.hk.basicdata.demand.convert.DemandConvert;
 import com.hk.basicdata.demand.domain.Demand;
 import com.hk.basicdata.demand.domain.excel.DemandExcel;
 import com.hk.basicdata.demand.service.IDemandService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -26,18 +27,15 @@ public class DemandExcelService extends AbstractExcelService<DemandExcel, Demand
     @Resource
     private IDemandService demandService;
 
-    private final DemandConvert demandConvert;
+    @Resource
+    private DemandConvert demandConvert;
 
     /**
-     * 注册其他需求导入导出业务。
-     *
-     * @param demandService 业务持久化服务
-     * @param demandConvert 业务对象转换器
+     * 依赖注入完成后注册其他需求导入导出策略。
      */
-    public DemandExcelService(IDemandService demandService, DemandConvert demandConvert) {
-        super(demandService, "demand", "其他需求", demandConvert::toDto);
-        this.demandService = demandService;
-        this.demandConvert = demandConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("demand", "其他需求", demandConvert::toDto);
     }
 
     /**

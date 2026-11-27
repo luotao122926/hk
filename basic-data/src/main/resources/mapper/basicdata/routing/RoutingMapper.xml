@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hk.basicdata.routing.mapper.RoutingMapper">
+    <resultMap id="RoutingResult" type="com.hk.basicdata.routing.domain.Routing" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="routingCode" column="routing_code"/>
+        <result property="routingName" column="routing_name"/>
+    </resultMap>
+    <resultMap id="RoutingVOResult" type="com.hk.basicdata.routing.domain.vo.RoutingVO" extends="RoutingResult"/>
+    <sql id="routingColumns">id, routing_code, routing_name, status, create_by, create_time, update_by, update_time, remark</sql>
+    <select id="selectRoutingList" resultMap="RoutingVOResult">
+        select <include refid="routingColumns"/> from routing
+        <where>
+            <include refid="com.hk.common.core.mybatis.mapper.BaseSql.baseQueryConditions"><property name="alias" value=""/></include>
+            <if test="routingCode != null and routingCode != ''">and routing_code = #{routingCode}</if>
+            <if test="routingName != null and routingName != ''">and routing_name like concat('%', #{routingName}, '%')</if>
+        </where>
+    </select>
+    <select id="selectByRoutingCode" resultMap="RoutingVOResult">
+        select <include refid="routingColumns"/> from routing where routing_code = #{routingCode} limit 1
+    </select>
+    <insert id="executeBatchInsert">
+        insert into routing (<include refid="routingColumns"/>) values
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.routingCode}, #{item.routingName}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+    </insert>
+    <update id="executeBatchUpdate">
+        update routing set
+            routing_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.routingCode}</foreach> else routing_code end,
+            routing_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.routingName}</foreach> else routing_name end,
+            status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
+            update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
+            update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,
+            remark = case id <foreach collection="list" item="item">when #{item.id} then #{item.remark}</foreach> else remark end
+        where id in <foreach collection="list" item="item" open="(" close=")" separator=",">#{item.id}</foreach>
+    </update>
+</mapper>

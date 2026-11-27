@@ -22,6 +22,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Validator;
 import org.springframework.core.ResolvableType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ClassUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,7 +35,7 @@ import java.util.function.Function;
 
 /**
  * 公共 Excel 导入导出抽象服务。
- * 由具体业务子类注册为 Spring Bean，并通过构造方法传入业务服务。
+ * 由具体业务子类通过注解注册为 Spring Bean，字段注入完成后初始化策略信息。
  *
  * @param <E> Excel导入导出模型类型
  * @param <P> 继承基础实体的数据库持久化实体类型
@@ -48,22 +49,23 @@ public abstract class AbstractExcelService<E, P extends BaseEntity> implements I
      */
     private static final String BATCH_UNIQUE_CACHE_KEY = "batch_unique";
 
-    private final IService<P> service;
+    @Autowired
+    private IService<P> service;
 
     /**
      * 业务实体到字段校验对象的转换方法，未注册时直接校验实体。
      */
-    private final Function<P, ?> validationMapper;
+    private Function<P, ?> validationMapper;
 
     /**
      * 导入导出业务编码。
      */
-    private final String businessType;
+    private String businessType;
 
     /**
      * 导入导出工作表名称。
      */
-    private final String sheetName;
+    private String sheetName;
 
     /**
      * 从业务泛型解析并缓存的 Excel 模型类型。
@@ -85,37 +87,11 @@ public abstract class AbstractExcelService<E, P extends BaseEntity> implements I
     private List<ExcelProcessor> excelProcessors;
 
     /**
-     * 注册业务服务和工作表信息，并一次性解析实际业务泛型。
+     * 一次性解析实际业务的 Excel 模型与持久化实体泛型，不依赖 Spring Bean。
      *
-     * @param service 业务实体服务
-     * @param businessType 导入导出业务编码
-     * @param sheetName 工作表名称
-     * @throws NullPointerException 业务服务为空时抛出
-     * @throws IllegalArgumentException 业务信息为空或泛型类型未明确时抛出
+     * @throws IllegalArgumentException 业务泛型类型未明确时抛出
      */
-    protected AbstractExcelService(IService<P> service, String businessType, String sheetName) {
-        this(service, businessType, sheetName, null);
-    }
-
-    /**
-     * 注册业务信息及现有 Convert 的 DTO 转换方法，复用请求字段约束进行导入校验。
-     *
-     * @param service 业务实体服务
-     * @param businessType 导入导出业务编码
-     * @param sheetName 工作表名称
-     * @param validationMapper 字段校验对象转换方法，未注册时直接校验实体
-     * @throws NullPointerException 业务服务为空时抛出
-     * @throws IllegalArgumentException 业务信息为空或泛型类型未明确时抛出
-     */
-    protected AbstractExcelService(IService<P> service, String businessType, String sheetName,
-                                   Function<P, ?> validationMapper) {
-        this.service = Objects.requireNonNull(service, "Excel业务服务不能为空");
-        this.validationMapper = validationMapper;
-        if (!StringUtils.hasText(businessType) || !StringUtils.hasText(sheetName)) {
-            throw new IllegalArgumentException("Excel业务编码和工作表名称不能为空");
-        }
-        this.businessType = businessType;
-        this.sheetName = sheetName;
+    protected AbstractExcelService() {
         ResolvableType type = ResolvableType.forClass(ClassUtils.getUserClass(getClass()))
                 .as(AbstractExcelService.class);
         Class<?> excelType = type.getGeneric(0).resolve();
@@ -129,6 +105,35 @@ public abstract class AbstractExcelService<E, P extends BaseEntity> implements I
     }
 
     /**
+     * 依赖注入完成后注册业务信息，导入直接校验实体字段。
+     *
+     * @param businessType 导入导出业务编码
+     * @param sheetName 导入导出工作表名称
+     */
+    protected void initialize(String businessType, String sheetName) {
+        initialize(businessType, sheetName, null);
+    }
+
+    /**
+     * 依赖注入完成后注册业务信息与 DTO 校验转换。
+     *
+     * @param businessType 导入导出业务编码
+     * @param sheetName 导入导出工作表名称
+     * @param validationMapper 实体到字段校验对象的转换方法，可为空
+     * @throws NullPointerException 业务服务尚未注入时抛出
+     * @throws IllegalArgumentException 业务编码或工作表名称为空时抛出
+     */
+    protected void initialize(String businessType, String sheetName, Function<P, ?> validationMapper) {
+        Objects.requireNonNull(service, "Excel业务服务不能为空");
+        if (!StringUtils.hasText(businessType) || !StringUtils.hasText(sheetName)) {
+            throw new IllegalArgumentException("Excel业务编码和工作表名称不能为空");
+        }
+        this.businessType = businessType;
+        this.sheetName = sheetName;
+        this.validationMapper = validationMapper;
+    }
+
+    /**
      * 获取业务实体服务。
      *
      * @return 业务实体服务
@@ -138,7 +143,7 @@ public abstract class AbstractExcelService<E, P extends BaseEntity> implements I
     }
 
     /**
-     * 获取构造时注册的业务编码。
+     * 获取依赖注入后注册的业务编码。
      *
      * @return 业务编码
      */
@@ -148,7 +153,7 @@ public abstract class AbstractExcelService<E, P extends BaseEntity> implements I
     }
 
     /**
-     * 获取构造时注册的工作表名称。
+     * 获取依赖注入后注册的工作表名称。
      *
      * @return 工作表名称
      */
@@ -466,7 +471,7 @@ public abstract class AbstractExcelService<E, P extends BaseEntity> implements I
      */
     @Override
     public void importTemplate(HttpServletResponse response) throws IOException {
-        List<ExcelFieldDefinition> fields = resolveExcelFields(Set.of(), Excel.Type.EXPORT);
+        List<ExcelFieldDefinition> fields = resolveExcelFields(Set.of(), Excel.Type.IMPORT);
         getExcelProcessor().exportTemplate(response, getEntityClass(), getSheetName(), fields);
     }
 

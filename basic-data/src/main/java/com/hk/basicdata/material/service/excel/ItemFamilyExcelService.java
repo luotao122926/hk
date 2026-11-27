@@ -7,6 +7,7 @@ import com.hk.basicdata.material.domain.excel.ItemFamilyExcel;
 import com.hk.basicdata.material.service.IItemFamilyService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
 import com.hk.common.core.excel.importer.service.AbstractExcelService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -26,18 +27,15 @@ public class ItemFamilyExcelService extends AbstractExcelService<ItemFamilyExcel
     @Resource
     private IItemFamilyService itemFamilyService;
 
-    private final ItemFamilyConvert itemFamilyConvert;
+    @Resource
+    private ItemFamilyConvert itemFamilyConvert;
 
     /**
-     * 注册物料组数据导入导出业务。
-     *
-     * @param itemFamilyService 业务持久化服务
-     * @param itemFamilyConvert 业务对象转换器
+     * 依赖注入完成后注册物料组数据导入导出策略。
      */
-    public ItemFamilyExcelService(IItemFamilyService itemFamilyService, ItemFamilyConvert itemFamilyConvert) {
-        super(itemFamilyService, "itemFamily", "物料组数据", itemFamilyConvert::toDto);
-        this.itemFamilyService = itemFamilyService;
-        this.itemFamilyConvert = itemFamilyConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("itemFamily", "物料组数据", itemFamilyConvert::toDto);
     }
 
     /**

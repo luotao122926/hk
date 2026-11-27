@@ -8,6 +8,7 @@ import com.hk.basicdata.customer.convert.CustomerConvert;
 import com.hk.basicdata.customer.domain.Customer;
 import com.hk.basicdata.customer.domain.excel.CustomerExcel;
 import com.hk.basicdata.customer.service.ICustomerService;
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -26,18 +27,15 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     @Resource
     private ICustomerService customerService;
 
-    private final CustomerConvert customerConvert;
+    @Resource
+    private CustomerConvert customerConvert;
 
     /**
-     * 注册客户信息导入导出业务。
-     *
-     * @param customerService 业务持久化服务
-     * @param customerConvert 业务对象转换器
+     * 依赖注入完成后注册客户信息导入导出策略。
      */
-    public CustomerExcelService(ICustomerService customerService, CustomerConvert customerConvert) {
-        super(customerService, "customer", "客户信息", customerConvert::toDto);
-        this.customerService = customerService;
-        this.customerConvert = customerConvert;
+    @PostConstruct
+    protected void initializeBusiness() {
+        initialize("customer", "客户信息", customerConvert::toDto);
     }
 
     /**

@@ -1,6 +1,6 @@
 {
   "organized_at": "2026-10-30",
-  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围；2026-11-11 新增班组日历实例表及页面资源已实际执行并重复执行核验；2026-11-11 班次规则资源池字段已从 hk-basic 与 hk 兼容表删除并验证无资源池读写；2026-11-11 班次规则编码名称及编码唯一索引已在 hk-basic 与 hk 兼容表执行并验证；2026-11-11 班组日历实例班次关联改名与编码名称快照已实际核验；2026-11-11 班组日历可用小时精度 decimal(12,6) 及小数持久化已实际核验；2026-11-11 资源日历实例表、唯一键、时间戳及页面资源已实际执行核验；2026-11-11 资源日历 generated_at 已改为时间段字符串并同步列资源；2026-11-11 异常日历结构化规则已在 hk-basic 与 hk 兼容表执行，并验证唯一键及资源幂等；2026-11-11 异常日历对象类型已统一 CalendarObjectType，并在 hk-basic、hk 核验约束及页面枚举元数据；2026-11-11 假日规则改为结构化日期及放假时间段，已在 hk-basic、hk 执行并同步页面资源；2026-11-13 新增供应商表及页面资源，仅完成源码及离线验证，未配置数据库连接，实际建表与资源写入待执行；2026-11-16 已使用 Nacos 公共数据源账号在 hk-basic 实际创建 supplier，核验 14 个字段、默认主键及供应商编码唯一索引；hk 供应商页面、6 个按钮、12 个列资源与菜单绑定已执行，首次写入 20 条，重复执行新增 0 条；2026-11-16 新增全局计划周期 plan_period 及工作台页面资源，完成源码与离线验证，未执行 MySQL 建表或资源写入；2026-11-16 supplier 已在 hk-basic 将供应商单编码唯一索引改为供应商编码与组织编码组合唯一，NULL 与空组织按同一组校验；MySQL 8.0.46 已验证跨组织新增、重复组合拒绝、修改冲突及验证数据回滚；2026-11-16 已从源码及仓库初始化定义移除 equipment 设备管理功能和两库表定义，页面资源清理区段未执行，现有数据库表及业务数据保留；2026-11-16 两库 product_family、product_group_specification 已改名为 item_family、item_group_specification，关联字段、索引约束及页面资源已实际迁移；数据摘要、页面 ID 和关系主键保持不变，资源迁移重复执行更新 0 次；物料组重命名已补充两库实测关联查询及编码、规格唯一约束，临时数据全部回滚，编号序列恢复原值；2026-11-16 已移除 productionLine 产线功能、组织删除时的产线依赖和两库初始化表定义；页面资源清理已在 hk 执行并删除 35 条，重复执行删除 0 条，两库业务表结构及数据量保持不变；2026-11-16 已从源码及初始化定义移除 tool 工具基础资料功能和两库表定义；页面资源清理已在 hk 执行并删除 33 条，重复执行删除 0 条，两库业务表结构及数据量保持不变；2026-11-16 routing 工序表已在 hk-basic 实际创建，核验 9 个字段、默认主键及编码唯一索引，测试数据全部回滚；主库复用页面 2073 和菜单关系 2078，补充 9 个按钮、8 个列资源，首次变更 18 条，重复执行变更 0 条；2026-11-16 routing_step 已在 hk-basic 实际创建，核验 12 字段、默认主键、路径位置唯一、顺序号范围与工序外键，工序重入验证通过且测试数据回滚；主库复用页面 2074 和菜单关系 2078，补充 9 按钮和 10 列，首次变更 20 条、重复执行 0 条；2026-11-16 routing_resource_pool 已在 hk-basic 实际创建，核验 14 字段、默认主键、工序资源池组合唯一、主备枚举及外键，验证多对多且测试数据回滚；主库页面 2148 绑定菜单 2087，9 按钮、11 列，首次变更 22 条、重复执行 0 条；2026-11-25 已将三类业务统一为 StandardRouting、StandardRoutingStep、StandardRoutingResourcePool，仍位于 basic-data 的 routing 目录。hk-basic 三表原位改名为 standard_routing、standard_routing_step、standard_routing_resource_pool，关联列、索引、约束及物料供应方法引用同步变更；迁移前后四表数据摘要一致（均为 0 行）。主库页面 2073、2074、2148 及按钮、列、角色授权关系主键保留；资源迁移首次更新 61 条，重复执行更新 0 条。已通过后端 clean compile、全部前端应用 build:all、10 项 API 契约测试，以及真实 MyBatis 读写、工序重入、唯一键／外键／检查约束和枚举回归，测试数据全部回滚。尚未部署或进行浏览器业务验收。",
+  "verification": "仓库离线校验；不代表本次执行了数据库初始化或全部业务验收；2026-11-09 仅新增订单行执行表已在 hk-basic 实际建表核验，其他条目保留原验证范围；2026-11-11 新增班组日历实例表及页面资源已实际执行并重复执行核验；2026-11-11 班次规则资源池字段已从 hk-basic 与 hk 兼容表删除并验证无资源池读写；2026-11-11 班次规则编码名称及编码唯一索引已在 hk-basic 与 hk 兼容表执行并验证；2026-11-11 班组日历实例班次关联改名与编码名称快照已实际核验；2026-11-11 班组日历可用小时精度 decimal(12,6) 及小数持久化已实际核验；2026-11-11 资源日历实例表、唯一键、时间戳及页面资源已实际执行核验；2026-11-11 资源日历 generated_at 已改为时间段字符串并同步列资源；2026-11-11 异常日历结构化规则已在 hk-basic 与 hk 兼容表执行，并验证唯一键及资源幂等；2026-11-11 异常日历对象类型已统一 CalendarObjectType，并在 hk-basic、hk 核验约束及页面枚举元数据；2026-11-11 假日规则改为结构化日期及放假时间段，已在 hk-basic、hk 执行并同步页面资源；2026-11-13 新增供应商表及页面资源，仅完成源码及离线验证，未配置数据库连接，实际建表与资源写入待执行；2026-11-16 已使用 Nacos 公共数据源账号在 hk-basic 实际创建 supplier，核验 14 个字段、默认主键及供应商编码唯一索引；hk 供应商页面、6 个按钮、12 个列资源与菜单绑定已执行，首次写入 20 条，重复执行新增 0 条；2026-11-16 新增全局计划周期 plan_period 及工作台页面资源，完成源码与离线验证，未执行 MySQL 建表或资源写入；2026-11-16 supplier 已在 hk-basic 将供应商单编码唯一索引改为供应商编码与组织编码组合唯一，NULL 与空组织按同一组校验；MySQL 8.0.46 已验证跨组织新增、重复组合拒绝、修改冲突及验证数据回滚；2026-11-16 已从源码及仓库初始化定义移除 equipment 设备管理功能和两库表定义，页面资源清理区段未执行，现有数据库表及业务数据保留；2026-11-16 两库 product_family、product_group_specification 已改名为 item_family、item_group_specification，关联字段、索引约束及页面资源已实际迁移；数据摘要、页面 ID 和关系主键保持不变，资源迁移重复执行更新 0 次；物料组重命名已补充两库实测关联查询及编码、规格唯一约束，临时数据全部回滚，编号序列恢复原值；2026-11-16 已移除 productionLine 产线功能、组织删除时的产线依赖和两库初始化表定义；页面资源清理已在 hk 执行并删除 35 条，重复执行删除 0 条，两库业务表结构及数据量保持不变；2026-11-16 已从源码及初始化定义移除 tool 工具基础资料功能和两库表定义；页面资源清理已在 hk 执行并删除 33 条，重复执行删除 0 条，两库业务表结构及数据量保持不变；2026-11-16 routing 工序表已在 hk-basic 实际创建，核验 9 个字段、默认主键及编码唯一索引，测试数据全部回滚；主库复用页面 2073 和菜单关系 2078，补充 9 个按钮、8 个列资源，首次变更 18 条，重复执行变更 0 条；2026-11-16 routing_step 已在 hk-basic 实际创建，核验 12 字段、默认主键、路径位置唯一、顺序号范围与工序外键，工序重入验证通过且测试数据回滚；主库复用页面 2074 和菜单关系 2078，补充 9 按钮和 10 列，首次变更 20 条、重复执行 0 条；2026-11-16 routing_resource_pool 已在 hk-basic 实际创建，核验 14 字段、默认主键、工序资源池组合唯一、主备枚举及外键，验证多对多且测试数据回滚；主库页面 2148 绑定菜单 2087，9 按钮、11 列，首次变更 22 条、重复执行 0 条；2026-11-25 已将三类业务统一为 StandardRouting、StandardRoutingStep、StandardRoutingResourcePool，仍位于 basic-data 的 routing 目录。hk-basic 三表原位改名为 standard_routing、standard_routing_step、standard_routing_resource_pool，关联列、索引、约束及物料供应方法引用同步变更；迁移前后四表数据摘要一致（均为 0 行）。主库页面 2073、2074、2148 及按钮、列、角色授权关系主键保留；资源迁移首次更新 61 条，重复执行更新 0 条。已通过后端 clean compile、全部前端应用 build:all、10 项 API 契约测试，以及真实 MyBatis 读写、工序重入、唯一键／外键／检查约束和枚举回归，测试数据全部回滚。尚未部署或进行浏览器业务验收。；2026-11-27 新增 basic-data 工艺路径头 routing：9字段，默认雪花id，routingCode编码全局唯一，routingName名称必填，不包含版本字段；沿用公共状态、审计字段及备注。代码位于basic-data/routing，与standard_routing标准工序分别维护。已通过luogu Nacos配置及hk-basic租户账号实际建表；主库1页面、9按钮、8列与MPS菜单绑定，不默认授权。；验证完成：后端mvn -o -pl basic-data -am clean compile -DskipTests、全部前端应用build:all通过；补齐JS路由入口后再次构建basic-data通过。临时回归验证新增默认ID与状态、编码判重、自身更新、缺失记录、必填与长度、非法状态、Excel按编码覆盖和批内判重；真实MyBatis批量新增、列表条件、CASE更新、删除及数据库唯一／检查约束通过，测试数据全部回滚。最终资源区段重复执行两次均变更0条。浏览器使用模拟接口验证新增、编辑、字符串主键原样提交、无版本字段、保存后刷新列表及窄屏录入。临时测试源码、脚本及配置按项目规则清理；未部署，也未验证已部署服务的HTTP调用。；2026-11-27 新增 basic-data 工艺路径步骤 routing_step：14字段，默认雪花id，routingId引用routing.id，standardRoutingStepId引用standard_routing.id；同时保存双方编码、名称快照。routingId＋seqNo组合唯一，seqNo限1至9999；不同路径允许相同顺序号，同一路径不同位置允许重复引用标准工序。已使用luogu Nacos配置及hk-basic租户账号实际建表，路径与标准工序外键、唯一键及检查约束已核验。本次仅生成后端，不创建页面或权限资源。；验证完成：mvn -o -pl basic-data -am compile -DskipTests通过；临时业务回归覆盖来源主键校验、权威快照、默认ID与状态、顺序号上下限、路径位置判重、自身修改、修改冲突、跨路径相同序号及同工序重入。导入回归覆盖来源批量预取、按路径位置覆盖、批内重复、缺失来源、基础字段仅导出及保留原状态备注。真实MyBatis多值INSERT、列表及唯一位置查询、CASE批量UPDATE、删除、数据库唯一／外键／检查约束验证通过，测试数据全部回滚。临时测试源码与脚本按项目规则清理，未提交、推送或部署；未验证部署环境HTTP调用。；2026-11-27 routing_step关联标准工序字段统一改为standardRoutingStepId、standardRoutingStepCode、standardRoutingStepName；数据库对应standard_routing_step_id、standard_routing_step_code、standard_routing_step_name。Java模型、DTO/VO、校验、导入导出、XML查询和批量SQL已同步，外键来源仍为standard_routing.id。hk-basic已执行列、索引与外键／检查约束原位改名，迁移前后数据摘要一致（0行）。；本次字段改名验证：basic-data及依赖模块clean compile通过；新属性的来源ID校验、编码名称快照、导入字段、MapStruct转换和真实MyBatis新增／查询／VO映射／CASE更新通过，数据库测试数据全部回滚，旧operation属性已从有效业务源码移除。临时验证源码、脚本和配置已清理，未提交或部署。；2026-11-27 删除StandardRouting标准工序维护代码，StandardRoutingStep重构为Operation工序主数据（9字段，operationCode唯一），StandardRoutingResourcePool同步为OperationResourcePool（14字段，operationId外键关联operation.id）。routing_step移除三个工序关联字段后为11字段，供应方法standardRoutingId改为routingCode。实际迁移涉及旧表均为空，表与字段原位修改，原standard_routing物理表保留。主库页面2074、2148及原按钮列授权ID保留，旧页面2073隐藏停用；资源首次更新67条、重复0条。；本次最终验证：basic-data及依赖编译、全部前端构建、8项既有API契约测试、真实MyBatis读写和约束回归通过，数据库测试数据全部回滚；浏览器模拟接口验证工序新增编辑及资源池来源选择通过。未部署，未验证部署环境HTTP调用。；2026-11-27：RoutingStep关联Operation，持久化operationId/Code/Name，保存按来源回填；工艺路径内工序唯一且顺序号唯一，跨路径允许复用。导入按routingCode＋operationCode校验和覆盖，按编码解析ID，支持覆盖修改顺序号。Operation增加可空正整数seqNo，前后端查询、编辑及导入导出同步。hk-basic已执行表字段、外键和唯一约束变更，主库序号列资源首次更新1条，重复0条；后端编译、basic-data前端构建、真实MyBatis与导入回归通过，测试数据全部回滚。未部署。",
   "ddl_hash_format": "移除 SQL 注释并保留语句内格式、使用 LF，以分号和换行结尾的 CREATE TABLE 语句的 SHA-256",
   "scope": [
     "hk",
@@ -29,7 +29,7 @@
       ]
     },
     "hk-basic": {
-      "tables": 38,
+      "tables": 39,
       "categories": [
         "01_基础主数据",
         "02_需求管理",
@@ -58,7 +58,7 @@
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "sha256": "9ecf7f0be6e54d5adb46bd06c9cfd3e60fba5238c3c9f286700aebb655558606"
+      "sha256": "31a4e5dbd3c7bbc04078f746a0fc28f29f1a05a95b09b8a063a9a83442d71ca4"
     },
     {
       "path": "sql/mysql/hk-basic/01_基础主数据/DML.sql",
@@ -102,7 +102,7 @@
     },
     {
       "path": "sql/mysql/hk/02_页面与资源/DML.sql",
-      "sha256": "618e7dbc2e72e7bca3cf7201f5dd22b18ed8a078f319638a0971a7300cd7886b"
+      "sha256": "ebd73440ba8d42e15020d1bcd0942c31380f79ce20aa5877b38e1144ddbb610c"
     },
     {
       "path": "sql/mysql/hk/03_角色与数据权限/DDL.sql",
@@ -186,7 +186,7 @@
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
-      "sha256": "4677b6dcc4dbb907541e82ab14b3a735651fdb78b7c8fe65b5213e2812087933"
+      "sha256": "bbd71d72dc94f78bd77e5ebdb0c2f0701b0fa647981cb00f3c37ca929f5e628e"
     },
     {
       "path": "sql/mysql/hk/10_基础数据兼容/DML.sql",
@@ -300,7 +300,7 @@
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "e010e25c5dada05043b172853a698d816a4a44d94f829d142b1133e55da08985",
+      "ddl_sha256": "641400779615cec470fc4d31848fa759315b5acbac1a1fa9399f63d4b67cdcf4",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -586,7 +586,7 @@
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "84fc5ee54aa271cea159ce38bbdef249570d9ad04fc6cc2ead756a341cd07bde",
+      "ddl_sha256": "9772dfd9e544eadb123ab3be3cd5c6402a0b1ed56462e0074e5a716c9a2e7479",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
@@ -1601,7 +1601,7 @@
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "84fc5ee54aa271cea159ce38bbdef249570d9ad04fc6cc2ead756a341cd07bde",
+      "ddl_sha256": "9772dfd9e544eadb123ab3be3cd5c6402a0b1ed56462e0074e5a716c9a2e7479",
       "ddl_file": "sql/mysql/hk/10_基础数据兼容/DDL.sql",
       "dml_file": "sql/mysql/hk/10_基础数据兼容/DML.sql"
     },
@@ -2561,40 +2561,53 @@
     },
     {
       "database": "hk-basic",
-      "table": "standard_routing",
+      "table": "routing",
       "category": "01_基础主数据",
-      "comment": "标准工序主数据",
+      "comment": "工艺路径头",
       "columns": 9,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "fbfa625a4cc00071f88fdbefbdecc641056713c6008d373d008304043302683d",
+      "ddl_sha256": "aef9f86785f5380fbd8ee3ddc49bbb160335af703dcba8f75309b2a58ed2d803",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     },
     {
       "database": "hk-basic",
-      "table": "standard_routing_step",
+      "table": "routing_step",
       "category": "01_基础主数据",
-      "comment": "标准工艺路径步骤",
-      "columns": 12,
-      "primary_key": [
-        "id"
-      ],
-      "ddl_sha256": "634595a2a8770094d2545edf03e2cb9e0606c46a5439810905a1b35e0f2e5257",
-      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
-      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
-    },
-    {
-      "database": "hk-basic",
-      "table": "standard_routing_resource_pool",
-      "category": "01_基础主数据",
-      "comment": "标准工序资源池关联",
+      "comment": "工艺路径步骤",
       "columns": 14,
       "primary_key": [
         "id"
       ],
-      "ddl_sha256": "8c5508dca7815dbd91d4be4b91b53aa9eecfb60c8cc30eba60f755721dcf9d23",
+      "ddl_sha256": "c14fc9fdaba6e3f8cf5a0d55bb0c51e8543492ab6b5e271c664c64df0cb5a44f",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "operation",
+      "category": "01_基础主数据",
+      "comment": "工序主数据",
+      "columns": 10,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "0bd8f11f72e762c88cc257305800b7b5de47d1070c8543c5f9cc43310382e258",
+      "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
+      "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
+    },
+    {
+      "database": "hk-basic",
+      "table": "operation_resource_pool",
+      "category": "01_基础主数据",
+      "comment": "工序资源池关联",
+      "columns": 14,
+      "primary_key": [
+        "id"
+      ],
+      "ddl_sha256": "0b0a5aeb964e388c69c578d670e7eb0b7dc817c713a464b75123d27fe0ac903b",
       "ddl_file": "sql/mysql/hk-basic/01_基础主数据/DDL.sql",
       "dml_file": "sql/mysql/hk-basic/01_基础主数据/DML.sql"
     }

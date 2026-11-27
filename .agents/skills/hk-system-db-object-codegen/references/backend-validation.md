@@ -16,6 +16,7 @@
   ServiceImpl 仅在内部持久化或校验流程中转换实体；Excel 服务通过 Convert 完成模型转换。
 - Excel 枚举字段必须核对 `@Excel` 使用 `EnumExcelConverter`，`args` 指向继承 `BaseCodeEnum` 的枚举，
   并确认编码与中文展示值均可正确导入导出。
+- 业务类通过适用注解注册为 Spring Bean，依赖字段均通过 `@Resource` 或 `@Autowired` 注入；不存在 `final` Bean 依赖、手写依赖注入构造器、`@RequiredArgsConstructor` 或 `@AllArgsConstructor`，Excel 导入导出策略及其他业务组件同样检查。
 - 检查新增或修改的依赖注入字段上没有多余 JavaDoc，避免把 Bean 注册说明误当成业务属性说明。
 - 批量 SQL 是单条多值 INSERT 或单条 CASE UPDATE，并由 `BatchMapper` 默认方法分片调用。
 - 生成页面时，SQL 同时包含 `sys_page`、`sys_btn`、`sys_column`；引入菜单时还要包含 `sys_menu` 和 `sys_system_menu`。
