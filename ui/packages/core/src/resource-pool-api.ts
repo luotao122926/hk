@@ -1,5 +1,6 @@
 import {queryRequest, request} from './request'
 import {getCommonApiOptions} from './common-option-api'
+import type {ResourceRow} from './resource-api'
 
 /** 分页获取资源池名称与编码选项，选项值为资源池编码。 */
 export function listResourcePoolLabelValueOptions(pageNum = 1) {
@@ -7,6 +8,7 @@ export function listResourcePoolLabelValueOptions(pageNum = 1) {
 }
 
 export interface ResourcePoolRow {
+    resourceList?: ResourceRow[]
     id?: number
     poolCode: string
     poolName: string

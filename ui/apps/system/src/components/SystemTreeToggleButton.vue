@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-defineProps<{
+withDefaults(defineProps<{
   expanded: boolean
   label: string
-}>()
+  appearance?: 'box' | 'triangle'
+}>(), {appearance: 'box'})
 
 const emit = defineEmits<{
   toggle: []
@@ -14,14 +15,32 @@ const emit = defineEmits<{
       :aria-expanded="expanded"
       :aria-label="`${expanded ? '收起' : '展开'}${label}`"
       class="system-tree-toggle"
+      :class="{'system-tree-toggle--triangle': appearance === 'triangle'}"
       type="button"
       @click="emit('toggle')"
   >
-    <span aria-hidden="true" class="system-tree-toggle__symbol">{{ expanded ? '−' : '+' }}</span>
+    <svg v-if="appearance === 'triangle'" aria-hidden="true" class="system-tree-toggle__triangle"
+         :class="{'is-expanded': expanded}" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+      <path d="m4 2 4 4-4 4Z"/>
+    </svg>
+    <span v-else aria-hidden="true" class="system-tree-toggle__symbol">{{ expanded ? '−' : '+' }}</span>
   </button>
 </template>
 
 <style scoped>
+.system-tree-toggle.system-tree-toggle.system-tree-toggle--triangle {
+  border-color: transparent;
+  background: transparent;
+}
+.system-tree-toggle.system-tree-toggle.system-tree-toggle--triangle:hover {
+  border-color: transparent;
+  background: var(--hk-primary-soft, #e6f5fb);
+}
+.system-tree-toggle__triangle { display: block; transition: transform .15s ease; }
+.system-tree-toggle__triangle.is-expanded { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .system-tree-toggle__triangle { transition: none; }
+}
 .system-tree-toggle.system-tree-toggle {
   box-sizing: border-box;
   width: var(--system-tree-toggle-size, 26px) !important;

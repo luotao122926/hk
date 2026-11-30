@@ -3,6 +3,7 @@ package com.hk.basicdata.resource.domain.vo;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.List;
 
 /**
  * 资源池视图对象。
@@ -58,4 +59,9 @@ public class ResourcePoolVO extends BaseVO {
      * 数据状态，0启用、1停用。
      */
     private String status;
+
+    /**
+     * 资源池下的资源列表，无可见资源时返回空列表。
+     */
+    private List<ResourceVO> resourceList = List.of();
 }

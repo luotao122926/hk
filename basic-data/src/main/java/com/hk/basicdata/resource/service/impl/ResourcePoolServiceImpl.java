@@ -5,22 +5,26 @@ import com.hk.basicdata.resource.convert.ResourcePoolConvert;
 import com.hk.basicdata.planning.domain.PlanLocation;
 import com.hk.basicdata.resource.domain.ResourcePool;
 import com.hk.basicdata.resource.domain.dto.ResourcePoolDTO;
+import com.hk.basicdata.resource.domain.dto.ResourceDTO;
 import com.hk.basicdata.resource.domain.vo.ResourcePoolVO;
+import com.hk.basicdata.resource.domain.vo.ResourceVO;
 import com.hk.basicdata.planning.mapper.PlanLocationMapper;
 import com.hk.basicdata.resource.mapper.ResourcePoolMapper;
 import com.hk.basicdata.resource.service.IResourcePoolService;
+import com.hk.basicdata.resource.service.IResourceService;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
 import com.hk.common.core.exception.ServiceException;
 import com.hk.common.core.mybatis.service.BaseServiceImpl;
+import com.hk.common.datasource.utils.BatchQueryUtils;
 import jakarta.annotation.Resource;
-import jakarta.validation.Validator;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * 资源池业务实现，校验关联来源并保存快照。
@@ -38,6 +42,9 @@ public class ResourcePoolServiceImpl extends BaseServiceImpl<ResourcePoolMapper,
     @Resource
     private PlanLocationMapper referenceMapper;
 
+    @Resource
+    private IResourceService resourceService;
+
     /**
      * 查询应用当前页面数据权限的主数据。
      *
@@ -46,8 +53,34 @@ public class ResourcePoolServiceImpl extends BaseServiceImpl<ResourcePoolMapper,
      */
     @Override
     public List<ResourcePoolVO> selectResourcePoolList(ResourcePoolDTO query) {
-        return queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectResourcePoolList",
+        List<ResourcePoolVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectResourcePoolList",
                 () -> getBaseMapper().selectResourcePoolList(query));
+        return invoke(rows, query == null || !query.isSkipDataPermission());
+    }
+
+    /**
+     * 批量查询并组装各资源池下的资源，保留原集合、顺序和分页信息。
+     *
+     * @param rows 已完成主查询权限过滤的资源池列表
+     * @param dataPermission 是否对关联资源查询执行数据权限过滤
+     * @return 填充资源子列表后的原资源池集合
+     */
+    @Override
+    protected List<ResourcePoolVO> invoke(List<ResourcePoolVO> rows, boolean dataPermission) {
+        if (rows == null || rows.isEmpty()) {
+            return rows;
+        }
+        List<Long> poolIds = rows.stream().map(ResourcePoolVO::getId).filter(Objects::nonNull).distinct().toList();
+        List<ResourceVO> resources = BatchQueryUtils.query(poolIds, batch -> {
+            ResourceDTO query = new ResourceDTO();
+            query.setPoolIds(batch);
+            query.setSkipDataPermission(!dataPermission);
+            return resourceService.selectResourceList(query);
+        });
+        Map<Long, List<ResourceVO>> resourcesByPool = resources.stream()
+                .collect(Collectors.groupingBy(ResourceVO::getPoolId));
+        rows.forEach(row -> row.setResourceList(resourcesByPool.getOrDefault(row.getId(), List.of())));
+        return rows;
     }
 
     /**

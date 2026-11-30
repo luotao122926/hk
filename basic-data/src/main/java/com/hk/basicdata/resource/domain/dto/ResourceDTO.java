@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 资源请求及查询对象。
@@ -47,6 +48,16 @@ public class ResourceDTO extends BaseQueryDTO {
      * 资源池标识。
      */
     private Long poolId;
+
+    /**
+     * 批量查询的资源池标识集合，仅用于筛选所属资源池。
+     */
+    private List<Long> poolIds;
+
+    /**
+     * 批量查询的资源池标识集合，仅用于筛选所属资源池。
+     */
+    private List<String> poolCodes;
 
     /**
      * 资源池编码。

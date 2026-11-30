@@ -24420,7 +24420,7 @@ EXECUTE calendar_lookup;
 DEALLOCATE PREPARE calendar_lookup;
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
-SELECT 0, '对象', 21, 'shift-rules', 'basic-data/shift-rules/index', 'ShiftRules', '0', '0', 'calendar', 'system', NOW()
+SELECT 0, '班次规则', 21, 'shift-rules', 'basic-data/shift-rules/index', 'ShiftRules', '0', '0', 'calendar', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_page WHERE component = 'basic-data/shift-rules/index');
 SET @calendar_page_id = NULL;
 SET @calendar_lookup_sql = CONCAT('SELECT `', @calendar_page_pk,
@@ -24435,63 +24435,63 @@ WHERE @calendar_menu_id IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM sys_menu_page mp WHERE mp.menu_id = @calendar_menu_id AND mp.page_id = @calendar_page_id);
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', '查询', 1, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', '查询', 1, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '查询');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', '新增', 2, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', '新增', 2, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '新增');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', '编辑', 3, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', '编辑', 3, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '编辑');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', '删除', 4, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', '删除', 4, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '删除');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', '导入', 5, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', '导入', 5, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导入');
 
 INSERT INTO sys_btn (page_id, page_name, btn_name, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', '导出', 6, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', '导出', 6, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_btn WHERE page_id = @calendar_page_id AND btn_name = '导出');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'startDate', '起始日期', 'DATE', NULL, 3, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'startDate', '起始日期', 'DATE', NULL, 3, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'startDate');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'endDate', '截止日期', 'DATE', NULL, 4, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'endDate', '截止日期', 'DATE', NULL, 4, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'endDate');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'shiftHoursPerDay', '每天班次时长（小时）', 'NUMBER', NULL, 5, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'shiftHoursPerDay', '每天班次时长（小时）', 'NUMBER', NULL, 5, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'shiftHoursPerDay');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 6, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'status', '启停状态', 'ENUM', 'CommonStatus', 6, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'status');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'createBy', '创建人', 'STRING', NULL, 7, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'createBy', '创建人', 'STRING', NULL, 7, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createBy');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'createTime', '创建时间', 'DATETIME', NULL, 8, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'createTime', '创建时间', 'DATETIME', NULL, 8, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'createTime');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'updateBy', '更新人', 'STRING', NULL, 9, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'updateBy', '更新人', 'STRING', NULL, 9, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateBy');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'updateTime', '更新时间', 'DATETIME', NULL, 10, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'updateTime', '更新时间', 'DATETIME', NULL, 10, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'updateTime');
 
 INSERT INTO sys_column (page_id, page_name, parent_id, column_code, column_name, data_type, data_source, order_num, status, create_by, create_time)
-SELECT @calendar_page_id, '对象', 0, 'remark', '备注', 'STRING', NULL, 11, '0', 'system', NOW()
+SELECT @calendar_page_id, '班次规则', 0, 'remark', '备注', 'STRING', NULL, 11, '0', 'system', NOW()
 WHERE NOT EXISTS (SELECT 1 FROM sys_column WHERE page_id = @calendar_page_id AND column_code = 'remark');
 
 INSERT INTO sys_page (parent_id, page_name, order_num, path, component, route_name, visible, status, icon, create_by, create_time)
@@ -26096,7 +26096,7 @@ UPDATE sys_page SET search_pinyin='ziyuanchihaocaixiaohao', search_initials='zyc
 UPDATE sys_page SET search_pinyin='daorurizhi', search_initials='drrz' WHERE page_name='导入日志';
 UPDATE sys_page SET search_pinyin='dingdanxingzhixing', search_initials='ddxzx' WHERE page_name='订单行执行';
 UPDATE sys_page SET search_pinyin='banzurilishili', search_initials='bzrlsl' WHERE page_name='班组日历实例';
-UPDATE sys_page SET search_pinyin='duixiang', search_initials='dx' WHERE page_name='对象';
+UPDATE sys_page SET search_pinyin='banciguize', search_initials='bcgz' WHERE page_name='班次规则' AND component IN ('basic-data/shift-rules/index','hk-basic-data/shift-rules/index');
 UPDATE sys_page SET search_pinyin='jiariguize', search_initials='jrgz' WHERE page_name='假日规则';
 UPDATE sys_page SET search_pinyin='yichangrili', search_initials='ycrl' WHERE page_name='异常日历';
 UPDATE sys_page SET search_pinyin='wuliaogongyingfangfa', search_initials='wlgyff' WHERE page_name='物料供应方法';
@@ -26260,3 +26260,96 @@ COMMIT;
 SET @operation_sequence_page_id := (SELECT id FROM sys_page WHERE component='basic-data/operations/index' LIMIT 1);
 UPDATE sys_column SET column_name='序号',data_type='NUMBER',data_source=NULL,status='0',order_num=3,update_by='system',update_time=NOW() WHERE page_id=@operation_sequence_page_id AND column_code='seqNo' AND (column_name<>'序号' OR data_type<>'NUMBER' OR data_source IS NOT NULL OR status<>'0' OR order_num<>3);
 INSERT INTO sys_column(page_id,page_name,parent_id,column_code,column_name,data_type,data_source,order_num,status,create_by,create_time) SELECT @operation_sequence_page_id,'工序',0,'seqNo','序号','NUMBER',NULL,3,'0','system',NOW() WHERE @operation_sequence_page_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM sys_column WHERE page_id=@operation_sequence_page_id AND column_code='seqNo');
+
+-- 2026-11-27：规范页面身份、合并重复页面及其按钮列，保留有效菜单和角色授权上下文。
+-- 相同组件仅保留一页；旧hk前缀规范为当前组件名。旧库依赖在同一事务中迁移，退休页面和孤立资源删除。
+START TRANSACTION;
+DROP TEMPORARY TABLE IF EXISTS tmp_permission_page_map;
+CREATE TEMPORARY TABLE tmp_permission_page_map AS
+SELECT id AS old_id,
+       FIRST_VALUE(id) OVER (PARTITION BY LOWER(TRIM(CASE WHEN component REGEXP '^hk-(basic-data|mps|system|job|workflow)/' THEN SUBSTRING(component,4) ELSE component END))
+       ORDER BY (component NOT LIKE 'hk-%') DESC,(path NOT LIKE 'ibp/%') DESC,id) AS new_id
+FROM sys_page WHERE component IS NOT NULL AND TRIM(component)<>'';
+DROP TEMPORARY TABLE IF EXISTS tmp_permission_retired_pages;
+CREATE TEMPORARY TABLE tmp_permission_retired_pages AS
+SELECT id FROM sys_page WHERE LOWER(TRIM(CASE WHEN component REGEXP '^hk-(basic-data|mps|system|job|workflow)/' THEN SUBSTRING(component,4) ELSE component END)) IN
+('basic-data/standard-routings/index','mps/ibp/process-information/index','basic-data/tools/index','mps/ibp/tooling-information/index','basic-data/production-lines/index','mps/ibp/production-line/index','basic-data/equipments/index','mps/ibp/equipment-information/index','workflow/forms/index');
+DROP TEMPORARY TABLE IF EXISTS tmp_permission_removed_columns;
+CREATE TEMPORARY TABLE tmp_permission_removed_columns AS
+SELECT c.id FROM sys_column c LEFT JOIN sys_page p ON p.id=c.page_id
+WHERE p.id IS NULL OR EXISTS(SELECT 1 FROM tmp_permission_retired_pages r WHERE r.id=p.id)
+ OR (REPLACE(p.component,'hk-basic-data/','basic-data/')='basic-data/exception-calendars/index' AND c.column_code IN('resourceId','resourceCode','resourceName','rule','maintenanceHours','sourceType'))
+ OR (REPLACE(p.component,'hk-basic-data/','basic-data/')='basic-data/shift-rules/index' AND c.column_code IN('poolId','poolCode','poolName'))
+ OR (REPLACE(p.component,'hk-basic-data/','basic-data/')='basic-data/holiday-rules/index' AND c.column_code IN('holidayRule','isHolidayFlag'))
+ OR (REPLACE(p.component,'hk-basic-data/','basic-data/')='basic-data/shift-group-calendar-instances/index' AND c.column_code='hitHolidayRuleId')
+ OR (REPLACE(p.component,'hk-mps/','mps/')='mps/order-executions/index' AND c.column_code IN('currentStage','statusUpdateTime','customerOrderLineId'))
+ OR (REPLACE(p.component,'hk-basic-data/','basic-data/')='basic-data/operations/index' AND c.column_code IN('standardRoutingId','standardRoutingCode','standardRoutingName','standardRoutingStepCode'));
+DROP TEMPORARY TABLE IF EXISTS tmp_permission_column_map;
+CREATE TEMPORARY TABLE tmp_permission_column_map AS
+SELECT c.id AS old_id,COALESCE(p.new_id,c.page_id) AS new_page_id,
+       FIRST_VALUE(c.id) OVER(PARTITION BY COALESCE(p.new_id,c.page_id),c.column_code ORDER BY (c.page_id=COALESCE(p.new_id,c.page_id)) DESC,(c.status='0') DESC,c.id) AS new_id
+FROM sys_column c LEFT JOIN tmp_permission_page_map p ON p.old_id=c.page_id
+WHERE NOT EXISTS(SELECT 1 FROM tmp_permission_removed_columns r WHERE r.id=c.id);
+DROP TEMPORARY TABLE IF EXISTS tmp_permission_button_map;
+CREATE TEMPORARY TABLE tmp_permission_button_map AS
+SELECT b.id AS old_id,COALESCE(m.new_id,b.page_id) AS new_page_id,
+       FIRST_VALUE(b.id) OVER(PARTITION BY COALESCE(m.new_id,b.page_id),b.btn_name ORDER BY (b.page_id=COALESCE(m.new_id,b.page_id)) DESC,(b.status='0') DESC,b.id) AS new_id
+FROM sys_btn b JOIN sys_page p ON p.id=b.page_id LEFT JOIN tmp_permission_page_map m ON m.old_id=b.page_id
+WHERE NOT EXISTS(SELECT 1 FROM tmp_permission_retired_pages r WHERE r.id=p.id);
+-- 若将删除的字段仍被启用的数据权限条件引用，拒绝清理，避免静默放宽数据范围。
+DROP TEMPORARY TABLE IF EXISTS tmp_permission_cleanup_guard;
+CREATE TEMPORARY TABLE tmp_permission_cleanup_guard (active_reference_count int CHECK(active_reference_count=0));
+INSERT INTO tmp_permission_cleanup_guard SELECT COUNT(*) FROM sys_data_scope_column d JOIN tmp_permission_removed_columns c ON c.id=d.column_id WHERE d.status='0';
+-- 先并集迁移已有授权，不向其他角色或其他系统、菜单授予权限。
+INSERT IGNORE INTO sys_role_page(role_id,system_id,menu_id,page_id)
+SELECT r.role_id,r.system_id,r.menu_id,m.new_id FROM sys_role_page r JOIN tmp_permission_page_map m ON m.old_id=r.page_id WHERE m.old_id<>m.new_id;
+INSERT IGNORE INTO sys_menu_page(menu_id,page_id)
+SELECT r.menu_id,m.new_id FROM sys_menu_page r JOIN tmp_permission_page_map m ON m.old_id=r.page_id WHERE m.old_id<>m.new_id;
+INSERT IGNORE INTO sys_role_btn(role_id,system_id,menu_id,page_id,btn_id)
+SELECT r.role_id,r.system_id,r.menu_id,m.new_page_id,m.new_id FROM sys_role_btn r JOIN tmp_permission_button_map m ON m.old_id=r.btn_id WHERE r.page_id<>m.new_page_id OR r.btn_id<>m.new_id;
+INSERT IGNORE INTO sys_role_column(role_id,system_id,menu_id,page_id,column_id)
+SELECT r.role_id,r.system_id,r.menu_id,m.new_page_id,m.new_id FROM sys_role_column r JOIN tmp_permission_column_map m ON m.old_id=r.column_id WHERE r.page_id<>m.new_page_id OR r.column_id<>m.new_id;
+UPDATE sys_data_scope_column d JOIN tmp_permission_column_map m ON m.old_id=d.column_id JOIN sys_column c ON c.id=m.new_id
+SET d.page_id=m.new_page_id,d.column_id=m.new_id,d.field_code=c.column_code,d.column_label=c.column_name
+WHERE d.page_id<>m.new_page_id OR d.column_id<>m.new_id OR NOT(d.field_code <=> c.column_code) OR NOT(d.column_label <=> c.column_name);
+UPDATE IGNORE sys_user_favorite_page f JOIN tmp_permission_page_map m ON m.old_id=f.page_id SET f.page_id=m.new_id WHERE m.old_id<>m.new_id;
+DELETE f FROM sys_user_favorite_page f JOIN tmp_permission_page_map m ON m.old_id=f.page_id WHERE m.old_id<>m.new_id;
+UPDATE sys_column c JOIN tmp_permission_column_map m ON m.old_id=c.parent_id SET c.parent_id=m.new_id WHERE c.parent_id<>m.new_id;
+UPDATE sys_page p JOIN tmp_permission_page_map m ON m.old_id=p.parent_id SET p.parent_id=m.new_id WHERE p.parent_id<>m.new_id;
+DELETE r FROM sys_role_btn r JOIN tmp_permission_button_map m ON m.old_id=r.btn_id WHERE r.btn_id<>m.new_id OR r.page_id<>m.new_page_id;
+DELETE r FROM sys_role_column r JOIN tmp_permission_column_map m ON m.old_id=r.column_id WHERE r.column_id<>m.new_id OR r.page_id<>m.new_page_id;
+DELETE b FROM sys_btn b JOIN tmp_permission_button_map m ON m.old_id=b.id WHERE m.old_id<>m.new_id;
+DELETE c FROM sys_column c JOIN tmp_permission_column_map m ON m.old_id=c.id WHERE m.old_id<>m.new_id;
+UPDATE sys_btn b JOIN tmp_permission_button_map m ON m.old_id=b.id SET b.page_id=m.new_page_id WHERE b.page_id<>m.new_page_id;
+UPDATE sys_column c JOIN tmp_permission_column_map m ON m.old_id=c.id SET c.page_id=m.new_page_id WHERE c.page_id<>m.new_page_id;
+DELETE r FROM sys_role_page r JOIN tmp_permission_page_map m ON m.old_id=r.page_id WHERE m.old_id<>m.new_id;
+DELETE r FROM sys_menu_page r JOIN tmp_permission_page_map m ON m.old_id=r.page_id WHERE m.old_id<>m.new_id;
+DELETE p FROM sys_page p JOIN tmp_permission_page_map m ON m.old_id=p.id WHERE m.old_id<>m.new_id;
+-- 删除已退休业务及字段，清除确已失去来源的孤立引用。
+DELETE d FROM sys_data_scope_column d JOIN tmp_permission_removed_columns r ON r.id=d.column_id;
+DELETE c FROM sys_column c JOIN tmp_permission_removed_columns r ON r.id=c.id;
+DELETE b FROM sys_btn b JOIN tmp_permission_retired_pages r ON r.id=b.page_id;
+DELETE c FROM sys_column c JOIN tmp_permission_retired_pages r ON r.id=c.page_id;
+DELETE p FROM sys_page p JOIN tmp_permission_retired_pages r ON r.id=p.id;
+DELETE b FROM sys_btn b LEFT JOIN sys_page p ON p.id=b.page_id WHERE p.id IS NULL;
+DELETE c FROM sys_column c LEFT JOIN sys_page p ON p.id=c.page_id WHERE p.id IS NULL;
+DELETE r FROM sys_menu_page r LEFT JOIN sys_page p ON p.id=r.page_id WHERE p.id IS NULL;
+DELETE r FROM sys_role_page r LEFT JOIN sys_page p ON p.id=r.page_id WHERE p.id IS NULL;
+DELETE r FROM sys_role_btn r LEFT JOIN sys_page p ON p.id=r.page_id LEFT JOIN sys_btn b ON b.id=r.btn_id AND b.page_id=r.page_id WHERE p.id IS NULL OR b.id IS NULL;
+DELETE r FROM sys_role_column r LEFT JOIN sys_page p ON p.id=r.page_id LEFT JOIN sys_column c ON c.id=r.column_id AND c.page_id=r.page_id WHERE p.id IS NULL OR c.id IS NULL;
+DELETE f FROM sys_user_favorite_page f LEFT JOIN sys_page p ON p.id=f.page_id WHERE p.id IS NULL;
+DELETE d FROM sys_data_scope_column d LEFT JOIN sys_page p ON p.id=d.page_id LEFT JOIN sys_column c ON c.id=d.column_id AND c.page_id=d.page_id WHERE p.id IS NULL OR c.id IS NULL;
+-- 班次规则原误命名为“对象”，保留有效班次规则及来源字段。
+UPDATE sys_page SET component=SUBSTRING(component,4),update_by='system',update_time=NOW() WHERE component REGEXP '^hk-(basic-data|mps|system|job|workflow)/';
+UPDATE sys_page SET page_name='班次规则',search_pinyin='banciguize',search_initials='bcgz',update_by='system',update_time=NOW() WHERE component='basic-data/shift-rules/index' AND (page_name<>'班次规则' OR NOT(search_pinyin <=> 'banciguize') OR NOT(search_initials <=> 'bcgz'));
+UPDATE sys_btn b JOIN sys_page p ON p.id=b.page_id SET b.page_name=p.page_name WHERE NOT(b.page_name <=> p.page_name);
+UPDATE sys_column c JOIN sys_page p ON p.id=c.page_id SET c.page_name=p.page_name WHERE NOT(c.page_name <=> p.page_name);
+UPDATE sys_data_scope_column d JOIN sys_page p ON p.id=d.page_id SET d.page_name=p.page_name WHERE NOT(d.page_name <=> p.page_name);
+UPDATE sys_user_favorite_page f JOIN sys_page p ON p.id=f.page_id SET f.page_name=p.page_name WHERE NOT(f.page_name <=> p.page_name);
+DROP TEMPORARY TABLE tmp_permission_cleanup_guard;
+DROP TEMPORARY TABLE tmp_permission_button_map;
+DROP TEMPORARY TABLE tmp_permission_column_map;
+DROP TEMPORARY TABLE tmp_permission_removed_columns;
+DROP TEMPORARY TABLE tmp_permission_retired_pages;
+DROP TEMPORARY TABLE tmp_permission_page_map;
+COMMIT;

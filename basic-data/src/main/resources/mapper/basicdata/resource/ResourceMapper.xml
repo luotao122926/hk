@@ -133,8 +133,24 @@
             <if test="poolId != null">
                 and pool_id = #{poolId}
             </if>
+            <if test="poolIds != null">
+                <choose>
+                    <when test="poolIds.size() > 0">
+                        and pool_id in <foreach collection="poolIds" item="poolIdValue" open="(" close=")" separator=",">#{poolIdValue}</foreach>
+                    </when>
+                    <otherwise>and 1 = 0</otherwise>
+                </choose>
+            </if>
             <if test="poolCode != null and poolCode != ''">
                 and pool_code = #{poolCode}
+            </if>
+            <if test="poolCodes != null">
+                <choose>
+                    <when test="poolCodes.size() > 0">
+                        and pool_code in <foreach collection="poolCodes" item="poolCodeValue" open="(" close=")" separator=",">#{poolCodeValue}</foreach>
+                    </when>
+                    <otherwise>and 1 = 0</otherwise>
+                </choose>
             </if>
             <if test="poolName != null and poolName != ''">
                 and pool_name like concat('%', #{poolName}, '%')
