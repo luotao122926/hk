@@ -17,3 +17,7 @@ export function updateOrganization(payload) {
 export function deleteOrganization(id) {
     return request({ path: `/basic-data/organization/remove/${id}`, method: 'DELETE' });
 }
+
+export function listOrganizationsByType(orgType) {
+    return request({path: '/basic-data/organization/listByType?orgType=' + encodeURIComponent(orgType)});
+}

@@ -3,6 +3,7 @@ package com.hk.basicdata.organization.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.organization.convert.OrganizationConvert;
 import com.hk.basicdata.organization.domain.Organization;
+import com.hk.basicdata.organization.enums.OrganizationType;
 import com.hk.basicdata.api.domain.dto.OrganizationQueryApiDTO;
 import com.hk.basicdata.api.domain.vo.OrganizationApiVO;
 import com.hk.basicdata.organization.domain.dto.OrganizationDTO;
@@ -45,6 +46,24 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
         List<OrganizationVO> rows = queryWithDataPermission(query != null && query.isSkipDataPermission(), "selectOrganizationList",
                 () -> organizationMapper.selectOrganizationList(query));
         return invoke(rows, query == null || !query.isSkipDataPermission());
+    }
+
+    /**
+     * 按合法类型返回组织全量列表，主查询及父组织关联均跳过数据权限过滤。
+     *
+     * @param orgType 组织类型枚举编码
+     * @return 对应类型的组织列表
+     * @throws ServiceException 类型为空或不合法时抛出
+     */
+    @Override
+    public List<OrganizationVO> selectOrganizationListByType(String orgType) {
+        if (orgType == null || Arrays.stream(OrganizationType.values()).noneMatch(type -> type.getCode().equals(orgType))) {
+            throw new ServiceException("组织类型必须为GROUP、SUBSIDIARY或PRODUCTION_DEPARTMENT");
+        }
+        OrganizationDTO query = new OrganizationDTO();
+        query.setOrgType(orgType);
+        query.setSkipDataPermission(true);
+        return selectOrganizationList(query);
     }
 
     /**
@@ -166,6 +185,9 @@ public class OrganizationServiceImpl extends BaseServiceImpl<OrganizationMapper,
      */
     @Override
     public void validateParent(Organization organization) {
+        if (organization.getOrgType() != null && organization.getOrgType().isBlank()) {
+            organization.setOrgType(null);
+        }
         List<Organization> records = organizationMapper.selectList(Wrappers.emptyWrapper());
         Map<String, Organization> byCode = new HashMap<>();
         for (Organization record : records) {

@@ -1,8 +1,6 @@
 package com.hk.basicdata.api.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,6 +17,56 @@ import java.time.LocalDate;
 @Getter
 @Setter
 public class ItemVO extends BaseVO {
+
+    /**
+     * 图号。
+     */
+    private String drawingNo;
+
+    /**
+     * 产品类型。
+     */
+    private String productType;
+
+    /**
+     * 工艺类型。
+     */
+    private String processType;
+
+    /**
+     * 规格。
+     */
+    private String specification;
+
+    /**
+     * 型号。
+     */
+    private String model;
+
+    /**
+     * 单件重量。
+     */
+    private BigDecimal unitWeight;
+
+    /**
+     * 材料。
+     */
+    private String material;
+
+    /**
+     * 组数。
+     */
+    private Integer groupCount;
+
+    /**
+     * 合格率。
+     */
+    private BigDecimal yieldRate;
+
+    /**
+     * 订单可串。
+     */
+    private String orderMergeFlag;
 
     /**
      * 物料技术标识。
@@ -41,9 +89,20 @@ public class ItemVO extends BaseVO {
     private String itemFamilyId;
 
     /**
+     * 产品大类编码。
+     */
+    private String itemFamilyCode;
+
+    /**
+     * 产品大类名称。
+     */
+    private String itemFamilyName;
+
+
+    /**
      * 物料类别。
      */
-    private MaterialCategory itemCategory;
+    private String itemCategory;
 
     /**
      * 计量单位编码。
@@ -53,7 +112,7 @@ public class ItemVO extends BaseVO {
     /**
      * 获取方式。
      */
-    private ItemMakeOrBuy makeOrBuy;
+    private String makeOrBuy;
 
     /**
      * 制造周期（天）。

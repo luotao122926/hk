@@ -36,6 +36,7 @@ const ItemGroupSpecificationsPage = defineAsyncComponent(
 const OperationResourcePoolsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OperationResourcePoolsPage.vue'))
 const OperationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/OperationsPage.vue'))
 const RoutingsPage = defineAsyncComponent(() => import('../basic-data/src/pages/RoutingsPage.vue'))
+const RoutingStepsPage = defineAsyncComponent(() => import('../basic-data/src/pages/RoutingStepsPage.vue'))
 const WarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/WarehousesPage.vue'))
 const ItemWarehousesPage = defineAsyncComponent(() => import('../basic-data/src/pages/ItemWarehousesPage.vue'))
 const PlanLocationsPage = defineAsyncComponent(() => import('../basic-data/src/pages/PlanLocationsPage.vue'))
@@ -151,6 +152,8 @@ const pageComponents: Record<string, Component> = {
     'basic-data/operations/index': OperationsPage,
     'routings': RoutingsPage,
     'basic-data/routings/index': RoutingsPage,
+    'routing-steps': RoutingStepsPage,
+    'basic-data/routing-steps/index': RoutingStepsPage,
     warehouses: WarehousesPage,
     'item-warehouses': ItemWarehousesPage,
     'plan-locations': PlanLocationsPage,

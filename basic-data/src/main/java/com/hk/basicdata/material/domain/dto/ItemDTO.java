@@ -2,8 +2,12 @@ package com.hk.basicdata.material.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.hk.basicdata.material.enums.ItemMakeOrBuy;
+import com.hk.basicdata.material.enums.ProductType;
+import com.hk.basicdata.material.enums.ProcessType;
+import com.hk.basicdata.material.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMaterial;
 import com.hk.common.core.validation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
@@ -13,6 +17,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import com.hk.common.core.utils.DateUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -25,6 +30,81 @@ import java.time.LocalDate;
 @Getter
 @Setter
 public class ItemDTO extends BaseQueryDTO {
+
+    /**
+     * 图号。
+     */
+    @Size(max = 100, message = "图号不能超过100个字符")
+    private String drawingNo;
+
+    /**
+     * 产品类型。
+     */
+    private ProductType productType;
+
+    /**
+     * 工艺类型。
+     */
+    private ProcessType processType;
+
+    /**
+     * 规格。
+     */
+    @Size(max = 200, message = "规格不能超过200个字符")
+    private String specification;
+
+    /**
+     * 型号。
+     */
+    @Size(max = 100, message = "型号不能超过100个字符")
+    private String model;
+
+    /**
+     * 单件重量。
+     */
+    @DecimalMin(value = "0", message = "单件重量不能小于0")
+    @Digits(integer = 14, fraction = 6, message = "单件重量最多14位整数、6位小数")
+    private BigDecimal unitWeight;
+
+    /**
+     * 材料。
+     */
+    private ItemMaterial material;
+
+    /**
+     * 组数。
+     */
+    @Min(value = 1, message = "组数必须为正整数")
+    private Integer groupCount;
+
+    /**
+     * 精确接收组数，拒绝小数截断。
+     *
+     * @param value 请求组数
+     * @throws IllegalArgumentException 组数不是整数时抛出
+     */
+    @JsonSetter("groupCount")
+    public void readGroupCount(BigDecimal value) {
+        try {
+            groupCount = value == null ? null : value.intValueExact();
+        } catch (ArithmeticException exception) {
+            throw new IllegalArgumentException("组数必须为正整数", exception);
+        }
+    }
+
+    /**
+     * 合格率。
+     */
+    @DecimalMin(value = "0", message = "合格率不能小于0")
+    @DecimalMax(value = "1", message = "合格率不能大于1")
+    @Digits(integer = 1, fraction = 6, message = "合格率最多6位小数")
+    private BigDecimal yieldRate;
+
+    /**
+     * 订单可串。
+     */
+    @EnumValue(value = YesOrNo.class, useCode = true, message = "订单可串必须为YES或NO")
+    private String orderMergeFlag;
 
     /**
      * 物料代码。
@@ -41,25 +121,26 @@ public class ItemDTO extends BaseQueryDTO {
     private String itemName;
 
     /**
-     * 物料组标识。
+     * 产品大类标识。
      */
+    @NotBlank(message = "产品大类不能为空")
     private String itemFamilyId;
 
     /**
-     * 物料组编码快照。
+     * 产品大类编码快照。
      */
     private String itemFamilyCode;
 
     /**
-     * 物料组名称查询条件。
+     * 产品大类名称查询条件。
      */
-    @Size(max = 100, message = "物料组名称不能超过100个字符")
+    @Size(max = 100, message = "产品大类名称不能超过100个字符")
     private String itemFamilyName;
 
     /**
-     * 物料类别。
+     * 物料类型。
      */
-    @NotNull(message = "物料类别不能为空")
+    @NotNull(message = "物料类型不能为空")
     private MaterialCategory itemCategory;
 
     /**
@@ -94,14 +175,14 @@ public class ItemDTO extends BaseQueryDTO {
     /**
      * 维护有效期起。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate maintainValidFrom;
 
     /**
      * 维护有效期止。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate maintainValidTo;
 
@@ -153,28 +234,28 @@ public class ItemDTO extends BaseQueryDTO {
     /**
      * 维护有效期起查询范围开始值。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate maintainValidFromStart;
 
     /**
      * 维护有效期起查询范围结束值。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate maintainValidFromEnd;
 
     /**
      * 维护有效期止查询范围开始值。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate maintainValidToStart;
 
     /**
      * 维护有效期止查询范围结束值。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate maintainValidToEnd;
 

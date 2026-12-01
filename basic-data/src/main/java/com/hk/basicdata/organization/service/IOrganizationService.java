@@ -26,6 +26,15 @@ public interface IOrganizationService extends IService<Organization> {
     List<OrganizationVO> selectOrganizationList(OrganizationDTO query);
 
     /**
+     * 按组织类型查询完整列表，不进行数据权限过滤或分页。
+     *
+     * @param orgType 组织类型枚举编码
+     * @return 该类型的组织列表，无数据时返回空集合
+     * @throws com.hk.common.core.exception.ServiceException 类型为空或不合法时抛出
+     */
+    List<OrganizationVO> selectOrganizationListByType(String orgType);
+
+    /**
      * 按查询条件及当前页面权限返回组织层级树，不分页。
      *
      * @param query 查询条件

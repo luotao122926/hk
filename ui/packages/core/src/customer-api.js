@@ -9,6 +9,7 @@ export function createEmptyCustomer() {
         customerCode: "",
         customerName: "",
         customerGrade: "",
+        customerWeight: 1,
         contactPhone: "",
         address: "",
         status: "0",

@@ -4,6 +4,7 @@ export interface OrganizationRow {
     id?: number
     orgCode: string
     orgName: string
+    orgType?: string | null
     parentOrgCode?: string
     parent?: OrganizationRow
     orgLevel: number
@@ -16,6 +17,7 @@ export interface OrganizationRow {
 }
 
 export interface OrganizationQuery {
+    orgType?: string | null
     parentOrgCode?: string
     orgLevel?: number
     pageNum: number
@@ -66,4 +68,9 @@ export function updateOrganization(payload: OrganizationRow) {
 
 export function deleteOrganization(id: string | number) {
     return request<void>({path: `/basic-data/organization/remove/${id}`, method: 'DELETE'})
+}
+
+/** 按组织类型查询完整组织列表，不进行数据权限过滤。 */
+export function listOrganizationsByType(orgType: string) {
+    return request<OrganizationOptionsResponse>({path: '/basic-data/organization/listByType?orgType=' + encodeURIComponent(orgType)})
 }

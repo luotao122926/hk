@@ -28,6 +28,17 @@ CREATE TABLE IF NOT EXISTS `bom`
 (
     100
 ) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
+  `drawing_no` varchar(100) DEFAULT NULL COMMENT '图号',
+  `product_type` varchar(20) DEFAULT NULL COMMENT '产品类型',
+  `process_type` varchar(20) DEFAULT NULL COMMENT '工艺类型',
+  `specification` varchar(200) DEFAULT NULL COMMENT '规格',
+  `model` varchar(100) DEFAULT NULL COMMENT '型号',
+  `unit_weight` decimal(20,6) DEFAULT NULL COMMENT '单件重量',
+  `material` varchar(100) DEFAULT NULL COMMENT '材料',
+  `group_count` int DEFAULT NULL COMMENT '组数',
+  `yield_rate` decimal(7,6) DEFAULT NULL COMMENT '合格率',
+  `order_merge_flag` varchar(3) DEFAULT NULL COMMENT '订单可串',
+
     `parent_material_code` varchar
 (
     64
@@ -627,6 +638,9 @@ CREATE TABLE IF NOT EXISTS `production_org`
 (
     50
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织名称快照',
+    `org_type` varchar(32) DEFAULT NULL COMMENT '组织类型：GROUP集团、SUBSIDIARY子公司、PRODUCTION_DEPARTMENT生产部门',
+    KEY `idx_production_org_type` (`org_type`),
+    CONSTRAINT `chk_production_org_type` CHECK (`org_type` IN ('GROUP','SUBSIDIARY','PRODUCTION_DEPARTMENT')),
     PRIMARY KEY
 (
     `id`
@@ -2284,4 +2298,23 @@ CREATE TABLE IF NOT EXISTS `pool_consumable` (
 ALTER TABLE `supply_method` DROP CHECK `chk_supply_method_configuration`;
 ALTER TABLE `supply_method` CHANGE COLUMN `routing_id` `routing_code` varchar(20) DEFAULT NULL COMMENT '工艺路径编码';
 ALTER TABLE `supply_method` ADD CONSTRAINT `chk_supply_method_configuration` CHECK ((((`method_type` = _utf8mb4'MK') and (`bom_version` is not null) and (length(trim(`bom_version`)) > 0) and (`standard_routing_id` is not null) and (length(trim(`standard_routing_id`)) > 0) and ((`source_code` is null) or (length(trim(`source_code`)) = 0))) or ((`method_type` in (_utf8mb4'PU',_utf8mb4'TR')) and (`source_code` is not null) and (length(trim(`source_code`)) > 0))));
+*/
+
+/*
+2026-12-01：组织新增可空类型，历史数据不按层级自动推断。仅适用于尚无org_type列的旧库。
+ALTER TABLE production_org ADD COLUMN org_type varchar(32) DEFAULT NULL COMMENT '组织类型：GROUP集团、SUBSIDIARY子公司、PRODUCTION_DEPARTMENT生产部门' AFTER org_name, ADD KEY idx_production_org_type (org_type), ADD CONSTRAINT chk_production_org_type CHECK (org_type IN ('GROUP','SUBSIDIARY','PRODUCTION_DEPARTMENT'));
+*/
+
+/* 2026-12-01：物料主数据补齐图片字段，旧库按缺失字段执行。
+ALTER TABLE `item`
+  ADD COLUMN `drawing_no` varchar(100) DEFAULT NULL COMMENT '图号',
+  ADD COLUMN `product_type` varchar(20) DEFAULT NULL COMMENT '产品类型',
+  ADD COLUMN `process_type` varchar(20) DEFAULT NULL COMMENT '工艺类型',
+  ADD COLUMN `specification` varchar(200) DEFAULT NULL COMMENT '规格',
+  ADD COLUMN `model` varchar(100) DEFAULT NULL COMMENT '型号',
+  ADD COLUMN `unit_weight` decimal(20,6) DEFAULT NULL COMMENT '单件重量',
+  ADD COLUMN `material` varchar(100) DEFAULT NULL COMMENT '材料',
+  ADD COLUMN `group_count` int DEFAULT NULL COMMENT '组数',
+  ADD COLUMN `yield_rate` decimal(7,6) DEFAULT NULL COMMENT '合格率',
+  ADD COLUMN `order_merge_flag` varchar(3) DEFAULT NULL COMMENT '订单可串';
 */

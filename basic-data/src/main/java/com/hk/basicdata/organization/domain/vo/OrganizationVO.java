@@ -32,6 +32,11 @@ public class OrganizationVO extends BaseVO {
     private String orgName;
 
     /**
+     * 组织类型，集团、子公司或生产部门；历史未分类数据可为空。
+     */
+    private String orgType;
+
+    /**
      * 上级组织标识快照。
      */
     private Long parentOrgId;

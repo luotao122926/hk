@@ -37,6 +37,24 @@ public class RoutingStepExcel {
     private Integer seqNo;
 
     /**
+     * 喷砂层数。
+     */
+    @Excel(name = "喷砂层数", sort = 12)
+    private Integer sandblastingNumber;
+
+    /**
+     * 喷砂时间（分钟）。
+     */
+    @Excel(name = "喷砂时间（分钟）", sort = 13)
+    private Integer sandblastingTime;
+
+    /**
+     * 干燥时间（小时）。
+     */
+    @Excel(name = "干燥时间（小时）", sort = 14)
+    private Integer dryTime;
+
+    /**
      * 工序编码，导入时用于解析关联主键。
      */
     @Excel(name = "工序编码", sort = 4)

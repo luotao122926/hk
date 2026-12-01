@@ -50,4 +50,19 @@ public class RoutingStep extends BaseEntity {
      * 路径内顺序号，范围为1至9999。
      */
     private Integer seqNo;
+
+    /**
+     * 喷砂层数
+     */
+    private Integer sandblastingNumber;
+
+    /**
+     * 喷砂时间（分钟）
+     */
+    private Integer sandblastingTime;
+
+    /**
+     * 干燥时间（小时）
+     */
+    private Integer dryTime;
 }

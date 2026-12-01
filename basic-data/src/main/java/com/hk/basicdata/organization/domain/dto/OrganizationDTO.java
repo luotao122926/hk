@@ -6,6 +6,7 @@ import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+import com.hk.basicdata.organization.enums.OrganizationType;
 
 /**
  * 组织信息请求对象。
@@ -30,6 +31,12 @@ public class OrganizationDTO extends BaseQueryDTO {
     @NotBlank(message = "组织名称不能为空")
     @Size(max = 50, message = "组织名称不能超过50个字符")
     private String orgName;
+
+    /**
+     * 组织类型，集团、子公司或生产部门；历史未分类数据可为空。
+     */
+    @EnumValue(value = OrganizationType.class, useCode = true, message = "组织类型不合法")
+    private String orgType;
 
     /**
      * 上级组织标识快照。

@@ -74,6 +74,49 @@ public class CustomerExcelService extends AbstractExcelService<CustomerExcel, Cu
     }
 
     /**
+     * 统一校验客户权重，空值在新增时默认一、覆盖时保留原值；基础字段仅导出。
+     *
+     * @param item 当前导入客户
+     * @param context 当前批次校验上下文
+     * @param errors 当前行校验错误
+     */
+    @Override
+    protected void validateFieldLegal(Customer item, ImportValidationContext<Customer> context, List<String> errors) {
+        Customer original = context.getCache(EXISTING, Customer.class).get(normalize(item.getCustomerCode()));
+        if (item.getCustomerWeight() == null) {
+            item.setCustomerWeight(context.updateSupport() && original != null && original.getCustomerWeight() != null
+                    ? original.getCustomerWeight() : 1);
+        }
+        if (context.updateSupport() && original != null) {
+            item.setStatus(original.getStatus());
+            item.setRemark(original.getRemark());
+        }
+        super.validateFieldLegal(item, context, errors);
+    }
+
+    /**
+     * 显式转换客户导入行。
+     *
+     * @param source 客户导入行
+     * @return 客户持久化数据
+     */
+    @Override
+    protected Customer convertToPersistence(CustomerExcel source) {
+        return customerConvert.fromExcel(source);
+    }
+
+    /**
+     * 显式转换客户导出行。
+     *
+     * @param source 客户持久化数据
+     * @return 客户导出行
+     */
+    @Override
+    protected CustomerExcel convertToExcel(Customer source) {
+        return customerConvert.toExcel(source);
+    }
+
+    /**
      * 获取当前业务的批内唯一性校验值，组合键沿用业务编码规范。
      *
      * @param item    导入实体

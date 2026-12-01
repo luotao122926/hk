@@ -43,7 +43,7 @@ public class DateUtils {
     /**
      * 日期格式。
      */
-    public static String YYYY_MM_DD = "yyyy-MM-dd";
+    public static final String YYYY_MM_DD = "yyyy-MM-dd";
     /**
      * 紧凑日期时间格式。
      */

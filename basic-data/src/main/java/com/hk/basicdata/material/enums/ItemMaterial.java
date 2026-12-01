@@ -1,4 +1,4 @@
-package com.hk.basicdata.api.enums;
+package com.hk.basicdata.material.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -6,27 +6,32 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import com.hk.common.core.enums.BaseCodeEnum;
 
 /**
- * 物料类别枚举。
+ * 材料枚举。
  *
  * @author hk
- * @date 2026-10-27 15:00:00
+ * @date 2026-12-01 12:00:00
  */
-public enum MaterialCategory implements BaseCodeEnum {
+public enum ItemMaterial implements BaseCodeEnum {
 
     /**
-     * 成品。
+     * 镍合金。
      */
-    FINISHED("成品", "成品"),
+    NICKEL_ALLOY("镍合金", "镍合金"),
 
     /**
-     * 半成品。
+     * 不锈钢。
      */
-    SEMI_FINISHED("半成品", "半成品"),
+    STAINLESS_STEEL("不锈钢", "不锈钢"),
 
     /**
-     * 原材料。
+     * 双相钢。
      */
-    RAW_MATERIAL("原材料", "原材料");
+    DUPLEX_STEEL("双相钢", "双相钢"),
+
+    /**
+     * 高温合金。
+     */
+    HIGH_TEMPERATURE_ALLOY("高温合金", "高温合金");
 
     /**
      * 存储编码。
@@ -40,34 +45,34 @@ public enum MaterialCategory implements BaseCodeEnum {
     private final String value;
 
     /**
-     * 创建物料类别。
+     * 创建材料。
      *
      * @param code  存储编码
      * @param value 展示名称
      */
-    MaterialCategory(String code, String value) {
+    ItemMaterial(String code, String value) {
         this.code = code;
         this.value = value;
     }
 
     /**
-     * 根据业务编码解析物料类别，拒绝未定义的类别。
+     * 根据业务编码解析材料，拒绝未定义的类别。
      *
-     * @param code 物料类别编码
-     * @return 对应物料类别，空编码返回空
+     * @param code 材料编码
+     * @return 对应材料，空编码返回空
      * @throws IllegalArgumentException 编码不属于已定义的类别时抛出
      */
     @JsonCreator
-    public static MaterialCategory fromCode(String code) {
+    public static ItemMaterial fromCode(String code) {
         if (code == null || code.isBlank()) {
             return null;
         }
-        for (MaterialCategory category : values()) {
+        for (ItemMaterial category : values()) {
             if (category.getCode().equals(code)) {
                 return category;
             }
         }
-        throw new IllegalArgumentException("物料类别必须为成品、半成品或原材料");
+        throw new IllegalArgumentException("材料取值不合法");
     }
 
     /**

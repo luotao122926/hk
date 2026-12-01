@@ -34,6 +34,11 @@ public class UserConstants {
     public static final String USER_DISABLE = CommonStatus.DISABLED.getCode();
 
     /**
+     * 已删除用户标识，供跨服务登录校验使用。
+     */
+    public static final String USER_DELETED = "2";
+
+    /**
      * 角色正常状态
      */
     public static final String ROLE_NORMAL = CommonStatus.ENABLED.getCode();

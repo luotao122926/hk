@@ -1,7 +1,10 @@
 package com.hk.basicdata.material.domain.excel;
 
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMakeOrBuy;
+import com.hk.basicdata.material.enums.ProductType;
+import com.hk.basicdata.material.enums.ProcessType;
+import com.hk.basicdata.material.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMaterial;
 import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.enums.BooleanFlag;
 import com.hk.common.core.enums.CommonStatus;
@@ -10,9 +13,11 @@ import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.enums.ExcelEnumValue;
 import com.hk.common.core.excel.converter.NumericExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
+import com.hk.basicdata.material.convert.ItemGroupCountExcelConverter;
 import lombok.Getter;
 import lombok.Setter;
 
+import com.hk.common.core.utils.DateUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -27,6 +32,66 @@ import java.time.LocalDate;
 public class ItemExcel {
 
     /**
+     * 图号。
+     */
+    @Excel(name = "图号", sort = 30)
+    private String drawingNo;
+
+    /**
+     * 产品类型。
+     */
+    @Excel(name = "产品类型", sort = 31, converter = EnumExcelConverter.class, enumClass = ProductType.class)
+    private ProductType productType;
+
+    /**
+     * 工艺类型。
+     */
+    @Excel(name = "工艺类型", sort = 32, converter = EnumExcelConverter.class, enumClass = ProcessType.class)
+    private ProcessType processType;
+
+    /**
+     * 规格。
+     */
+    @Excel(name = "规格", sort = 33)
+    private String specification;
+
+    /**
+     * 型号。
+     */
+    @Excel(name = "型号", sort = 34)
+    private String model;
+
+    /**
+     * 单件重量。
+     */
+    @Excel(name = "单件重量", sort = 35, converter = NumericExcelConverter.class)
+    private BigDecimal unitWeight;
+
+    /**
+     * 材料。
+     */
+    @Excel(name = "材料", sort = 36, converter = EnumExcelConverter.class, enumClass = ItemMaterial.class)
+    private ItemMaterial material;
+
+    /**
+     * 组数。
+     */
+    @Excel(name = "组数", sort = 37, converter = ItemGroupCountExcelConverter.class)
+    private Integer groupCount;
+
+    /**
+     * 合格率。
+     */
+    @Excel(name = "合格率", sort = 38, converter = NumericExcelConverter.class)
+    private BigDecimal yieldRate;
+
+    /**
+     * 订单可串。
+     */
+    @Excel(name = "订单可串", sort = 39, converter = EnumExcelConverter.class, enumClass = YesOrNo.class)
+    private String orderMergeFlag;
+
+    /**
      * 物料代码。
      */
     @Excel(name = "物料代码", sort = 1)
@@ -39,27 +104,21 @@ public class ItemExcel {
     private String itemName;
 
     /**
-     * 物料组标识。
+     * 产品大类编码快照。
      */
-    @Excel(name = "物料组标识", sort = 3)
-    private String itemFamilyId;
-
-    /**
-     * 物料组编码快照。
-     */
-    @Excel(name = "物料组编码")
+    @Excel(name = "产品大类编码")
     private String itemFamilyCode;
 
     /**
-     * 物料组名称快照。
+     * 产品大类名称快照。
      */
-    @Excel(name = "物料组名称")
+    @Excel(name = "产品大类名称", type = Excel.Type.EXPORT)
     private String itemFamilyName;
 
     /**
-     * 物料类别。
+     * 物料类型。
      */
-    @Excel(name = "物料类别", sort = 4, converter = EnumExcelConverter.class)
+    @Excel(name = "物料类型", sort = 4, converter = EnumExcelConverter.class)
     private MaterialCategory itemCategory;
 
     /**
@@ -89,13 +148,13 @@ public class ItemExcel {
     /**
      * 维护有效期起。
      */
-    @Excel(name = "维护有效期起", sort = 9, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "维护有效期起", sort = 9, dateFormat = DateUtils.YYYY_MM_DD)
     private LocalDate maintainValidFrom;
 
     /**
      * 维护有效期止。
      */
-    @Excel(name = "维护有效期止", sort = 10, dateFormat = "yyyy-MM-dd")
+    @Excel(name = "维护有效期止", sort = 10, dateFormat = DateUtils.YYYY_MM_DD)
     private LocalDate maintainValidTo;
 
     /**
@@ -143,13 +202,13 @@ public class ItemExcel {
     /**
      * 数据状态。
      */
-    @Excel(name = "数据状态", sort = 18, converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
+    @Excel(name = "数据状态", sort = 18, type = Excel.Type.EXPORT, converter = EnumExcelConverter.class, enumClass = CommonStatus.class)
     private String status;
 
     /**
      * 备注。
      */
-    @Excel(name = "备注", sort = 19)
+    @Excel(name = "备注", sort = 19, type = Excel.Type.EXPORT)
     private String remark;
 
 }

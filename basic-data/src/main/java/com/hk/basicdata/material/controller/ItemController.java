@@ -1,8 +1,8 @@
 package com.hk.basicdata.material.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMakeOrBuy;
+import com.hk.basicdata.material.enums.MaterialCategory;
 import com.hk.basicdata.material.convert.ItemConvert;
 import com.hk.basicdata.material.domain.Item;
 import com.hk.basicdata.api.domain.dto.ItemSnapshotQueryApiDTO;
@@ -124,11 +124,11 @@ public class ItemController extends BaseController {
     @Log(title = "物料主数据管理", businessType = BusinessType.INSERT)
     @PostMapping("/add")
     public AjaxResult<?> add(@Validated @RequestBody ItemDTO dto) {
+        itemService.validateReferences(dto);
         Item item = itemConvert.toEntity(dto);
         if (!itemService.checkItemCodeUnique(dto.getItemCode())) {
             return error("新增物料'" + item.getItemName() + "'失败，物料代码已存在");
         }
-        itemService.validateReferences(dto);
         item.setCreateBy(SecurityUtils.getUsername());
         return toAjax(itemService.save(item));
     }
@@ -142,6 +142,7 @@ public class ItemController extends BaseController {
     @Log(title = "物料主数据管理", businessType = BusinessType.UPDATE)
     @PutMapping("/edit")
     public AjaxResult<?> edit(@Validated @RequestBody ItemDTO dto) {
+        itemService.validateReferences(dto);
         Item item = itemConvert.toEntity(dto);
         Item original = dto.getId() == null ? null
                 : itemService.getById(dto.getId());
@@ -152,7 +153,6 @@ public class ItemController extends BaseController {
                 && !itemService.checkItemCodeUnique(dto.getItemCode())) {
             return error("修改物料'" + item.getItemName() + "'失败，物料代码已存在");
         }
-        itemService.validateReferences(dto);
         item.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(itemService.updateById(item));
     }

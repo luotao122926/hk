@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS `customer`
 (
     10
 ) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '客户等级',
+    `customer_weight` int NOT NULL DEFAULT 1 COMMENT '客户权重，0至100的整数',
     `contact_phone` varchar
 (
     32
@@ -52,6 +53,7 @@ CREATE TABLE IF NOT EXISTS `customer`
 (
     500
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+    CONSTRAINT `chk_customer_weight` CHECK (`customer_weight` BETWEEN 0 AND 100),
     PRIMARY KEY
 (
     `id`
@@ -208,3 +210,9 @@ CREATE TABLE IF NOT EXISTS `tool` (
 -- ALTER TABLE tool ADD CONSTRAINT chk_tool_type CHECK (tool_type IN ('MOLD','FIXTURE')),
 --   ADD CONSTRAINT chk_tool_qty CHECK (available_qty >= 0),
 --   ADD CONSTRAINT chk_tool_ratio CHECK (production_ratio IS NULL OR production_ratio > 0);
+
+/*
+2026-12-01：客户增加0至100整数权重，默认1。
+仅适用于尚无customer_weight列的旧库；已有客户保留主键和数据，由数据库默认值填充1。
+ALTER TABLE customer ADD COLUMN customer_weight int NOT NULL DEFAULT 1 COMMENT '客户权重，0至100的整数' AFTER customer_grade, ADD CONSTRAINT chk_customer_weight CHECK (customer_weight BETWEEN 0 AND 100);
+*/

@@ -7,6 +7,7 @@ import com.hk.basicdata.organization.domain.vo.OrganizationVO;
 import com.hk.common.core.utils.bean.BaseConvert;
 import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
+import com.hk.basicdata.organization.domain.excel.OrganizationExcel;
 
 /**
  * 组织信息模型转换器。
@@ -24,4 +25,19 @@ public interface OrganizationConvert extends BaseConvert<Organization, Organizat
      * @return 公司编码及名称快照
      */
     OrganizationApiVO toApiVo(Organization source);
+    /**
+     * 显式转换组织导入数据。
+     *
+     * @param source 导入行
+     * @return 组织实体
+     */
+    Organization fromExcel(OrganizationExcel source);
+
+    /**
+     * 显式转换组织导出数据。
+     *
+     * @param source 组织实体
+     * @return 导出行
+     */
+    OrganizationExcel toExcel(Organization source);
 }

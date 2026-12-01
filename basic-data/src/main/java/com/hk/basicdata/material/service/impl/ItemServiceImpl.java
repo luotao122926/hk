@@ -130,6 +130,24 @@ public class ItemServiceImpl extends BaseServiceImpl<ItemMapper, Item, ItemVO> i
      */
     @Override
     public void validateReferences(ItemDTO dto) {
+        if (StringUtils.isNotBlank(dto.getItemFamilyId())) {
+            ItemFamily family;
+            try {
+                family = itemFamilyMapper.selectById(Long.valueOf(dto.getItemFamilyId()));
+            } catch (NumberFormatException exception) {
+                throw new ServiceException("产品大类标识不合法");
+            }
+            if (family == null) {
+                throw new ServiceException("产品大类不存在");
+            }
+            dto.setItemFamilyCode(family.getItemFamilyCode());
+            dto.setItemFamilyName(family.getItemFamilyName());
+        } else {
+            dto.setItemFamilyId(null);
+            dto.setItemFamilyCode(null);
+            dto.setItemFamilyName(null);
+        }
+
         if (!DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE).contains(dto.getUom())) {
             throw new ServiceException("计量单位不在启用的数据字典中");
         }

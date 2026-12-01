@@ -54,6 +54,17 @@ public class OrganizationController extends BaseController {
     }
 
     /**
+     * 按类型返回完整组织列表，不进行数据权限过滤或分页。
+     *
+     * @param orgType 类型编码：GROUP、SUBSIDIARY、PRODUCTION_DEPARTMENT
+     * @return 对应类型的组织列表
+     */
+    @GetMapping("/listByType")
+    public AjaxResult<List<OrganizationVO>> listByType(@RequestParam String orgType) {
+        return success(organizationService.selectOrganizationListByType(orgType));
+    }
+
+    /**
      * 查询组织层级树，不进行分页。
      *
      * @param query 查询条件

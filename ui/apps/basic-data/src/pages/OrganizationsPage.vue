@@ -2,8 +2,8 @@
 import SystemAuditTableColumns from '../../../system/src/components/SystemAuditTableColumns.vue'
 import {vSystemListLoading} from 'ui'
 import {runtimeEnv} from 'config/runtime'
-import {onMounted} from 'vue'
-import {showNotice} from 'core'
+import {onMounted, ref} from 'vue'
+import {showNotice, showError, getCommonEnumOptions, type LabelValue} from 'core'
 import {SystemButton, SystemRowActions} from 'ui'
 import OrganizationFormDialog from '../components/OrganizationFormDialog.vue'
 import SystemPagination from '../../../system/src/components/SystemPagination.vue'
@@ -18,6 +18,14 @@ const {
   closeForm, resetFilters
 } = useOrganizations()
 
+const typeOptions = ref<LabelValue<string>[]>([])
+onMounted(async () => {
+  try {
+    typeOptions.value = await getCommonEnumOptions('OrganizationType', runtimeEnv.prefixes.basicData)
+  } catch (error) {
+    void showError(error instanceof Error ? error.message : '加载组织类型失败')
+  }
+})
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), {embedded: false})
 
 async function handleSearch() {
@@ -69,6 +77,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
           <tr>
             <th data-column-code="orgCode">组织代码</th>
             <th data-column-code="orgName">组织名称</th>
+            <th data-column-code="orgType">组织类型</th>
             <th data-column-code="parentOrgCode">上级组织</th>
             <th data-column-code="orgLevel">层级</th>
             <th data-column-code="status">状态</th>
@@ -80,6 +89,7 @@ onMounted(() => Promise.all([fetchOrganizations(), fetchOrganizationOptions()]))
           <tr v-for="row in rows" :key="row.id">
             <td>{{ row.orgCode }}</td>
             <td>{{ row.orgName }}</td>
+            <td>{{ typeOptions.find(option => option.value === row.orgType)?.label || row.orgType || '-' }}</td>
             <td>{{ row.parentOrgCode ? (row.parent?.orgName || row.parentOrgCode) : '根组织' }}</td>
             <td>{{ row.orgLevel }}</td>
             <td><span :class="row.status === '0' ? 'is-enabled' : 'is-disabled'"

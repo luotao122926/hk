@@ -6,6 +6,7 @@
     <resultMap id="OrganizationResult" type="com.hk.basicdata.organization.domain.Organization" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
         <result property="orgCode" column="org_code"/>
         <result property="orgName" column="org_name"/>
+        <result property="orgType" column="org_type"/>
         <result property="parentOrgCode" column="parent_org_code"/>
         <result property="parentOrgId" column="parent_org_id"/>
         <result property="parentOrgName" column="parent_org_name"/>
@@ -17,6 +18,7 @@
         id,
         org_code,
         org_name,
+        org_type,
         parent_org_code,
         org_level,
         status,
@@ -36,6 +38,7 @@
         id,
         org_code,
         org_name,
+        org_type,
         parent_org_code,
         org_level,
         status,
@@ -50,6 +53,7 @@
         <foreach collection="list" item="item" separator=",">
             (#{item.id}, #{item.orgCode},
             #{item.orgName},
+            #{item.orgType},
             #{item.parentOrgCode},
             #{item.orgLevel},
             #{item.status},
@@ -80,6 +84,11 @@
         org_name = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.orgName}
+        </foreach>
+        end,
+        org_type = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orgType}
         </foreach>
         end,
         parent_org_code = case id
@@ -135,6 +144,7 @@
             <if test="parentOrgCode != null and parentOrgCode != ''">
                 and parent_org_code = #{parentOrgCode}
             </if>
+            <if test="orgType != null and orgType != ''">and org_type = #{orgType}</if>
             <if test="orgLevel != null">
                 and org_level = #{orgLevel}
             </if>

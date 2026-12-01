@@ -1,16 +1,20 @@
 package com.hk.basicdata.customer.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import com.hk.common.core.validation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseQueryDTO;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
+import java.math.BigDecimal;
 
 /**
  * 客户信息请求及查询对象。
@@ -41,6 +45,28 @@ public class CustomerDTO extends BaseQueryDTO {
      */
     @Size(max = 10, message = "客户等级不能超过10个字符")
     private String customerGrade;
+
+    /**
+     * 客户权重，范围0至100的整数。
+     */
+    @Min(value = 0, message = "客户权重不能小于0")
+    @Max(value = 100, message = "客户权重不能大于100")
+    private Integer customerWeight;
+
+    /**
+     * 接收客户权重时精确转换为整数，拒绝将小数静默截断。
+     *
+     * @param value 请求中的客户权重，空值交由业务默认或保留原值处理
+     * @throws IllegalArgumentException 客户权重包含小数或超出整数范围时抛出
+     */
+    @JsonSetter("customerWeight")
+    public void readCustomerWeight(BigDecimal value) {
+        try {
+            customerWeight = value == null ? null : value.intValueExact();
+        } catch (ArithmeticException exception) {
+            throw new IllegalArgumentException("客户权重必须为0至100的整数", exception);
+        }
+    }
 
     /**
      * 联系方式。

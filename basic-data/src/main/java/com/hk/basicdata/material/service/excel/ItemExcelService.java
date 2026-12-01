@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hk.basicdata.material.constant.ItemConstants;
 import com.hk.basicdata.material.convert.ItemConvert;
 import com.hk.basicdata.material.domain.Item;
+import com.hk.basicdata.material.domain.ItemFamily;
+import com.hk.basicdata.material.mapper.ItemFamilyMapper;
 import com.hk.basicdata.material.domain.excel.ItemExcel;
 import com.hk.basicdata.material.service.IItemService;
 import com.hk.common.core.excel.importer.model.ImportValidationContext;
@@ -29,6 +31,9 @@ import static com.hk.common.core.excel.importer.model.ImportValidationContext.EX
 @Service
 @UseExcelProcessor(ExcelProcessorType.EASY_EXCEL)
 public class ItemExcelService extends AbstractExcelService<ItemExcel, Item> {
+
+    @Resource
+    private ItemFamilyMapper itemFamilyMapper;
 
     @Resource
     private IItemService itemService;
@@ -76,8 +81,21 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item> {
         Map<String, String> existingMaterialIds = context.getCache(EXISTING, String.class);
         List<String> codes = new ArrayList<>(materialCodes);
         BatchQueryUtils.query(codes, batch -> itemService.list(Wrappers.<Item>lambdaQuery()
-                        .select(Item::getId, Item::getItemCode).in(Item::getItemCode, batch)))
-                .forEach(item -> existingMaterialIds.put(normalize(item.getItemCode()), String.valueOf(item.getId())));
+                        .in(Item::getItemCode, batch)))
+                .forEach(item -> {
+                    existingMaterialIds.put(normalize(item.getItemCode()), String.valueOf(item.getId()));
+                    context.getCache("originals", Item.class).put(normalize(item.getItemCode()), item);
+                });
+        Set<String> familyCodes = new HashSet<>();
+        dataList.forEach(item -> {
+            if (item != null && StringUtils.isNotBlank(item.getItemFamilyCode())) {
+                familyCodes.add(item.getItemFamilyCode());
+            }
+        });
+        BatchQueryUtils.query(new ArrayList<>(familyCodes), batch -> itemFamilyMapper.selectList(
+                Wrappers.<ItemFamily>lambdaQuery().in(ItemFamily::getItemFamilyCode, batch)))
+                .forEach(family -> context.getCache("families", ItemFamily.class)
+                        .put(normalize(family.getItemFamilyCode()), family));
 
         context.setDictionaryValues(DictUtils.getRequiredDictValues(ItemConstants.UOM_DICT_TYPE));
     }
@@ -116,6 +134,25 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item> {
      */
     @Override
     protected void validateFieldLegal(Item item, ImportValidationContext<Item> context, List<String> errors) {
+        Item original = context.getCache("originals", Item.class).get(normalize(item.getItemCode()));
+        if (context.updateSupport() && original != null) {
+            item.setStatus(original.getStatus());
+            item.setRemark(original.getRemark());
+        }
+        if (StringUtils.isBlank(item.getItemFamilyCode())) {
+            errors.add("产品大类编码不能为空");
+        }
+        if (StringUtils.isNotBlank(item.getItemFamilyCode())) {
+            ItemFamily family = context.getCache("families", ItemFamily.class)
+                    .get(normalize(item.getItemFamilyCode()));
+            if (family == null) {
+                errors.add("产品大类编码不存在");
+            } else {
+                item.setItemFamilyId(String.valueOf(family.getId()));
+                item.setItemFamilyCode(family.getItemFamilyCode());
+                item.setItemFamilyName(family.getItemFamilyName());
+            }
+        }
         Set<String> uomValues = context.getDictionaryValues();
         if (uomValues == null || !uomValues.contains(item.getUom())) {
             errors.add("计量单位不在启用的数据字典中");
@@ -123,4 +160,25 @@ public class ItemExcelService extends AbstractExcelService<ItemExcel, Item> {
         super.validateFieldLegal(item, context, errors);
     }
 
+    /**
+     * 转换导入行。
+     *
+     * @param source 导入行
+     * @return 物料实体
+     */
+    @Override
+    protected Item convertToPersistence(ItemExcel source) {
+        return itemConvert.fromExcel(source);
+    }
+
+    /**
+     * 转换导出行。
+     *
+     * @param source 物料实体
+     * @return 导出行
+     */
+    @Override
+    protected ItemExcel convertToExcel(Item source) {
+        return itemConvert.toExcel(source);
+    }
 }

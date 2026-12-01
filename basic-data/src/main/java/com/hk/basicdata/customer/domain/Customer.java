@@ -34,6 +34,11 @@ public class Customer extends BaseEntity {
     private String customerGrade;
 
     /**
+     * 客户权重，范围0至100的整数。
+     */
+    private Integer customerWeight;
+
+    /**
      * 联系方式。
      */
     private String contactPhone;

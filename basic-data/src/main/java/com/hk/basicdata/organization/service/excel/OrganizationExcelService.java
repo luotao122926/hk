@@ -60,6 +60,7 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
         Map<String, String> existing = context.getCache(EXISTING, String.class);
         Map<String, Organization> graph = context.getCache(SOURCES, Organization.class);
         for (Organization row : organizationService.list()) {
+            context.getCache("originals", Organization.class).put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
             existing.put(row.getOrgCode().toLowerCase(Locale.ROOT), String.valueOf(row.getId()));
             graph.put(row.getOrgCode().toLowerCase(Locale.ROOT), row);
         }
@@ -105,6 +106,14 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
     @Override
     protected void validateFieldLegal(Organization item, ImportValidationContext<Organization> context,
                                       List<String> errors) {
+        Organization original = item.getOrgCode() == null ? null : context.getCache("originals", Organization.class)
+                .get(item.getOrgCode().toLowerCase(Locale.ROOT));
+        if (item.getOrgType() != null && item.getOrgType().isBlank()) item.setOrgType(null);
+        if (context.updateSupport() && original != null) {
+            if (item.getOrgType() == null) item.setOrgType(original.getOrgType());
+            item.setStatus(original.getStatus());
+            item.setRemark(original.getRemark());
+        }
         Set<String> visited = new HashSet<>();
         if (item.getOrgCode() != null) {
             visited.add(item.getOrgCode().toLowerCase(Locale.ROOT));
@@ -126,4 +135,25 @@ public class OrganizationExcelService extends AbstractExcelService<OrganizationE
         super.validateFieldLegal(item, context, errors);
     }
 
+    /**
+     * 转换组织导入行。
+     *
+     * @param source 导入行
+     * @return 组织实体
+     */
+    @Override
+    protected Organization convertToPersistence(OrganizationExcel source) {
+        return organizationConvert.fromExcel(source);
+    }
+
+    /**
+     * 转换组织导出行。
+     *
+     * @param source 组织实体
+     * @return 导出行
+     */
+    @Override
+    protected OrganizationExcel convertToExcel(Organization source) {
+        return organizationConvert.toExcel(source);
+    }
 }

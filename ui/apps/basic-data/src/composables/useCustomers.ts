@@ -56,7 +56,7 @@ export function useCustomers() {
             if (!response.data) {
                 throw new Error('数据不存在或无权查看')
             }
-            formModel.value = response.data
+            formModel.value = {...createEmptyCustomer(), ...response.data, customerWeight: response.data.customerWeight ?? 1}
         } catch (error) {
             dialogError.value = error instanceof Error ? error.message : '加载详情失败'
         } finally {
@@ -92,7 +92,17 @@ export function useCustomers() {
             if (payload.contactPhone && !/^(?:\\+?[0-9]{1,4}[- ]?)?[0-9]{6,15}$/.test(payload.contactPhone)) {
                 throw new Error('联系方式格式不正确')
             }
-            await saveCustomer(payload)
+            const weightText = String(payload.customerWeight ?? '').trim()
+            let customerWeight = payload.id ? undefined : 1
+            if (weightText) {
+                const weight = Number(weightText)
+                if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(weightText)
+                    || !Number.isInteger(weight) || weight < 0 || weight > 100) {
+                    throw new Error('客户权重必须为0～100的整数')
+                }
+                customerWeight = weight
+            }
+            await saveCustomer({...payload, customerWeight})
             formOpen.value = false
             await fetchRows()
         } catch (error) {

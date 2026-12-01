@@ -2,6 +2,16 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hk.basicdata.material.mapper.ItemMapper">
     <resultMap id="ItemResult" type="com.hk.basicdata.material.domain.Item" extends="com.hk.common.core.mybatis.mapper.BaseSql.baseResult">
+        <result property="drawingNo" column="drawing_no"/>
+        <result property="productType" column="product_type"/>
+        <result property="processType" column="process_type"/>
+        <result property="specification" column="specification"/>
+        <result property="model" column="model"/>
+        <result property="unitWeight" column="unit_weight"/>
+        <result property="material" column="material"/>
+        <result property="groupCount" column="group_count"/>
+        <result property="yieldRate" column="yield_rate"/>
+        <result property="orderMergeFlag" column="order_merge_flag"/>
         <result property="itemCode" column="item_code"/>
         <result property="itemName" column="item_name"/>
         <result property="itemFamilyId" column="item_family_id"/>
@@ -28,6 +38,17 @@
     </resultMap>
 
     <sql id="itemColumns">
+        drawing_no,
+        product_type,
+        process_type,
+        specification,
+        model,
+        unit_weight,
+        material,
+        group_count,
+        yield_rate,
+        order_merge_flag,
+
         id,
         item_code,
         item_name,
@@ -56,6 +77,17 @@
         item_family_name
     </sql>
     <sql id="itemVoColumns">
+        i.drawing_no,
+        i.product_type,
+        i.process_type,
+        i.specification,
+        i.model,
+        i.unit_weight,
+        i.material,
+        i.group_count,
+        i.yield_rate,
+        i.order_merge_flag,
+
         i.id,
         i.item_code,
         i.item_name,
@@ -84,6 +116,17 @@
         i.item_family_code
     </sql>
     <sql id="batchInsertColumns">
+        drawing_no,
+        product_type,
+        process_type,
+        specification,
+        model,
+        unit_weight,
+        material,
+        group_count,
+        yield_rate,
+        order_merge_flag,
+
         id,
         item_code,
         item_name,
@@ -111,7 +154,7 @@
     </sql>
     <sql id="batchInsertValues">
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.itemCode},
+            (#{item.drawingNo}, #{item.productType}, #{item.processType}, #{item.specification}, #{item.model}, #{item.unitWeight}, #{item.material}, #{item.groupCount}, #{item.yieldRate}, #{item.orderMergeFlag}, #{item.id}, #{item.itemCode},
             #{item.itemName},
             #{item.itemFamilyId},
             #{item.itemCategory},
@@ -137,6 +180,57 @@
         </foreach>
     </sql>
     <sql id="batchUpdateSet">
+        drawing_no = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.drawingNo}
+        </foreach>
+        end,
+        product_type = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.productType}
+        </foreach>
+        end,
+        process_type = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.processType}
+        </foreach>
+        end,
+        specification = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.specification}
+        </foreach>
+        end,
+        model = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.model}
+        </foreach>
+        end,
+        unit_weight = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.unitWeight}
+        </foreach>
+        end,
+        material = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.material}
+        </foreach>
+        end,
+        group_count = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.groupCount}
+        </foreach>
+        end,
+        yield_rate = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.yieldRate}
+        </foreach>
+        end,
+        order_merge_flag = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.orderMergeFlag}
+        </foreach>
+        end,
+
         item_family_code = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.itemFamilyCode}
@@ -266,6 +360,36 @@
                 <property name="alias" value="i."/>
             </include>
 
+            <if test="drawingNo != null and drawingNo != ''">
+                and i.drawing_no like concat('%', #{drawingNo}, '%')
+            </if>
+            <if test="productType != null">
+                and i.product_type = #{productType}
+            </if>
+            <if test="processType != null">
+                and i.process_type = #{processType}
+            </if>
+            <if test="specification != null and specification != ''">
+                and i.specification like concat('%', #{specification}, '%')
+            </if>
+            <if test="model != null and model != ''">
+                and i.model like concat('%', #{model}, '%')
+            </if>
+            <if test="unitWeight != null">
+                and i.unit_weight = #{unitWeight}
+            </if>
+            <if test="material != null">
+                and i.material = #{material}
+            </if>
+            <if test="groupCount != null">
+                and i.group_count = #{groupCount}
+            </if>
+            <if test="yieldRate != null">
+                and i.yield_rate = #{yieldRate}
+            </if>
+            <if test="orderMergeFlag != null and orderMergeFlag != ''">
+                and i.order_merge_flag = #{orderMergeFlag}
+            </if>
             <if test="itemCode != null and itemCode != ''">
                 and i.item_code like concat('%', #{itemCode}, '%')
             </if>

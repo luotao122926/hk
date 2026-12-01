@@ -7,6 +7,7 @@ import com.hk.basicdata.material.domain.vo.ItemVO;
 import com.hk.common.core.utils.bean.BaseConvert;
 import com.hk.common.core.utils.bean.BaseMapperStruct;
 import org.mapstruct.Mapper;
+import com.hk.basicdata.material.domain.excel.ItemExcel;
 
 /**
  * 物料主数据模型转换器。
@@ -24,4 +25,19 @@ public interface ItemConvert extends BaseConvert<Item, ItemDTO, ItemVO> {
      * @return 物料标识、编码及名称
      */
     ItemSnapshotApiVO toSnapshot(Item source);
+    /**
+     * 转换导入物料。
+     *
+     * @param source 导入数据
+     * @return 物料实体
+     */
+    Item fromExcel(ItemExcel source);
+
+    /**
+     * 转换导出物料。
+     *
+     * @param source 物料实体
+     * @return 导出数据
+     */
+    ItemExcel toExcel(Item source);
 }

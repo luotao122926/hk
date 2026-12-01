@@ -11,7 +11,7 @@ import {
 } from 'core'
 
 function createEmptyOrganization(): OrganizationRow {
-    return {orgCode: '', orgName: '', parentOrgCode: '', orgLevel: 1, status: '0', remark: ''}
+    return {orgCode: '', orgName: '', orgType: '', parentOrgCode: '', orgLevel: 1, status: '0', remark: ''}
 }
 
 export function useOrganizations() {
@@ -25,7 +25,7 @@ export function useOrganizations() {
     const formOpen = shallowRef(false)
     const formTitle = shallowRef('新增组织')
     const formModel = ref<OrganizationRow>(createEmptyOrganization())
-    const query = reactive<OrganizationQuery>({pageNum: 1, pageSize: 10, orgCode: '', orgName: '', status: ''})
+    const query = reactive<OrganizationQuery>({pageNum: 1, pageSize: 10, orgCode: '', orgName: '', orgType: '', status: ''})
     const hasRows = computed(() => rows.value.length > 0)
 
     async function fetchOrganizations() {

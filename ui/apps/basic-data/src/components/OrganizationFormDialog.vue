@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import {computed, reactive, watch} from 'vue'
-import type {OrganizationRow} from 'core'
+import {computed, reactive, ref, watch} from 'vue'
+import {getCommonEnumOptions, showError, type LabelValue, type OrganizationRow} from 'core'
+import {runtimeEnv} from 'config/runtime'
 import SystemSelectField from '../../../system/src/components/SystemSelectField.vue'
 import BasicDataStatusSwitch from './BasicDataStatusSwitch.vue'
 import BasicDataFormDialog from './BasicDataFormDialog.vue'
@@ -17,11 +18,21 @@ const emit = defineEmits<{ close: []; submit: [payload: OrganizationRow] }>()
 const localModel = reactive<OrganizationRow>({
   orgCode: '',
   orgName: '',
+  orgType: '',
   parentOrgCode: '',
   orgLevel: 1,
   status: '0',
   remark: ''
 })
+const typeOptions = ref<LabelValue<string>[]>([])
+watch(() => props.open, async open => {
+  if (!open || typeOptions.value.length) return
+  try {
+    typeOptions.value = await getCommonEnumOptions('OrganizationType', runtimeEnv.prefixes.basicData)
+  } catch (error) {
+    void showError(error instanceof Error ? error.message : '加载组织类型失败')
+  }
+}, {immediate: true})
 const parentOptions = computed(() => props.options.filter(option => option.id !== localModel.id))
 const parentSelectOptions = computed(() => [
   {value: '', label: '根组织'},
@@ -31,7 +42,7 @@ const parentSelectOptions = computed(() => [
 watch(
     () => props.modelValue,
     value => Object.assign(localModel, {
-      id: undefined, orgCode: '', orgName: '', parentId: 0, status: '0', remark: '', ...value
+      id: undefined, orgCode: '', orgName: '', orgType: '', parentId: 0, status: '0', remark: '', ...value
     }),
     {immediate: true, deep: true}
 )
@@ -49,6 +60,9 @@ function handleSubmit() {
                                                                     placeholder="请输入组织代码"/></label>
       <label data-column-code="orgName"><span>组织名称</span><input v-model.trim="localModel.orgName" maxlength="50"
                                                                     placeholder="请输入组织名称"/></label>
+      <label data-column-code="orgType"><span>组织类型</span>
+        <SystemSelectField v-model="localModel.orgType" :options="typeOptions" :disabled="loading"/>
+      </label>
       <label data-column-code="parentOrgCode">
         <span>上级组织</span>
         <SystemSelectField v-model="localModel.parentOrgCode" :clearable="false" :options="parentSelectOptions"/>

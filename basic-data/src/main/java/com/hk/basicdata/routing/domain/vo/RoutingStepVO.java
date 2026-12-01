@@ -55,6 +55,21 @@ public class RoutingStepVO extends BaseVO {
     private Integer seqNo;
 
     /**
+     * 喷砂层数。
+     */
+    private Integer sandblastingNumber;
+
+    /**
+     * 喷砂时间（分钟）。
+     */
+    private Integer sandblastingTime;
+
+    /**
+     * 干燥时间（小时）。
+     */
+    private Integer dryTime;
+
+    /**
      * 统一启停状态。
      */
     private String status;

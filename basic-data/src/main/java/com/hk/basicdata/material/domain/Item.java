@@ -2,14 +2,18 @@ package com.hk.basicdata.material.domain;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMakeOrBuy;
+import com.hk.basicdata.material.enums.ProductType;
+import com.hk.basicdata.material.enums.ProcessType;
+import com.hk.basicdata.material.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMaterial;
 import com.hk.common.core.validation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
 
+import com.hk.common.core.utils.DateUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -25,6 +29,56 @@ import java.time.LocalDate;
 public class Item extends BaseEntity {
 
     /**
+     * 图号。
+     */
+    private String drawingNo;
+
+    /**
+     * 产品类型。
+     */
+    private ProductType productType;
+
+    /**
+     * 工艺类型。
+     */
+    private ProcessType processType;
+
+    /**
+     * 规格。
+     */
+    private String specification;
+
+    /**
+     * 型号。
+     */
+    private String model;
+
+    /**
+     * 单件重量。
+     */
+    private BigDecimal unitWeight;
+
+    /**
+     * 材料。
+     */
+    private ItemMaterial material;
+
+    /**
+     * 组数。
+     */
+    private Integer groupCount;
+
+    /**
+     * 合格率。
+     */
+    private BigDecimal yieldRate;
+
+    /**
+     * 订单可串。
+     */
+    private String orderMergeFlag;
+
+    /**
      * 物料代码。
      */
     private String itemCode;
@@ -35,22 +89,22 @@ public class Item extends BaseEntity {
     private String itemName;
 
     /**
-     * 物料组标识。
+     * 产品大类标识。
      */
     private String itemFamilyId;
 
     /**
-     * 物料组编码快照。
+     * 产品大类编码快照。
      */
     private String itemFamilyCode;
 
     /**
-     * 物料组名称快照。
+     * 产品大类名称快照。
      */
     private String itemFamilyName;
 
     /**
-     * 物料类别。
+     * 物料类型。
      */
     private MaterialCategory itemCategory;
 
@@ -77,13 +131,13 @@ public class Item extends BaseEntity {
     /**
      * 维护有效期起。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     private LocalDate maintainValidFrom;
 
     /**
      * 维护有效期止。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     private LocalDate maintainValidTo;
 
     /**

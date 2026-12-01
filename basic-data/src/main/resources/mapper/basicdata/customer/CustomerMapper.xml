@@ -5,6 +5,7 @@
         <result property="customerCode" column="customer_code"/>
         <result property="customerName" column="customer_name"/>
         <result property="customerGrade" column="customer_grade"/>
+        <result property="customerWeight" column="customer_weight"/>
         <result property="contactPhone" column="contact_phone"/>
         <result property="address" column="address"/>
     </resultMap>
@@ -14,6 +15,7 @@
         customer_code,
         customer_name,
         customer_grade,
+        customer_weight,
         contact_phone,
         address,
         status,
@@ -38,6 +40,7 @@
         #{item.customerCode},
         #{item.customerName},
         #{item.customerGrade},
+        #{item.customerWeight},
         #{item.contactPhone},
         #{item.address},
         #{item.status},
@@ -64,6 +67,11 @@
             when #{item.id} then #{item.customerGrade}
         </foreach>
         else customer_grade end,
+        customer_weight = case id
+        <foreach collection="list" item="item">
+            when #{item.id} then #{item.customerWeight}
+        </foreach>
+        else customer_weight end,
         contact_phone = case id
         <foreach collection="list" item="item">
             when #{item.id} then #{item.contactPhone}
@@ -121,6 +129,9 @@
             </if>
             <if test="customerGrade != null and customerGrade != ''">
                 and customer_grade = #{customerGrade}
+            </if>
+            <if test="customerWeight != null">
+                and customer_weight = #{customerWeight}
             </if>
             <if test="contactPhone != null and contactPhone != ''">
                 and contact_phone = #{contactPhone}

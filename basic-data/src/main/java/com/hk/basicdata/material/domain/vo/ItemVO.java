@@ -1,12 +1,16 @@
 package com.hk.basicdata.material.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMakeOrBuy;
+import com.hk.basicdata.material.enums.ProductType;
+import com.hk.basicdata.material.enums.ProcessType;
+import com.hk.basicdata.material.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMaterial;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
 
+import com.hk.common.core.utils.DateUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -19,6 +23,56 @@ import java.time.LocalDate;
 @Getter
 @Setter
 public class ItemVO extends BaseVO {
+
+    /**
+     * 图号。
+     */
+    private String drawingNo;
+
+    /**
+     * 产品类型。
+     */
+    private ProductType productType;
+
+    /**
+     * 工艺类型。
+     */
+    private ProcessType processType;
+
+    /**
+     * 规格。
+     */
+    private String specification;
+
+    /**
+     * 型号。
+     */
+    private String model;
+
+    /**
+     * 单件重量。
+     */
+    private BigDecimal unitWeight;
+
+    /**
+     * 材料。
+     */
+    private ItemMaterial material;
+
+    /**
+     * 组数。
+     */
+    private Integer groupCount;
+
+    /**
+     * 合格率。
+     */
+    private BigDecimal yieldRate;
+
+    /**
+     * 订单可串。
+     */
+    private String orderMergeFlag;
 
     /**
      * 物料技术标识。
@@ -36,22 +90,22 @@ public class ItemVO extends BaseVO {
     private String itemName;
 
     /**
-     * 物料组标识。
+     * 产品大类标识。
      */
     private String itemFamilyId;
 
     /**
-     * 物料组编码快照。
+     * 产品大类编码快照。
      */
     private String itemFamilyCode;
 
     /**
-     * 物料组名称。
+     * 产品大类名称。
      */
     private String itemFamilyName;
 
     /**
-     * 物料类别。
+     * 物料类型。
      */
     private MaterialCategory itemCategory;
 
@@ -78,13 +132,13 @@ public class ItemVO extends BaseVO {
     /**
      * 维护有效期起。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     private LocalDate maintainValidFrom;
 
     /**
      * 维护有效期止。
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = DateUtils.YYYY_MM_DD)
     private LocalDate maintainValidTo;
 
     /**
@@ -130,7 +184,7 @@ public class ItemVO extends BaseVO {
     private String status;
 
     /**
-     * 所属物料组。
+     * 所属产品大类。
      */
     private ItemFamilyVO itemFamily;
 

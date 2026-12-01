@@ -65,8 +65,18 @@ onMounted(fetchItems)
           <tr>
             <th data-column-code="itemCode">物料代码</th>
             <th data-column-code="itemName">物料名称</th>
-            <th data-column-code="itemFamilyName">物料组名称</th>
-            <th data-column-code="itemCategory">物料类别</th>
+            <th data-column-code="itemFamilyName">产品大类</th>
+            <th data-column-code="itemCategory">物料类型</th>
+            <th data-column-code="drawingNo">图号</th>
+            <th data-column-code="productType">产品类型</th>
+            <th data-column-code="processType">工艺类型</th>
+            <th data-column-code="specification">规格</th>
+            <th data-column-code="model">型号</th>
+            <th data-column-code="unitWeight">单件重量</th>
+            <th data-column-code="material">材料</th>
+            <th data-column-code="groupCount">组数</th>
+            <th data-column-code="yieldRate">合格率</th>
+            <th data-column-code="orderMergeFlag">订单可串</th>
             <th data-column-code="uom">计量单位编码</th>
             <th data-column-code="makeOrBuy">获取方式</th>
             <th data-column-code="mfgLeadTimeDays">制造周期（天）</th>
@@ -91,6 +101,16 @@ onMounted(fetchItems)
             <td>{{ row.itemName }}</td>
             <td>{{ row.itemFamilyName }}</td>
             <td>{{ row.itemCategory }}</td>
+            <td>{{ row.drawingNo ?? '-' }}</td>
+            <td>{{ row.productType ?? '-' }}</td>
+            <td>{{ row.processType ?? '-' }}</td>
+            <td>{{ row.specification ?? '-' }}</td>
+            <td>{{ row.model ?? '-' }}</td>
+            <td>{{ row.unitWeight ?? '-' }}</td>
+            <td>{{ row.material ?? '-' }}</td>
+            <td>{{ row.groupCount ?? '-' }}</td>
+            <td>{{ row.yieldRate ?? '-' }}</td>
+            <td>{{ row.orderMergeFlag === 'YES' ? '是' : row.orderMergeFlag === 'NO' ? '否' : '-' }}</td>
             <td>{{ row.uom }}</td>
             <td>{{ row.makeOrBuy }}</td>
             <td>{{ row.mfgLeadTimeDays }}</td>

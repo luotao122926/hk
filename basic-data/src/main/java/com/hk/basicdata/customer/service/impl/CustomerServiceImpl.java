@@ -92,6 +92,10 @@ public class CustomerServiceImpl extends BaseServiceImpl<CustomerMapper, Custome
      * @param original 原记录，新增时为空
      */
     private void validateAndFill(Customer entity, Customer original) {
+        if (entity.getCustomerWeight() == null) {
+            entity.setCustomerWeight(original != null && original.getCustomerWeight() != null
+                    ? original.getCustomerWeight() : 1);
+        }
         var violations = validator.validate(customerConvert.toDto(entity));
         if (!violations.isEmpty()) {
             throw new ServiceException(violations.iterator().next().getMessage());

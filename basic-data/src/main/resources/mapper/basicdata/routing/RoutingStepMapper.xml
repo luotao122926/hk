@@ -9,9 +9,12 @@
         <result property="operationCode" column="operation_code"/>
         <result property="operationName" column="operation_name"/>
         <result property="seqNo" column="seq_no"/>
+        <result property="sandblastingNumber" column="sandblasting_number"/>
+        <result property="sandblastingTime" column="sandblasting_time"/>
+        <result property="dryTime" column="dry_time"/>
     </resultMap>
     <resultMap id="RoutingStepVOResult" type="com.hk.basicdata.routing.domain.vo.RoutingStepVO" extends="RoutingStepResult"/>
-    <sql id="routingStepColumns">id, routing_id, routing_code, routing_name, operation_id, operation_code, operation_name, seq_no, status, create_by, create_time, update_by, update_time, remark</sql>
+    <sql id="routingStepColumns">id, routing_id, routing_code, routing_name, operation_id, operation_code, operation_name, seq_no, sandblasting_number, sandblasting_time, dry_time, status, create_by, create_time, update_by, update_time, remark</sql>
     <select id="selectRoutingStepList" resultMap="RoutingStepVOResult">
         select <include refid="routingStepColumns"/> from routing_step
         <where>
@@ -23,6 +26,9 @@
             <if test="operationCode != null and operationCode != ''">and operation_code = #{operationCode}</if>
             <if test="operationName != null and operationName != ''">and operation_name like concat('%', #{operationName}, '%')</if>
             <if test="seqNo != null">and seq_no = #{seqNo}</if>
+            <if test="sandblastingNumber != null">and sandblasting_number = #{sandblastingNumber}</if>
+            <if test="sandblastingTime != null">and sandblasting_time = #{sandblastingTime}</if>
+            <if test="dryTime != null">and dry_time = #{dryTime}</if>
         </where>
     </select>
     <select id="selectByPathAndSequence" resultMap="RoutingStepVOResult">
@@ -35,7 +41,7 @@
     </select>
     <insert id="executeBatchInsert">
         insert into routing_step (<include refid="routingStepColumns"/>) values
-        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.routingId}, #{item.routingCode}, #{item.routingName}, #{item.operationId}, #{item.operationCode}, #{item.operationName}, #{item.seqNo}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
+        <foreach collection="list" item="item" separator=",">(#{item.id}, #{item.routingId}, #{item.routingCode}, #{item.routingName}, #{item.operationId}, #{item.operationCode}, #{item.operationName}, #{item.seqNo}, #{item.sandblastingNumber}, #{item.sandblastingTime}, #{item.dryTime}, #{item.status}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}, #{item.remark})</foreach>
     </insert>
     <update id="executeBatchUpdate">
         update routing_step set
@@ -46,6 +52,9 @@
             operation_code = case id <foreach collection="list" item="item">when #{item.id} then #{item.operationCode}</foreach> else operation_code end,
             operation_name = case id <foreach collection="list" item="item">when #{item.id} then #{item.operationName}</foreach> else operation_name end,
             seq_no = case id <foreach collection="list" item="item">when #{item.id} then #{item.seqNo}</foreach> else seq_no end,
+            sandblasting_number = case id <foreach collection="list" item="item">when #{item.id} then #{item.sandblastingNumber}</foreach> else sandblasting_number end,
+            sandblasting_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.sandblastingTime}</foreach> else sandblasting_time end,
+            dry_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.dryTime}</foreach> else dry_time end,
             status = case id <foreach collection="list" item="item">when #{item.id} then #{item.status}</foreach> else status end,
             update_by = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateBy}</foreach> else update_by end,
             update_time = case id <foreach collection="list" item="item">when #{item.id} then #{item.updateTime}</foreach> else update_time end,

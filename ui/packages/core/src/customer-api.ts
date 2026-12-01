@@ -11,6 +11,7 @@ export interface CustomerRow {
     customerCode: string | null
     customerName: string | null
     customerGrade?: string | null
+    customerWeight?: number | string | null
     contactPhone?: string | null
     address?: string | null
     status: string
@@ -26,6 +27,7 @@ export function createEmptyCustomer(): CustomerRow {
         customerCode: "",
         customerName: "",
         customerGrade: "",
+        customerWeight: 1,
         contactPhone: "",
         address: "",
         status: "0",

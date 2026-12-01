@@ -15,7 +15,6 @@ import com.hk.common.security.auth.utils.SecurityUtils;
 import com.hk.system.api.user.feign.UserFeign;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import com.hk.system.api.user.domain.vo.UserVO;
-import com.hk.system.api.user.enums.UserStatus;
 import com.hk.system.api.model.LoginUser;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -86,7 +85,7 @@ public class SysLoginService {
         if (user == null || user.getId() == null || StringUtils.isEmpty(user.getPassword())) {
             throw new ServiceException("认证账号信息不完整，请重试");
         }
-        if (UserStatus.DELETED.getCode().equals(user.getDelFlag())) {
+        if (UserConstants.USER_DELETED.equals(user.getDelFlag())) {
             recordLogService.recordLoginInfo(username, Constants.LOGIN_FAIL, "对不起，您的账号已被删除", loginIp);
             throw new ServiceException("对不起，您的账号：" + username + " 已被删除");
         }
@@ -107,7 +106,7 @@ public class SysLoginService {
         UserVO currentUser = userInfo == null ? null : userInfo.getSysUser();
         if (currentUser == null || !Objects.equals(user.getId(), currentUser.getId())
                 || !Objects.equals(user.getPassword(), currentUser.getPassword())
-                || UserStatus.DELETED.getCode().equals(currentUser.getDelFlag())
+                || UserConstants.USER_DELETED.equals(currentUser.getDelFlag())
                 || CommonStatus.DISABLED.getCode().equals(currentUser.getStatus())) {
             throw new ServiceException("登录账号信息已变更，请重新登录");
         }

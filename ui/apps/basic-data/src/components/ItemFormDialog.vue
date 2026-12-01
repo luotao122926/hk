@@ -19,6 +19,9 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; submit: [payload: ItemRow] }>()
 const localModel = reactive<ItemRow>(createEmptyItem())
 const groupOptions = ref<LabelValue<string>[]>([])
+const productTypeOptions = ref<LabelValue<string>[]>([])
+const materialOptions = ref<LabelValue<string>[]>([])
+const processTypeOptions = ref<LabelValue<string>[]>([])
 const categoryOptions = ref<LabelValue<string>[]>([])
 const makeOrBuyOptions = ref<LabelValue<string>[]>([])
 const uomOptions = ref<LabelValue<string>[]>([])
@@ -40,11 +43,17 @@ watch(() => props.open, async open => {
   }
   optionError.value = ''
   try {
-    const [categories, modes, units] = await Promise.all([
+    const [categories, modes, units, products, processes, materials] = await Promise.all([
       getCommonEnumOptions('MaterialCategory', runtimeEnv.prefixes.basicData, false),
       getCommonEnumOptions('ItemMakeOrBuy', runtimeEnv.prefixes.basicData, false),
-      getCommonApiOptions<string>('/system/dict/data/options/item_uom', 1, {}, false)
+      getCommonApiOptions<string>('/system/dict/data/options/item_uom', 1, {}, false),
+      getCommonEnumOptions('ProductType', runtimeEnv.prefixes.basicData, false),
+      getCommonEnumOptions('ProcessType', runtimeEnv.prefixes.basicData, false),
+      getCommonEnumOptions('ItemMaterial', runtimeEnv.prefixes.basicData, false)
     ])
+    productTypeOptions.value = products
+    processTypeOptions.value = processes
+    materialOptions.value = materials
     categoryOptions.value = categories
     makeOrBuyOptions.value = modes
     uomOptions.value = units.rows
@@ -67,7 +76,7 @@ async function loadMoreGroups() {
     pageNum = response.pageNum
     hasMore.value = response.hasMore
   } catch (error) {
-    optionError.value = error instanceof Error ? error.message : '加载物料组失败'
+    optionError.value = error instanceof Error ? error.message : '加载产品大类失败'
   } finally {
     loadingOptions.value = false
   }
@@ -77,12 +86,19 @@ function selectItemFamily(value: string | number | Array<string | number> | null
   localModel.itemFamilyId = value == null || Array.isArray(value) ? '' : String(value)
   localModel.itemFamilyName = groupOptions.value.find(option => option.value === localModel.itemFamilyId)?.label
 }
+function submit() {
+  const payload = {...localModel}
+  payload.groupCount = String(payload.groupCount) === '' ? null : payload.groupCount
+  payload.unitWeight = payload.unitWeight === '' ? null : payload.unitWeight
+  payload.yieldRate = payload.yieldRate === '' ? null : payload.yieldRate
+  emit('submit', payload)
+}
 </script>
 
 <template>
   <BasicDataFormDialog :error-message="errorMessage || optionError" :loading="loading" :open="open" :title="title"
                        eyebrow="物料主数据" width="min(960px, 100%)"
-                       @close="emit('close')" @submit="emit('submit', {...localModel})">
+                       @close="emit('close')" @submit="submit">
     <div class="item-form-grid system-dialog-grid">
       <label class="system-dialog-field" data-column-code="itemCode">
         <span>物料代码</span>
@@ -93,15 +109,55 @@ function selectItemFamily(value: string | number | Array<string | number> | null
         <input v-model.trim="localModel.itemName" maxlength="50" placeholder="请输入物料名称" required/>
       </label>
       <label class="system-dialog-field" data-column-code="itemFamilyId">
-        <span>物料组标识</span>
+        <span>产品大类</span>
         <SystemPagedSelectField :has-more="hasMore" :loading-more="loadingOptions"
                                 :model-value="localModel.itemFamilyId" :options="itemFamilyOptions"
-                                placeholder="请选择物料组"
+                                placeholder="请选择产品大类"
                                 @update:model-value="selectItemFamily" @load-more="loadMoreGroups"/>
       </label>
       <label class="system-dialog-field" data-column-code="itemCategory">
-        <span>物料类别</span>
+        <span>物料类型</span>
         <SystemSelectField v-model="localModel.itemCategory" :clearable="false" :options="categoryOptions"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="drawingNo">
+        <span>图号</span>
+        <input v-model.trim="localModel.drawingNo" maxlength="100"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="productType">
+        <span>产品类型</span>
+        <SystemSelectField v-model="localModel.productType" :options="productTypeOptions" placeholder="请选择产品类型"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="processType">
+        <span>工艺类型</span>
+        <SystemSelectField v-model="localModel.processType" :options="processTypeOptions" placeholder="请选择工艺类型"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="specification">
+        <span>规格</span>
+        <input v-model.trim="localModel.specification" maxlength="200"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="model">
+        <span>型号</span>
+        <input v-model.trim="localModel.model" maxlength="100"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="unitWeight">
+        <span>单件重量</span>
+        <input v-model="localModel.unitWeight" type="text" inputmode="decimal" placeholder="非负数，最多6位小数"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="material">
+        <span>材料</span>
+        <SystemSelectField v-model="localModel.material" :options="materialOptions" placeholder="请选择材料"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="groupCount">
+        <span>组数</span>
+        <input v-model.number="localModel.groupCount" type="number" min="1" max="2147483647" step="1"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="yieldRate">
+        <span>合格率</span>
+        <input v-model="localModel.yieldRate" type="text" inputmode="decimal" placeholder="0～1，最多6位小数"/>
+      </label>
+      <label class="system-dialog-field" data-column-code="orderMergeFlag">
+        <span>订单可串</span>
+        <SystemBooleanSwitch v-model="localModel.orderMergeFlag" active-label="是" active-value="YES" inactive-label="否" inactive-value="NO"/>
       </label>
       <label class="system-dialog-field" data-column-code="uom">
         <span>计量单位编码</span>

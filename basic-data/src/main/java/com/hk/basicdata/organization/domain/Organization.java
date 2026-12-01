@@ -6,6 +6,7 @@ import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.web.domain.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
+import com.hk.basicdata.organization.enums.OrganizationType;
 
 /**
  * 组织信息实体。
@@ -27,6 +28,12 @@ public class Organization extends BaseEntity {
      * 组织名称。
      */
     private String orgName;
+
+    /**
+     * 组织类型，集团、子公司或生产部门；历史未分类数据可为空。
+     */
+    @EnumValue(value = OrganizationType.class, useCode = true, message = "组织类型不合法")
+    private String orgType;
 
     /**
      * 上级组织标识快照。

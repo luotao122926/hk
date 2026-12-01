@@ -116,6 +116,17 @@ CREATE TABLE IF NOT EXISTS `item`
 (
     50
 ) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '物料名称',
+  `drawing_no` varchar(100) DEFAULT NULL COMMENT '图号',
+  `product_type` varchar(20) DEFAULT NULL COMMENT '产品类型',
+  `process_type` varchar(20) DEFAULT NULL COMMENT '工艺类型',
+  `specification` varchar(200) DEFAULT NULL COMMENT '规格',
+  `model` varchar(100) DEFAULT NULL COMMENT '型号',
+  `unit_weight` decimal(20,6) DEFAULT NULL COMMENT '单件重量',
+  `material` varchar(100) DEFAULT NULL COMMENT '材料',
+  `group_count` int DEFAULT NULL COMMENT '组数',
+  `yield_rate` decimal(7,6) DEFAULT NULL COMMENT '合格率',
+  `order_merge_flag` varchar(3) DEFAULT NULL COMMENT '订单可串',
+
     `item_family_id` varchar
 (
     20
@@ -643,6 +654,9 @@ CREATE TABLE IF NOT EXISTS `production_org`
 (
     50
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '上级组织名称快照',
+    `org_type` varchar(32) DEFAULT NULL COMMENT '组织类型：GROUP集团、SUBSIDIARY子公司、PRODUCTION_DEPARTMENT生产部门',
+    KEY `idx_production_org_type` (`org_type`),
+    CONSTRAINT `chk_production_org_type` CHECK (`org_type` IN ('GROUP','SUBSIDIARY','PRODUCTION_DEPARTMENT')),
     PRIMARY KEY
 (
     `id`
@@ -2558,6 +2572,9 @@ CREATE TABLE IF NOT EXISTS `routing_step` (
     `operation_code` varchar(20) NOT NULL COMMENT '工序编码快照',
     `operation_name` varchar(50) NOT NULL COMMENT '工序名称快照',
     `seq_no` smallint unsigned NOT NULL COMMENT '路径内顺序号，1至9999',
+    `sandblasting_number` int DEFAULT NULL COMMENT '喷砂层数',
+    `sandblasting_time` int DEFAULT NULL COMMENT '喷砂时间（分钟）',
+    `dry_time` int DEFAULT NULL COMMENT '干燥时间（小时）',
     `status` char(1) NOT NULL DEFAULT '0' COMMENT '数据状态：0启用，1停用',
     `create_by` varchar(64) DEFAULT NULL COMMENT '创建人',
     `create_time` datetime DEFAULT NULL COMMENT '创建时间',
@@ -2742,4 +2759,51 @@ ALTER TABLE `item_routing_stage`
     ADD CONSTRAINT `chk_item_routing_stage_status` CHECK (`status` in (_utf8mb4'0',_utf8mb4'1')),
     DROP CHECK `chk_item_routing_version`,
     ADD CONSTRAINT `chk_item_routing_stage_version` CHECK (char_length(trim(`routing_version`)) > 0);
+*/
+
+-- 2026-12-01：工艺路径步骤补充喷砂和干燥参数，可重复执行，原有记录保留空值。
+SET @routing_step_column_sql = IF(
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'routing_step' AND column_name = 'sandblasting_number'),
+    'SELECT 1',
+    'ALTER TABLE routing_step ADD COLUMN sandblasting_number int DEFAULT NULL COMMENT ''喷砂层数'' AFTER seq_no'
+);
+PREPARE routing_step_column_stmt FROM @routing_step_column_sql;
+EXECUTE routing_step_column_stmt;
+DEALLOCATE PREPARE routing_step_column_stmt;
+
+SET @routing_step_column_sql = IF(
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'routing_step' AND column_name = 'sandblasting_time'),
+    'SELECT 1',
+    'ALTER TABLE routing_step ADD COLUMN sandblasting_time int DEFAULT NULL COMMENT ''喷砂时间（分钟）'' AFTER sandblasting_number'
+);
+PREPARE routing_step_column_stmt FROM @routing_step_column_sql;
+EXECUTE routing_step_column_stmt;
+DEALLOCATE PREPARE routing_step_column_stmt;
+
+SET @routing_step_column_sql = IF(
+    EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'routing_step' AND column_name = 'dry_time'),
+    'SELECT 1',
+    'ALTER TABLE routing_step ADD COLUMN dry_time int DEFAULT NULL COMMENT ''干燥时间（小时）'' AFTER sandblasting_time'
+);
+PREPARE routing_step_column_stmt FROM @routing_step_column_sql;
+EXECUTE routing_step_column_stmt;
+DEALLOCATE PREPARE routing_step_column_stmt;
+
+/*
+2026-12-01：组织新增可空类型，历史数据不按层级自动推断。仅适用于尚无org_type列的旧库。
+ALTER TABLE production_org ADD COLUMN org_type varchar(32) DEFAULT NULL COMMENT '组织类型：GROUP集团、SUBSIDIARY子公司、PRODUCTION_DEPARTMENT生产部门' AFTER org_name, ADD KEY idx_production_org_type (org_type), ADD CONSTRAINT chk_production_org_type CHECK (org_type IN ('GROUP','SUBSIDIARY','PRODUCTION_DEPARTMENT'));
+*/
+
+/* 2026-12-01：物料主数据补齐图片字段，旧库按缺失字段执行。
+ALTER TABLE `item`
+  ADD COLUMN `drawing_no` varchar(100) DEFAULT NULL COMMENT '图号',
+  ADD COLUMN `product_type` varchar(20) DEFAULT NULL COMMENT '产品类型',
+  ADD COLUMN `process_type` varchar(20) DEFAULT NULL COMMENT '工艺类型',
+  ADD COLUMN `specification` varchar(200) DEFAULT NULL COMMENT '规格',
+  ADD COLUMN `model` varchar(100) DEFAULT NULL COMMENT '型号',
+  ADD COLUMN `unit_weight` decimal(20,6) DEFAULT NULL COMMENT '单件重量',
+  ADD COLUMN `material` varchar(100) DEFAULT NULL COMMENT '材料',
+  ADD COLUMN `group_count` int DEFAULT NULL COMMENT '组数',
+  ADD COLUMN `yield_rate` decimal(7,6) DEFAULT NULL COMMENT '合格率',
+  ADD COLUMN `order_merge_flag` varchar(3) DEFAULT NULL COMMENT '订单可串';
 */

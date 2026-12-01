@@ -52,6 +52,7 @@ onMounted(fetchRows)
             <th data-column-code="customerCode">客户编码</th>
             <th data-column-code="customerName">客户名称</th>
             <th data-column-code="customerGrade">客户等级</th>
+            <th data-column-code="customerWeight">客户权重</th>
             <th data-column-code="contactPhone">联系方式</th>
             <th data-column-code="address">客户地址</th>
             <th data-column-code="status">数据状态</th>
@@ -68,6 +69,7 @@ onMounted(fetchRows)
             <td>{{ row.customerCode ?? '-' }}</td>
             <td>{{ row.customerName ?? '-' }}</td>
             <td>{{ row.customerGrade ?? '-' }}</td>
+            <td>{{ row.customerWeight ?? '-' }}</td>
             <td>{{ row.contactPhone ?? '-' }}</td>
             <td>{{ row.address ?? '-' }}</td>
             <td>{{ row.status === '0' ? '启用' : '停用' }}</td>

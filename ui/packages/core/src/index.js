@@ -85,3 +85,4 @@ export * from './item-routing-stage-api'
 export * from './operation-resource-pool-api';
 
 export * from './routing-api'
+export * from './routing-step-api'

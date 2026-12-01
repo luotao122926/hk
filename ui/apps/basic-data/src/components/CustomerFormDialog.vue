@@ -31,6 +31,11 @@ watch(() => props.modelValue, value => {
         <span>客户等级</span>
         <input v-model.trim="model.customerGrade" maxlength="10" placeholder="请输入客户等级"/>
       </label>
+      <label class="system-dialog-field" data-column-code="customerWeight">
+        <span>客户权重</span>
+        <input v-model.number="model.customerWeight" type="number" min="0" max="100" step="1"
+               placeholder="请输入0～100的客户权重" :disabled="loading"/>
+      </label>
       <label class="system-dialog-field" data-column-code="contactPhone">
         <span>联系方式</span><input v-model.trim="model.contactPhone" maxlength="32"/>
       </label>
