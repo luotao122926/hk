@@ -1,4 +1,4 @@
-package com.hk.system.api.user.enums;
+package com.hk.system.user.enums;
 
 import com.hk.common.core.enums.BaseCodeEnum;
 

@@ -1,8 +1,8 @@
 package com.hk.basicdata.material.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMakeOrBuy;
+import com.hk.basicdata.material.enums.MaterialCategory;
 import com.hk.basicdata.material.convert.ItemConvert;
 import com.hk.basicdata.material.domain.Item;
 import com.hk.basicdata.material.domain.dto.ItemDTO;

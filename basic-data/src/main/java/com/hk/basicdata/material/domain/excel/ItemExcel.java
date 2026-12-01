@@ -1,7 +1,7 @@
 package com.hk.basicdata.material.domain.excel;
 
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
+import com.hk.basicdata.material.enums.ItemMakeOrBuy;
+import com.hk.basicdata.material.enums.MaterialCategory;
 import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.enums.BooleanFlag;
 import com.hk.common.core.enums.CommonStatus;

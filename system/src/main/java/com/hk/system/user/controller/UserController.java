@@ -20,7 +20,7 @@ import com.hk.system.api.permission.domain.dto.RoleDTO;
 import com.hk.system.api.user.domain.dto.UserDTO;
 import com.hk.system.api.organization.domain.dto.WorkflowOrganizationQuery;
 import com.hk.system.api.user.domain.vo.UserVO;
-import com.hk.system.api.user.enums.UserStatus;
+import com.hk.system.user.enums.UserStatus;
 import com.hk.system.api.organization.domain.vo.WorkflowOrganizationUserVO;
 import com.hk.system.api.model.LoginUser;
 import com.hk.common.security.permission.model.PermissionResource;

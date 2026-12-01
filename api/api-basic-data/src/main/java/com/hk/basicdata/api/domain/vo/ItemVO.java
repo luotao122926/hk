@@ -1,8 +1,6 @@
 package com.hk.basicdata.api.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.web.domain.BaseVO;
 import lombok.Getter;
 import lombok.Setter;
@@ -43,7 +41,7 @@ public class ItemVO extends BaseVO {
     /**
      * 物料类别。
      */
-    private MaterialCategory itemCategory;
+    private String itemCategory;
 
     /**
      * 计量单位编码。
@@ -53,7 +51,7 @@ public class ItemVO extends BaseVO {
     /**
      * 获取方式。
      */
-    private ItemMakeOrBuy makeOrBuy;
+    private String makeOrBuy;
 
     /**
      * 制造周期（天）。

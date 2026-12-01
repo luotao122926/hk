@@ -4,8 +4,8 @@ import com.hk.common.core.excel.annotation.Excel;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.SensitiveExcelConverter;
-import com.hk.system.api.user.enums.UserSex;
-import com.hk.system.api.user.enums.UserType;
+import com.hk.system.user.enums.UserSex;
+import com.hk.system.user.enums.UserType;
 import lombok.Getter;
 import lombok.Setter;
 

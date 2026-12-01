@@ -1,4 +1,4 @@
-package com.hk.basicdata.api.enums;
+package com.hk.basicdata.material.enums;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -6,22 +6,27 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import com.hk.common.core.enums.BaseCodeEnum;
 
 /**
- * 物料获取方式枚举。
+ * 物料类别枚举。
  *
  * @author hk
- * @date 2026-10-26 17:00:00
+ * @date 2026-10-27 15:00:00
  */
-public enum ItemMakeOrBuy implements BaseCodeEnum {
+public enum MaterialCategory implements BaseCodeEnum {
 
     /**
-     * 采购。
+     * 成品。
      */
-    BUY("采购", "采购"),
+    FINISHED("成品", "成品"),
 
     /**
-     * 自制。
+     * 半成品。
      */
-    MAKE("自制", "自制");
+    SEMI_FINISHED("半成品", "半成品"),
+
+    /**
+     * 原材料。
+     */
+    RAW_MATERIAL("原材料", "原材料");
 
     /**
      * 存储编码。
@@ -35,34 +40,34 @@ public enum ItemMakeOrBuy implements BaseCodeEnum {
     private final String value;
 
     /**
-     * 创建物料获取方式。
+     * 创建物料类别。
      *
      * @param code  存储编码
      * @param value 展示名称
      */
-    ItemMakeOrBuy(String code, String value) {
+    MaterialCategory(String code, String value) {
         this.code = code;
         this.value = value;
     }
 
     /**
-     * 根据业务编码解析获取方式，拒绝未定义的值。
+     * 根据业务编码解析物料类别，拒绝未定义的类别。
      *
-     * @param code 获取方式编码
-     * @return 对应获取方式，空编码返回空
-     * @throws IllegalArgumentException 编码不属于采购或自制时抛出
+     * @param code 物料类别编码
+     * @return 对应物料类别，空编码返回空
+     * @throws IllegalArgumentException 编码不属于已定义的类别时抛出
      */
     @JsonCreator
-    public static ItemMakeOrBuy fromCode(String code) {
+    public static MaterialCategory fromCode(String code) {
         if (code == null || code.isBlank()) {
             return null;
         }
-        for (ItemMakeOrBuy mode : values()) {
-            if (mode.getCode().equals(code)) {
-                return mode;
+        for (MaterialCategory category : values()) {
+            if (category.getCode().equals(code)) {
+                return category;
             }
         }
-        throw new IllegalArgumentException("获取方式必须为采购或自制");
+        throw new IllegalArgumentException("物料类别必须为成品、半成品或原材料");
     }
 
     /**

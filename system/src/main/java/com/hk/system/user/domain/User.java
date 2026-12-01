@@ -11,7 +11,7 @@ import com.hk.common.core.excel.converter.EnumExcelConverter;
 import com.hk.common.core.excel.converter.TextExcelConverter;
 import com.hk.common.core.web.domain.BaseEntity;
 import com.hk.common.core.validation.Xss;
-import com.hk.system.api.user.enums.UserSex;
+import com.hk.system.user.enums.UserSex;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

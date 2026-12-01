@@ -2,8 +2,6 @@ package com.hk.basicdata.api.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.hk.basicdata.api.enums.ItemMakeOrBuy;
-import com.hk.basicdata.api.enums.MaterialCategory;
 import com.hk.common.core.validation.EnumValue;
 import com.hk.common.core.enums.CommonStatus;
 import com.hk.common.core.enums.YesOrNo;
@@ -55,7 +53,7 @@ public class ItemDTO extends BaseQueryDTO {
      * 物料类别。
      */
     @NotNull(message = "物料类别不能为空")
-    private MaterialCategory itemCategory;
+    private String itemCategory;
 
     /**
      * 计量单位编码。
@@ -68,7 +66,7 @@ public class ItemDTO extends BaseQueryDTO {
      * 获取方式。
      */
     @NotNull(message = "获取方式不能为空")
-    private ItemMakeOrBuy makeOrBuy;
+    private String makeOrBuy;
 
     /**
      * 制造周期（天）。
